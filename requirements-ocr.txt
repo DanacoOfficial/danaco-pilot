@@ -1,0 +1,9 @@
+# Danaco HUB — zależności OCR / manipulacja PDF (warstwa serwerowa/chmurowa).
+# System (apt) musi mieć: tesseract-ocr + tesseract-ocr-pol, poppler-utils (pdftoppm),
+# LibreOffice (soffice) do DOCX→PDF. Te pakiety Pythona instalują się do venv HUB:
+#   /srv/danaco/app/.venv/bin/pip install -r requirements-ocr.txt
+pdfplumber        # ekstrakcja tekstu z PDF natywnych
+pypdf             # manipulacja PDF: obrót, podział, łączenie
+Pillow            # konwersja/obróbka obrazów (skany)
+pytesseract       # wrapper OCR (wymaga systemowego tesseract-ocr-pol)
+pdf2image         # PDF → obraz do OCR (wymaga systemowego poppler-utils)

@@ -1,0 +1,43 @@
+# ════════════════════════════════════════════════════════════════
+#  Danaco HUB — utwardzenie nagłówków w Caddy (AUDYT U-5, U-6)
+#  Do wstawienia w blok site `hub.danaco-core.pl { ... }` w Caddyfile,
+#  WEWNĄTRZ istniejącego `route`/`handle` (przed `reverse_proxy`).
+#  Stosować w OKNIE WDROŻENIOWYM razem z redesignem. VPS, nie lokalnie.
+# ════════════════════════════════════════════════════════════════
+
+header {
+    # ── U-5: nie ujawniaj wersji serwera aplikacyjnego ──
+    # Backend i tak wysyła teraz "Server: Danaco" (poprawka w serwer_hub.py),
+    # ale dla pewności usuwamy nagłówek z odpowiedzi wychodzącej.
+    -Server
+
+    # ── U-6: Content-Security-Policy ──
+    # Dopasowany do architektury HUB: inline <script> + atrybuty onclick=,
+    # Google Fonts (CSS z fonts.googleapis.com, pliki z fonts.gstatic.com),
+    # obrazy data:/blob: (awatar, podglądy). 'unsafe-inline' dla script jest
+    # WYMAGANE przez obecny front (mnóstwo onclick= i inline <script>).
+    # Blokuje zewnętrzne źródła skryptów i połączenia (connect-src 'self').
+    #
+    # WAŻNE — wdrażaj DWUETAPOWO:
+    #   1) najpierw jako Content-Security-Policy-Report-Only (linia niżej),
+    #      otwórz aplikację, przeklikaj sekcje, sprawdź konsolę pod kątem
+    #      "Refused to..." — gdy czysto, dopiero wtedy
+    #   2) zamień nazwę nagłówka na Content-Security-Policy (egzekwujący).
+    Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; form-action 'self'"
+
+    # ── U-6: Referrer-Policy ──
+    Referrer-Policy "no-referrer"
+
+    # ── U-6: Permissions-Policy ──
+    # Wyłączamy nieużywane API przeglądarki. UWAGA: WebAuthn/passkey MUSI zostać
+    # dozwolony dla self (logowanie Windows Hello), dlatego publickey-credentials-*
+    # są ustawione na (self), a NIE wyłączone.
+    Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+
+    # HSTS jest już ustawiony (max-age 1 rok) — NIE duplikować, zostawić istniejący.
+}
+
+# ── Uwaga do U-3 (CORS) ──
+# CORS jest już domknięty po stronie aplikacji (serwer_hub.py: allowlista origin
+# zamiast "*"). Nie trzeba nic dodawać w Caddy. Gdyby kiedyś frontend miał być
+# wołany z innej domeny, dodaj origin do env DANACO_CORS_ORIGINS (CSV) w hub.env.

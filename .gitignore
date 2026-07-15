@@ -1,0 +1,59 @@
+# ══════════════════════════════════════════════════════════════════
+# Danaco Hub — aplikacja operatora. Repo = KOD. Dane/sekrety/backupy poza VCS.
+# ══════════════════════════════════════════════════════════════════
+
+# ── Sekrety (NIGDY do VCS) ──
+.env
+.env.*
+vault.json
+vault.json.*
+settings.json
+_poczta_konta.json
+_poczta_*.json
+secrets.json
+*.key
+*.age
+
+# ── Dane runtime spraw / bibliotek / skanów (to nie kod) ──
+sprawy/
+assets/
+_lex/
+_biblioteka/
+_panel/
+_poczta_sig/
+_skaner_repo/
+_konwersja_cache/
+_czat_sesje.json
+# webmail (osobna aplikacja z własnymi danymi/konfiguracją)
+danaco-mail/
+
+# ── Backupy i archiwa ──
+_backups/
+_old_backups/
+_backups_archiwum/
+# (raporty i skrypty audytu higieny — poza aplikacja/, ale na wszelki wypadek)
+_audyt_higiena_raporty/
+_audyt_higiena_skrypty/
+
+# ── Logi i stan rotacji ──
+*.log
+_audit.log
+_server.log
+_most_watcher.log
+_poczta_*.log
+_logrotate.state
+
+# ── Cache/artefakty Pythona ──
+__pycache__/
+*.pyc
+*.pyo
+
+# ── Kopie robocze / tymczasowe ──
+*.bak
+*.bak-*
+*.bak_*
+*.tmp
+*.~lock.*#
+desktop.ini
+Thumbs.db
+.DS_Store

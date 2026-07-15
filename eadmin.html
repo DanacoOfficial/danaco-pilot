@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Administrator · Danaco Group</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ════════════════════════════════════════════════════════════
+   e-ADMINISTRATOR DANACO GROUP — osobne okno platformy
+   Tokeny: DANACO HUB v3 Platinum Premium (kopia 1:1)
+   ════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#F9F9F7; --surface:#F3F3F1; --card:#FFFFFF;
+  --sidebar-bg:#FAFAF8;
+  --border:#E8E6E2; --border-subtle:#EDEDEB; --hover:#F5F4F2;
+  --text:#1A1A24; --text-2:#4A4A56; --text-3:#6E6E7A; --text-4:#9A9AA2; --text-inv:#FFFFFF;
+  --gold:#B5A17C; --gold-dark:#8A7A58; --gold-ghost:#F7F5F0; --gold-light:#E0D0A8;
+  --forest:#0C1F14; --forest-2:#1A4D2E; --forest-light:#3D8B66;
+  --plat-700:#6A6A76; --plat-500:#A0A0AC; --plat-300:#D0D0D6; --plat-100:#F0F0F2;
+  --green:#4A7A60; --red:#A04040; --amber:#8A6820; --steel:#4A7090; --purple:#6A4A8A; --blue:#4A6A8A;
+  --sh-1:0 1px 2px rgba(0,0,0,0.03);
+  --sh-2:0 2px 8px rgba(0,0,0,0.04);
+  --sh-3:0 8px 24px rgba(0,0,0,0.06);
+  --sh-gold:0 4px 20px rgba(181,161,124,0.15);
+  --ff:'Inter',system-ui,sans-serif;
+  --ff-s:'Cormorant Garamond',Georgia,serif;
+  --ff-m:'JetBrains Mono',Consolas,monospace;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  --r-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--ff);background:var(--bg);color:var(--text);line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.10);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ── SZKIELET ── */
+.ea-app{display:flex;flex-direction:column;height:100vh}
+.ea-header{display:flex;align-items:center;gap:18px;padding:10px 20px;
+  background:var(--card);border-bottom:1px solid var(--border);box-shadow:var(--sh-1);flex-shrink:0}
+.ea-body{display:flex;flex:1;min-height:0}
+
+/* ── NAGŁÓWEK ── */
+.ea-logo{display:flex;align-items:baseline;gap:10px;white-space:nowrap}
+.ea-logo .marka{font-family:var(--ff-s);font-size:24px;font-weight:600;color:var(--gold-dark);letter-spacing:0.02em}
+.ea-logo .marka b{color:var(--gold);font-weight:600}
+.ea-logo .dopisek{font-size:10px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-4)}
+.ea-hosty{display:flex;align-items:center;gap:14px;margin-left:6px}
+.ea-host{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--text-3);cursor:default}
+.ea-kropka{width:9px;height:9px;border-radius:50%;background:var(--plat-300);box-shadow:0 0 0 2px var(--plat-100)}
+.ea-kropka.ok{background:var(--green);box-shadow:0 0 0 2px rgba(74,122,96,0.18)}
+.ea-kropka.blad{background:var(--red);box-shadow:0 0 0 2px rgba(160,64,64,0.18)}
+.ea-kropka.konfig{background:var(--amber);box-shadow:0 0 0 2px rgba(138,104,32,0.18)}
+.ea-header-prawa{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ea-select,.ea-rozmowy select{appearance:none;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:7px 30px 7px 12px;font-size:12px;font-weight:600;color:var(--text-2);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236E6E7A' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;max-width:260px}
+.ea-select:focus,.ea-rozmowy select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
+.ea-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--r-sm);
+  font-size:12px;font-weight:700;letter-spacing:0.02em;transition:all .18s var(--ease);
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);color:var(--text-inv);
+  border:1px solid var(--gold-dark);box-shadow:var(--sh-gold)}
+.ea-btn:hover{background:linear-gradient(135deg,#C8B68F 0%,var(--gold) 100%);transform:translateY(-1px)}
+.ea-btn.ghost{background:var(--surface);color:var(--text-2);border:1px solid var(--border);box-shadow:none}
+.ea-btn.ghost:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--text)}
+.ea-btn.stop{background:var(--red);border-color:#7A3030}
+.ea-btn.stop:hover{background:#B65050}
+.ea-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ── LEWY PANEL: ŚRODOWISKO ── */
+.ea-panel{width:308px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--border);
+  overflow-y:auto;padding:16px 14px 24px;display:flex;flex-direction:column;gap:18px}
+.ea-sekcja h3{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold-dark);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.ea-sekcja h3::after{content:'';flex:1;height:1px;background:var(--border)}
+.ea-karta{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px;box-shadow:var(--sh-1)}
+
+.ea-katalog-plakietka{display:flex;align-items:center;gap:8px;background:var(--gold-ghost);
+  border:1px solid var(--gold-light);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:9px}
+.ea-katalog-plakietka .ik{color:var(--gold-dark);flex-shrink:0}
+.ea-katalog-plakietka code{font-family:var(--ff-m);font-size:11px;color:var(--gold-dark);
+  font-weight:500;word-break:break-all;line-height:1.4}
+.ea-sciezka-wiersz{display:flex;gap:6px;margin-bottom:8px}
+.ea-sciezka-wiersz input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:7px 10px;font-family:var(--ff-m);font-size:11px;min-width:0}
+.ea-sciezka-wiersz input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
+.ea-korzenie{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.ea-korzen{font-family:var(--ff-m);font-size:10px;font-weight:500;padding:3px 8px;border-radius:99px;
+  background:var(--surface);border:1px solid var(--border);color:var(--text-3);transition:all .15s var(--ease)}
+.ea-korzen:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-ghost)}
+.ea-drzewo{max-height:260px;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:var(--r-sm);
+  background:var(--surface);font-family:var(--ff-m);font-size:11px}
+.ea-drzewo-naglowek{position:sticky;top:0;display:flex;align-items:center;gap:6px;background:var(--card);
+  border-bottom:1px solid var(--border-subtle);padding:5px 8px;color:var(--text-3);font-size:10px}
+.ea-drzewo-naglowek button{color:var(--gold-dark);font-weight:700}
+.ea-drzewo-naglowek code{word-break:break-all}
+.ea-wpis{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:4px 8px;
+  border-bottom:1px solid var(--border-subtle);transition:background .12s}
+.ea-wpis:hover{background:var(--gold-ghost)}
+.ea-wpis .ik{flex-shrink:0;color:var(--gold-dark)}
+.ea-wpis.plik{color:var(--text-4);cursor:default}
+.ea-wpis.plik .ik{color:var(--plat-500)}
+.ea-wpis span.nazwa{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ea-wpis span.rozm{font-size:9px;color:var(--text-4)}
+
+.ea-przelacznik{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px}
+.ea-przelacznik + .ea-przelacznik{border-top:1px solid var(--border-subtle)}
+.ea-przelacznik .op{display:flex;flex-direction:column;gap:1px}
+.ea-przelacznik .op b{font-size:12px;font-weight:700;color:var(--text)}
+.ea-przelacznik .op small{font-size:10px;color:var(--text-4);line-height:1.35}
+.ea-suwak{position:relative;width:38px;height:21px;border-radius:99px;background:var(--plat-300);
+  transition:background .18s var(--ease);flex-shrink:0}
+.ea-suwak::after{content:'';position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;box-shadow:var(--sh-2);transition:transform .18s var(--ease)}
+.ea-suwak.wl{background:linear-gradient(135deg,var(--gold),var(--gold-dark))}
+.ea-suwak.wl::after{transform:translateX(16px)}
+.ea-uwaga{font-size:10px;color:var(--amber);background:rgba(138,104,32,0.07);border:1px solid rgba(138,104,32,0.20);
+  border-radius:var(--r-sm);padding:6px 9px;margin-top:8px;line-height:1.45;display:none}
+.ea-uwaga.widoczna{display:block}
+.ea-plakietka-zmiana{display:none;margin-top:8px;font-size:10px;font-weight:700;color:var(--gold-dark);
+  background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:99px;padding:4px 10px;text-align:center}
+.ea-plakietka-zmiana.widoczna{display:block;animation:ea-mig .4s var(--ease)}
+@keyframes ea-mig{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+.ea-dodatkowe{margin-top:6px}
+.ea-dodatkowe .wiersz{display:flex;align-items:center;gap:6px;padding:4px 0;font-family:var(--ff-m);font-size:10.5px;color:var(--text-2)}
+.ea-dodatkowe .wiersz code{flex:1;word-break:break-all}
+.ea-dodatkowe .wiersz button{color:var(--red);font-weight:800;font-size:13px;padding:0 4px}
+.ea-dodatkowe .dodaj{display:flex;gap:6px;margin-top:6px}
+.ea-dodatkowe .dodaj input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:5px 8px;font-family:var(--ff-m);font-size:10.5px;min-width:0}
+.ea-dodatkowe .dodaj input:focus{outline:none;border-color:var(--gold)}
+.ea-btn.maly{padding:5px 10px;font-size:10.5px}
+
+.ea-profile{display:flex;flex-direction:column;gap:7px}
+.ea-profil{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);
+  border:1px solid var(--border);border-radius:10px;padding:9px 12px;transition:all .15s var(--ease)}
+.ea-profil:hover{border-color:var(--gold);box-shadow:var(--sh-gold);transform:translateY(-1px)}
+.ea-profil .ik{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ea-profil.pelny .ik{background:linear-gradient(145deg,var(--forest-2),var(--forest));color:var(--gold-light)}
+.ea-profil.odczyt .ik{background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-profil.zamkniety .ik{background:var(--plat-100);color:var(--plat-700)}
+.ea-profil b{font-size:12px;display:block}
+.ea-profil small{font-size:10px;color:var(--text-4)}
+
+/* ── GŁÓWNA KOLUMNA ── */
+.ea-glowna{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg)}
+.ea-transkrypt{flex:1;overflow-y:auto;padding:26px 34px 14px;scroll-behavior:smooth}
+.ea-transkrypt-wnetrze{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+.ea-pusty{margin:60px auto;text-align:center;color:var(--text-4);max-width:460px}
+.ea-pusty .herb{font-family:var(--ff-s);font-size:42px;color:var(--gold);margin-bottom:6px}
+.ea-pusty h2{font-family:var(--ff-s);font-size:26px;font-weight:600;color:var(--text-2);margin-bottom:8px}
+.ea-pusty p{font-size:12.5px;line-height:1.6}
+
+.ea-wpis-operatora{align-self:flex-end;max-width:78%;background:linear-gradient(135deg,var(--gold) 0%,var(--gold-dark) 100%);
+  color:var(--text-inv);border-radius:14px 14px 4px 14px;padding:11px 16px;font-size:13.5px;
+  box-shadow:var(--sh-gold);white-space:pre-wrap;word-break:break-word}
+.ea-wpis-info{align-self:center;font-size:11px;font-weight:600;color:var(--text-4);background:var(--surface);
+  border:1px dashed var(--border);border-radius:99px;padding:4px 14px}
+.ea-wpis-modelu{align-self:stretch;max-width:100%}
+.ea-wpis-modelu .naglowek-biegu{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;
+  color:var(--text-4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.ea-wpis-modelu .naglowek-biegu .znak{font-family:var(--ff-s);font-size:15px;color:var(--gold);text-transform:none;letter-spacing:0}
+.ea-tresc{background:var(--card);border:1px solid var(--border);border-radius:4px 14px 14px 14px;
+  padding:14px 18px;font-size:13.5px;box-shadow:var(--sh-1);overflow-wrap:break-word}
+.ea-tresc p{margin:0 0 9px}.ea-tresc p:last-child{margin-bottom:0}
+.ea-tresc ul,.ea-tresc ol{margin:0 0 9px 20px}
+.ea-tresc h1,.ea-tresc h2,.ea-tresc h3{font-family:var(--ff-s);color:var(--text);margin:10px 0 6px}
+.ea-tresc code{font-family:var(--ff-m);font-size:12px;background:var(--gold-ghost);color:var(--gold-dark);
+  padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+.ea-blok-kodu{position:relative;margin:10px 0;border-radius:10px;overflow:hidden;border:1px solid var(--forest-2)}
+.ea-blok-kodu pre{background:var(--forest);color:#D8E4DC;font-family:var(--ff-m);font-size:12px;
+  line-height:1.6;padding:14px 16px;overflow-x:auto;white-space:pre}
+.ea-blok-kodu pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+.ea-kopiuj{position:absolute;top:7px;right:7px;font-size:10px;font-weight:700;color:var(--gold-light);
+  background:rgba(255,255,255,0.08);border:1px solid rgba(224,208,168,0.35);border-radius:6px;padding:3px 9px;
+  transition:all .15s}
+.ea-kopiuj:hover{background:rgba(224,208,168,0.18)}
+
+.ea-dzialanie{margin:7px 0;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
+.ea-dzialanie summary{list-style:none;display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;
+  font-family:var(--ff-m);font-size:11.5px;color:var(--text-2);user-select:none}
+.ea-dzialanie summary::-webkit-details-marker{display:none}
+.ea-dzialanie summary .strzalka{color:var(--gold-dark);font-size:10px;transition:transform .15s;flex-shrink:0}
+.ea-dzialanie[open] summary .strzalka{transform:rotate(90deg)}
+.ea-dzialanie summary .narz{font-weight:700;color:var(--gold-dark);flex-shrink:0}
+.ea-dzialanie summary .arg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-3)}
+.ea-dzialanie .wynik{border-top:1px solid var(--border-subtle);background:var(--forest);color:#C4D4CA;
+  font-family:var(--ff-m);font-size:11px;line-height:1.55;padding:9px 12px;white-space:pre-wrap;word-break:break-word}
+.ea-dzialanie .wynik.czeka{color:var(--text-4);background:var(--card);font-style:italic}
+.ea-dzialanie .wynik.blad{color:#E8B4B4}
+.ea-migacz{display:inline-block;width:8px;height:15px;background:var(--gold);margin-left:2px;
+  vertical-align:text-bottom;animation:ea-kursor 1s steps(2) infinite}
+@keyframes ea-kursor{0%{opacity:1}50%{opacity:0}}
+.ea-stopka-biegu{display:flex;gap:14px;font-size:10.5px;color:var(--text-4);margin-top:5px;padding-left:4px}
+.ea-stopka-biegu b{color:var(--text-3)}
+.ea-stopka-biegu .blad{color:var(--red);font-weight:600}
+
+/* ── PASEK STANU BIEGU ── */
+.ea-pasek-stanu{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:7px 34px;
+  background:var(--surface);border-top:1px solid var(--border);font-size:11px;color:var(--text-3)}
+.ea-pasek-stanu .kat{display:flex;align-items:center;gap:6px;font-family:var(--ff-m);font-size:10.5px;
+  color:var(--gold-dark);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
+.ea-znaczki{display:flex;gap:6px}
+.ea-znaczek{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.5px;
+  padding:2.5px 9px;border-radius:99px;border:1px solid var(--border);background:var(--card);color:var(--text-4)}
+.ea-znaczek.wl{background:var(--gold-ghost);border-color:var(--gold-light);color:var(--gold-dark)}
+.ea-znaczek.wl.pelny{background:linear-gradient(145deg,var(--forest-2),var(--forest));color:var(--gold-light);border-color:var(--forest-2)}
+.ea-czas-biegu{margin-left:auto;display:none;align-items:center;gap:7px;font-family:var(--ff-m);font-size:11px;color:var(--gold-dark);font-weight:600}
+.ea-czas-biegu.aktywny{display:inline-flex}
+.ea-czas-biegu .pulsar{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:ea-puls 1.1s infinite}
+@keyframes ea-puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+
+/* ── KOMPOZYTOR ── */
+.ea-kompozytor{flex-shrink:0;padding:12px 34px 18px;background:var(--bg)}
+.ea-kompozytor-wnetrze{max-width:920px;margin:0 auto;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;box-shadow:var(--sh-3);padding:12px 14px;transition:border-color .18s,box-shadow .18s}
+.ea-kompozytor-wnetrze:focus-within{border-color:var(--gold);box-shadow:var(--sh-3),0 0 0 3px var(--gold-ghost)}
+.ea-kompozytor textarea{width:100%;border:none;background:none;resize:none;font-size:13.5px;line-height:1.55;
+  min-height:58px;max-height:220px;outline:none;color:var(--text)}
+.ea-kompozytor-stopka{display:flex;align-items:center;gap:10px;margin-top:8px}
+.ea-kompozytor-stopka small{color:var(--text-4);font-size:10.5px}
+.ea-kompozytor-stopka .prawa{margin-left:auto;display:flex;gap:8px}
+</style>
+</head>
+<body>
+<div class="ea-app">
+
+  <!-- NAGŁÓWEK -->
+  <header class="ea-header">
+    <div class="ea-logo">
+      <span class="marka">e-Administrator <b>·</b> Danaco Group</span>
+      <span class="dopisek">Zarząd infrastrukturą</span>
+    </div>
+    <div class="ea-hosty" id="ea-hosty" title="Stan hostów — odświeżany z /api/eadmin/status">
+      <span class="ea-host"><span class="ea-kropka" id="kropka-system"></span>danaco-system</span>
+      <span class="ea-host"><span class="ea-kropka" id="kropka-data"></span>danaco-data</span>
+      <span class="ea-host"><span class="ea-kropka" id="kropka-pc"></span>komputer&nbsp;Operatora</span>
+    </div>
+    <div class="ea-header-prawa">
+      <span class="ea-rozmowy"><select id="ea-lista-rozmow" title="Przełącznik rozmów"></select></span>
+      <select class="ea-select" id="ea-model" title="Model">
+        <option value="">Model: domyślny</option>
+        <option value="haiku">Haiku 4.5</option>
+        <option value="sonnet">Sonnet 5</option>
+        <option value="opus">Opus 4.8</option>
+        <option value="fable">Fable 5</option>
+      </select>
+      <button class="ea-btn ghost" id="ea-nowa-rozmowa">✚ Nowa rozmowa</button>
+    </div>
+  </header>
+
+  <div class="ea-body">
+
+    <!-- LEWY PANEL: ŚRODOWISKO -->
+    <aside class="ea-panel">
+
+      <section class="ea-sekcja">
+        <h3>Katalog roboczy</h3>
+        <div class="ea-karta">
+          <div class="ea-katalog-plakietka">
+            <span class="ik"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span>
+            <code id="ea-katalog-aktywny">— nie wybrano —</code>
+          </div>
+          <div class="ea-sciezka-wiersz">
+            <input type="text" id="ea-pole-sciezki" placeholder="/opt/danaco/…" spellcheck="false">
+            <button class="ea-btn maly" id="ea-ustaw-katalog">Ustaw</button>
+          </div>
+          <div class="ea-korzenie" id="ea-korzenie"></div>
+          <div class="ea-drzewo" id="ea-drzewo"></div>
+          <div class="ea-plakietka-zmiana" id="ea-zmiana-katalogu">obowiązuje od następnej wiadomości</div>
+        </div>
+      </section>
+
+      <section class="ea-sekcja">
+        <h3>Uprawnienia</h3>
+        <div class="ea-karta">
+          <div class="ea-przelacznik" data-upr="zapis">
+            <span class="op"><b>Zapis (RW)</b><small>Write/Edit tylko w katalogu roboczym i dodatkowych</small></span>
+            <span class="ea-suwak" id="suwak-zapis" role="switch" tabindex="0"></span>
+          </div>
+          <div class="ea-przelacznik" data-upr="powloka">
+            <span class="op"><b>Powłoka (Bash)</b><small>polecenia systemowe na danaco-system</small></span>
+            <span class="ea-suwak" id="suwak-powloka" role="switch" tabindex="0"></span>
+          </div>
+          <div class="ea-przelacznik" data-upr="serwery_ssh">
+            <span class="op"><b>SSH do serwerów</b><small>danaco-data: ssh ubuntu@10.66.0.2</small></span>
+            <span class="ea-suwak" id="suwak-ssh" role="switch" tabindex="0"></span>
+          </div>
+          <div class="ea-uwaga" id="ea-uwaga-bash">
+            Uwaga: powłoki nie da się ograniczyć ścieżkowo — Bash = pełne zaufanie
+            w granicach konta ubuntu/sudo na danaco-system.
+          </div>
+          <div class="ea-uwaga" id="ea-uwaga-ssh">
+            Powłoka włączona, SSH wyłączone — zakaz połączeń ssh jest miękki
+            (instrukcją), nie technicznym odcięciem.
+          </div>
+          <div class="ea-dodatkowe">
+            <b style="font-size:11px;color:var(--text-2)">Katalogi dodatkowe</b>
+            <div id="ea-lista-dodatkowych"></div>
+            <div class="dodaj">
+              <input type="text" id="ea-pole-dodatkowy" placeholder="/srv/…" spellcheck="false">
+              <button class="ea-btn maly ghost" id="ea-dodaj-katalog">Dodaj</button>
+            </div>
+          </div>
+          <div class="ea-plakietka-zmiana" id="ea-zmiana-uprawnien">obowiązuje od następnej wiadomości</div>
+        </div>
+      </section>
+
+      <section class="ea-sekcja">
+        <h3>Profile szybkie</h3>
+        <div class="ea-profile">
+          <button class="ea-profil pelny" data-profil="pelny">
+            <span class="ik"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg></span>
+            <span><b>Pełny administrator</b><small>RW + Bash + SSH</small></span>
+          </button>
+          <button class="ea-profil odczyt" data-profil="odczyt">
+            <span class="ik"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span><b>Tylko odczyt</b><small>RO, bez Bash — diagnoza bez zmian</small></span>
+          </button>
+          <button class="ea-profil zamkniety" data-profil="zamkniety">
+            <span class="ik"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            <span><b>Zamknięty</b><small>RO, tylko katalog roboczy, bez Bash/SSH</small></span>
+          </button>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- GŁÓWNA KOLUMNA -->
+    <main class="ea-glowna">
+      <div class="ea-transkrypt" id="ea-transkrypt">
+        <div class="ea-transkrypt-wnetrze" id="ea-transkrypt-wnetrze">
+          <div class="ea-pusty" id="ea-pusty">
+            <div class="herb">❦</div>
+            <h2>e-Administrator Danaco Group</h2>
+            <p>Wybierz <b>katalog roboczy</b> w panelu Środowisko, nadaj uprawnienia
+               (albo użyj profilu szybkiego) i wydaj polecenie. Uprawnienia oraz katalog
+               możesz zmieniać w każdej chwili — także w trakcie rozmowy.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASEK STANU BIEGU -->
+      <div class="ea-pasek-stanu">
+        <span class="kat" title="Katalog roboczy">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          <span id="ea-pasek-katalog">— nie wybrano —</span>
+        </span>
+        <span class="ea-znaczki">
+          <span class="ea-znaczek" id="znaczek-rw">RW</span>
+          <span class="ea-znaczek" id="znaczek-bash">BASH</span>
+          <span class="ea-znaczek" id="znaczek-ssh">SSH</span>
+        </span>
+        <span class="ea-czas-biegu" id="ea-czas-biegu"><span class="pulsar"></span><span id="ea-czas-wartosc">0:00</span></span>
+      </div>
+
+      <!-- KOMPOZYTOR -->
+      <div class="ea-kompozytor">
+        <div class="ea-kompozytor-wnetrze">
+          <textarea id="ea-wiadomosc" placeholder="Polecenie dla e-Administratora… (Enter — wyślij, Shift+Enter — nowa linia)"></textarea>
+          <div class="ea-kompozytor-stopka">
+            <small id="ea-podpowiedz">Środowisko zamknięte do katalogu roboczego · uprawnienia egzekwowane technicznie per wiadomość</small>
+            <span class="prawa">
+              <button class="ea-btn stop" id="ea-stop" style="display:none">⏹ Stop</button>
+              <button class="ea-btn" id="ea-wyslij">Wyślij ➤</button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+  </div>
+</div>
+<script src="/eadmin.js?v=2"></script>
+</body>
+</html>
