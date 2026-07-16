@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob"
+    ],
+    "deny": [
+      "Write",
+      "Edit",
+      "Bash",
+      "NotebookEdit",
+      "Read(//opt/danaco/hub/pamiec-eadmin/**)",
+      "Grep(//opt/danaco/hub/pamiec-eadmin/**)",
+      "Glob(//opt/danaco/hub/pamiec-eadmin/**)"
+    ]
+  }
+}

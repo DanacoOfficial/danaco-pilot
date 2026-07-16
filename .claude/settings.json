@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(//opt/danaco/hub/.env)",
+      "Write(//opt/danaco/hub/.env)",
+      "Edit(//opt/danaco/hub/.env)",
+      "Read(//opt/danaco/hub/.env*)",
+      "Write(//opt/danaco/hub/.env*)",
+      "Edit(//opt/danaco/hub/.env*)",
+      "Write(//opt/danaco/hub/konfiguracja/**)",
+      "Edit(//opt/danaco/hub/konfiguracja/**)",
+      "Write(//opt/danaco/hub/aplikacja/**)",
+      "Edit(//opt/danaco/hub/aplikacja/**)",
+      "Write(//opt/danaco/hub/Katalog spraw procesowych/**)",
+      "Edit(//opt/danaco/hub/Katalog spraw procesowych/**)",
+      "Read(//opt/danaco/hub/.claude-eadmin/**)",
+      "Grep(//opt/danaco/hub/.claude-eadmin/**)",
+      "Glob(//opt/danaco/hub/.claude-eadmin/**)",
+      "Read(//opt/danaco/hub/pamiec-eadmin/**)",
+      "Grep(//opt/danaco/hub/pamiec-eadmin/**)",
+      "Glob(//opt/danaco/hub/pamiec-eadmin/**)"
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "/opt/danaco/hub/.claude/statusline-guardrail.sh"
+  }
+}

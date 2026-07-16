@@ -1,0 +1,43 @@
+# ── Zagnieżdżone repozytorium aplikacji (własny git — NIE dołączać) ──
+aplikacja/
+
+# ── Sekrety i poświadczenia — NIGDY w repo ──
+.env
+.env.*
+*.env
+!hub.env.wzorzec
+.auth-sesje.json
+oauth-token*
+*.key
+*.pem
+*credential*
+*secret*
+.claude-eadmin/
+
+# ── Dane runtime / magazyny / pamięć ──
+Katalog spraw procesowych/
+magazyn-spraw.json
+pamiec/
+pamiec-eadmin/
+udostepnione/
+zlecenia/
+wyniki/
+robocze/
+_eadmin_snapshoty/
+_eadmin_zadania/
+eadmin-biblioteka/
+eadmin-skille/
+_audyt_higiena_raporty/
+
+# ── Kopie zapasowe i archiwa ──
+_backups/
+_backups_archiwum/
+_backup*
+*.bak
+*.bak-*
+
+# ── Środowiska, cache, logi ──
+.venv*/
+__pycache__/
+*.pyc
+*.log

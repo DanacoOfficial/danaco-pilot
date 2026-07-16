@@ -1,0 +1,6 @@
+{
+  "komputer-operatora": {
+    "dostep": "",
+    "_uwaga": "Po zainstalowaniu serwera OpenSSH na komputerze Operatora (Windows) wpisz tu host/alias, np. \"ssh operator@10.66.0.10\" — kropka stanu w /eadmin przejdzie z „wymaga konfiguracji\" na test rzeczywisty."
+  }
+}

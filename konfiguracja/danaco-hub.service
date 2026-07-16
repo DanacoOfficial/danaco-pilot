@@ -1,0 +1,37 @@
+# Usługa systemd aplikacji Danaco Hub (aplikacja operatora) · Danaco Core CRS.
+# Instalacja: /etc/systemd/system/danaco-hub.service
+# Wymagania: katalog /opt/danaco/hub/aplikacja z kodem aplikacji oraz plik
+# środowiskowy /opt/danaco/hub/.env (wzorzec: hub.env.wzorzec).
+
+[Unit]
+Description=Danaco Hub — aplikacja operatora · Danaco Core CRS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/danaco/hub/aplikacja
+EnvironmentFile=/opt/danaco/hub/.env
+ExecStart=/usr/bin/python3 serwer_hub.py
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=120
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+
+# Utwardzenie usługi (nie łamie soffice/claude — bez ProtectHome tam, gdzie
+# potrzebny katalog domowy: profil LibreOffice, autoryzacja Claude Code).
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

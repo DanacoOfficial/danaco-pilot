@@ -1,0 +1,11 @@
+{
+  "model_domyslny": "opus",
+  "uprawnienia": {
+    "zapis": true,
+    "powloka": true,
+    "serwery_ssh": true
+  },
+  "katalog_startowy": "/opt/danaco",
+  "rozmiar_czcionki": 13,
+  "limit_czasu_s": 3600
+}

@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Grep",
+      "Glob",
+      "Write(//opt/danaco/hub/pamiec/system/**)",
+      "Edit(//opt/danaco/hub/pamiec/system/**)",
+      "Write(//opt/danaco/hub/Katalog spraw procesowych/**)",
+      "Edit(//opt/danaco/hub/Katalog spraw procesowych/**)"
+    ],
+    "deny": [
+      "Bash",
+      "NotebookEdit",
+      "Write(//opt/danaco/hub/pamiec/dziennik.jsonl)",
+      "Edit(//opt/danaco/hub/pamiec/dziennik.jsonl)",
+      "Write(~/.claude/**)",
+      "Edit(~/.claude/**)",
+      "Write(~/.claude.json)",
+      "Edit(~/.claude.json)",
+      "Read(//opt/danaco/hub/pamiec-eadmin/**)",
+      "Grep(//opt/danaco/hub/pamiec-eadmin/**)",
+      "Glob(//opt/danaco/hub/pamiec-eadmin/**)"
+    ]
+  }
+}
