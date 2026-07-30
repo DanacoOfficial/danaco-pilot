@@ -9,13 +9,16 @@
 import type {
   Ustawienia, StanPolaczenia, WiadomoscWychodzaca, ZdarzenieRdzenia
 } from './typy.js';
+import {
+  utworzGniazdo, gniazdoNatywneDostepne, STAN_GNIAZDA, type GniazdoLike
+} from './gniazdo.js';
 
 const OPOZNIENIA_MS = [1000, 2000, 5000, 10000, 20000, 30000];
 const KEEPALIVE_MS = 25000;
 
 export class Rdzen extends EventTarget {
   private ustawienia: Ustawienia;
-  private ws: WebSocket | null = null;
+  private ws: GniazdoLike | null = null;
   private stan: StanPolaczenia = 'rozlaczony';
   private probaReconnect = 0;
   private chcePolaczenie = false;
@@ -77,7 +80,7 @@ export class Rdzen extends EventTarget {
   poprosHistorie(): void { this.wyslij({ typ: 'historia' }, true); }
 
   private wyslij(wiad: WiadomoscWychodzaca, tylkoGdyPolaczony = false): void {
-    if (this.ws && this.stan === 'polaczony' && this.ws.readyState === WebSocket.OPEN) {
+    if (this.ws && this.stan === 'polaczony' && this.ws.readyState === STAN_GNIAZDA.OTWARTE) {
       this.ws.send(JSON.stringify(wiad));
       return;
     }
@@ -96,7 +99,7 @@ export class Rdzen extends EventTarget {
     const doWyslania = this.kolejkaOffline.splice(0);
     this.log(`Połączono — wysyłam ${doWyslania.length} zaległych poleceń.`);
     for (const wiad of doWyslania) {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      if (this.ws && this.ws.readyState === STAN_GNIAZDA.OTWARTE) {
         this.ws.send(JSON.stringify(wiad));
       }
     }
@@ -105,15 +108,21 @@ export class Rdzen extends EventTarget {
   /* --------------------------- Połączenie --------------------------- */
 
   private otworz(): void {
-    if (this.ws && (this.ws.readyState === WebSocket.OPEN || this.ws.readyState === WebSocket.CONNECTING)) {
+    if (this.ws && (this.ws.readyState === STAN_GNIAZDA.OTWARTE || this.ws.readyState === STAN_GNIAZDA.LACZENIE)) {
       return;
     }
     const adres = this.ustawienia.adres?.trim();
     if (!adres) { this.ustawStan('blad'); this.log('Brak adresu rdzenia — uzupełnij w Ustawieniach.'); return; }
 
+    // Rdzeń wymaga mTLS: bez natywnego gniazda TLS (wtyczka GniazdoTls) nie
+    // przedstawimy certyfikatu klienta — uprzedź użytkownika czytelnie.
+    if (adres.startsWith('wss://') && !gniazdoNatywneDostepne()) {
+      this.log('Uwaga: brak natywnego gniazda TLS — rdzeń wymaga certyfikatu klienta (mTLS), połączenie może zostać odrzucone.');
+    }
+
     this.ustawStan('laczenie');
     try {
-      this.ws = new WebSocket(adres);
+      this.ws = utworzGniazdo(adres);
     } catch (e) {
       this.log('Błędny adres WebSocket: ' + String(e));
       this.ustawStan('blad');
@@ -126,13 +135,13 @@ export class Rdzen extends EventTarget {
       this.ws?.send(JSON.stringify({ typ: 'uwierzytelnij', token: this.ustawienia.token }));
     };
 
-    this.ws.onmessage = (ev: MessageEvent) => this.obsluzWiadomosc(ev);
+    this.ws.onmessage = (ev: { data: unknown }) => this.obsluzWiadomosc(ev);
 
     this.ws.onerror = () => {
       this.log('Błąd połączenia WebSocket.');
     };
 
-    this.ws.onclose = (ev: CloseEvent) => {
+    this.ws.onclose = (ev: { code: number }) => {
       this.zatrzymajPing();
       this.ws = null;
       if (!this.chcePolaczenie) { this.ustawStan('rozlaczony'); return; }
@@ -142,7 +151,7 @@ export class Rdzen extends EventTarget {
     };
   }
 
-  private obsluzWiadomosc(ev: MessageEvent): void {
+  private obsluzWiadomosc(ev: { data: unknown }): void {
     let dane: ZdarzenieRdzenia;
     try {
       dane = JSON.parse(String(ev.data)) as ZdarzenieRdzenia;
@@ -186,7 +195,7 @@ export class Rdzen extends EventTarget {
   private uruchomPing(): void {
     this.zatrzymajPing();
     this.timerPing = window.setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      if (this.ws && this.ws.readyState === STAN_GNIAZDA.OTWARTE) {
         this.ws.send(JSON.stringify({ typ: 'ping' }));
       }
     }, KEEPALIVE_MS);
@@ -220,7 +229,7 @@ export class Rdzen extends EventTarget {
       const cel = adres.trim();
       if (!cel) { resolve({ ok: false, komunikat: 'Brak adresu rdzenia.' }); return; }
 
-      let ws: WebSocket;
+      let ws: GniazdoLike;
       let zakonczone = false;
       let timer = 0;
       const zakoncz = (ok: boolean, komunikat: string): void => {
@@ -232,7 +241,7 @@ export class Rdzen extends EventTarget {
       };
 
       try {
-        ws = new WebSocket(cel);
+        ws = utworzGniazdo(cel);
       } catch (e) {
         resolve({ ok: false, komunikat: 'Błędny adres WebSocket: ' + String(e) });
         return;
@@ -241,7 +250,7 @@ export class Rdzen extends EventTarget {
       timer = window.setTimeout(() => zakoncz(false, 'Przekroczono czas oczekiwania na rdzeń.'), limitMs);
 
       ws.onopen = () => ws.send(JSON.stringify({ typ: 'uwierzytelnij', token }));
-      ws.onmessage = (ev: MessageEvent) => {
+      ws.onmessage = (ev: { data: unknown }) => {
         let d: { typ?: string; ok?: boolean; wersja?: string; silnik?: string; kod?: string };
         try { d = JSON.parse(String(ev.data)) as typeof d; } catch { return; }
         if (d.typ === 'powitanie') {

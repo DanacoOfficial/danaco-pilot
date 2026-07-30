@@ -5,7 +5,8 @@ import type { Ustawienia } from './typy.js';
 const KLUCZ = 'danaco.eadmin.ustawienia';
 
 export const USTAWIENIA_DOMYSLNE: Ustawienia = {
-  adres: 'ws://10.66.0.1:8790',
+  // Rdzeń od 2026-07-30 wymaga mTLS — nasłuch to wss:// (czysty ws:// odrzucany).
+  adres: 'wss://10.66.0.1:8790',
   token: '',
   katalog: '/opt/danaco',
   jezykGlosu: 'pl-PL',

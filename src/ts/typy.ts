@@ -6,7 +6,7 @@ export type Motyw = 'ciemny' | 'jasny' | 'auto';
 
 /** Ustawienia użytkownika (zapisywane lokalnie). */
 export interface Ustawienia {
-  adres: string;            // ws://10.66.0.1:8790
+  adres: string;            // wss://10.66.0.1:8790 (rdzeń wymaga mTLS)
   token: string;           // token współdzielony rdzenia
   katalog: string;         // domyślny katalog roboczy poleceń
   jezykGlosu: string;      // BCP-47, np. pl-PL
@@ -126,6 +126,27 @@ export interface WtyczkaBiometria {
   checkBiometry(): Promise<WynikSprawdzeniaBiometrii>;
   internalAuthenticate(opcje: Record<string, unknown>): Promise<void>;
 }
+/** Zdarzenie natywnego gniazda TLS (wtyczka GniazdoTls). */
+export interface ZdarzenieGniazdaTls {
+  id: string;          // identyfikator gniazda nadany przez stronę TS
+  dane?: string;       // treść wiadomości (zdarzenie 'wiadomosc')
+  kod?: number;        // kod zamknięcia (zdarzenie 'zamkniete')
+  powod?: string;      // powód zamknięcia
+  komunikat?: string;  // opis błędu (zdarzenie 'blad')
+}
+/**
+ * Natywne gniazdo TLS z mTLS (lokalna wtyczka Capacitor, Android).
+ * Przedstawia rdzeniowi certyfikat klienta (PKCS#12) i ufa lokalnemu CA Danaco.
+ */
+export interface WtyczkaGniazdoTls {
+  polacz(opcje: { id: string; adres: string }): Promise<void>;
+  wyslij(opcje: { id: string; dane: string }): Promise<void>;
+  zamknij(opcje: { id: string; kod?: number; powod?: string }): Promise<void>;
+  addListener(
+    zdarzenie: 'otwarte' | 'wiadomosc' | 'zamkniete' | 'blad',
+    cb: (dane: ZdarzenieGniazdaTls) => void
+  ): Promise<{ remove: () => void }>;
+}
 export interface WtyczkaMowa {
   available(): Promise<{ available: boolean }>;
   requestPermissions(): Promise<{ speechRecognition: string }>;
@@ -142,6 +163,7 @@ export interface MostCapacitor {
     SpeechRecognition?: WtyczkaMowa;
     Preferences?: WtyczkaPreferences;
     BiometricAuthNative?: WtyczkaBiometria;
+    GniazdoTls?: WtyczkaGniazdoTls;
   };
 }
 
