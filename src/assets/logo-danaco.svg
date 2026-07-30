@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="Danaco">
+  <defs>
+    <linearGradient id="dnGranat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26395C"/>
+      <stop offset="1" stop-color="#10192E"/>
+    </linearGradient>
+    <linearGradient id="dnZloto" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E6C67A"/>
+      <stop offset="0.5" stop-color="#C9A24B"/>
+      <stop offset="1" stop-color="#A6812F"/>
+    </linearGradient>
+  </defs>
+  <!-- Godło: tarcza kancelaryjna w granacie ze złotym obrysem -->
+  <path d="M60 8 104 22 V60 C104 88 84 104 60 112 C36 104 16 88 16 60 V22 Z"
+        fill="url(#dnGranat)" stroke="url(#dnZloto)" stroke-width="2.5"/>
+  <!-- Monogram D w złocie -->
+  <path d="M44 36 H62 C78 36 88 46 88 60 C88 74 78 84 62 84 H44 Z
+           M56 48 V72 H62 C71 72 76 67 76 60 C76 53 71 48 62 48 Z"
+        fill="url(#dnZloto)"/>
+  <!-- Belka wagi (motyw kancelaryjny) -->
+  <rect x="30" y="90" width="60" height="2.5" rx="1.25" fill="#C9A24B" opacity="0.85"/>
+</svg>
