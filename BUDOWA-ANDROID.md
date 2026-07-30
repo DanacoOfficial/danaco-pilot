@@ -204,3 +204,41 @@ tego szkieletu (skupionego na Androidzie zgodnie z planem).
 - [ ] `./gradlew assembleDebug` (lub `assembleRelease` z podpisem)
 - [ ] WireGuard na telefonie aktywny, `10.66.0.1` osiągalny
 - [ ] `adb install -r …apk` i test: połączenie, czat, głos, powiadomienie
+
+---
+
+## AKTUALIZACJA — Fala E/z5 (2026-07-30): budowa NA danaco-system + mTLS
+
+Instrukcja powyżej opisywała budowę na osobnej stacji. Od 2026-07-30:
+
+- **danaco-system MA pełny toolchain**: JDK 17 (`openjdk-17-jdk-headless`),
+  Android SDK w `/opt/android-sdk` (`ANDROID_HOME`; cmdline-tools 12.0,
+  platform-tools, platforms;android-34, build-tools;34.0.0, licencje przyjęte).
+  Budowa: `cd android && ANDROID_HOME=/opt/android-sdk ./gradlew assembleDebug`
+  (release analogicznie). Wynikowe APK: katalog `wydania/`.
+- **Rdzeń na 8790 wymaga mTLS** (`wss://`, cert klienta podpisany lokalnym CA;
+  token pozostaje drugą warstwą). Domyślny adres aplikacji to teraz
+  `wss://10.66.0.1:8790`. Sekcja 3 (cleartext dla `ws://`) pozostaje wyłącznie
+  jako zabezpieczenie na wypadek powrotu rdzenia do `ws://`.
+- **Warstwa mTLS w aplikacji** (patrz `src/ts/gniazdo.ts`):
+  - główna droga: lokalna wtyczka Capacitor **GniazdoTls**
+    (`android/app/src/main/java/pl/danaco/eadmin/GniazdoTls.java`, OkHttp) —
+    natywne gniazdo WebSocket z certem klienta (PKCS#12) i zaufaniem wyłącznie
+    do lokalnego CA Danaco;
+  - droga awaryjna: `MainActivity` obsługuje `onReceivedClientCertRequest`
+    (WebView może nie wywoływać go dla WebSocketów — nieprzetestowane bez
+    urządzenia), a `network_security_config.xml` dodaje CA Danaco jako kotwicę
+    zaufania dla `10.66.0.1`.
+  - materiał: `android/app/src/main/res/raw/klient_mobilna.p12` (poza repo)
+    + `danaco_ca.pem`; hasło PKCS#12 w `android/mtls.properties` (0600, poza
+    repo) wstrzykiwane do `BuildConfig.MTLS_HASLO`.
+  - **UWAGA**: PKCS#12 i hasło są w APK — APK rozprowadzamy wyłącznie kanałem
+    wewnętrznym Danaco (nie publikujemy).
+- **Podpis release**: `android/danaco-eadmin.keystore` (alias `danaco`) +
+  `android/keystore.properties` (0600, poza repo) — `signingConfigs.release`
+  podpięty w `android/app/build.gradle`.
+- **WireGuard telefonu**: peer `10.66.0.20/32` dodany na danaco-system
+  (utrwalony w `/etc/wireguard/wg0.conf`); gotowa konfiguracja klienta i kod QR:
+  `wydania/wireguard-telefon.conf` + `wydania/wireguard-telefon.png` (0600).
+- **Token**: wpis `operator-mobil` istnieje w `eadmin-core/konfiguracja/klienci.json`;
+  token wpisuje się ręcznie w Ustawieniach aplikacji (NIE jest wbudowany w APK).

@@ -29,8 +29,8 @@ async function kopiujKatalog(src, dst) {
     const sciezkaDst = path.join(dst, wpis.name);
     if (wpis.isDirectory()) {
       liczba += await kopiujKatalog(sciezkaSrc, sciezkaDst);
-    } else if (wpis.name.includes('.bak-falaC')) {
-      // pomiń kopie zapasowe redagowanych plików
+    } else if (wpis.name.includes('.bak-')) {
+      // pomiń kopie zapasowe redagowanych plików (dowolna fala, np. .bak-falaC, .bak-z5-apk)
     } else if (!POMIN_ROZSZERZENIA.has(path.extname(wpis.name))) {
       await fs.copyFile(sciezkaSrc, sciezkaDst);
       liczba += 1;
