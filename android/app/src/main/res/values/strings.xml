@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Danaco e-Administrator</string>
+    <string name="title_activity_main">Danaco e-Administrator</string>
+    <string name="package_name">pl.danaco.eadmin</string>
+    <string name="custom_url_scheme">pl.danaco.eadmin</string>
+</resources>
