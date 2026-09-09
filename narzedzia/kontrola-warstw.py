@@ -34,7 +34,7 @@ WYNIK = BAZA / '_zrzuty-kontrolne' / 'warstwy'
 POWLOKI = [
     ('Hub', '/', ['DanacoStudioParser', 'DanacoMostParser',
                   '__danacoUsterka', '__danacoData', '__danacoDane',
-                  '__skanAgentStatus', '__skanLokalny']),
+                  '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
                                  '__danacoData']),
     ('terminal', '/terminal.html', []),

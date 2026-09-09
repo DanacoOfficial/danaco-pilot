@@ -729,6 +729,80 @@
     }
     return { ok: nieudane === 0, zeskanowane: dane.files.length, wgrane, nieudane };
   }
+  function naHtml(md) {
+    if (!md) return "";
+    const lines = String(md).split("\n");
+    const out = [];
+    let i = 0;
+    function isTableRow(s) {
+      return /^\s*\|.*\|\s*$/.test(s);
+    }
+    function isTableSep(s) {
+      return /^\s*\|[\s\-:\|]+\|\s*$/.test(s);
+    }
+    function wPolu(s) {
+      let t = String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
+      return t;
+    }
+    while (i < lines.length) {
+      const ln = lines[i];
+      if (isTableRow(ln) && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+        const header = ln.trim().replace(/^\||\|$/g, "").split("|").map((s) => s.trim());
+        i += 2;
+        const rows = [];
+        while (i < lines.length && isTableRow(lines[i])) {
+          rows.push(lines[i].trim().replace(/^\||\|$/g, "").split("|").map((s) => s.trim()));
+          i++;
+        }
+        out.push('<table style="width:100%;border-collapse:collapse;font:400 var(--dn-fs-base)/1.5 system-ui;margin:8px 0"><thead><tr>' + header.map((h) => '<th style="text-align:left;padding:6px 8px;background:var(--bg-1,#0e0e0e);color:var(--gold-dark,#8a6820);font-weight:600;border-bottom:1px solid var(--border)">' + wPolu(h) + "</th>").join("") + "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => '<td style="padding:6px 8px;border-bottom:1px solid var(--border-subtle);vertical-align:top">' + wPolu(c) + "</td>").join("") + "</tr>").join("") + "</tbody></table>");
+        continue;
+      }
+      if (isTableRow(ln)) {
+        const cells = ln.trim().replace(/^\||\|$/g, "").split("|").map((s) => s.trim());
+        out.push('<table style="width:100%;border-collapse:collapse;font:400 var(--dn-fs-base)/1.5 system-ui;margin:4px 0"><tr>' + cells.map((c, idx) => '<td style="padding:6px 8px;border-bottom:1px solid var(--border-subtle);vertical-align:top' + (idx === 0 ? ";color:var(--text-3);width:30%" : "") + '">' + wPolu(c) + "</td>").join("") + "</tr></table>");
+        i++;
+        continue;
+      }
+      if (/^\s*[-*]\s+/.test(ln)) {
+        const items = [];
+        while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*[-*]\s+/, "").trim());
+          i++;
+        }
+        out.push('<ul style="margin:6px 0;padding-left:22px;font:400 var(--dn-fs-base)/1.6 system-ui">' + items.map((x) => "<li>" + wPolu(x) + "</li>").join("") + "</ul>");
+        continue;
+      }
+      if (/^\s*\d+\.\s+/.test(ln)) {
+        const items = [];
+        while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+          items.push(lines[i].replace(/^\s*\d+\.\s+/, "").trim());
+          i++;
+        }
+        out.push('<ol style="margin:6px 0;padding-left:22px;font:400 var(--dn-fs-base)/1.6 system-ui">' + items.map((x) => "<li>" + wPolu(x) + "</li>").join("") + "</ol>");
+        continue;
+      }
+      const h3m = /^###\s+(.+)$/.exec(ln);
+      if (h3m) {
+        out.push('<h4 style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin:12px 0 6px">' + wPolu(h3m[1]) + "</h4>");
+        i++;
+        continue;
+      }
+      if (!ln.trim()) {
+        i++;
+        continue;
+      }
+      const para = [ln.trim()];
+      i++;
+      while (i < lines.length && lines[i].trim() && !isTableRow(lines[i]) && !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^###\s+/.test(lines[i])) {
+        para.push(lines[i].trim());
+        i++;
+      }
+      out.push('<p style="font:400 var(--dn-fs-base)/1.6 system-ui;margin:4px 0">' + wPolu(para.join(" ")) + "</p>");
+    }
+    return out.join("");
+  }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
@@ -739,15 +813,25 @@
     };
     window.__skanAgentStatus = stanAgenta;
     window.__skanLokalny = skanuj;
+    window.__crsMdMiniHtml = naHtml;
     window.__danacoModuly = {
-      podstawa: ["usterki", "dane", "dostepnosc", "trasa", "skaner-lokalny"],
+      podstawa: [
+        "usterki",
+        "dane",
+        "dostepnosc",
+        "trasa",
+        "skaner-lokalny",
+        "drag",
+        "markdown-mini"
+      ],
       wspolne: ["daty", "studio-parser", "most-parser"],
       globalneZeZgodnosci: [
         "__danacoUsterka",
         "__danacoUsterki",
         "__danacoDane",
         "__skanAgentStatus",
-        "__skanLokalny"
+        "__skanLokalny",
+        "__crsMdMiniHtml"
       ]
     };
   }

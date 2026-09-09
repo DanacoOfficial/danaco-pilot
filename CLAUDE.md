@@ -140,6 +140,13 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   W tej bazie jest 175 miejsc z barwą wpisaną wprost w łańcuch w skrypcie —
   ten pierwszy wyjęty od razu pokazał jedną z nich (`rgba(170,135,72,.35)`,
   bez żadnego tokenu za sobą; dziś `var(--dn-uchwyt-kolumny)`).
+- `zrodlo/markdown-mini.js` — markdown odpowiedzi silnika do HTML (tabele,
+  listy, nagłówki, akapity, pogrubienie, kod w wierszu). **Granica
+  bezpieczeństwa:** wejściem jest tekst od modelu, a zamiana na encje idzie
+  PRZED nałożeniem pogrubienia i kodu — odwrotna kolejność wpuściłaby
+  `**<img onerror=…>**` do dokumentu jako znacznik. Ustalenie `D-09`;
+  siedem przypadków testowych na ładunkach wrogich pilnuje, żeby przy
+  najbliższej poprawce ta kolejność nie odwróciła się przez nieuwagę.
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem

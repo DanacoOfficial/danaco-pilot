@@ -101,6 +101,9 @@ interface Window {
   __skanAgentStatus?(): Promise<Record<string, unknown>>;
   /** Skan przez agenta i wgranie do repozytorium. */
   __skanLokalny?(parametry?: Record<string, unknown>): Promise<Record<string, unknown>>;
+  /** Markdown odpowiedzi silnika do HTML. Wejściem jest tekst od modelu —
+      zamiana na encje w module jest granicą bezpieczeństwa (D-09). */
+  __crsMdMiniHtml?(md: unknown): string;
 
   /* ── Czego moduły jeszcze POTRZEBUJĄ od warstwy klasycznej ──────
      Ta sekcja jest właściwym długiem paczki FUND-02: każdy wpis to
