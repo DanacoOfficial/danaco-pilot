@@ -6,11 +6,38 @@ lokalnym, żeby narzędzia mogły otworzyć aplikację w przeglądarce bez
 dotykania instancji produkcyjnej. Zerwane połączenia — przeglądarka
 przerywa pobieranie przy przejściu między widokami — nie są tu usterką
 i nie trafiają na wyjście.
+
+Dwie rzeczy naśladują zachowanie serwera produkcyjnego, bo bez nich
+pomiar ładunku kłamie o rząd wielkości:
+  · /vault.json idzie BEZ pola ocr_text (serwer_hub.py, _serve_vault_slim) —
+    plik na dysku waży 10,7 MiB, a przez sieć idzie 1,5 MiB;
+  · odpowiedzi tekstowe idą spakowane gzipem, tak jak w produkcji.
 """
+import gzip
 import http.server
+import json
 import socketserver
 import threading
 from pathlib import Path
+
+PAKOWANE = {'.html', '.js', '.css', '.json', '.svg', '.txt', '.md'}
+_vault_slim = {}
+
+
+def _vault_odchudzony(sciezka: Path) -> bytes:
+    """vault.json bez treści rozpoznanej z obrazu — tak jak serwuje produkcja."""
+    znacznik = sciezka.stat().st_mtime
+    if _vault_slim.get('mtime') != znacznik:
+        dane = json.loads(sciezka.read_text(encoding='utf-8'))
+        for sprawa in dane.get('cases') or []:
+            for dokument in sprawa.get('dokumenty') or []:
+                tekst = dokument.get('ocr_text')
+                if tekst:
+                    dokument['ocr_len'] = len(tekst)
+                    dokument['ocr_text'] = ''
+        _vault_slim['data'] = json.dumps(dane, ensure_ascii=False).encode('utf-8')
+        _vault_slim['mtime'] = znacznik
+    return _vault_slim['data']
 
 
 def uruchom(katalog: Path, port: int, dom: Path | None = None) -> socketserver.TCPServer:
@@ -41,6 +68,45 @@ def uruchom(katalog: Path, port: int, dom: Path | None = None) -> socketserver.T
                 if zapas.exists():
                     return str(zapas)
             return str(sciezka)
+
+        TYPY = {'.html': 'text/html; charset=utf-8',
+                '.js': 'application/javascript; charset=utf-8',
+                '.css': 'text/css; charset=utf-8',
+                '.json': 'application/json; charset=utf-8',
+                '.svg': 'image/svg+xml',
+                '.txt': 'text/plain; charset=utf-8',
+                '.md': 'text/markdown; charset=utf-8'}
+
+        def do_GET(self):
+            czysty = self.path.split('?')[0].split('#')[0]
+            if czysty == '/vault.json':
+                zrodlo = katalog / 'vault.json'
+                if not zrodlo.exists():
+                    zrodlo = dom / 'vault.json'
+                if zrodlo.exists():
+                    self._wyslij(_vault_odchudzony(zrodlo), 'application/json; charset=utf-8')
+                    return
+            plik = Path(self.translate_path(self.path))
+            if plik.is_file() and plik.suffix.lower() in PAKOWANE:
+                self._wyslij(plik.read_bytes(),
+                             self.TYPY.get(plik.suffix.lower(), 'text/plain; charset=utf-8'))
+                return
+            super().do_GET()
+
+        def _wyslij(self, dane: bytes, typ: str):
+            naglowki = {'Content-Type': typ, 'Cache-Control': 'no-cache'}
+            if 'gzip' in (self.headers.get('Accept-Encoding') or ''):
+                dane = gzip.compress(dane, 6)
+                naglowki['Content-Encoding'] = 'gzip'
+            naglowki['Content-Length'] = str(len(dane))
+            self.send_response(200)
+            for k, v in naglowki.items():
+                self.send_header(k, v)
+            self.end_headers()
+            try:
+                self.wfile.write(dane)
+            except (ConnectionResetError, BrokenPipeError):
+                pass
 
         def log_message(self, *a):
             pass
