@@ -57,22 +57,21 @@
   }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[lex]', kind||'info', msg);
+    console.debug('[lex]', kind||'info', msg);
   }
   async function apiGet(url){
     try{ const r = await fetch(API+url, {cache:'no-store'}); if(!r.ok) return null; return await r.json(); }
     catch(e){ console.warn('[lex] GET', url, e); return null; }
   }
   async function apiPost(url, body){
-    try{
-      const r = await fetch(API+url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})});
-      if(!r.ok){ const t = await r.text().catch(()=>'?'); throw new Error('HTTP '+r.status+': '+t.slice(0,200)); }
-      return await r.json();
-    } catch(e){ throw e; }
+    const r = await fetch(API+url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})});
+    if(!r.ok){ const t = await r.text().catch(()=>'?'); throw new Error('HTTP '+r.status+': '+t.slice(0,200)); }
+    return await r.json();
   }
   async function apiDelete(url){
-    try{ const r = await fetch(API+url, {method:'DELETE'}); if(!r.ok) throw new Error('HTTP '+r.status); return await r.json(); }
-    catch(e){ throw e; }
+    const r = await fetch(API+url, {method:'DELETE'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
   }
 
   function fmtDate(iso){
@@ -1058,7 +1057,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
         refresh();
       }
     }, 500);
-    console.log('[DANACO LEX] gotowy');
+    console.debug('[DANACO LEX] gotowy');
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -1096,7 +1095,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
     CASE_STATE.folder = folder;
     try {
       const r = await apiGet('/api/lex/items');
-      console.log('[lex-case] /api/lex/items →', r ? `${(r.items||[]).length} items, ${(r.kategorie||[]).length} kategorii` : 'NULL');
+      console.debug('[lex-case] /api/lex/items →', r ? `${(r.items||[]).length} items, ${(r.kategorie||[]).length} kategorii` : 'NULL');
       if(r){
         STATE.items = r.items || [];
         if(r.kategorie) STATE.kategorie = r.kategorie;
@@ -1106,7 +1105,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
     }
     try {
       renderCase();
-      console.log('[lex-case] renderCase OK for folder=', folder, 'items_total=', STATE.items.length);
+      console.debug('[lex-case] renderCase OK for folder=', folder, 'items_total=', STATE.items.length);
     } catch(e){
       console.error('[lex-case] renderCase failed:', e);
       // Pokaż błąd w UI żeby operator widział że coś się stało
@@ -1340,7 +1339,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
         if(!item) return;
         try {
           switch(action){
-            case 'preview':
+            case 'preview': {
               // Inline split-pane preview (PDF/IMG/TXT/HTML)
               const ext = String(item.ext || '').toLowerCase();
               const inlineExts = ['.pdf','.png','.jpg','.jpeg','.gif','.webp','.svg','.txt','.html','.htm'];
@@ -1351,6 +1350,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
                 window.open(API + '/api/lex/' + encodeURIComponent(item.id) + '/file', '_blank', 'noopener');
               }
               break;
+            }
             case 'view-text': openTextViewer(item); break;
             case 'claude-summary': await sendClaudeSummary(item); break;
             case 'case-analyze': await sendCaseAnalysisToClaude(item, CASE_STATE.folder); break;
@@ -1675,7 +1675,7 @@ Markdown z nagłówkami "## 1. Aplikowalność", "## 2. Tezy do powołania", itd
     const hasOurToolbar = !!container.querySelector('.lex-toolbar');
     const caseChanged = CASE_STATE.folder !== folder;
     if(!hasOurToolbar || caseChanged){
-      console.log('[lex-case] refresh trigger:', reason, '→ folder=', folder, 'hasOurToolbar=', hasOurToolbar);
+      console.debug('[lex-case] refresh trigger:', reason, '→ folder=', folder, 'hasOurToolbar=', hasOurToolbar);
       refreshCase(folder);
     }
   }
@@ -1764,7 +1764,7 @@ Markdown z nagłówkami "## 1. Aplikowalność", "## 2. Tezy do powołania", itd
         if(!container) return;
         const hasOurToolbar = !!container.querySelector('.lex-toolbar');
         if(!hasOurToolbar){
-          console.log('[lex-case] watchdog #'+attempts+' — brak toolbara, force refresh');
+          console.debug('[lex-case] watchdog #'+attempts+' — brak toolbara, force refresh');
           _maybeRefreshLexCase('watchdog');
         } else {
           // Wszystko OK — zatrzymaj watchdog

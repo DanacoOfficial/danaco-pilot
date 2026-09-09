@@ -18,7 +18,7 @@
   const LIVE = window.__DANACO_API_MODE__;
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  function toast(msg, kind){ if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; } console.log('[DANACO]', kind||'info', msg); }
+  function toast(msg, kind){ if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; } console.debug('[DANACO]', kind||'info', msg); }
 
   // apiGet zapamiętuje status ostatniej odpowiedzi (apiGet.lastStatus), żeby wywołujący
   // mógł odróżnić 401 (sesja wygasła) / 404 (brak zasobu) / błąd sieci od "brak danych".
@@ -3513,7 +3513,7 @@ krótki akapit
     }, 600);
     // Cyklicznie odświeżaj counters (gdy user dodaje notatki/zarządzenia)
     setInterval(()=>{ try { window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:3504'); } }, 5000);
-    console.log('[DANACO Edytor+Ustawienia+Szablony+Analityka+CRS] gotowy');
+    console.debug('[DANACO Edytor+Ustawienia+Szablony+Analityka+CRS] gotowy');
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

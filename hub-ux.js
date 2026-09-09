@@ -162,5 +162,5 @@
     return p;
   };
 
-  console.log('[DANACO ux] warstwa dopracowania aktywna · polish CSS, pastylka LIVE, pasek mutacji');
+  console.debug('[DANACO ux] warstwa dopracowania aktywna · polish CSS, pastylka LIVE, pasek mutacji');
 })();

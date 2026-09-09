@@ -23,10 +23,39 @@ Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css
 na ekran (ustalenie `K-03`); zostały usunięte, a wszystko, co niosły, przejął mostek.
 Barwę zmieniać w `tokens.css`, przypisanie nazw — w mostku, nigdy w powłoce.
 
-Kontrola zamknięcia systemu: `python3 narzedzia/kontrola-tokenow.py` — dla każdej
-warstwy odejmuje nazwy zdefiniowane od użytych; różnica ma być pusta.
-Normalizacja wartości wpisanych wprost do skal: `narzedzia/normalizuj-skale.py`.
-Zrzuty porównawcze przed zmianą i po niej: `narzedzia/zrzuty-kontrolne.py`.
+## Kontrola jakości
+
+Zależności narzędziowe: `npm install` (stylelint, eslint, axe-core; Playwright
+po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks`.
+
+| Polecenie | Co sprawdza | Stan oczekiwany |
+|---|---|---|
+| `npm run tokeny` | nazwy `var(--*)` użyte minus zdefiniowane, dla każdej warstwy | różnica pusta |
+| `npm run stylelint` | barwa poza tokenem, `transition: all`, `z-index` liczbowy, `!important` | kod wyjścia 0 |
+| `npm run lint` | usterki niezależne od sposobu ładowania, wypisywanie diagnostyki | 0 błędów |
+| `npm run kontrast` | axe-core, reguła `color-contrast`, 8 widoków × 2 motywy | 0 węzłów |
+| `npm run dostepnosc` | axe-core, pełny zestaw reguł | 0 naruszeń |
+| `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
+| `npm run miara` | długość wiersza tekstu ciągłego | ≤ 75 znaków |
+| `npm run zrzuty` | zrzuty 8 widoków w obu motywach + wartości tokenów | do porównania |
+| `npm run kontrola` | tokeny + stylelint + eslint razem | wszystko powyżej |
+
+Porównanie wizualne dwóch stanów: `python3 narzedzia/porownaj-zrzuty.py <przed> <po>`.
+Sprowadzenie wartości wpisanych wprost do skal: `python3 narzedzia/normalizuj-skale.py`
+(przebiegi: `promienie`, `pismo`, `warstwy`, `przejscia`; domyślnie sucho).
+Narzędzia serwują katalog roboczy na wolnym porcie i **nie dotykają instancji
+produkcyjnej** — dane spraw dociągane są z katalogu roboczego, nie z repozytorium.
+
+## Trzy moduły wspólne
+
+- `hub-usterki.js` — dziennik usterek. Bloki `catch`, które dotąd milczały,
+  oddają tu wyjątek wraz z miejscem w kodzie; `window.__danacoUsterki()` podaje
+  ostatnie 200 wpisów. Ładowany jako pierwszy.
+- `hub-daty.js` — jedno miejsce na daty. Rozdziela brak daty, datę nieczytelną
+  i datę poprawną; `new Date(x).toLocaleDateString()` zwracał napis
+  „Invalid Date" bez rzucania wyjątku, więc żaden `catch` tego nie łapał.
+- `hub-dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
+  nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól.
 
 ## Pochodzenie i zakres adaptacji
 To środowisko jest adaptacją zatwierdzonej przez Operatora aplikacji Hub

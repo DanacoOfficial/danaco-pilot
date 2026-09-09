@@ -1446,7 +1446,7 @@ ZASADY: daty YYYY-MM-DD; tylko dane z akt — nie zmyślaj; zachowaj DOKŁADNIE 
     wrap();
     // Odśwież „w toku" gdy kolejka się zmienia (lekki poller, tylko przy otwartej sprawie).
     setInterval(() => { try { const s = document.getElementById('pulpit-sprawy'); if (s && s.classList.contains('active') && window.CURRENT_CASE) odswiezPending(window.CURRENT_CASE); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-casebody.redesign.js:1448'); } }, 20000);
-    console.log('[DANACO Pulpit sprawy · 17 sekcji vault 2.2 (N7)] gotowy');
+    console.debug('[DANACO Pulpit sprawy · 17 sekcji vault 2.2 (N7)] gotowy');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -1538,5 +1538,5 @@ ZASADY: daty YYYY-MM-DD; tylko dane z akt — nie zmyślaj; zachowaj DOKŁADNIE 
     };
     window.renderPulpitSprawy.__pamiecSprawyWrapped = true;
   })();
-  console.log('[DANACO Pamięć sprawy · ETAP 7] gotowy');
+  console.debug('[DANACO Pamięć sprawy · ETAP 7] gotowy');
 })();

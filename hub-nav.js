@@ -597,7 +597,7 @@ function __updateCounters(){
   const totalDocs=vault.cases.reduce((s,v)=>s+(v.dokumenty||[]).length,0);
   // Zielony baner „✓ LIVE · N spraw…" usunięty na życzenie operatora (czysto
   // kosmetyczny komunikat po zalogowaniu; banery błędów/ostrzeżeń zostają).
-  console.log('[DANACO] LIVE v3 ·', CASES.length, 'spraw,', totalDocs, 'docs');
+  console.debug('[DANACO] LIVE v3 ·', CASES.length, 'spraw,', totalDocs, 'docs');
 })();
 
 
@@ -704,7 +704,7 @@ window.__renderSidebarCases = function(){
       + archive.map(c => renderItem(c, true)).join('')
     : '';
   list.innerHTML = htmlActive + htmlArch;
-  console.log('[DANACO] sidebar cases rendered:', active.length, '+ archive:', archive.length);
+  console.debug('[DANACO] sidebar cases rendered:', active.length, '+ archive:', archive.length);
 };
 
 /* Avatar upload + odtworzenie zapisanego */
@@ -1750,7 +1750,7 @@ window.renderTerminyLive=function(){
   if(view.bucket !== 'all' && view.viewMode !== 'archived' && view.viewMode !== 'hidden'){
     arr = arr.filter(t => {
       const dni = Math.ceil((window.__locD(t.date) - new Date()) / 86400000);
-      if(view.bucket === 'crit3')  return dni <= 3 && dni >= -0;
+      if(view.bucket === 'crit3')  return dni <= 3 && dni >= 0;
       if(view.bucket === 'soon7')  return dni >= 4 && dni <= 7;
       if(view.bucket === 'next30') return dni >= 8 && dni <= 30;
       return true;

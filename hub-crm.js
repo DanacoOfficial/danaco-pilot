@@ -29,7 +29,7 @@
 
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[DANACO]', kind||'info', msg);
+    console.debug('[DANACO]', kind||'info', msg);
   }
 
   async function apiMerge(caseId, patch){
@@ -1764,7 +1764,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
   //  Po konsolidacji nagłówek sprawy MA WYŁĄCZNIE 5 przycisków szablonów Claude
   //  (Mapa / Karta / Analiza / Dossier / Pismo). Pasek mostu — usunięty.
   //  Funkcja zostaje (no-op) dla wszystkich pozostałych miejsc które ją wywołują.
-  function ensureClaudeBridge(){
+  let ensureClaudeBridge = function(){
     // No-op. Zachowane dla kompatybilności wstecznej — czyści ewentualny
     // pozostały claude-bridge wstawiony przez starszy bundle z cache.
     try {
@@ -1840,7 +1840,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         clearInterval(ttl);
       }
     }, 300);
-    console.log('[DANACO CRM] gotowy · most do Claude.ai aktywny');
+    console.debug('[DANACO CRM] gotowy · most do Claude.ai aktywny');
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

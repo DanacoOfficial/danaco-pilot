@@ -22,7 +22,7 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[watki]', kind||'info', msg);
+    console.debug('[watki]', kind||'info', msg);
   }
   function nowISO(){ return new Date().toISOString(); }
   function todayISO(){ return new Date().toISOString().slice(0,10); }
@@ -745,7 +745,7 @@
       hookRouter();
       if(n > 20){ clearInterval(t); }
     }, 300);
-    console.log('[DANACO watki] gotowy · auto-detect + drzewo wątków');
+    console.debug('[DANACO watki] gotowy · auto-detect + drzewo wątków');
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

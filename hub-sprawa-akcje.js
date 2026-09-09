@@ -9,7 +9,7 @@
 (function(){
   const API = (typeof window.__DANACO_API_BASE__ === 'string') ? window.__DANACO_API_BASE__ : '';
   const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const toast = (m,k) => (typeof window.toast==='function') ? window.toast(m,k||'ok') : console.log('[akcje]',m);
+  const toast = (m,k) => (typeof window.toast==='function') ? window.toast(m,k||'ok') : console.debug('[akcje]',m);
 
   function getCase(id){
     let c = null;
@@ -528,5 +528,5 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ()=>setTimeout(wstawPrzycisk, 800));
   else setTimeout(wstawPrzycisk, 800);
 
-  console.log('[DANACO sprawa-akcje] gotowy (portal / priorytet / usuwanie / zlecenia / zaległe)');
+  console.debug('[DANACO sprawa-akcje] gotowy (portal / priorytet / usuwanie / zlecenia / zaległe)');
 })();

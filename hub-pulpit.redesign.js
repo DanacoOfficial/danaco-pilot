@@ -781,7 +781,7 @@
     let n = 0;
     const tick = setInterval(() => { n++; if (n > 30) { clearInterval(tick); return; } if (window.__VAULT_BY_FOLDER && document.getElementById('pulpit')) { clearInterval(tick); renderPulpitDashboard(); } }, 500);
     setInterval(() => { const sec = document.getElementById('pulpit'); if (sec && sec.classList.contains('active')) { try { renderPulpitDashboard(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:771'); } } }, 60000);
-    console.log('[DANACO Pulpit · REDESIGN v2 wg referencji] gotowy');
+    console.debug('[DANACO Pulpit · REDESIGN v2 wg referencji] gotowy');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -1085,7 +1085,7 @@
       window.goTab.__chatHooked = true;
     }
     hook();
-    console.log('[DANACO Chat · SSE /czat/stream (N8)] gotowy');
+    console.debug('[DANACO Chat · SSE /czat/stream (N8)] gotowy');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
@@ -1175,7 +1175,7 @@
     window.renderPulpitDashboard.__pamiecHooked = true;
     try { if (document.getElementById('pul-redesign-root')) renderPamiecSystem(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1164'); }
   })();
-  console.log('[DANACO Pamięć systemu · ETAP 7] gotowy');
+  console.debug('[DANACO Pamięć systemu · ETAP 7] gotowy');
 })();
 /* ══════════════════════════════════════════════════════════════════════
    FAZA A — WIDŻET „SPRAWY CZEKAJĄCE NA TWOJĄ DECYZJĘ" (pulpit główny)
@@ -1277,5 +1277,5 @@
   setInterval(() => { const sec = document.getElementById('pulpit');
     if (document.getElementById('pul-redesign-root') && (!sec || sec.classList.contains('active'))) {
       try { renderDecyzje(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1267'); } } }, 15000);
-  console.log('[DANACO Harvey — okna decyzyjne · pulpit] gotowy');
+  console.debug('[DANACO Harvey — okna decyzyjne · pulpit] gotowy');
 })();

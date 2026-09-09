@@ -38,7 +38,7 @@
   const LIVE = window.__DANACO_API_MODE__;
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-  function toast(msg, kind){ if(typeof window.toast==='function'){ window.toast(msg, kind||'ok'); return; } console.log('[protokol]', msg); }
+  function toast(msg, kind){ if(typeof window.toast==='function'){ window.toast(msg, kind||'ok'); return; } console.debug('[protokol]', msg); }
   function todayISO(){ return new Date().toISOString().slice(0,10); }
   function nowISO(){ return new Date().toISOString(); }
 
@@ -4806,7 +4806,7 @@
     document.head.appendChild(s);
   })();
 
-  console.log('[DANACO protokol] gotowy · 15 presetów silnika danaco-core-crs (10 agentów + 5 modułów) + FAZY 1-4 CRS integration + ARTEFAKTY 2-tab + eksport DOCX/PDF/Drukuj');
+  console.debug('[DANACO protokol] gotowy · 15 presetów silnika danaco-core-crs (10 agentów + 5 modułów) + FAZY 1-4 CRS integration + ARTEFAKTY 2-tab + eksport DOCX/PDF/Drukuj');
 })();
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -5013,7 +5013,7 @@
         window.setActiveCase.__reanalizaHooked = true;
       } else if(typeof window.setActiveCase !== 'function'){ setTimeout(hookCase, 400); }
     })();
-    console.log('[DANACO reanaliza · Typ E (N8/C-3)] gotowy — osobny licznik ZAWRÓĆ + GUARD sekcji chronionych');
+    console.debug('[DANACO reanaliza · Typ E (N8/C-3)] gotowy — osobny licznik ZAWRÓĆ + GUARD sekcji chronionych');
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

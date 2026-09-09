@@ -86,10 +86,10 @@
   // injectToggleAlways();
 
   if(!isClaudeOnly()){
-    console.log('[DANACO claude-only] WYŁĄCZONY — pełen tryb (default)');
+    console.debug('[DANACO claude-only] WYŁĄCZONY — pełen tryb (default)');
     return;
   }
-  console.log('[DANACO claude-only] AKTYWNY — pokazuję tylko sekcje współpracujące z Claude.ai');
+  console.debug('[DANACO claude-only] AKTYWNY — pokazuję tylko sekcje współpracujące z Claude.ai');
 
   // ═════════════════════════════════════════════════════════════
   // 1. CSS: ukryj wszystko poza Claude-related
@@ -1065,7 +1065,7 @@
     function debugDOM(){
       const pulpit = document.getElementById('pulpit');
       if(!pulpit){ console.warn('[empty-box-debug] #pulpit nie istnieje'); return; }
-      console.log('[empty-box-debug] === Struktura #pulpit (pierwsze 8 dzieci) ===');
+      console.debug('[empty-box-debug] === Struktura #pulpit (pierwsze 8 dzieci) ===');
       let i = 0;
       for(const child of pulpit.children){
         if(i++ >= 8) break;
@@ -1076,7 +1076,7 @@
         const style = getComputedStyle(child);
         const visible = style.display !== 'none' && style.visibility !== 'hidden';
         const h = child.offsetHeight;
-        console.log(`[${i}] <${tag} class="${cls}" id="${id}"> | visible:${visible} | h:${h}px | text:"${txt}"`);
+        console.debug(`[${i}] <${tag} class="${cls}" id="${id}"> | visible:${visible} | h:${h}px | text:"${txt}"`);
       }
     }
     setTimeout(debugDOM, 2000);

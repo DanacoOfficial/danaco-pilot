@@ -900,7 +900,7 @@
       wrapped.__mostHooked = true;
       window[nazwaFn] = wrapped;
       window[nazwaFn + 'Recznie'] = oryginal;
-      console.log('[danaco-most] przejęto ' + nazwaFn + ' → zlecenia bezpośrednie (tryb ręczny: ' + nazwaFn + 'Recznie)');
+      console.debug('[danaco-most] przejęto ' + nazwaFn + ' → zlecenia bezpośrednie (tryb ręczny: ' + nazwaFn + 'Recznie)');
     };
     probuj();
   }
@@ -928,7 +928,7 @@
     wrapped.__mostHooked = true;
     window.openMetadaneClaude = wrapped;
     window.openMetadaneClaudeRecznie = oryginal;
-    console.log('[danaco-most] przejęto openMetadaneClaude → zlecenie preset metadane');
+    console.debug('[danaco-most] przejęto openMetadaneClaude → zlecenie preset metadane');
   })();
 
   // ─── USTAWIENIA → Konfiguracja zleceń DanacoMost (edytor operatora) ──

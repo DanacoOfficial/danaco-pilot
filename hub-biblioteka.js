@@ -459,5 +459,5 @@
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', ()=>setTimeout(boot,500));
   else setTimeout(boot,500);
 
-  console.log('[DANACO biblioteka v2] ready — układ LEX, storage serwerowy');
+  console.debug('[DANACO biblioteka v2] ready — układ LEX, storage serwerowy');
 })();

@@ -86,7 +86,7 @@
   function todayISO(){ return new Date().toISOString().slice(0,10); }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[case]', kind||'info', msg);
+    console.debug('[case]', kind||'info', msg);
   }
   function getCurrentCase(){
     if(typeof CURRENT_CASE !== 'undefined' && CURRENT_CASE) return CURRENT_CASE;
@@ -1846,5 +1846,5 @@ Prowadź terminarz wg kalendarza: kiedy pojawią się nowe pisma lub protokoły 
   // Pierwsze uruchomienie
   setTimeout(refreshCondButtons, 500);
 
-  console.log('[case-sections] 11 zakładek sprawy zarejestrowanych');
+  console.debug('[case-sections] 11 zakładek sprawy zarejestrowanych');
 })();

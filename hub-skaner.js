@@ -20,7 +20,7 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function todayISO(){ return new Date().toISOString().slice(0,10); }
   function nowISO(){ return new Date().toISOString(); }
-  function toast(msg, kind){ if(typeof window.toast === 'function') window.toast(msg, kind||'ok'); else console.log('[SKANER]', kind||'info', msg); }
+  function toast(msg, kind){ if(typeof window.toast === 'function') window.toast(msg, kind||'ok'); else console.debug('[SKANER]', kind||'info', msg); }
   function fmtKB(kb){ const n=Number(kb)||0; return n<1024?n.toFixed(1)+' KB':(n/1024).toFixed(2)+' MB'; }
   function fmtDate(iso){ if(!iso) return '—'; return iso.replace('T',' ').slice(0,16); }
 
@@ -1248,11 +1248,11 @@
     }
     const uid = SK_STATE.selected.id;
     const lang = (SK_STATE.settings && SK_STATE.settings.ocr_lang) || 'pol+eng';
-    console.log('[skaner OCR] start', {uid, lang, nazwa: SK_STATE.selected.oryg_nazwa});
+    console.debug('[skaner OCR] start', {uid, lang, nazwa: SK_STATE.selected.oryg_nazwa});
     toast(`Uruchamiam OCR (${lang})... to może potrwać kilka-kilkadziesiąt sekund`,'ok');
     try {
       const r = await apiPost('/api/skaner/upload/'+encodeURIComponent(uid)+'/ocr', {lang});
-      console.log('[skaner OCR] response:', r);
+      console.debug('[skaner OCR] response:', r);
       if(r.success){
         const txtLen = (r.text||'').length;
         toast(`OCR OK: ${r.method}, ${r.pages||'?'} stron, ${txtLen} znaków`,'ok');
@@ -2214,7 +2214,7 @@
     const p = SK_STATE.stageSession.pages.find(x=>x.n===n);
     if(!p){ console.warn('[stage OCR] brak strony', n); return; }
     const sid = SK_STATE.stageSession.session_id;
-    console.log('[stage OCR] start', {n, sid, filename: p.filename});
+    console.debug('[stage OCR] start', {n, sid, filename: p.filename});
     toast(`OCR strony ${n}... to może potrwać 5-30 sek`,'ok');
     try {
       const r = await fetch(`/api/skaner/stage/${encodeURIComponent(sid)}/page/${encodeURIComponent(p.filename)}/ocr`, {
@@ -2222,7 +2222,7 @@
         body: JSON.stringify({lang: 'pol+eng'})
       });
       const data = await r.json().catch(e => ({success:false, error:'JSON parse: '+e.message}));
-      console.log('[stage OCR] response:', {ok: r.ok, status: r.status, data});
+      console.debug('[stage OCR] response:', {ok: r.ok, status: r.status, data});
       if(!r.ok){
         toast('OCR HTTP '+r.status+': '+(data.error||'?'),'warn');
         return;
@@ -2232,7 +2232,7 @@
         return;
       }
       const txt = data.text || '';
-      console.log('[stage OCR] tekst length:', txt.length);
+      console.debug('[stage OCR] tekst length:', txt.length);
       if(txt.length === 0){
         toast(`OCR strony ${n} uruchomił się, ale NIE znalazł żadnego tekstu (możliwy pusty/szumowy skan)`,'warn');
       } else {
@@ -2626,7 +2626,7 @@
       const sec = document.getElementById('skaner');
       if(sec && sec.classList.contains('active')) skanerRender();
     }, 400);
-    console.log('[DANACO SKANER] gotowy · OCR lang:', SK_STATE.settings.ocr_lang);
+    console.debug('[DANACO SKANER] gotowy · OCR lang:', SK_STATE.settings.ocr_lang);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

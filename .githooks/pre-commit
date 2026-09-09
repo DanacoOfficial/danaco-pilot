@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Bramka przed zapisem rewizji. Uruchamia trzy kontrole, które trwają
+# sekundy i wychwytują usterki wprowadzane najczęściej: nazwę bez definicji
+# w systemie tokenów, barwę i warstwę poza skalą, usterkę składniową.
+#
+# Włączenie:  git config core.hooksPath .githooks
+# Pominięcie jednorazowe:  git commit --no-verify
+set -u
+
+KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$KATALOG" || exit 0
+WYNIK=0
+
+echo "── kontrola tokenów ──"
+python3 narzedzia/kontrola-tokenow.py | tail -4 || WYNIK=1
+python3 narzedzia/kontrola-tokenow.py >/dev/null || WYNIK=1
+
+if [ -d node_modules ]; then
+  echo "── stylelint ──"
+  npx --no-install stylelint "assets/**/*.css" "*.html" || WYNIK=1
+
+  echo "── eslint ──"
+  npx --no-install eslint . || WYNIK=1
+else
+  echo "── stylelint i eslint pominięte: brak node_modules (npm install) ──"
+fi
+
+echo "── składnia skryptów ──"
+for plik in *.js; do
+  node --check "$plik" >/dev/null 2>&1 || { echo "  składnia: $plik"; WYNIK=1; }
+done
+
+[ "$WYNIK" -ne 0 ] && echo "Rewizja wstrzymana. Poprawki albo git commit --no-verify."
+exit "$WYNIK"

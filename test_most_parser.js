@@ -6,7 +6,7 @@ const { parsuj, LINIE_DOZWOLONE } = require('./hub-czat.js');
 
 let ok = 0, zle = 0;
 function przypadek(nazwa, fn) {
-  try { fn(); ok++; console.log('  ✓ ' + nazwa); }
+  try { fn(); ok++; console.debug('  ✓ ' + nazwa); }
   catch (e) { zle++; console.error('  ✗ ' + nazwa + '\n    ' + e.message); }
 }
 function rowne(a, b, co) {
@@ -14,7 +14,7 @@ function rowne(a, b, co) {
   if (ja !== jb) throw new Error((co || 'wartość') + ':\n    oczekiwano ' + jb + '\n    otrzymano ' + ja);
 }
 
-console.log('── test_most_parser ──');
+console.debug('── test_most_parser ──');
 
 przypadek('LINIE_DOZWOLONE eksportowane', () => {
   rowne(LINIE_DOZWOLONE, ['etap-pierwszy', 'I', 'II', 'III', 'IV', 'V', 'auto']);
@@ -108,6 +108,6 @@ przypadek('pusta treść uzasadnienia dozwolona (0 znaków)', () => {
   rowne(w.bloki[0].uzasadnienie, '');
 });
 
-console.log('──');
-console.log('wynik: ' + ok + ' OK, ' + zle + ' BŁĘDÓW');
+console.debug('──');
+console.debug('wynik: ' + ok + ' OK, ' + zle + ' BŁĘDÓW');
 process.exit(zle ? 1 : 0);

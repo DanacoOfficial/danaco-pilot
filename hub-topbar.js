@@ -23,7 +23,7 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[topbar]', kind||'info', msg);
+    console.debug('[topbar]', kind||'info', msg);
   }
   function isoToday(){ return new Date().toISOString().slice(0,10); }
 
@@ -1173,7 +1173,7 @@
       }
     }, 500);
 
-    console.log('[DANACO topbar] gotowy · search + title-sync + notif + reindex + new-case + watchdog');
+    console.debug('[DANACO topbar] gotowy · search + title-sync + notif + reindex + new-case + watchdog');
   }
 
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

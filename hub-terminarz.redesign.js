@@ -361,7 +361,7 @@
     if (document.getElementById('terminy') && document.getElementById('terminy').classList.contains('active')) {
       try { renderTerminarz(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-terminarz.redesign.js:362'); }
     }
-    console.log('[DANACO Terminarz · REDESIGN] gotowy');
+    console.debug('[DANACO Terminarz · REDESIGN] gotowy');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

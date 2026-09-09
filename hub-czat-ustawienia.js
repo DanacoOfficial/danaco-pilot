@@ -1358,5 +1358,5 @@
     zamknij: zamknij,
     aktywneSkille: aktywneSkille,
   };
-  console.log('[DANACO Harvey ustawienia v1] gotowe — pełny panel konfiguracji');
+  console.debug('[DANACO Harvey ustawienia v1] gotowe — pełny panel konfiguracji');
 })();

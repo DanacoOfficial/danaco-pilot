@@ -173,7 +173,7 @@
       // Render
       _renderAll(reason);
       _lastReloadTs = Date.now();
-      console.log('[autorefresh] reloaded:', reason, '·', (v.cases||[]).length, 'spraw');
+      console.debug('[autorefresh] reloaded:', reason, '·', (v.cases||[]).length, 'spraw');
       return true;
     } catch(e){
       console.warn('[autorefresh] reload failed:', e);
@@ -254,5 +254,5 @@
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  console.log('[DANACO autorefresh] ready · fetch hook, visibility, interval, force API');
+  console.debug('[DANACO autorefresh] ready · fetch hook, visibility, interval, force API');
 })();

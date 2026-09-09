@@ -39,7 +39,7 @@
   }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[DANACO docs]', kind||'info', msg);
+    console.debug('[DANACO docs]', kind||'info', msg);
   }
   // ─── streszczenie: markdown → tekst/HTML ────────────────────
   // Streszczenia generowane przez Claude przychodzą jako markdown
@@ -3461,7 +3461,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       }
     }, 500);
 
-    console.log('[DANACO Docs Repo] gotowy');
+    console.debug('[DANACO Docs Repo] gotowy');
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

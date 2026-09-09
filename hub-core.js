@@ -198,8 +198,8 @@
       inflight.set(key, p);
       return p.then(r => r.clone());
     };
-    console.log('[DANACO] cache GET aktywny (TTL 30s API / 4s vault, dedup in-flight, inwalidacja po mutacjach)');
+    console.debug('[DANACO] cache GET aktywny (TTL 30s API / 4s vault, dedup in-flight, inwalidacja po mutacjach)');
   })();
 
-  console.log('[DANACO] API mode:', window.__DANACO_API_MODE__ ? 'LIVE (server)' : 'DEMO (file://)');
+  console.debug('[DANACO] API mode:', window.__DANACO_API_MODE__ ? 'LIVE (server)' : 'DEMO (file://)');
 })();

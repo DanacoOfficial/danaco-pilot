@@ -87,10 +87,10 @@
     try {
       if(st.view === 'case' && st.caseId && caseExists(st.caseId) && typeof window.enterCaseView === 'function'){
         window.enterCaseView(st.caseId, st.subTab || 'pulpit-sprawy');
-        console.log('[route] przywrócono sprawę', st.caseId, st.subTab);
+        console.debug('[route] przywrócono sprawę', st.caseId, st.subTab);
       } else if(st.view === 'tab' && st.tab && st.tab !== 'pulpit' && typeof window.goTab === 'function'){
         window.goTab(st.tab);
-        console.log('[route] przywrócono zakładkę', st.tab);
+        console.debug('[route] przywrócono zakładkę', st.tab);
       }
     } catch(e){ console.warn('[route] restore', e); }
   }
@@ -108,5 +108,5 @@
   })(0);
 
   window.__danacoClearRoute = function(){ try { sessionStorage.removeItem(KEY); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-route-persist.js:110'); } };
-  console.log('[DANACO route-persist v2] ready');
+  console.debug('[DANACO route-persist v2] ready');
 })();

@@ -22,7 +22,7 @@
   'use strict';
   const API = window.__DANACO_API_BASE__ || location.origin;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const toast = (msg, typ) => { try { if (window.toast) return window.toast(msg, typ || 'ok'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-admin.js:25'); } console.log('[admin]', msg); };
+  const toast = (msg, typ) => { try { if (window.toast) return window.toast(msg, typ || 'ok'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-admin.js:25'); } console.debug('[admin]', msg); };
 
   /* ─── pomocnicze ─── */
   function wzgledny(iso, epoch) {
@@ -332,7 +332,7 @@
       };
       window.goTab.__adminHooked = true;
     })();
-    console.log('[DANACO Administracja · ETAP 8] gotowy');
+    console.debug('[DANACO Administracja · ETAP 8] gotowy');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

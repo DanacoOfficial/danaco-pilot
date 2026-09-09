@@ -12,7 +12,7 @@
   }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
-    console.log('[pozostale]', kind||'info', msg);
+    console.debug('[pozostale]', kind||'info', msg);
   }
   async function api(method, url, body){
     const opts = {method, cache:'no-store'};
