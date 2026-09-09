@@ -10,6 +10,11 @@
    z tych miejsc kończyło się wyjątkiem i wiadomość nie renderowała się
    wcale. Dlatego moduł dat wchodzi tutaj, nie do podstawy Huba.
 
+   Jest tu też kanon wstawiania wartości do HTML. Obie powłoki mają własne
+   funkcje `esc` — 36 definicji w 28 plikach, w czterech wariantach zakresu,
+   z czego sześć najsłabszych zamienia tylko `& < >`. Kanon stoi tutaj, żeby
+   każda z nich miała dokąd delegować, niezależnie od powłoki.
+
    Czego tu NIE ma i nie będzie bez pomiaru: warstwy dostępu do danych.
    Owija `window.fetch`, a zachowania sieciowego E-Admina nikt nie mierzył —
    audyt rozstrzygnął, że E-Admin jest wzorcem, nie przedmiotem naprawy
@@ -19,8 +24,16 @@
    ════════════════════════════════════════════════════════════════════ */
 
 import * as daty from './daty.js';
+import { wTekscie, wLancuchuJs } from './wartosci-html.js';
 import { parsuj as parsujStudio } from './studio-parser.js';
 import { parsuj as parsujMost, LINIE_DOZWOLONE } from './most-parser.js';
+
+/* Wstawianie wartości do HTML. Dwie funkcje, bo to dwa różne zadania:
+   zamiana na encje NIE zabezpiecza łańcucha JavaScript w atrybucie
+   zdarzenia — przeglądarka rozkodowuje encje, zanim JavaScript zobaczy
+   łańcuch. Patrz `wartosci-html.js`. */
+window.__danacoWTekscie = wTekscie;
+window.__danacoWLancuchuJs = wLancuchuJs;
 
 /* Formatowanie dat — kształt obiektu ten sam, którego oczekują wywołania
    rozsiane po warstwie Hub (ustalenie K-09). */

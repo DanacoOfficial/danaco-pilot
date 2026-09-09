@@ -7,6 +7,12 @@
   'use strict';
   const API = window.__DANACO_API_BASE__ || location.origin;
 
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s){
     return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   }
@@ -164,7 +170,7 @@
                   <td class="mono">${esc(fmtDate(b.mtime_iso))}</td>
                   <td>${b.liczba_spraw ?? '?'}</td>
                   <td>${b.rozmiar_kb.toFixed(0)} KB</td>
-                  <td><button class="btn ghost sm" onclick="window.pozRestore('${esc(b.plik)}')" data-tip="Przywróć stan z tego backupu (utworzy safety snapshot obecnego)">Przywróć</button></td>
+                  <td><button class="btn ghost sm" onclick="window.pozRestore('${jsA(b.plik)}')" data-tip="Przywróć stan z tego backupu (utworzy safety snapshot obecnego)">Przywróć</button></td>
                 </tr>`).join('')}
             </tbody>
           </table>
@@ -187,7 +193,7 @@
       <td class="mono">${esc(fmtDate(b.mtime_iso))}</td>
       <td>${b.liczba_spraw ?? '?'}</td>
       <td>${b.rozmiar_kb.toFixed(0)} KB</td>
-      <td><button class="btn ghost sm" onclick="window.pozRestore('${esc(b.plik)}')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.37"/></svg></button></td>
+      <td><button class="btn ghost sm" onclick="window.pozRestore('${jsA(b.plik)}')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.37"/></svg></button></td>
     </tr>`).join('');
     openModal(`Wszystkie backupy (${all.length})`, `
       <div style="max-height:60vh;overflow:auto">
@@ -325,8 +331,8 @@
                   <td>${esc(k.nazwa)}</td>
                   <td class="mono">${esc(fmtDate(k.deleted_at))}</td>
                   <td>
-                    <button class="btn ghost sm" onclick="window.pozKoszRestore('${esc(k.typ)}','${esc(k.case_folder)}','${esc(k.id||'')}')" data-tip="Przywróć">↩</button>
-                    <button class="btn ghost sm poz-danger" onclick="window.pozKoszPurge('${esc(k.typ)}','${esc(k.case_folder)}','${esc(k.id||'')}','${esc(k.nazwa)}')" data-tip="Usuń permanentnie"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+                    <button class="btn ghost sm" onclick="window.pozKoszRestore('${jsA(k.typ)}','${jsA(k.case_folder)}','${jsA(k.id||'')}')" data-tip="Przywróć">↩</button>
+                    <button class="btn ghost sm poz-danger" onclick="window.pozKoszPurge('${jsA(k.typ)}','${jsA(k.case_folder)}','${jsA(k.id||'')}','${jsA(k.nazwa)}')" data-tip="Usuń permanentnie"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
                   </td>
                 </tr>`).join('')}
               </tbody>
@@ -368,8 +374,8 @@
       <td>${esc(k.nazwa)}</td>
       <td class="mono">${esc(fmtDate(k.deleted_at))}</td>
       <td>
-        <button class="btn ghost sm" onclick="window.pozKoszRestore('${esc(k.typ)}','${esc(k.case_folder)}','${esc(k.id||'')}')" data-tip="Przywróć">↩</button>
-        <button class="btn ghost sm poz-danger" onclick="window.pozKoszPurge('${esc(k.typ)}','${esc(k.case_folder)}','${esc(k.id||'')}','${esc(k.nazwa)}')" data-tip="Usuń permanentnie"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+        <button class="btn ghost sm" onclick="window.pozKoszRestore('${jsA(k.typ)}','${jsA(k.case_folder)}','${jsA(k.id||'')}')" data-tip="Przywróć">↩</button>
+        <button class="btn ghost sm poz-danger" onclick="window.pozKoszPurge('${jsA(k.typ)}','${jsA(k.case_folder)}','${jsA(k.id||'')}','${jsA(k.nazwa)}')" data-tip="Usuń permanentnie"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
       </td>
     </tr>`).join('');
     openModal(`Kosz — wszystkie elementy (${all.length})`, `
@@ -444,7 +450,7 @@
                   <td style="padding:5px 0"><strong>${esc(c.label)}</strong> <span class="mono" style="font-size:var(--dn-fs-xs);color:var(--text-4)">${esc(c.credential_id_short)}</span></td>
                   <td style="padding:5px 0;text-align:right;color:var(--text-3);font-size:var(--dn-fs-xs)">${esc(fmtDate(c.registered_at))}</td>
                   <td style="padding:5px 0;text-align:right">
-                    <button class="btn ghost sm poz-danger" onclick="window.pozDeleteHelloCred('${esc(c.credential_id_short)}', '${esc(c.label)}')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+                    <button class="btn ghost sm poz-danger" onclick="window.pozDeleteHelloCred('${jsA(c.credential_id_short)}', '${jsA(c.label)}')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
                   </td>
                 </tr>`).join('')}
             </table>

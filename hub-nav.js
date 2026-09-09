@@ -916,7 +916,11 @@ window.renderZarz=function(){
   const list=document.getElementById('zar-list'); if(!list) return;
   __fillCaseSelects();
   const filter=(document.getElementById('zar-filter')||{}).value||'';
-  const esc = s => String(s==null?'':s).replace(/[<>&]/g, m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]));
+  /* Kanon: zrodlo/wartosci-html.js. Ta definicja zamieniała tylko `< > &`,
+     więc cudzysłów w danych wychodził z atrybutu w cudzysłowie. */
+  const esc = s => (typeof window.__danacoWTekscie === 'function')
+    ? window.__danacoWTekscie(s)
+    : String(s==null?'':s).replace(/[<>&]/g, m=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[m]));
   const aktywne = z => z && !z.zakonczone && z.status !== 'archiwum' && z.status !== 'zakonczone' && z.status !== 'wykonane';
 
   // Normalizacja priorytetu z różnych źródeł na: 'crit' | 'high' | 'norm'
@@ -1885,7 +1889,11 @@ window.renderMat=function(){
 
 /* ═══════════ ANALITYKA KANCELARII — render z realnych danych ═══════════ */
 (function(){
-  function esc(x){return String(x==null?'':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+  /* Kanon: zrodlo/wartosci-html.js — patrz uwaga przy pierwszej definicji. */
+  function esc(x){
+    if(typeof window.__danacoWTekscie === 'function') return window.__danacoWTekscie(x);
+    return String(x==null?'':x).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});
+  }
   function grp(arr,keyFn){const m={};arr.forEach(function(x){var k=keyFn(x)||'—';m[k]=(m[k]||0)+1;});return m;}
   function sortPairs(m){return Object.keys(m).map(function(k){return[k,m[k]];}).sort(function(a,b){return b[1]-a[1];});}
   function distCard(title,sub,pairs,total){

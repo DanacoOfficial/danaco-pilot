@@ -19,7 +19,12 @@
     subskrypcje: '/api/eadmin/subskrypcje'
   };
   var el = function (id) { return document.getElementById(id); };
+  /* Kanon wstawiania wartości: zrodlo/wartosci-html.js przez wspólny wynik
+     budowy. Ta definicja zamieniała tylko `& < >`, więc cudzysłów w danych
+     wychodził z atrybutu w cudzysłowie. Zapas na wypadek, gdyby część wspólna
+     nie zdążyła się wykonać, zachowuje dawne zachowanie. */
   function esc(t) {
+    if (typeof window.__danacoWTekscie === 'function') return window.__danacoWTekscie(t);
     return String(t == null ? '' : t)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }

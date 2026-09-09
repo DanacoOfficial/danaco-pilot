@@ -34,6 +34,12 @@
   catch(e){ window.DANACO_VAULT22_ZASTEPUJE = false; }
 
   // ─── Helpery ────────────────────────────────────────────────
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s){
     return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   }
@@ -703,7 +709,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <a class="btn gold sm" href="/api/case/${encodeURIComponent(c.id)}/pismo/${encodeURIComponent(p.id)}/docx" target="_blank">DOCX</a>
-              <button class="btn ghost sm" onclick="window.__caseDelPismo&&window.__caseDelPismo('${esc(p.id)}')">Usuń</button>
+              <button class="btn ghost sm" onclick="window.__caseDelPismo&&window.__caseDelPismo('${jsA(p.id)}')">Usuń</button>
             </div>
           </div>`;
         }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak pism. Użyj przycisku powyżej żeby Claude przygotował pismo.</div>'}
@@ -788,7 +794,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
         const label = esc(a.title || a.preset_label || a.agent || 'Opracowanie');
         const dataStr = (a.data_utworzenia||'').slice(0,16).replace('T',' ');
         const wersja = a.wersja ? `<span style="background:var(--gold-light,#f5eed4);color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:1px 6px;font:600 var(--dn-fs-xs) system-ui">v${a.wersja}</span>` : '';
-        const mdBtn = a.plik_md ? `<button onclick="window.__briefOtworz('${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;cursor:pointer">Podgląd</button>` : '';
+        const mdBtn = a.plik_md ? `<button onclick="window.__briefOtworz('${jsA(a.plik_md)}','${jsA((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;cursor:pointer">Podgląd</button>` : '';
         const docxBtn = a.plik_docx ? `<a href="${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_docx)}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:var(--dn-r-xs);padding:3px 9px;font:500 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">DOCX</a>` : '';
         // Preferuj realny zapisany PDF (a.plik_pdf) serwowany przez /artefakt-file —
         // działa bez LibreOffice i obejmuje artefakty PDF-only. Dopiero w fallbacku
@@ -1227,7 +1233,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
         const label = esc(a.title || a.preset_label || a.agent || 'Analiza');
         const dataStr = (a.data_utworzenia||'').slice(0,16).replace('T',' ');
         const wersja = a.wersja ? `<span style="background:var(--gold-light,#f5eed4);color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:1px 6px;font:600 var(--dn-fs-xs) system-ui">v${a.wersja}</span>` : '';
-        const mdBtn = a.plik_md ? `<button onclick="window.__analizaArtefaktOtworz('${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;cursor:pointer">Podgląd</button>` : '';
+        const mdBtn = a.plik_md ? `<button onclick="window.__analizaArtefaktOtworz('${jsA(a.plik_md)}','${jsA((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;cursor:pointer">Podgląd</button>` : '';
         const docxBtn = a.plik_docx ? `<a href="${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_docx)}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:var(--dn-r-xs);padding:3px 9px;font:500 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">DOCX</a>` : '';
         // Preferuj realny zapisany PDF (a.plik_pdf) serwowany przez /artefakt-file —
         // działa bez LibreOffice i obejmuje artefakty PDF-only. Dopiero w fallbacku
@@ -1378,7 +1384,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
         <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:14px">Lista (${zarz.length})</div>
         ${zarz.length ? zarz.slice().reverse().map(z => {
           const col = z.priorytet==='krytyczny'?'var(--red,#a04040)':z.priorytet==='wysoki'?'var(--amber,#8a6820)':'var(--text-3)';
-          return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px"><div style="flex:1"><div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">${esc(z.tytul||'')}</div>${z.tresc?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2);margin-top:4px">'+esc(z.tresc)+'</div>':''}<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:4px">${esc(z.data||'')} · ${esc(z.priorytet||'')}</div></div><button class="btn ghost sm" onclick="window.__caseDelZarz&&window.__caseDelZarz('${esc(z.id)}')">×</button></div>`;
+          return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px"><div style="flex:1"><div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">${esc(z.tytul||'')}</div>${z.tresc?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2);margin-top:4px">'+esc(z.tresc)+'</div>':''}<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:4px">${esc(z.data||'')} · ${esc(z.priorytet||'')}</div></div><button class="btn ghost sm" onclick="window.__caseDelZarz&&window.__caseDelZarz('${jsA(z.id)}')">×</button></div>`;
         }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak zarządzeń.</div>'}
       </div>
     `;
@@ -1438,7 +1444,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
             <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2);white-space:pre-wrap">${esc(typeof n.tresc === 'string' ? n.tresc : (n.tresc?JSON.stringify(n.tresc):''))}</div>
             <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:6px">${esc((n.data||'').replace('T',' ').slice(0,16))}${n._zrodlo?' · '+esc(n._zrodlo):''}</div>
           </div>
-          <button class="btn ghost sm" onclick="window.__caseDelNot&&window.__caseDelNot('${esc(n.id)}')">×</button>
+          <button class="btn ghost sm" onclick="window.__caseDelNot&&window.__caseDelNot('${jsA(n.id)}')">×</button>
         </div>`).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak notatek.</div>'}
       </div>
     `;
@@ -1551,7 +1557,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
           // żeby nie dawać fałszywej afordancji (analogicznie do terminów pochodnych).
           const isSilnik = !t.id;
           const delKey = t.id || ('k|'+tData+'|'+tRodzaj+'|'+tOpis);
-          const delBtn = isSilnik ? '' : `<button class="btn ghost sm" onclick="window.__caseDelTer&&window.__caseDelTer('${esc(delKey)}')">×</button>`;
+          const delBtn = isSilnik ? '' : `<button class="btn ghost sm" onclick="window.__caseDelTer&&window.__caseDelTer('${jsA(delKey)}')">×</button>`;
           return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:center"><div style="display:flex;gap:14px;align-items:center;flex:1"><div style="font:600 var(--dn-fs-base) 'JetBrains Mono',monospace;color:var(--text);min-width:100px">${esc(tData||'—')}</div><div style="font:500 var(--dn-fs-xs) system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;min-width:90px">${esc(tRodzaj||'—')}</div><div style="font:400 var(--dn-fs-base) system-ui;flex:1">${esc(tOpis)}</div></div><div style="font:600 var(--dn-fs-sm) system-ui;color:${col};min-width:90px;text-align:right">${status}</div>${delBtn}</div>`;
         }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak nadchodzących terminów. Dodaj ręcznie albo skorzystaj z przycisku Claude powyżej.</div>'}
       </div>

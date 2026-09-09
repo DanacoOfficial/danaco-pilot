@@ -19,6 +19,12 @@
   const API = window.__DANACO_API_BASE__ || location.origin;
   const LIVE = window.__DANACO_API_MODE__;
 
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function toast(msg, kind){
     if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; }
@@ -251,7 +257,7 @@
               ${node.status ? '· '+esc(node.status) : ''}
             </div>
           </div>
-          <button class="btn ghost sm" onclick="watkiEditElement('${esc(node.src)}','${esc(node.id)}')" title="Edytuj typ/parent" style="padding:4px 8px;font-size:var(--dn-fs-xs)">✎</button>
+          <button class="btn ghost sm" onclick="watkiEditElement('${jsA(node.src)}','${jsA(node.id)}')" title="Edytuj typ/parent" style="padding:4px 8px;font-size:var(--dn-fs-xs)">✎</button>
         </div>`;
       // Dzieci
       const sortedChildren = node.children.sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999'));
@@ -276,13 +282,13 @@
           </div>
         </div>
         <div class="row" style="gap:6px">
-          <button class="btn ghost sm" onclick="watkiEdit('${esc(w.id)}')" title="Edytuj wątek">✎</button>
-          <button class="nc-del" onclick="watkiDelete('${esc(w.id)}')" title="Usuń wątek (elementy pozostają)">×</button>
+          <button class="btn ghost sm" onclick="watkiEdit('${jsA(w.id)}')" title="Edytuj wątek">✎</button>
+          <button class="nc-del" onclick="watkiDelete('${jsA(w.id)}')" title="Usuń wątek (elementy pozostają)">×</button>
         </div>
       </div>
       ${tree || '<div class="crm-empty" style="padding:20px">Brak elementów w wątku. Przypisz pisma z innej zakładki lub dodaj nowe pismo.</div>'}
       <div style="margin-top:10px">
-        <button class="btn ghost sm" onclick="watkiAddElement('${esc(w.id)}')" style="font-size:var(--dn-fs-xs)">+ Przypisz pismo / dokument do wątku</button>
+        <button class="btn ghost sm" onclick="watkiAddElement('${jsA(w.id)}')" style="font-size:var(--dn-fs-xs)">+ Przypisz pismo / dokument do wątku</button>
       </div>
     </div>`;
   }
@@ -302,7 +308,7 @@
             <div style="font:500 var(--dn-fs-base) system-ui">${esc(e.tytul || e.nazwa || '—')}</div>
             <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${esc(typLabel(e.typ))} · ${esc(e.data||'—')}</div>
           </div>
-          <button class="btn ghost sm" onclick="watkiEditElement('${esc(e.src)}','${esc(e.id)}')">Przypisz</button>
+          <button class="btn ghost sm" onclick="watkiEditElement('${jsA(e.src)}','${jsA(e.id)}')">Przypisz</button>
         </div>`;
       }).join('')}
     </div>`;

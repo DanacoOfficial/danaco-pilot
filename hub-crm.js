@@ -22,6 +22,12 @@
   const LIVE = window.__DANACO_API_MODE__;
 
   // ─── Helpery ───────────────────────────────────────────────────
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function fmtPLN(n){ const v=Number(n)||0; return v.toLocaleString('pl-PL',{minimumFractionDigits:2, maximumFractionDigits:2})+' zł'; }
   function todayISO(){ return new Date().toISOString().slice(0,10); }
@@ -256,7 +262,7 @@
           <td>${esc(k.podmiot||'—')}</td>
           <td>${esc(k.temat||'')}</td>
           <td>${esc(k.kategoria||'—')}</td>
-          <td><button class="nc-del" onclick="crmDelEntry('korespondencja','${esc(k.id)}')">×</button></td>
+          <td><button class="nc-del" onclick="crmDelEntry('korespondencja','${jsA(k.id)}')">×</button></td>
         </tr>`;
       }).join('') + '</tbody></table>';
   }
@@ -272,7 +278,7 @@
           <td>${esc(t.rodzaj||t.typ||'—')}</td>
           <td>${esc(t.opis||t.label||'')}</td>
           <td style="color:${col};font-weight:600">${dni===null?'—':dni<0?'+'+Math.abs(dni)+' po':dni+' dni'}</td>
-          <td><button class="nc-del" onclick="crmDelEntry('terminy','${esc(t.id)}')">×</button></td>
+          <td><button class="nc-del" onclick="crmDelEntry('terminy','${jsA(t.id)}')">×</button></td>
         </tr>`;
       }).join('') + '</tbody></table>';
   }
@@ -1977,7 +1983,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
               <span style="color:${stCol};font-size:var(--dn-fs-xs);font-weight:600;text-transform:uppercase">● ${esc(p.status||'draft')}</span>
               <a class="btn gold sm" href="/api/case/${encodeURIComponent(c.id)}/pismo/${encodeURIComponent(p.id)}/docx" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>DOCX</a>
               <a class="btn ghost sm" href="/api/case/${encodeURIComponent(c.id)}/pismo/${encodeURIComponent(p.id)}/docx_raw" target="_blank" rel="noopener">DOCX raw</a>
-              <button class="nc-del" onclick="crmDelPismo('${esc(p.id)}')">×</button>
+              <button class="nc-del" onclick="crmDelPismo('${jsA(p.id)}')">×</button>
             </div>
           </div>
           ${audytBox}
@@ -2168,7 +2174,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           <td>${esc(lab)}</td>
           <td>${esc(d.opis||'')}</td>
           <td>${docRef}</td>
-          <td><button class="nc-del" onclick="crmDelEntry('dziennik','${esc(d.id)}')">×</button></td>
+          <td><button class="nc-del" onclick="crmDelEntry('dziennik','${jsA(d.id)}')">×</button></td>
         </tr>`;
       }).join('') + '</tbody></table>';
   }
@@ -2233,7 +2239,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           const dni = t.deadline ? Math.ceil((window.__locD(t.deadline) - today)/86400000) : null;
           const dCol = t.zakonczone ? 'var(--text-4)' : dni===null?'var(--text-3)':dni<0?'var(--red)':dni<=3?'var(--red)':dni<=7?'var(--amber)':'var(--text-3)';
           const line = t.zakonczone ? 'text-decoration:line-through;opacity:0.55' : '';
-          return `<tr style="${line};cursor:pointer" onclick="openCase('${esc(t._caseId)}')">
+          return `<tr style="${line};cursor:pointer" onclick="openCase('${jsA(t._caseId)}')">
             <td><input type="checkbox" ${t.zakonczone?'checked':''} disabled></td>
             <td class="mono">${esc(t.deadline||'—')}</td>
             <td class="mono" style="font-size:var(--dn-fs-xs)">${esc(t._sygnatura||'—')}</td>
@@ -2315,15 +2321,15 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const trescDodatkowa = t.tytul && t.tresc ? `<div style="font:400 var(--dn-fs-sm)/1.45 system-ui;color:var(--text-3);margin-top:3px">${esc(t.tresc)}</div>` : '';
         const przypBadge = t.przypomnienie ? `<span class="mono" style="display:inline-flex;align-items:center;gap:3px;font-size:var(--dn-fs-xs);color:var(--gold-dark)" title="Przypomnienie na ${esc(t.przypomnienie)}"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${esc(t.przypomnienie)}</span>` : '<span style="color:var(--text-4);font-size:var(--dn-fs-xs)">—</span>';
         return `<tr style="${lineThrough}">
-          <td><input type="checkbox" ${t.zakonczone?'checked':''} onchange="crmToggleTodo('${esc(t.id)}', this.checked)" title="Oznacz jako wykonane"></td>
+          <td><input type="checkbox" ${t.zakonczone?'checked':''} onchange="crmToggleTodo('${jsA(t.id)}', this.checked)" title="Oznacz jako wykonane"></td>
           <td class="mono">${esc(t.deadline||'—')}</td>
           <td>${przypBadge}</td>
           <td><span style="color:${prCol};font-size:var(--dn-fs-xs);font-weight:600;text-transform:uppercase">● ${esc(t.priorytet||'sredni')}</span></td>
           <td><div style="font:500 var(--dn-fs-base)/1.4 system-ui">${esc(tytul)}</div>${trescDodatkowa}</td>
           <td style="color:${dCol};font-weight:600">${dni===null?'—':dni<0?'+'+Math.abs(dni)+' po':dni===0?'dziś':dni+' dni'}</td>
           <td>
-            <button class="crm-zarz-act" onclick="crmEditTodo('${esc(t.id)}')" title="Edytuj">✎</button>
-            <button class="crm-zarz-act crm-zarz-act-danger" onclick="crmDelTodo('${esc(t.id)}')" title="Usuń"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+            <button class="crm-zarz-act" onclick="crmEditTodo('${jsA(t.id)}')" title="Edytuj">✎</button>
+            <button class="crm-zarz-act crm-zarz-act-danger" onclick="crmDelTodo('${jsA(t.id)}')" title="Usuń"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
           </td>
         </tr>`;
       }).join('') + '</tbody></table>';
@@ -2622,7 +2628,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     let html = '<div style="padding:20px;max-width:640px"><h3 style="margin-bottom:14px;color:var(--red)">⚠ Konflikty terminów</h3>';
     for(const [d, list] of konflikty){
       html += `<div class="crm-card" style="margin:10px 0"><div class="crm-card-h"><h3>${esc(d)}</h3><span style="color:var(--red);font-weight:600">${list.length} rozpraw</span></div>`;
-      html += list.map(e=>`<div style="padding:6px 10px;border-bottom:1px solid var(--border-subtle)"><a onclick="openCase('${esc(e.id)}');return false" href="#" style="color:var(--gold-dark);font-weight:600">${esc(e.sygnatura)}</a> — ${esc(e.opis)}</div>`).join('');
+      html += list.map(e=>`<div style="padding:6px 10px;border-bottom:1px solid var(--border-subtle)"><a onclick="openCase('${jsA(e.id)}');return false" href="#" style="color:var(--gold-dark);font-weight:600">${esc(e.sygnatura)}</a> — ${esc(e.opis)}</div>`).join('');
       html += '</div>';
     }
     html += '</div>';
@@ -2900,7 +2906,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
             <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${esc(dt)} · ${esc(String(f.size_kb))} KB · ${esc(f.ext)}</div>
             ${f.preview ? '<div style="margin-top:6px;padding:8px;background:var(--surface,#f7f5f0);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--text-2);white-space:pre-wrap;max-height:60px;overflow:hidden">'+esc(f.preview.slice(0,200))+(f.preview.length>200?'…':'')+'</div>' : ''}
           </div>
-          <button class="btn gold sm" onclick="crmImportOutboxFile('${esc(f.name).replace(/'/g,'\\\'')}')" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Importuj do sprawy</button>
+          <button class="btn gold sm" onclick="crmImportOutboxFile('${jsA(f.name)}')" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Importuj do sprawy</button>
         </div>`;
       }).join('');
       m.innerHTML = `
@@ -3218,7 +3224,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         </div>
         <div style="overflow-y:auto;padding:14px 22px;flex:1">
           ${aktywne.length ? aktywne.map(a => `
-            <div style="padding:12px 14px;border:1px solid var(--border);border-radius:var(--dn-r-sm);margin-bottom:10px;cursor:pointer;transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s" onmouseover="this.style.background='var(--hover)';this.style.borderColor='var(--gold)'" onmouseout="this.style.background='';this.style.borderColor='var(--border)'" onclick="document.getElementById('crm-pow-modal').remove();if(typeof openCase==='function')openCase('${esc(a.caseId)}');setTimeout(()=>switchCaseTab('${a.typ==='zarzadzenie'?'todo-sprawy':'notatki-sprawy'}'),300)">
+            <div style="padding:12px 14px;border:1px solid var(--border);border-radius:var(--dn-r-sm);margin-bottom:10px;cursor:pointer;transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s" onmouseover="this.style.background='var(--hover)';this.style.borderColor='var(--gold)'" onmouseout="this.style.background='';this.style.borderColor='var(--border)'" onclick="document.getElementById('crm-pow-modal').remove();if(typeof openCase==='function')openCase('${jsA(a.caseId)}');setTimeout(()=>switchCaseTab('${a.typ==='zarzadzenie'?'todo-sprawy':'notatki-sprawy'}'),300)">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
                 <span style="font-size:var(--dn-fs-lg)">${a.typ==='zarzadzenie'?'':'✎'}</span>
                 <strong style="flex:1">${esc(a.tytul)}</strong>

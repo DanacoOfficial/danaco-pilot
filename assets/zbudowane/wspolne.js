@@ -93,6 +93,14 @@
     if (dni < 0) return Math.abs(dni) + " dni po terminie";
     return "za " + dni + " dni";
   }
+  const ENCJE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function wTekscie(wartosc) {
+    return String(wartosc == null ? "" : wartosc).replace(/[&<>"']/g, (z) => ENCJE[z]);
+  }
+  function wLancuchuJs(wartosc) {
+    const js = String(wartosc == null ? "" : wartosc).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r/g, "\\r").replace(/\n/g, "\\n").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    return wTekscie(js);
+  }
   var RE_OTWARCIE$1 = /\[STUDIO-(WSTAW|ZASTAP)\]|\[STUDIO-FRAGMENT[ \t]+id=("[^"\]]*"|'[^'\]]*'|[^\]\s]+)[ \t]*\]/g;
   function _odetnijSkrajneNoweLinie$1(t) {
     return String(t).replace(/^(?:[ \t]*\r?\n)+/, "").replace(/(?:\r?\n[ \t]*)+$/, "");
@@ -227,6 +235,8 @@
     }
     return { segmenty, bloki, tekst: teksty.join("\n\n") };
   }
+  window.__danacoWTekscie = wTekscie;
+  window.__danacoWLancuchuJs = wLancuchuJs;
   window.__danacoData = {
     BRAK,
     NIECZYTELNA,

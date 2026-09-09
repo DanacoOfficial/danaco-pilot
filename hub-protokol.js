@@ -1583,8 +1583,8 @@
           <div class="crm-card-h">
             <h3 style="font-size:var(--dn-fs-base);font-family:var(--ff-m);color:var(--text-3);margin:0">${esc(n.data||'—')}${n.tytul?' · <span style="color:var(--text);font-weight:500">'+esc(n.tytul)+'</span>':''}${dataMod}${przypBadge}</h3>
             <div style="display:flex;gap:4px">
-              <button class="crm-zarz-act" onclick="crmEditNotatkaSprawy('${esc(n.id)}')" title="Edytuj">✎</button>
-              <button class="crm-zarz-act crm-zarz-act-danger" onclick="crmDelNotatkaSprawy('${esc(n.id)}')" title="Usuń"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+              <button class="crm-zarz-act" onclick="crmEditNotatkaSprawy('${jsA(n.id)}')" title="Edytuj">✎</button>
+              <button class="crm-zarz-act crm-zarz-act-danger" onclick="crmDelNotatkaSprawy('${jsA(n.id)}')" title="Usuń"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
             </div>
           </div>
           <div style="font:400 var(--dn-fs-base)/1.65 system-ui;white-space:pre-wrap;color:var(--text)">${esc(n.tresc||'')}</div>
@@ -1719,7 +1719,7 @@
           <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${esc(t.rodzaj||'—')}${t.godzina?' · '+esc(t.godzina):''}</div>
         </div>
         <div style="font:600 var(--dn-fs-sm) system-ui;color:${col};min-width:80px;text-align:right">${dniLab}</div>
-        <button class="nc-del" onclick="window.crmDelEntry&&crmDelEntry('terminy','${esc(t.id)}')">×</button>
+        <button class="nc-del" onclick="window.crmDelEntry&&crmDelEntry('terminy','${jsA(t.id)}')">×</button>
       </div>`;
     }).join('');
   }
@@ -1864,7 +1864,7 @@
             : (art.plik_docx ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(artefakt_pdf_url(c.id, art.plik_docx))}" target="_blank" title="Konwersja DOCX → PDF (LibreOffice)">Konw. PDF</a>` : '')}
           ${art.plik_md ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_md))}" download title="Pobierz MD">MD</a>` : ''}
           ${(!art.plik_docx && !art.plik_md && canvasName) ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(canvas_file_url(c.id, canvasName))}" target="_blank" title="Pobierz plik">${esc(canvasExt.toUpperCase()||'Plik')}</a>` : ''}
-          <button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="event.stopPropagation();window.__crsDeleteArt('${esc(c.id)}','${esc(art.plik_md||art.plik_docx||art.plik_json||art.plik_pdf||'')}','${esc(sectionId)}','${esc(art.typ||'')}','${esc(String(art.wersja!=null?art.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="event.stopPropagation();window.__crsDeleteArt('${jsA(c.id)}','${jsA(art.plik_md||art.plik_docx||art.plik_json||art.plik_pdf||'')}','${jsA(sectionId)}','${jsA(art.typ||'')}','${jsA(String(art.wersja!=null?art.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -1896,7 +1896,7 @@
                   + (!pdfHref && selArt.plik_docx ? `<a class="btn ghost sm" href="${esc(artefakt_pdf_url(c.id, selArt.plik_docx))}" target="_blank" data-tip="Konwersja DOCX → PDF">Konw. PDF</a>` : '')
                   + (mdHref ? `<a class="btn ghost sm" href="${esc(mdHref)}" download data-tip="Pobierz Markdown">MD</a>` : '');
               })()}
-              <button class="btn ghost sm" onclick="window.crmPrintArtefakt && window.crmPrintArtefakt('${esc(sectionId)}')" data-tip="Drukuj plik PDF (nie widok aplikacji)">Drukuj</button>
+              <button class="btn ghost sm" onclick="window.crmPrintArtefakt && window.crmPrintArtefakt('${jsA(sectionId)}')" data-tip="Drukuj plik PDF (nie widok aplikacji)">Drukuj</button>
             </div>
           </div>
           <div class="crs-art-preview-docx" id="crs-art-preview-${esc(sectionId)}">
@@ -2449,8 +2449,8 @@
         </div>
         ${misja ? '<div style="padding:0 18px 8px;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">'+esc(misja)+'</div>' : ''}
         <div style="padding:0 18px 14px;display:flex;gap:6px;flex-wrap:wrap">
-          <button class="btn gold sm" onclick="openProtokolExport('${esc(agentKey)}')" title="Wygeneruj prompt do Claude.ai z pełnym kontekstem sprawy + protokół silnika danaco-core-crs">Uruchom ${esc(agentKey)}</button>
-          <button class="btn ghost sm" onclick="window.__crsWklejWynik('analiza','${esc(agentKey)}')" title="Wklej odpowiedź Claude Desktop — backend wyciągnie sekcje i zaimportuje do tej sprawy">Wklej wynik</button>
+          <button class="btn gold sm" onclick="openProtokolExport('${jsA(agentKey)}')" title="Wygeneruj prompt do Claude.ai z pełnym kontekstem sprawy + protokół silnika danaco-core-crs">Uruchom ${esc(agentKey)}</button>
+          <button class="btn ghost sm" onclick="window.__crsWklejWynik('analiza','${jsA(agentKey)}')" title="Wklej odpowiedź Claude Desktop — backend wyciągnie sekcje i zaimportuje do tej sprawy">Wklej wynik</button>
           <button class="btn ghost sm" onclick="document.querySelector('#analiza-artefakty-${esc(agentKey)}')?.scrollIntoView({behavior:'smooth',block:'start'})" title="Skocz do listy zapisanych artefaktów tego agenta">Lista artefaktów</button>
         </div>
         <div id="analiza-artefakty-${esc(agentKey)}" class="analiza-sub-artefakty" data-agent-key="${esc(agentKey)}"></div>
@@ -2495,7 +2495,7 @@
           ${a.plik_pdf ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_pdf)+'" target="_blank" title="Pobierz gotowy PDF">PDF</a>'
             : (a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_pdf_url(caseId, a.plik_docx)+'" target="_blank" title="DOCX → PDF (LibreOffice)">Konw. PDF</a>' : '')}
           ${a.plik_md ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_md)+'" download title="Pobierz MD">MD</a>' : ''}
-          <button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="window.__crsDeleteArt('${esc(caseId)}','${esc(a.plik_md||a.plik_docx||a.plik_json||a.plik_pdf||'')}','analiza','${esc(a.typ||'')}','${esc(String(a.wersja!=null?a.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          <button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="window.__crsDeleteArt('${jsA(caseId)}','${jsA(a.plik_md||a.plik_docx||a.plik_json||a.plik_pdf||'')}','analiza','${jsA(a.typ||'')}','${jsA(String(a.wersja!=null?a.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </span>
       </div>
     `;
@@ -4261,8 +4261,8 @@
           <div class="crs-art-empty-title">Brak artefaktów Claude dla tej sekcji</div>
           <div class="crs-art-empty-desc">Skopiuj prompt przyciskiem poniżej, wklej do Claude Desktop, a po uzyskaniu odpowiedzi kliknij „Wklej wynik".</div>
           <div class="crs-art-empty-acts">
-            <button class="btn gold sm" onclick="openProtokolExport('${esc(cfg.agent_key)}')">Kopiuj prompt · ${esc(cfg.preset_label)}</button>
-            <button class="btn ghost sm" onclick="window.__crsWklejWynik('${esc(sectionId)}','${esc(cfg.agent_key)}')">Wklej wynik Claude</button>
+            <button class="btn gold sm" onclick="openProtokolExport('${jsA(cfg.agent_key)}')">Kopiuj prompt · ${esc(cfg.preset_label)}</button>
+            <button class="btn ghost sm" onclick="window.__crsWklejWynik('${jsA(sectionId)}','${jsA(cfg.agent_key)}')">Wklej wynik Claude</button>
             ${sectionId === 'analiza' ? `
               <button class="btn ghost sm" onclick="openProtokolExport('agent-2-dekonstrukcja')">Danaco Diagnostic · Dekonstrukcja</button>
               <button class="btn ghost sm" onclick="openProtokolExport('agent-3-lex')">Danaco Lex · LEX</button>

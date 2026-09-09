@@ -774,7 +774,7 @@
                   <a href="${esc(url)}" download="${esc(d.nazwa||'')}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:none;border:1px solid var(--border,#e8e6e2);color:var(--text);border-radius:var(--dn-r-sm);text-decoration:none;font:500 var(--dn-fs-base) system-ui">
                     Pobierz
                   </a>
-                  <button onclick="if(typeof crmToggleKluczowy==='function')crmToggleKluczowy('${esc(id)}', event)" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:none;border:1px solid var(--border,#e8e6e2);border-radius:var(--dn-r-sm);cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:${starCol}" title="${esc(starLab)}">
+                  <button onclick="if(typeof crmToggleKluczowy==='function')crmToggleKluczowy('${jsA(id)}', event)" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:none;border:1px solid var(--border,#e8e6e2);border-radius:var(--dn-r-sm);cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:${starCol}" title="${esc(starLab)}">
                     <span style="font-size:var(--dn-fs-lg)">${star}</span> ${esc(starLab)}
                   </button>
                 </div>
@@ -794,6 +794,10 @@
       window.openViewer.__claudeOnlyClean = true;
 
       // Helper escape (lokalny — jeśli nie istnieje globalnie)
+      /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+         Zamiana na encje tego nie zabezpiecza — patrz zrodlo/wartosci-html.js. */
+      const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+        ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
       function esc(s){
         return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       }

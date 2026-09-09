@@ -17,6 +17,12 @@
   const API = window.__DANACO_API_BASE__ || location.origin;
 
   // ─── Helpery ───────────────────────────────────────────────
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function todayISO(){ return new Date().toISOString().slice(0,10); }
   function nowISO(){ return new Date().toISOString(); }
@@ -668,9 +674,9 @@
       const isChecked = SK_STATE.selectedIds.has(u.id);
       return `<div class="sk-card${isSelected?' selected':''}" data-uid="${esc(u.id)}">
         <label class="sk-check" onclick="event.stopPropagation()">
-          <input type="checkbox" ${isChecked?'checked':''} onchange="skanerToggleSelect('${esc(u.id)}', this.checked)">
+          <input type="checkbox" ${isChecked?'checked':''} onchange="skanerToggleSelect('${jsA(u.id)}', this.checked)">
         </label>
-        <div class="sk-card-body" onclick="skanerSelect('${esc(u.id)}')">
+        <div class="sk-card-body" onclick="skanerSelect('${jsA(u.id)}')">
           <div class="sk-card-icon">${u.ext==='.pdf'?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'}</div>
           <div class="sk-card-info">
             <div class="sk-card-name">${esc(m.nazwa_robocza || u.oryg_nazwa)}</div>
@@ -974,7 +980,7 @@
                 <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">${esc(pr.nazwa)}</div>
                 <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:2px;font-family:'JetBrains Mono',Consolas,monospace">${pr.params.dpi} DPI · ${pr.params.color} · ${pr.params.source} · ${pr.params.pages||'∞'} stron</div>
               </div>
-              <button class="btn ghost sm" onclick="skanerDeleteProfile('${esc(pr.id)}')" style="color:var(--red)">Usuń</button>
+              <button class="btn ghost sm" onclick="skanerDeleteProfile('${jsA(pr.id)}')" style="color:var(--red)">Usuń</button>
             </div>
           `).join('') : '<div class="crm-empty">Brak profili. Dodaj nowy klikając "Zapisz jako profil" w panelu skanowania.</div>'}
         </div>

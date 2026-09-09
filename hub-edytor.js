@@ -17,6 +17,12 @@
   const API = window.__DANACO_API_BASE__ || location.origin;
   const LIVE = window.__DANACO_API_MODE__;
 
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
   function toast(msg, kind){ if(typeof window.toast === 'function'){ window.toast(msg, kind||'ok'); return; } console.debug('[DANACO]', kind||'info', msg); }
 
@@ -1525,7 +1531,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
             <div class="ed-attach-name">${esc(a.title||a.agent)}</div>
             <div class="ed-attach-sub">v${esc(String(a.wersja||'?'))} · ${esc((a.data_utworzenia||'').slice(0,16).replace('T',' '))} · ${esc(sekcjeTxt)}</div>
           </div>
-          <button class="btn ghost sm" onclick="edytorWklejArtefakt('${esc(caseId)}','${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}')" title="Wczytaj draft (sekcje MD) do edytora">⤵</button>
+          <button class="btn ghost sm" onclick="edytorWklejArtefakt('${jsA(caseId)}','${jsA(a.plik_md)}','${jsA((a.title||a.agent||'').replace(/'/g,''))}')" title="Wczytaj draft (sekcje MD) do edytora">⤵</button>
         </div>`;
       }).join('');
     }
@@ -1537,7 +1543,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
             <div class="ed-attach-name">${esc(p.tytul||'(pismo)')}</div>
             <div class="ed-attach-sub">${esc(p.data||'')} · ${esc(p.status||'')}</div>
           </div>
-          <button class="btn ghost sm" onclick="edytorWklejPismoZeSprawy('${esc(caseId)}','${esc(p.id||'')}')" title="Wklej treść pisma do edytora">⤵</button>
+          <button class="btn ghost sm" onclick="edytorWklejPismoZeSprawy('${jsA(caseId)}','${jsA(p.id||'')}')" title="Wklej treść pisma do edytora">⤵</button>
         </div>`).join('');
     }
     if(files.length){
@@ -1550,9 +1556,9 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
           </div>
           <div class="ed-attach-actions">
             ${(['docx','md','html','htm','txt'].includes(f.ext))
-              ? `<button class="btn ghost sm" onclick="edytorWklejPlikSprawy('${esc(caseId)}','${esc(f.path)}')" title="Wklej zawartość">⤵</button>`
+              ? `<button class="btn ghost sm" onclick="edytorWklejPlikSprawy('${jsA(caseId)}','${jsA(f.path)}')" title="Wklej zawartość">⤵</button>`
               : ''}
-            <button class="btn ghost sm" onclick="edytorWstawJakoZalacznik('${esc(caseId)}','${esc(f.path)}','${esc(f.nazwa)}')" title="Dodaj do listy załączników"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+            <button class="btn ghost sm" onclick="edytorWstawJakoZalacznik('${jsA(caseId)}','${jsA(f.path)}','${jsA(f.nazwa)}')" title="Dodaj do listy załączników"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
             <a class="btn ghost sm" href="/pliki/${esc((r.folder||'').split(/[\\\/]/).pop()||'')}/${esc(f.path)}" target="_blank" title="Otwórz w nowej karcie">↗</a>
           </div>
         </div>`).join('');
@@ -1567,7 +1573,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       // Pasek dodawania pliku z dysku do akt sprawy
       html = `<div class="ed-attach-uploadbar">
         <label class="btn ghost sm" style="cursor:pointer">Dołącz nowy plik
-          <input type="file" id="ed-attach-upload" multiple style="display:none" onchange="edytorDolaczPlikiDoAkt('${esc(caseId)}', event)">
+          <input type="file" id="ed-attach-upload" multiple style="display:none" onchange="edytorDolaczPlikiDoAkt('${jsA(caseId)}', event)">
         </label>
       </div>` + html;
     }
@@ -2256,9 +2262,9 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
             <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:4px">${esc(kat)} · ${esc(s.plik)} · ${esc(String(s.rozmiar||0))} B · ${esc(s.modyfikacja||'')}</div>
           </div>
           <div class="row" style="gap:6px">
-            <button class="btn ghost sm" onclick="szablonEdytuj('${esc(s.plik)}')">✎ Edytuj</button>
-            <button class="btn ghost sm" onclick="szablonPobierz('${esc(s.plik)}')">Pobierz</button>
-            <button class="nc-del" onclick="szablonUsun('${esc(s.plik)}')">×</button>
+            <button class="btn ghost sm" onclick="szablonEdytuj('${jsA(s.plik)}')">✎ Edytuj</button>
+            <button class="btn ghost sm" onclick="szablonPobierz('${jsA(s.plik)}')">Pobierz</button>
+            <button class="nc-del" onclick="szablonUsun('${jsA(s.plik)}')">×</button>
           </div>
         </div>
         <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2)">${esc(opis)}</div>
@@ -2392,19 +2398,19 @@ krótki akapit
       g2.innerHTML = [
         renderListaCard('Top: najwięcej dokumentów',
           (top.najwiecej_dokumentow||[]).map(c=>({
-            l: `<a href="#" onclick="openCase('${esc(c.id)}');return false">${esc(c.sygnatura)}</a> — ${esc(c.klient.slice(0,30))}`,
+            l: `<a href="#" onclick="openCase('${jsA(c.id)}');return false">${esc(c.sygnatura)}</a> — ${esc(c.klient.slice(0,30))}`,
             v: c.docs+' dok.'
           }))
         ),
         renderListaCard('Najdłużej bez ruchu (>30 dni)',
           (top.najdluzej_bez_ruchu||[]).map(c=>({
-            l: `<a href="#" onclick="openCase('${esc(c.id)}');return false">${esc(c.sygnatura)}</a> — ${esc(c.klient.slice(0,30))}`,
+            l: `<a href="#" onclick="openCase('${jsA(c.id)}');return false">${esc(c.sygnatura)}</a> — ${esc(c.klient.slice(0,30))}`,
             v: c.dni+' dni'
           }))
         ),
         renderListaCard('Najbliższe rozprawy',
           (top.najblizsze_rozprawy||[]).map(t=>({
-            l: `${esc(t.data)} <a href="#" onclick="openCase('${esc(t.id)}');return false">${esc(t.sygnatura)}</a> — ${esc(t.opis||'')}`,
+            l: `${esc(t.data)} <a href="#" onclick="openCase('${jsA(t.id)}');return false">${esc(t.sygnatura)}</a> — ${esc(t.opis||'')}`,
             v: t.dni+' dni'
           }))
         ),

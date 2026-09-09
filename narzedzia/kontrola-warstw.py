@@ -39,7 +39,8 @@ POWLOKI = [
                   '__buildProtokolContext', '__danacoWTekscie',
                   '__danacoWLancuchuJs']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
-                                 '__danacoData']),
+                                 '__danacoData', '__danacoWTekscie',
+                                 '__danacoWLancuchuJs']),
     ('terminal', '/terminal.html', []),
 ]
 

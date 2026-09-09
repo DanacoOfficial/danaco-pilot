@@ -17,6 +17,12 @@
   'use strict';
 
   const API = window.__DANACO_API_BASE__ || location.origin;
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza: przeglądarka rozkodowuje
+     encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+     zamyka literał. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 
   const MIES = ['sty', 'lut', 'mar', 'kwi', 'maj', 'cze', 'lip', 'sie', 'wrz', 'paź', 'lis', 'gru'];
@@ -330,7 +336,7 @@
           <div class="pul-alert-list">
             ${all.map(it => {
       const isTerm = it.kind === 'termin';
-      return `<div class="pul-alert-item" onclick="openCase&&openCase('${esc(it.case_id || '')}')">
+      return `<div class="pul-alert-item" onclick="openCase&&openCase('${jsA(it.case_id || '')}')">
                 <div class="pul-ai-when"><span class="pul-chip ${isTerm ? chipKlasa(it.d) : 'past'}">${chipTekst(it.d)}</span></div>
                 <div class="pul-ai-sygn" title="${esc(it.sygn || '')}">${esc(it.sygn || '—')}</div>
                 <div class="pul-ai-opis">${ic(isTerm ? (TYP_TERM[it.typ] ? TYP_TERM[it.typ].icon : 'clock') : 'check')}<span class="t">${esc(it.opis || it.tytul)}${isTerm && it.godz ? ' · ' + it.godz : ''}</span></div>
@@ -357,7 +363,7 @@
     const rowHtml = t => {
       const tt = TYP_TERM[t.typ] || TYP_TERM.termin;
       const sub = [t.sygn ? `<span class="mono">${esc(t.sygn)}</span>` : '', esc(t.klient || ''), esc(t.sad || '')].filter(Boolean).join(' · ');
-      return `<div class="pul-row lnk" onclick="openCase&&openCase('${esc(t.case_id || '')}')">
+      return `<div class="pul-row lnk" onclick="openCase&&openCase('${jsA(t.case_id || '')}')">
         <div class="pul-tic ${t.typ}">${ic(tt.icon)}</div>
         <div class="pul-row-body">
           <div class="pul-row-title">${esc(t.opis || 'termin')}${t.godz ? `<span class="pul-godz">${t.godz}</span>` : ''}</div>
@@ -382,7 +388,7 @@
       const d = z.deadline ? dni(z.deadline) : null;
       return `<div class="pul-row pul-row-zad" data-key="${esc(z.case_id + '|' + z.tytul)}">
         <button class="pul-check" aria-label="Odhacz (podgląd)"></button>
-        <div class="pul-row-body" onclick="openCase&&openCase('${esc(z.case_id || '')}')">
+        <div class="pul-row-body" onclick="openCase&&openCase('${jsA(z.case_id || '')}')">
           <div class="pul-row-title"><span class="pul-prio" style="background:${prioColor(z.prio)}"></span>${esc(z.tytul)}</div>
           <div class="pul-row-sub"><span class="mono">${esc(z.sygn || 'ogólne')}</span></div>
         </div>
@@ -452,7 +458,7 @@
     if (!pisma.length) { target.innerHTML = `<div class="pul-empty">Brak pism w bazie. <a href="#" onclick="goTab('edytor-pism');return false">Edytor pism →</a></div>`; return; }
     target.innerHTML = pisma.map(p => {
       const s = STAT_PISMA[p.status] || { lbl: p.status, col: 'var(--text-3)' };
-      return `<div class="pul-row pul-row-pismo lnk" onclick="openCase&&openCase('${esc(p.case_id || '')}')">
+      return `<div class="pul-row pul-row-pismo lnk" onclick="openCase&&openCase('${jsA(p.case_id || '')}')">
         <div class="pul-row-body"><div class="pul-row-title">${esc(p.tytul)}</div><div class="pul-row-sub"><span class="mono">${esc(p.sygn || '—')}</span>${p.data ? ' · ' + fmt(p.data) : ''}</div></div>
         <div class="pul-row-end"><span class="pul-status" style="color:${s.col};border-color:${s.col}">${esc(s.lbl)}</span></div>
       </div>`;
