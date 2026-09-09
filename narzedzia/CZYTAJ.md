@@ -1,0 +1,56 @@
+# Narzędzia kontroli — Danaco Hub
+
+Każde narzędzie mierzy jedną rzecz i podaje liczbę, którą da się porównać
+z poprzednim przebiegiem. Wszystkie serwują katalog roboczy na wolnym porcie
+przez `serwer_podgladu.py` i **nie dotykają instancji produkcyjnej**.
+
+Zależności: `npm install` (stylelint, eslint, axe-core) oraz Playwright po
+stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
+
+## Pomiar
+
+| Plik | Mierzy | Stan oczekiwany |
+|---|---|---|
+| `kontrola-tokenow.py` | nazwy `var(--*)` użyte minus zdefiniowane, osobno dla każdej warstwy | różnica pusta |
+| `kontrola-kontrastu.py` | pary barw poniżej progu WCAG AA — po parach, nie po węzłach | 0 węzłów |
+| `kontrola-dostepnosci.py` | pełny zestaw reguł axe-core, 8 widoków × 2 motywy | 0 naruszeń |
+| `kontrola-struktury.py` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab do treści | `h1` = 1, `main` = 1 |
+| `kontrola-miary.py` | długość wiersza tekstu ciągłego, licząc średnią szerokość znaku | ≤ 75 znaków |
+| `kontrola-ladunku.py` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
+| `kontrola-responsywnosci.py` | przewijanie poziome, elementy poza prawą krawędzią, cele dotykowe | po zerach |
+| `test-wstrzykniecia.py` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
+
+## Zmiana
+
+| Plik | Robi |
+|---|---|
+| `normalizuj-skale.py` | sprowadza wartości wpisane wprost do skal kanonu — przebiegi `promienie`, `pismo`, `warstwy`, `przejscia`; domyślnie sucho, zapis po `--zapisz` |
+| `domknij-catch.py` | zamienia puste bloki `catch` na zapis do dziennika usterek |
+| `domknij-daty.py` | przekierowuje formatowanie dat do `hub-daty.js` |
+
+## Porównanie
+
+| Plik | Robi |
+|---|---|
+| `zrzuty-kontrolne.py` | zrzuty ośmiu widoków w obu motywach + wartości tokenów zmierzone w przeglądarce |
+| `porownaj-zrzuty.py` | różnica piksel po pikselu między dwoma zestawami zrzutów |
+| `podsumuj-stylelint.py` | zwięzłe podsumowanie raportu stylelint w formacie JSON |
+
+Zmienna `DANACO_ZRZUTY_KORZEN` pozwala wskazać `zrzuty-kontrolne.py` kopię
+roboczą Gita ze stanem sprzed zmiany; dane runtime dociągane są wtedy
+z katalogu produkcyjnego, bo do repozytorium nie należą.
+
+## Uwagi z praktyki
+
+- **Jeden przebieg naraz.** Dwa Chromium liczące axe na drzewie ośmiu tysięcy
+  węzłów wchodzą sobie w drogę i kończą się przekroczeniem czasu.
+- **Jednostka `ch` to nie znak.** Szerokość cyfry „0" w Inter to 0,64 em,
+  a przeciętna litera ma 0,47 em — jeden `ch` mieści około 1,4 znaku.
+  `kontrola-miary.py` liczy średnią z rzeczywistej treści, nie z zera.
+- **Cel dotykowy to obszar aktywny, nie ramka.** `getBoundingClientRect`
+  nie widzi rozszerzenia pseudoelementem; `kontrola-responsywnosci.py`
+  sprawdza sąsiedztwo przez `elementFromPoint`, zgodnie z wyjątkiem odstępu
+  z WCAG 2.5.8.
+- **Element elastyczny ma `min-width: auto`.** Nie schodzi poniżej szerokości
+  swojej najszerszej treści — najczęstsza przyczyna przewijania poziomego,
+  niewidoczna na liście elementów wychodzących poza widok.
