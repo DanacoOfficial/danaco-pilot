@@ -36,16 +36,17 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run stylelint` | barwa poza tokenem, `transition: all`, `z-index` liczbowy, `!important` | kod wyjścia 0 |
 | `npm run lint` | usterki niezależne od sposobu ładowania, wypisywanie diagnostyki | 0 błędów |
 | `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
-| `npm run dostepnosc` | axe-core, pełny zestaw reguł | 0 naruszeń |
+| `npm run dostepnosc` | axe-core, pełny zestaw reguł, 18 widoków × 2 motywy | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
 | `npm run miara` | długość wiersza tekstu ciągłego | ≤ 75 znaków |
 | `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
-| `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, elementy poza widokiem | bez przewijania poziomego |
+| `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run warstwy` | czy każda z trzech powłok wstaje i czym renderuje | trzy powłoki bez braków |
 | `npm run kroje` | zawężenie krojów do znaków składanych przez aplikację (sucho, `--zapisz` zapisuje) | pokrycie pełne |
 | `npm run kontrola` | tokeny + stylelint + eslint razem — sekundy | wszystko powyżej |
+| `npm run sprawozdanie` | dokument Markdown do czytania w przeglądarce, jeden samodzielny plik | HTML obok źródła |
 | `npm run bateria` | cała bateria po kolei, nigdy równolegle — kilkanaście minut | „WSZYSTKO NA MIEJSCU" |
 
 Porównanie wizualne dwóch stanów: `python3 narzedzia/porownaj-zrzuty.py <przed> <po>`.
@@ -54,7 +55,7 @@ Sprowadzenie wartości wpisanych wprost do skal: `python3 narzedzia/normalizuj-s
 Narzędzia serwują katalog roboczy na wolnym porcie i **nie dotykają instancji
 produkcyjnej** — dane spraw dociągane są z katalogu roboczego, nie z repozytorium.
 
-## Trzy moduły wspólne
+## Cztery moduły wspólne
 
 - `hub-usterki.js` — dziennik usterek. Bloki `catch`, które dotąd milczały,
   oddają tu wyjątek wraz z miejscem w kodzie; `window.__danacoUsterki()` podaje
