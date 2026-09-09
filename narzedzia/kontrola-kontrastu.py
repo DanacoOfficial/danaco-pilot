@@ -54,7 +54,9 @@ def main() -> int:
         for motyw in ('light', 'dark'):
             strona = br.new_page(viewport={'width': 1600, 'height': 1000})
             strona.goto(f'http://127.0.0.1:{PORT}/', wait_until='networkidle', timeout=90000)
-            strona.evaluate("(m) => document.documentElement.setAttribute('data-theme', m)", motyw)
+            strona.evaluate(
+                "(m) => { if (typeof __applyTheme === 'function') __applyTheme(m);"
+                " else document.documentElement.setAttribute('data-theme', m); }", motyw)
             strona.wait_for_timeout(1200)
             strona.add_script_tag(content=zrodlo)
             zebrane = []
