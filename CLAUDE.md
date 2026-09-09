@@ -10,8 +10,8 @@ decyzji Operatora o subdomenie).
 | Warstwa | Powłoka | Skrypty | Style |
 |---|---|---|---|
 | Hub (aplikacja główna) | `DanacoHub.redesign.html` | 37 znaczników `<script>`, w tym 5 o nazwie `*.redesign.js` i 4 moduły wspólne | `assets/tokens.css` + `assets/mostek-tokeny.css` |
-| E-Admin (pełny ekran) | `eadmin.html` | 19 plików `eadmin-*.js` + `eadmin.js` | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
-| Terminal | `terminal.html` | `terminal.js` | `vendor/xterm/xterm.css` |
+| E-Admin (pełny ekran) | `eadmin.html` | 23 znaczniki `<script>`: 19 plików `eadmin-*.js`, `eadmin.js` i trzy współdzielone z Hubem | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
+| Terminal | `terminal.html` | 3 znaczniki `<script>` | `vendor/xterm/xterm.css` + `assets/tokens.css` |
 
 Nazwa `*.redesign.js` nie oznacza warstwy żywej ani wersji — pięć plików nosi ten
 przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Cztery moduły

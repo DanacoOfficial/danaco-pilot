@@ -63,7 +63,13 @@ def main() -> int:
             print(f'    brakujące pliki: {braki or "brak"}')
             if zarzut:
                 wynik = 1
-            strona.screenshot(path=str(WYNIK / f'{nazwa.lower()}.png'))
+            # Zrzut jest dodatkiem, nie pomiarem: animacja awatara potrafi
+            # zatrzymać go na stabilizacji obrazu i nie może przerwać kontroli.
+            try:
+                strona.screenshot(path=str(WYNIK / f'{nazwa.lower()}.png'),
+                                  animations='disabled', timeout=15000)
+            except Exception as e:
+                print(f'    zrzut pominięty: {type(e).__name__}')
             strona.close()
         br.close()
     print(f'\nzrzuty: {WYNIK}')
