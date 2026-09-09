@@ -19,7 +19,11 @@ PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 18860
 WYNIK = BAZA / '_zrzuty-kontrolne' / f'responsywnosc-{ETYKIETA}'
 
 SZEROKOSCI = [(390, 844, 'telefon'), (834, 1112, 'tablet'), (1600, 1000, 'biurko')]
-WIDOKI = ['pulpit', 'sprawy', 'terminy']
+# Sześć widoków zamiast wszystkich osiemnastu: pomiar idzie przy trzech
+# szerokościach, więc pełny zestaw potroiłby czas. Wybór pada na te, które
+# niosą najcięższe układy — siatkę kart, tabelę portfelową, kalendarz,
+# repozytorium, formularze i edytor dwukolumnowy.
+WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'akta', 'edytor-pism']
 
 BADANIE = r"""() => {
   const de = document.documentElement;
