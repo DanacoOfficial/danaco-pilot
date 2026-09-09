@@ -5,11 +5,13 @@
    globalnej. Odwołują się do trzech nazw z tej podstawy w 20 plikach:
 
      window.__danacoUsterka     — 390 domkniętych bloków `catch`
-     window.__danacoData        — formatowanie dat w tabelach i kartach
      window.__danacoDane        — statystyki warstwy dostępu do danych
+     window.__skanLokalny       — skan przez agenta na komputerze operatora
+     window.__skanAgentStatus   — czy ten agent w ogóle działa
 
-   Parsery bloków sterujących mają własną granicę — `wejscie-parsery.js` —
-   bo potrzebuje ich także E-Admin, który tej podstawy nie ładuje.
+   Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
+   i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
+   Huba nie ładuje.
 
    Modułów nie da się wprowadzić inaczej niż stopniowo, plik po pliku,
    a przez cały ten czas obie postaci muszą działać obok siebie. Ten
@@ -22,24 +24,12 @@
    ════════════════════════════════════════════════════════════════════ */
 
 import { usterka, usterki } from './usterki.js';
-import * as daty from './daty.js';
 import { statystyki, wyczysc, PAMIEC_MS } from './dane.js';
+import { stanAgenta, skanuj } from './skaner-lokalny.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
   window.__danacoUsterki = usterki;
-
-  window.__danacoData = {
-    BRAK: daty.BRAK,
-    NIECZYTELNA: daty.NIECZYTELNA,
-    parsuj: daty.parsuj,
-    sformatuj: daty.sformatuj,
-    sformatujZCzasem: daty.sformatujZCzasem,
-    sformatujGodzine: daty.sformatujGodzine,
-    doPola: daty.doPola,
-    dniDo: daty.dniDo,
-    opisDni: daty.opisDni,
-  };
 
   window.__danacoDane = {
     statystyki: statystyki,
@@ -47,14 +37,19 @@ export function nadajNazwyGlobalne(){
     PAMIEC_MS: PAMIEC_MS,
   };
 
+  /* Most do skanera na komputerze operatora. Wołane z widoku skanera
+     przyciskiem, nie z kodu — stąd nazwy globalne. */
+  window.__skanAgentStatus = stanAgenta;
+  window.__skanLokalny = skanuj;
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
      ten spis niczego nie zastępuje, tylko pokazuje stan uruchomiony. */
   window.__danacoModuly = {
-    podstawa: ['usterki', 'daty', 'dane', 'dostepnosc', 'trasa'],
-    parsery: ['studio-parser', 'most-parser'],
+    podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny'],
+    wspolne: ['daty', 'studio-parser', 'most-parser'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
-      '__danacoData', '__danacoDane'],
+      '__danacoDane', '__skanAgentStatus', '__skanLokalny'],
   };
 }

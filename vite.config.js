@@ -4,7 +4,7 @@
    Dwa wyniki, oba w postaci IIFE, oba ładowane zwykłym znacznikiem:
 
      assets/zbudowane/podstawa.js  — Hub (ten plik)
-     assets/zbudowane/parsery.js   — Hub i E-Admin (vite.parsery.config.js)
+     assets/zbudowane/wspolne.js   — Hub i E-Admin (vite.wspolne.config.js)
 
    Trzy decyzje wymagają uzasadnienia, bo nie są domyślne:
 
@@ -30,7 +30,7 @@
       przed rewizją.
    ════════════════════════════════════════════════════════════════════ */
 import { defineConfig } from 'vite';
-import { budowa } from './vite.wspolne.js';
+import { budowa } from './vite.pomocnicze.js';
 
 export default defineConfig(budowa({
   wejscie: 'zrodlo/wejscie.js',

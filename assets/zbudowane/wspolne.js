@@ -1,11 +1,98 @@
 /* ══════════════════════════════════════════════════════════════════
    PLIK WYTWORZONY — nie edytować.
-   Źródło: zrodlo/wejscie-parsery.js i parsery obok. Budowa: npm run buduj.
+   Źródło: zrodlo/wejscie-wspolne.js i moduły obok. Budowa: npm run buduj.
    Poprawka naniesiona tutaj znika przy najbliższej budowie, a bramka
    przed rewizją (narzedzia/kontrola-budowy.py) i tak zgłosi rozjazd.
    ══════════════════════════════════════════════════════════════════ */
 (function() {
   "use strict";
+  const BRAK = "—";
+  const NIECZYTELNA = "data nieczytelna";
+  const ISO = /^(\d{4})-(\d{2})-(\d{2})/;
+  const POLSKI = /^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/;
+  function zeSkladnikow(rok, miesiac, dzien) {
+    const d = new Date(rok, miesiac - 1, dzien);
+    if (isNaN(d.getTime())) return null;
+    if (d.getFullYear() !== rok || d.getMonth() !== miesiac - 1 || d.getDate() !== dzien) {
+      return null;
+    }
+    return d;
+  }
+  function parsuj$2(wartosc) {
+    if (wartosc == null || wartosc === "") return null;
+    if (wartosc instanceof Date) return isNaN(wartosc.getTime()) ? null : wartosc;
+    const tekst = String(wartosc).trim();
+    if (!tekst) return null;
+    const iso = ISO.exec(tekst);
+    if (iso) {
+      if (!zeSkladnikow(+iso[1], +iso[2], +iso[3])) return null;
+      const reszta = tekst.slice(10);
+      if (reszta && /[T ]\d/.test(reszta)) {
+        const d2 = new Date(tekst.replace(" ", "T"));
+        return isNaN(d2.getTime()) ? null : d2;
+      }
+      return zeSkladnikow(+iso[1], +iso[2], +iso[3]);
+    }
+    const pl = POLSKI.exec(tekst);
+    if (pl) {
+      return zeSkladnikow(+pl[3], +pl[2], +pl[1]);
+    }
+    const d = new Date(tekst);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function sformatuj(wartosc, opcje) {
+    if (wartosc == null || wartosc === "") return BRAK;
+    const d = parsuj$2(wartosc);
+    if (!d) return NIECZYTELNA;
+    try {
+      return d.toLocaleDateString("pl-PL", opcje || void 0);
+    } catch (e) {
+      return NIECZYTELNA;
+    }
+  }
+  function sformatujZCzasem(wartosc, opcje) {
+    if (wartosc == null || wartosc === "") return BRAK;
+    const d = parsuj$2(wartosc);
+    if (!d) return NIECZYTELNA;
+    try {
+      return d.toLocaleString("pl-PL", opcje || { dateStyle: "short", timeStyle: "short" });
+    } catch (e) {
+      return NIECZYTELNA;
+    }
+  }
+  function sformatujGodzine(wartosc, opcje) {
+    if (wartosc == null || wartosc === "") return BRAK;
+    const d = parsuj$2(wartosc);
+    if (!d) return NIECZYTELNA;
+    try {
+      return d.toLocaleTimeString("pl-PL", opcje || { hour: "2-digit", minute: "2-digit" });
+    } catch (e) {
+      return NIECZYTELNA;
+    }
+  }
+  function doPola(wartosc) {
+    const d = parsuj$2(wartosc);
+    if (!d) return "";
+    const dwa = (n) => String(n).padStart(2, "0");
+    return dwa(d.getDate()) + "." + dwa(d.getMonth() + 1) + "." + d.getFullYear();
+  }
+  function dniDo(wartosc) {
+    const d = parsuj$2(wartosc);
+    if (!d) return null;
+    const dzis = /* @__PURE__ */ new Date();
+    dzis.setHours(0, 0, 0, 0);
+    const cel = new Date(d.getTime());
+    cel.setHours(0, 0, 0, 0);
+    return Math.round((cel - dzis) / 864e5);
+  }
+  function opisDni(dni) {
+    if (dni == null) return "termin nieustalony";
+    if (dni === 0) return "dziś";
+    if (dni === 1) return "jutro";
+    if (dni === -1) return "wczoraj — po terminie";
+    if (dni < 0) return Math.abs(dni) + " dni po terminie";
+    return "za " + dni + " dni";
+  }
   var RE_OTWARCIE$1 = /\[STUDIO-(WSTAW|ZASTAP)\]|\[STUDIO-FRAGMENT[ \t]+id=("[^"\]]*"|'[^'\]]*'|[^\]\s]+)[ \t]*\]/g;
   function _odetnijSkrajneNoweLinie$1(t) {
     return String(t).replace(/^(?:[ \t]*\r?\n)+/, "").replace(/(?:\r?\n[ \t]*)+$/, "");
@@ -140,6 +227,17 @@
     }
     return { segmenty, bloki, tekst: teksty.join("\n\n") };
   }
+  window.__danacoData = {
+    BRAK,
+    NIECZYTELNA,
+    parsuj: parsuj$2,
+    sformatuj,
+    sformatujZCzasem,
+    sformatujGodzine,
+    doPola,
+    dniDo,
+    opisDni
+  };
   window.DanacoStudioParser = { parsuj: parsuj$1 };
   window.DanacoMostParser = {
     parsuj,

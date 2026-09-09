@@ -28,11 +28,15 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18890
 WYNIK = BAZA / '_zrzuty-kontrolne' / 'warstwy'
 
 # Nazwy, które MUSZĄ stać na `window` w danej powłoce po jej wstaniu.
-# Hub ładuje oba wyniki budowy, E-Admin tylko parsery, terminal żadnego.
+# Hub ładuje oba wyniki budowy, E-Admin tylko część wspólną, terminal żadnego.
+# `__danacoData` jest na liście E-Admina, bo hub-czat.js woła je tam
+# NIESTRZEŻENIE przy każdej wiadomości — brak nazwy to wyjątek, nie brak funkcji.
 POWLOKI = [
     ('Hub', '/', ['DanacoStudioParser', 'DanacoMostParser',
-                  '__danacoUsterka', '__danacoData', '__danacoDane']),
-    ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser']),
+                  '__danacoUsterka', '__danacoData', '__danacoDane',
+                  '__skanAgentStatus', '__skanLokalny']),
+    ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
+                                 '__danacoData']),
     ('terminal', '/terminal.html', []),
 ]
 

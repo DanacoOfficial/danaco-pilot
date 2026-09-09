@@ -14,7 +14,9 @@ porównania z poprzednim pomiarem:
   2. znaczniki <script> w powłokach — ile ich zostało;
   3. nazwy globalne wystawiane przez warstwę zgodności i liczbę odwołań
      do każdej z nich (to jest praca, która została do wykonania);
-  4. reguła no-undef: ile plików jest nią objętych.
+  4. reguła no-undef: ile plików jest nią objętych;
+  5. sześć największych plików i ich udział — bo to w nich siedzi główna
+     część paczki i to ich kurczenie się jest właściwym postępem.
 
     python3 narzedzia/kontrola-modulow.py
 
@@ -26,9 +28,9 @@ from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parent.parent
 ZRODLO = KORZEN / "zrodlo"
-# Nazwy globalne nadają dwa miejsca: warstwa zgodności podstawy oraz
-# punkt wejścia parserów, wspólny z E-Adminem.
-GRANICE = [ZRODLO / "zgodnosc.js", ZRODLO / "wejscie-parsery.js"]
+# Nazwy globalne nadają dwa miejsca: warstwa zgodności podstawy Huba
+# oraz punkt wejścia części wspólnej z E-Adminem.
+GRANICE = [ZRODLO / "zgodnosc.js", ZRODLO / "wejscie-wspolne.js"]
 
 POWLOKI = ["DanacoHub.redesign.html", "eadmin.html", "terminal.html"]
 
@@ -125,6 +127,16 @@ def main():
             suma_miejsc += miejsc
             print(f"  window.{nazwa:20s} {plikow:3d} plików · {miejsc:4d} odwołań")
         print(f"  ─── razem {suma_miejsc} odwołań do przepisania, zanim zgodność zniknie")
+
+    print()
+    print("═══ SZEŚĆ NAJWIĘKSZYCH PLIKÓW ═══")
+    najwieksze = sorted(k, key=wiersze, reverse=True)[:6]
+    suma_najwiekszych = sum(wiersze(p) for p in najwieksze)
+    for plik in najwieksze:
+        print(f"  {plik.name:28s} {wiersze(plik):6d}")
+    if razem:
+        print(f"  ─── razem {suma_najwiekszych} wierszy, "
+              f"{100 * suma_najwiekszych / razem:.0f}% warstwy frontowej")
 
     print()
     print("═══ REGUŁA no-undef ═══")

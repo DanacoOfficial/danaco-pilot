@@ -9,7 +9,7 @@ ze źródłem: ktoś poprawia moduł w zrodlo/, zapomina zbudować i na
 ekranie dalej działa stara postać.
 
 Kontrola liczy sumę SHA-256 ze wszystkich źródeł w zrodlo/ oraz z konfiguracji
-obu budów (podstawa Huba i parsery wspólne z E-Adminem) i porównuje ją z sumą
+obu budów (podstawa Huba i część wspólna z E-Adminem) i porównuje ją z sumą
 zapisaną obok wyników przy ostatniej budowie. Rozjazd zatrzymuje rewizję.
 
     python3 narzedzia/kontrola-budowy.py           # sprawdź
@@ -24,11 +24,11 @@ from pathlib import Path
 KORZEN = Path(__file__).resolve().parent.parent
 ZRODLO = KORZEN / "zrodlo"
 ZBUDOWANE = KORZEN / "assets" / "zbudowane"
-# Dwa wyniki: podstawa Huba i parsery wspólne z E-Adminem.
-WYNIKI = [ZBUDOWANE / "podstawa.js", ZBUDOWANE / "parsery.js"]
+# Dwa wyniki: podstawa Huba i część wspólna z E-Adminem.
+WYNIKI = [ZBUDOWANE / "podstawa.js", ZBUDOWANE / "wspolne.js"]
 SUMA = ZBUDOWANE / "budowa.suma"
-KONFIGURACJE = [KORZEN / "vite.config.js", KORZEN / "vite.parsery.config.js",
-                KORZEN / "vite.wspolne.js"]
+KONFIGURACJE = [KORZEN / "vite.config.js", KORZEN / "vite.wspolne.config.js",
+                KORZEN / "vite.pomocnicze.js"]
 
 
 def zrodla():

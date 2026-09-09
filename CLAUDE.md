@@ -18,14 +18,19 @@ przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Dwa wyni
 budowy idą przed resztą, bo pozostałe skrypty na nich polegają; ich źródłem są
 moduły ES w `zrodlo/`:
 
-- `/assets/zbudowane/parsery.js` — **obie powłoki**: parsery bloków sterujących
-  w odpowiedzi modelu (`[STUDIO-*]`, `[URUCHOM-SILNIK]`),
-- `/assets/zbudowane/podstawa.js` — **tylko Hub**: dziennik usterek, daty,
-  warstwa dostępu do danych, prymitywy dostępności, pamięć trasy.
+- `/assets/zbudowane/wspolne.js` — **obie powłoki**: parsery bloków sterujących
+  w odpowiedzi modelu (`[STUDIO-*]`, `[URUCHOM-SILNIK]`) i formatowanie dat,
+- `/assets/zbudowane/podstawa.js` — **tylko Hub**: dziennik usterek, warstwa
+  dostępu do danych, prymitywy dostępności, pamięć trasy, klient skanera.
 
-Podział nie jest kosmetyczny: podstawa owija `window.fetch`, a zachowania
-sieciowego E-Admina nikt nie mierzył. E-Admin jest wzorcem, nie przedmiotem
-naprawy (`I-22`) — dostaje więc dokładnie to, czego potrzebuje, i nic ponadto.
+Podział nie jest kosmetyczny. Podstawa owija `window.fetch`, a zachowania
+sieciowego E-Admina nikt nie mierzył: E-Admin jest wzorcem, nie przedmiotem
+naprawy (`I-22`), więc dostaje dokładnie to, czego potrzebuje, i nic ponadto.
+Zawartość części wspólnej wyznacza `hub-czat.js`, ładowany przez obie powłoki —
+w tym trzy **niestrzeżone** wywołania `window.__danacoData.sformatuj…`, przez
+które brak modułu dat wywracał renderowanie wiadomości w E-Adminie. Pilnuje
+tego `npm run warstwy`: sprawdza, czy nazwy z granicy modułów faktycznie
+stanęły na `window` w każdej powłoce.
 
 **Barwy, skale i kroje mają jedno źródło: `assets/tokens.css`** (przestrzeń `--dn-*`).
 Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css`,
@@ -104,14 +109,22 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   wyjęty z wnętrza `hub-czat.js`. Komplet trzech atrybutów jest wymagany:
   rozpoznany blok stawia Operatorowi kartę potwierdzenia uruchomienia silnika,
   więc znacznik bez atrybutów ma zostać zwykłym tekstem.
-- `zrodlo/wejscie-parsery.js` — punkt wejścia obu parserów, wspólny z E-Adminem.
+- `zrodlo/wejscie-wspolne.js` — **druga granica**: punkt wejścia części
+  wspólnej z E-Adminem (oba parsery i moduł dat).
 - `zrodlo/trasa.js` — pamięć trasy: po F5 wraca widok, na którym operator
   był, zamiast Pulpitu. Stan czytany z drzewa dokumentu, przechowywany
   w `sessionStorage`; przywracanie czeka w pętli na magazyn i obie funkcje
   nawigacji, więc jest niezależne od kolejności ładowania.
+- `zrodlo/skaner-lokalny.js` — most do agenta skanera na komputerze operatora
+  (`http://127.0.0.1:7755`). Serwer w chmurze nie ma dostępu do skanera USB,
+  więc skanuje agent, a zalogowana przeglądarka wgrywa PDF-y przez
+  `/api/skaner/upload`. Moduł jest w całości obsługą niepowodzeń — agenta nie
+  ma, skaner milczy, podajnik pusty, część plików nie weszła.
 - `zrodlo/zgodnosc.js` — **granica**. Jedyne miejsce, w którym moduł staje się
   nazwą globalną (`window.__danacoUsterka`, `__danacoData`, `__danacoDane`,
-  `window.DanacoStudioParser`). Ile odwołań zostało do przepisania, liczy
+  `__skanLokalny`, `__skanAgentStatus`). Parsery mają własną granicę —
+  `zrodlo/wejscie-parsery.js` — bo potrzebuje ich także E-Admin, który tej
+  podstawy nie ładuje. Ile odwołań zostało do przepisania, liczy
   `npm run moduly`. Reszta aplikacji to wciąż klasyczne skrypty w jednej przestrzeni globalnej
   i innej drogi jeszcze nie ma. Ten plik ma **ubywać**: gdy ostatni skrypt
   przejdzie na `import`, znika cały.
@@ -129,8 +142,8 @@ npm test
 ```
 
 `testy/` to jedyne miejsce w tej bazie, gdzie zachowanie jest sprawdzane bez
-uruchamiania aplikacji — moduły dat, dostępu do danych, parsera Studia
-i pamięci trasy, sekundy, bez przeglądarki. Bramka przed rewizją uruchamia je przy każdej rewizji.
+uruchamiania aplikacji — daty, dostęp do danych, dwa parsery, pamięć trasy
+i klient skanera; sekundy, bez przeglądarki. Bramka przed rewizją uruchamia je przy każdej rewizji.
 Test pisze się razem z modułem: kod, który wchodzi do `zrodlo/`, ma zapis
 sprawdzalny w Node i nie ma powodu, żeby zostawał bez testu.
 

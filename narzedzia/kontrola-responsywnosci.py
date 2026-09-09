@@ -141,7 +141,15 @@ def main() -> int:
                     print(f'        {n["opis"][:44]:44s} prawa {n["prawa"]:5d} szer {n["szer"]:4d}')
                 for c in d['przykladyCeli'][:3]:
                     print(f'        cel {c["szer"]:3d}×{c["wys"]:3d} px  {c["opis"][:44]}')
-                strona.screenshot(path=str(WYNIK / f'{nazwa}-{widok}.png'))
+                # Zrzut jest dodatkiem, nie pomiarem: awatar czatu animuje się
+                # bez końca i potrafi zatrzymać zrzut na stabilizacji obrazu.
+                # Przekroczenie czasu nie może przewrócić pomiaru, który
+                # właśnie wyszedł czysto (tak samo jak w kontrola-warstw.py).
+                try:
+                    strona.screenshot(path=str(WYNIK / f'{nazwa}-{widok}.png'),
+                                      animations='disabled', timeout=15000)
+                except Exception as e:
+                    print(f'        zrzut pominięty: {type(e).__name__}')
             strona.close()
         br.close()
     print(f'\nzrzuty: {WYNIK}')

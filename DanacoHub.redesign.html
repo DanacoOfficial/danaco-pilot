@@ -25,9 +25,10 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="256x256" href="/assets/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<!-- Parsery bloków sterujących w odpowiedzi modelu — wspólne z E-Adminem,
-     dlatego osobny wynik budowy: E-Admin nie ładuje podstawy Huba. -->
-<script src="/assets/zbudowane/parsery.js"></script>
+<!-- Część wspólna z E-Adminem: parsery bloków sterujących w odpowiedzi modelu
+     i formatowanie dat. Osobny wynik budowy, bo E-Admin nie ładuje podstawy Huba
+     (ta owija window.fetch), a hub-czat.js woła obie te rzeczy w obu powłokach. -->
+<script src="/assets/zbudowane/wspolne.js"></script>
 <!-- Podstawa Huba: dziennik usterek, daty, warstwa dostępu do danych, prymitywy
      dostępności, pamięć trasy. Moduły ES z zrodlo/, złożone w jeden klasyczny
      skrypt (npm run buduj). Klasyczny, a nie type="module", bo musi wykonać się
@@ -5414,7 +5415,6 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-nav.js?v=20260626b"></script>
 <script src="/hub-crm.js?v=20260626b"></script>
 <script src="/hub-skaner.js"></script>
-<script src="/hub-skaner-lokalny.js"></script>
 <script src="/hub-edytor.js?v=harveycap2"></script>
 <script src="/hub-topbar.js"></script>
 <script src="/hub-watki.js"></script>

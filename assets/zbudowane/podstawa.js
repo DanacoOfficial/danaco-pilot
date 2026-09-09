@@ -419,120 +419,115 @@
       setTimeout(() => czekaj(proba + 1), 250);
     })(0);
   }
-  const BRAK = "—";
-  const NIECZYTELNA = "data nieczytelna";
-  const ISO = /^(\d{4})-(\d{2})-(\d{2})/;
-  const POLSKI = /^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/;
-  function zeSkladnikow(rok, miesiac, dzien) {
-    const d = new Date(rok, miesiac - 1, dzien);
-    if (isNaN(d.getTime())) return null;
-    if (d.getFullYear() !== rok || d.getMonth() !== miesiac - 1 || d.getDate() !== dzien) {
-      return null;
+  const AGENT = "http://127.0.0.1:7755";
+  const DOMYSLNE = { source: "duplex", color: "gray", dpi: 300 };
+  const CZAS_STATUS = 3500;
+  const CZAS_SKANU = 24e4;
+  function powiadom(tresc, rodzaj) {
+    try {
+      (window.toast || window.__pulToast || function() {
+      })(tresc, rodzaj || "info");
+    } catch (e) {
+      if (window.__danacoUsterka) window.__danacoUsterka(e, "skaner-lokalny:powiadom");
     }
-    return d;
   }
-  function parsuj(wartosc) {
-    if (wartosc == null || wartosc === "") return null;
-    if (wartosc instanceof Date) return isNaN(wartosc.getTime()) ? null : wartosc;
-    const tekst = String(wartosc).trim();
-    if (!tekst) return null;
-    const iso = ISO.exec(tekst);
-    if (iso) {
-      if (!zeSkladnikow(+iso[1], +iso[2], +iso[3])) return null;
-      const reszta = tekst.slice(10);
-      if (reszta && /[T ]\d/.test(reszta)) {
-        const d2 = new Date(tekst.replace(" ", "T"));
-        return isNaN(d2.getTime()) ? null : d2;
+  function bajtyZBase64(b64) {
+    const bin = atob(b64);
+    const u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    return u8;
+  }
+  async function zLimitem(url, opcje, ms) {
+    const sterownik = new AbortController();
+    const licznik2 = setTimeout(() => sterownik.abort(), ms || 8e3);
+    try {
+      return await fetch(url, Object.assign({ signal: sterownik.signal }, opcje || {}));
+    } finally {
+      clearTimeout(licznik2);
+    }
+  }
+  async function stanAgenta() {
+    try {
+      const r = await zLimitem(AGENT + "/status", { cache: "no-store" }, CZAS_STATUS);
+      if (!r.ok) return { agent: false };
+      return await r.json();
+    } catch (e) {
+      return { agent: false, error: String(e) };
+    }
+  }
+  async function skanuj(parametry) {
+    const st = await stanAgenta();
+    if (!st || !st.agent) {
+      powiadom('Agent skanera nie działa. Uruchom „Uruchom-skaner-Danaco.bat" na tym komputerze.', "warn");
+      return { ok: false, powod: "brak-agenta" };
+    }
+    if (st.scanner_ok === false) {
+      const ip = st.info && st.info.ip || "?";
+      powiadom("Agent działa, ale skaner nie odpowiada (IP " + ip + "). Sprawdź zasilanie / sieć skanera.", "warn");
+      return { ok: false, powod: "skaner-milczy" };
+    }
+    powiadom("Skanuję (ADF duplex)… nie wyjmuj kartek z podajnika.", "info");
+    let dane;
+    try {
+      const r = await zLimitem(AGENT + "/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parametry || DOMYSLNE)
+      }, CZAS_SKANU);
+      dane = await r.json();
+    } catch (e) {
+      powiadom("Błąd skanowania (agent): " + String(e && e.message || e), "warn");
+      return { ok: false, powod: "blad-agenta" };
+    }
+    if (!dane || !dane.ok || !dane.files || !dane.files.length) {
+      powiadom("Skan nieudany: " + (dane && dane.error || "brak dokumentów (pusty podajnik?)"), "warn");
+      return { ok: false, powod: "brak-dokumentow" };
+    }
+    let wgrane = 0;
+    let nieudane = 0;
+    for (const plik of dane.files) {
+      try {
+        const up = await fetch("/api/skaner/upload", {
+          method: "POST",
+          headers: {
+            "X-Filename": encodeURIComponent(plik.nazwa),
+            "Content-Type": "application/pdf"
+          },
+          body: bajtyZBase64(plik.b64)
+        });
+        if (up.ok) wgrane++;
+        else nieudane++;
+      } catch (e) {
+        nieudane++;
       }
-      return zeSkladnikow(+iso[1], +iso[2], +iso[3]);
     }
-    const pl = POLSKI.exec(tekst);
-    if (pl) {
-      return zeSkladnikow(+pl[3], +pl[2], +pl[1]);
-    }
-    const d = new Date(tekst);
-    return isNaN(d.getTime()) ? null : d;
-  }
-  function sformatuj(wartosc, opcje) {
-    if (wartosc == null || wartosc === "") return BRAK;
-    const d = parsuj(wartosc);
-    if (!d) return NIECZYTELNA;
+    powiadom("Zeskanowano " + dane.files.length + " dok. · wgrano " + wgrane + (nieudane ? " · " + nieudane + " błędów" : "") + '. Plik(i) w „Dokumenty" (nieprzypisane).', nieudane ? "warn" : "ok");
     try {
-      return d.toLocaleDateString("pl-PL", opcje || void 0);
+      if (typeof window.docsRepoSetScope === "function") window.docsRepoSetScope("unassigned");
     } catch (e) {
-      return NIECZYTELNA;
+      if (window.__danacoUsterka) window.__danacoUsterka(e, "skaner-lokalny:odswiez");
     }
-  }
-  function sformatujZCzasem(wartosc, opcje) {
-    if (wartosc == null || wartosc === "") return BRAK;
-    const d = parsuj(wartosc);
-    if (!d) return NIECZYTELNA;
-    try {
-      return d.toLocaleString("pl-PL", opcje || { dateStyle: "short", timeStyle: "short" });
-    } catch (e) {
-      return NIECZYTELNA;
-    }
-  }
-  function sformatujGodzine(wartosc, opcje) {
-    if (wartosc == null || wartosc === "") return BRAK;
-    const d = parsuj(wartosc);
-    if (!d) return NIECZYTELNA;
-    try {
-      return d.toLocaleTimeString("pl-PL", opcje || { hour: "2-digit", minute: "2-digit" });
-    } catch (e) {
-      return NIECZYTELNA;
-    }
-  }
-  function doPola(wartosc) {
-    const d = parsuj(wartosc);
-    if (!d) return "";
-    const dwa = (n) => String(n).padStart(2, "0");
-    return dwa(d.getDate()) + "." + dwa(d.getMonth() + 1) + "." + d.getFullYear();
-  }
-  function dniDo(wartosc) {
-    const d = parsuj(wartosc);
-    if (!d) return null;
-    const dzis = /* @__PURE__ */ new Date();
-    dzis.setHours(0, 0, 0, 0);
-    const cel = new Date(d.getTime());
-    cel.setHours(0, 0, 0, 0);
-    return Math.round((cel - dzis) / 864e5);
-  }
-  function opisDni(dni) {
-    if (dni == null) return "termin nieustalony";
-    if (dni === 0) return "dziś";
-    if (dni === 1) return "jutro";
-    if (dni === -1) return "wczoraj — po terminie";
-    if (dni < 0) return Math.abs(dni) + " dni po terminie";
-    return "za " + dni + " dni";
+    return { ok: nieudane === 0, zeskanowane: dane.files.length, wgrane, nieudane };
   }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
-    window.__danacoData = {
-      BRAK,
-      NIECZYTELNA,
-      parsuj,
-      sformatuj,
-      sformatujZCzasem,
-      sformatujGodzine,
-      doPola,
-      dniDo,
-      opisDni
-    };
     window.__danacoDane = {
       statystyki,
       wyczysc: wyczysc$1,
       PAMIEC_MS
     };
+    window.__skanAgentStatus = stanAgenta;
+    window.__skanLokalny = skanuj;
     window.__danacoModuly = {
-      podstawa: ["usterki", "daty", "dane", "dostepnosc", "trasa"],
-      parsery: ["studio-parser", "most-parser"],
+      podstawa: ["usterki", "dane", "dostepnosc", "trasa", "skaner-lokalny"],
+      wspolne: ["daty", "studio-parser", "most-parser"],
       globalneZeZgodnosci: [
         "__danacoUsterka",
         "__danacoUsterki",
-        "__danacoData",
-        "__danacoDane"
+        "__danacoDane",
+        "__skanAgentStatus",
+        "__skanLokalny"
       ]
     };
   }
