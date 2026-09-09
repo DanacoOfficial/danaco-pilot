@@ -1,18 +1,20 @@
 /* ════════════════════════════════════════════════════════════════════
    DANACO HUB — PRYMITYWY DOSTĘPNOŚCI
    ════════════════════════════════════════════════════════════════════
-   Trzy braki powtarzają się w całym interfejsie i żaden nie jest cechą
+   Cztery braki powtarzają się w całym interfejsie i żaden nie jest cechą
    pojedynczego komponentu, więc domyka je jedna warstwa:
 
    1. Obszar przewijalny bez przystanku Tab i bez nazwy — użytkownik
       klawiatury nie ma jak go przewinąć (axe: scrollable-region-focusable).
    2. Etykieta stojąca obok pola zamiast być z nim związana atrybutem
       `for` — czytnik ekranu odczytuje pole jako nienazwane.
-   3. Przycisk, którego nazwę czytnik składa z treści tekstowej sąsiadów.
+   3. Pole bez nazwy, dla którego jedyną wskazówką jest podpowiedź w polu.
+   4. Nawigacja główna, w której każda z 21 pozycji była osobnym
+      przystankiem Tab — droga do treści liczyła 26 naciśnięć (I-04).
 
    Warstwa działa na gotowym drzewie: nie zmienia wyglądu, nie przenosi
-   węzłów, dopisuje wyłącznie atrybuty. Sekcje budowane skryptami
-   dochodzą przez obserwatora zmian.
+   węzłów, dopisuje wyłącznie atrybuty i steruje kolejnością Tab. Sekcje
+   budowane skryptami dochodzą przez obserwatora zmian.
    ════════════════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
