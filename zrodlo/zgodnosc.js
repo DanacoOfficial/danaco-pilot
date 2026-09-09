@@ -12,6 +12,7 @@
      window.__danacoWklejka*    — czyszczenie HTML wklejanego do edytora pism
      window.__buildProtokolContext — kontekst sprawy składany dla silnika
      window.__danacoPrzetworzFraze — fraza z rozpoznawania mowy na zdanie
+     window.danacoSumMdToHtml / danacoSumStripMd — streszczenia dokumentów
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -34,6 +35,7 @@ import { naHtml } from './markdown-mini.js';
 import { zeStrony, zWorda } from './wklejony-html.js';
 import { zbuduj as zbudujKontekst } from './kontekst-sprawy.js';
 import { przetworzFraze } from './dyktowanie.js';
+import { bezZnacznikow, naHtml as streszczenieNaHtml } from './streszczenia.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -69,17 +71,24 @@ export function nadajNazwyGlobalne(){
      końca zdania wybierany po pierwszym słowie. */
   window.__danacoPrzetworzFraze = przetworzFraze;
 
+  /* Streszczenia dokumentów — markdown z warstwy skanowania do HTML
+     (podgląd) albo do czystego tekstu (wiersz listy). */
+  window.danacoSumMdToHtml = streszczenieNaHtml;
+  window.danacoSumStripMd = bezZnacznikow;
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
      ten spis niczego nie zastępuje, tylko pokazuje stan uruchomiony. */
   window.__danacoModuly = {
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
-      'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie'],
+      'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie',
+      'streszczenia'],
     wspolne: ['daty', 'studio-parser', 'most-parser', 'wartosci-html'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
       '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
-      '__buildProtokolContext', '__danacoPrzetworzFraze'],
+      '__buildProtokolContext', '__danacoPrzetworzFraze',
+      'danacoSumMdToHtml', 'danacoSumStripMd'],
   };
 }

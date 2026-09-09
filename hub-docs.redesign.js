@@ -45,37 +45,14 @@
   // Streszczenia generowane przez Claude przychodzą jako markdown
   // (**Plik:**, **Organ:**, listy). W skróconym wierszu pokazujemy
   // czysty tekst, w rozwiniętym — sformatowany HTML.
-  function sumStripMd(s){
-    return String(s||'')
-      .replace(/^#{1,4}\s*/gm, '')
-      .replace(/\*\*([^*]+)\*\*/g, '$1')
-      .replace(/\*([^*]+)\*/g, '$1')
-      .replace(/`([^`]+)`/g, '$1')
-      .replace(/^\s*[-•]\s+/gm, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-  function sumMdToHtml(s){
-    let t = esc(String(s||'').trim());
-    t = t
-      .replace(/^#{1,4}\s*(.+)$/gm,
-        '<div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 4px">$1</div>')
-      // "**Etykieta:** wartość" → wyróżniona etykieta
-      .replace(/\*\*([^*]+):\*\*/g, '<span style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33)">$1:</span>')
-      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-      .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-      .replace(/`([^`]+)`/g, '<code style="background:var(--gold-ghost,#f6efe0);padding:1px 5px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) monospace">$1</code>')
-      .replace(/^\s*[-•]\s+(.+)$/gm, '<div style="display:flex;gap:8px;margin:2px 0"><span style="color:var(--gold,#aa8748)">▸</span><span>$1</span></div>');
-    // akapity
-    return t.split(/\n{2,}/).map(b => {
-      b = b.trim(); if(!b) return '';
-      if(b.startsWith('<div')) return b;
-      return '<div style="margin:5px 0">' + b.replace(/\n/g,'<br>') + '</div>';
-    }).join('');
-  }
-  // Globalnie — używane też przez widoki w DanacoHub.html (lista dokumentów sprawy, viewer)
-  window.danacoSumMdToHtml = sumMdToHtml;
-  window.danacoSumStripMd = sumStripMd;
+  /* Streszczenia wyprowadzone do modułu: zrodlo/streszczenia.js, testy
+     w testy/streszczenia.test.js. Nazwy globalne nadaje warstwa zgodności
+     podstawy, ładowana przed tym plikiem; osłony trzymają dawne nazwy
+     miejscowe, żeby wywołania w tym pliku nie musiały się zmieniać. */
+  const sumStripMd = (s) => (typeof window.danacoSumStripMd === 'function')
+    ? window.danacoSumStripMd(s) : String(s || '');
+  const sumMdToHtml = (s) => (typeof window.danacoSumMdToHtml === 'function')
+    ? window.danacoSumMdToHtml(s) : esc(String(s || ''));
   async function apiGet(url){
     try{ const r = await fetch(API+url, {cache:'no-store'}); if(!r.ok) return null; return await r.json(); }
     catch(e){ console.warn('[docs] GET', url, e); return null; }

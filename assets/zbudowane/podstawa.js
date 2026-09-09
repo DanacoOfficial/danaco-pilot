@@ -729,7 +729,7 @@
     }
     return { ok: nieudane === 0, zeskanowane: dane.files.length, wgrane, nieudane };
   }
-  function naHtml(md) {
+  function naHtml$1(md) {
     if (!md) return "";
     const lines = String(md).split("\n");
     const out = [];
@@ -964,6 +964,26 @@
     }
     return t;
   }
+  const ENCJE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function wTekscie(wartosc) {
+    return String(wartosc == null ? "" : wartosc).replace(/[&<>"']/g, (z) => ENCJE[z]);
+  }
+  function bezZnacznikow(s) {
+    return String(s || "").replace(/^#{1,4}\s*/gm, "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1").replace(/`([^`]+)`/g, "$1").replace(/^\s*[-•]\s+/gm, "").replace(/\s+/g, " ").trim();
+  }
+  function naHtml(s) {
+    let t = wTekscie(String(s || "").trim());
+    t = t.replace(
+      /^#{1,4}\s*(.+)$/gm,
+      '<div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 4px">$1</div>'
+    ).replace(/\*\*([^*]+):\*\*/g, '<span style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33)">$1:</span>').replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*\n]+)\*/g, "<em>$1</em>").replace(/`([^`]+)`/g, '<code style="background:var(--gold-ghost,#f6efe0);padding:1px 5px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) monospace">$1</code>').replace(/^\s*[-•]\s+(.+)$/gm, '<div style="display:flex;gap:8px;margin:2px 0"><span style="color:var(--gold,#aa8748)">▸</span><span>$1</span></div>');
+    return t.split(/\n{2,}/).map((b) => {
+      b = b.trim();
+      if (!b) return "";
+      if (b.startsWith("<div")) return b;
+      return '<div style="margin:5px 0">' + b.replace(/\n/g, "<br>") + "</div>";
+    }).join("");
+  }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
@@ -974,11 +994,13 @@
     };
     window.__skanAgentStatus = stanAgenta;
     window.__skanLokalny = skanuj;
-    window.__crsMdMiniHtml = naHtml;
+    window.__crsMdMiniHtml = naHtml$1;
     window.__danacoWklejkaZeStrony = zeStrony;
     window.__danacoWklejkaZWorda = zWorda;
     window.__buildProtokolContext = zbuduj;
     window.__danacoPrzetworzFraze = przetworzFraze;
+    window.danacoSumMdToHtml = naHtml;
+    window.danacoSumStripMd = bezZnacznikow;
     window.__danacoModuly = {
       podstawa: [
         "usterki",
@@ -990,7 +1012,8 @@
         "markdown-mini",
         "wklejony-html",
         "kontekst-sprawy",
-        "dyktowanie"
+        "dyktowanie",
+        "streszczenia"
       ],
       wspolne: ["daty", "studio-parser", "most-parser", "wartosci-html"],
       globalneZeZgodnosci: [
@@ -1003,7 +1026,9 @@
         "__danacoWklejkaZeStrony",
         "__danacoWklejkaZWorda",
         "__buildProtokolContext",
-        "__danacoPrzetworzFraze"
+        "__danacoPrzetworzFraze",
+        "danacoSumMdToHtml",
+        "danacoSumStripMd"
       ]
     };
   }

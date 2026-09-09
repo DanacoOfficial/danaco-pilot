@@ -38,6 +38,7 @@ POWLOKI = [
                   '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
                   '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
                   '__buildProtokolContext', '__danacoPrzetworzFraze',
+                  'danacoSumMdToHtml', 'danacoSumStripMd',
                   '__danacoWTekscie',
                   '__danacoWLancuchuJs']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
@@ -78,6 +79,8 @@ PROBY = """() => {
   if (window.__danacoWklejkaZeStrony)
     sprawdz('__danacoWklejkaZeStrony', () =>
       window.__danacoWklejkaZeStrony('<img onerror=alert(1)>').indexOf('onerror') < 0, true);
+  if (window.danacoSumStripMd)
+    sprawdz('danacoSumStripMd', () => window.danacoSumStripMd('## Tytuł'), 'Tytuł');
   if (window.__danacoPrzetworzFraze)
     sprawdz('__danacoPrzetworzFraze', () =>
       window.__danacoPrzetworzFraze('czy sąd orzekł', { dyk_interpunkcja: true }), 'Czy sąd orzekł?');

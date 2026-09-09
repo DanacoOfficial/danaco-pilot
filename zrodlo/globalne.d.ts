@@ -114,7 +114,11 @@ interface Window {
   /** Fraza z rozpoznawania mowy → zdanie: wtrącenia, wielka litera,
       znak końca wybierany po pierwszym słowie. */
   __danacoPrzetworzFraze?(surowa: unknown,
-                          ustawienia: Record<string, unknown>): string;
+                          ustawienia?: Record<string, unknown>): string;
+  /** Streszczenie dokumentu (markdown) do HTML podglądu. */
+  danacoSumMdToHtml?(streszczenie: unknown): string;
+  /** Streszczenie dokumentu do czystego tekstu — wiersz listy. */
+  danacoSumStripMd?(streszczenie: unknown): string;
   /** Wartość wstawiana jako treść albo jako wartość atrybutu. */
   __danacoWTekscie?(wartosc: unknown): string;
   /** Wartość wstawiana do łańcucha JavaScript wewnątrz atrybutu zdarzenia.
