@@ -15,6 +15,10 @@ Rozpoznanie: w obrębie atrybutu `on…="…"` liczone są apostrofy przed każd
 wstawieniem `${esc(…)}` albo `' + esc(…)`. Nieparzysta liczba znaczy, że
 wstawienie jest WEWNĄTRZ łańcucha javascriptowego.
 
+Skanowane są skrypty ORAZ powłoki: bloki `<script>` wpisane wprost w HTML
+budują takie atrybuty tak samo jak pliki `.js`, a przy pierwszym przebiegu
+narzędzia zostały pominięte właśnie dlatego, że szukało tylko w `*.js`.
+
 Klient poczty (`poczta_client.js`) jest poza zakresem — to osobna aplikacja
 z własnym cyklem życia.
 
@@ -34,7 +38,8 @@ POMIJANE = {"poczta_client.js"}
 
 def main() -> int:
     trafienia = []
-    for plik in sorted(KORZEN.glob("*.js")):
+    pliki = sorted(KORZEN.glob("*.js")) + sorted(KORZEN.glob("*.html"))
+    for plik in pliki:
         if plik.name in POMIJANE:
             continue
         for nr, wiersz in enumerate(

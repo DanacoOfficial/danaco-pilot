@@ -62,6 +62,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run lint` | usterki niezależne od sposobu ładowania, wypisywanie diagnostyki | 0 błędów |
 | `npm run typy` | kontrola typów (`checkJs`) na `zrodlo/` i `testy/` | 0 błędów |
 | `npm run ucieczki` | wartości w łańcuchu JS w atrybucie zdarzenia bez ucieczki | 0 |
+| `npm run skladnia` | składnia bloków `<script>` wpisanych wprost w powłoki (2 156 wierszy w Hubie) | wszystkie parsują się |
 | `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
 | `npm run dostepnosc` | axe-core, pełny zestaw reguł, 18 widoków × 2 motywy | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |

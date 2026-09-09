@@ -42,6 +42,7 @@ for plik in *.js zrodlo/*.js; do
 done
 echo "  (brak wierszy powyżej = wszystkie pliki parsują się)"
 
+krok "składnia powłok" python3 narzedzia/kontrola-skladni-powlok.py
 krok "warstwy"         python3 narzedzia/kontrola-warstw.py "$(nastepny_port)"
 krok "wstrzyknięcie"   python3 narzedzia/test-wstrzykniecia.py
 krok "kontrast"        python3 narzedzia/kontrola-kontrastu.py "$(nastepny_port)"

@@ -4714,6 +4714,11 @@ window.openSzablonModal = async function(slug){
     document.body.appendChild(m);
   }
   const esc = (s)=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia.
+     Zamiana na encje tego nie zabezpiecza — przeglądarka rozkodowuje encje,
+     zanim JavaScript zobaczy łańcuch. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (wartosc) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(wartosc) : esc(wartosc);
   m.innerHTML = `<div class="crm-modal-card" style="max-width:920px;width:100%;max-height:92vh;display:flex;flex-direction:column">
     <div class="crm-modal-h" style="flex:0 0 auto"><h3>Generuję prompt…</h3>
       <button class="crm-modal-x" onclick="document.getElementById('szablon-modal').remove()">✕</button>
@@ -4754,7 +4759,7 @@ window.openSzablonModal = async function(slug){
         <label style="display:flex;gap:8px;align-items:center;font:400 var(--dn-fs-base) system-ui;margin-top:8px;cursor:pointer">
           <input type="checkbox" id="sz-auto-brief"> <span>Pomiń ręczną akceptację Briefu (Agent-7 → Agent-8 bezprzerwy)</span>
         </label>
-        <button class="btn ghost sm" onclick="window.__szablonReRender('${esc(slug)}')" style="margin-top:8px">Przerenderuj prompt z parametrami</button>
+        <button class="btn ghost sm" onclick="window.__szablonReRender('${jsA(slug)}')" style="margin-top:8px">Przerenderuj prompt z parametrami</button>
       </div>`
     : isDossier
     ? `<div style="background:var(--gold-ghost);border-radius:var(--dn-r-xs);padding:12px 14px;margin-bottom:12px">
@@ -4767,7 +4772,7 @@ window.openSzablonModal = async function(slug){
             <input id="sz-cel" type="text" placeholder="np. uchylenie wyroku">
           </label>
         </div>
-        <button class="btn ghost sm" onclick="window.__szablonReRender('${esc(slug)}')" style="margin-top:8px">Przerenderuj prompt</button>
+        <button class="btn ghost sm" onclick="window.__szablonReRender('${jsA(slug)}')" style="margin-top:8px">Przerenderuj prompt</button>
       </div>`
     : '';
 

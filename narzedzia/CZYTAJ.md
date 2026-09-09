@@ -35,6 +35,7 @@ serwer oddaje pliki wprost z katalogu roboczego.
 | `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku i czy nazwy z granicy modułów stanęły na `window` | trzy powłoki bez braków |
 | `kontrola-budowy.py` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` (suma SHA-256) | zgodne |
 | `kontrola-ucieczek.py` | wartości wstawiane do łańcucha JS w atrybucie zdarzenia bez ucieczki javascriptowej | 0 |
+| `kontrola-skladni-powlok.py` | składnia bloków `<script>` wpisanych wprost w powłoki | wszystkie parsują się |
 | `kontrola-pamieci.py` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `kontrola-modulow.py` | postęp paczki FUND-02: udział modułów ES, znaczniki `<script>`, odwołania do warstwy zgodności | liczby mają maleć (poza udziałem modułów) |
 | `kandydaci-modulow.py` | funkcje w sześciu dużych plikach bez zależności od drzewa dokumentu — wykaz miejsc do wyjęcia | rozpoznanie, nie bramka |

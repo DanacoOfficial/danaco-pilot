@@ -62,6 +62,9 @@ for plik in *.js zrodlo/*.js; do
   [ -e "$plik" ] || continue
   node --check "$plik" >/dev/null 2>&1 || { echo "  składnia: $plik"; WYNIK=1; }
 done
+# Bloki <script> wpisane wprost w powłoki — 2 156 wierszy w samym Hubie.
+# Literówka tam nie wywraca jednego widoku, tylko całą powłokę.
+python3 narzedzia/kontrola-skladni-powlok.py | grep -E "✗|nie parsuje" && WYNIK=1
 
 [ "$WYNIK" -ne 0 ] && echo "Rewizja wstrzymana. Poprawki albo git commit --no-verify."
 exit "$WYNIK"

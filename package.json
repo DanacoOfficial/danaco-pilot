@@ -16,6 +16,7 @@
     "stylelint": "stylelint \"assets/**/*.css\" \"zrodlo/**/*.css\" \"*.html\"",
     "tokeny": "python3 narzedzia/kontrola-tokenow.py",
     "ucieczki": "python3 narzedzia/kontrola-ucieczek.py",
+    "skladnia": "python3 narzedzia/kontrola-skladni-powlok.py",
     "dostepnosc": "python3 narzedzia/kontrola-dostepnosci.py biezacy",
     "kontrast": "python3 narzedzia/kontrola-kontrastu.py",
     "struktura": "python3 narzedzia/kontrola-struktury.py",
