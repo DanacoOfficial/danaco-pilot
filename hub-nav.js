@@ -362,7 +362,7 @@ function __updateCounters(){
 
 (async function(){
   if(typeof window.__DANACO_API_MODE__==='undefined'){ __danacoBanner('✗ hub-api.js nie załadował się.','#FFB3B3'); return; }
-  if(!window.__DANACO_API_MODE__){ __danacoBanner('ℹ Tryb DEMO (file://) — otwórz http://localhost:18765/','#CCE6FF'); return; }
+  if(!window.__DANACO_API_MODE__){ __danacoBanner('✗ Brak połączenia z serwerem Danaco Hub.','#FFB3B3'); return; }
   if(typeof CASES==='undefined'||typeof DOCS==='undefined'){ __danacoBanner('✗ CASES/DOCS nie zdefiniowane.','#FFB3B3'); return; }
 
   let vault;

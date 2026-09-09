@@ -10,14 +10,10 @@
    ════════════════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
-  // P11: sonda http://host:18765 ma sens TYLKO lokalnie (mostek Cowork).
-  // W chmurze (HTTPS / host inny niż localhost) używamy same-origin — te same
-  // endpointy serwuje nginx → danaco-hub; bez tego każdy start = 503 na :18765.
-  const API = window.__API__ || (
-    (location.protocol === 'https:' || !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname))
-      ? ''
-      : 'http://' + location.hostname + ':18765'
-  );
+  // Endpointy silnika stoją zawsze na tym samym pochodzeniu co dokument:
+  // w chmurze serwuje je odwrotne proxy, lokalnie serwer_hub.py. Zaszyty numer
+  // portu kierował instancję uruchomioną na innym porcie do produkcyjnej.
+  const API = window.__API__ || location.origin;
 
   // ─── K6 (Dok.2 §4.1) — JEDEN KANAŁ SILNIKA: most plikowy (Tor A) ──────
   // Decyzja H-1/N-1: Tor B (engine_client in-process, /api/engine/run +

@@ -129,7 +129,7 @@
     if(!host) return;
     // (re)load
     try { st.items = await apiList(kind); }
-    catch(e){ host.innerHTML='<div class="lex-empty"><div class="lex-empty-ic">'+_ico('warn')+'</div><div class="lex-empty-title">Serwer offline</div><div class="lex-empty-desc">Nie można połączyć z serwerem biblioteki. Uruchom serwer (START_DANACO).</div></div>'; return; }
+    catch(e){ host.innerHTML='<div class="lex-empty"><div class="lex-empty-ic">'+_ico('warn')+'</div><div class="lex-empty-title">Serwer offline</div><div class="lex-empty-desc">Nie można połączyć z serwerem biblioteki.</div></div>'; return; }
 
     // Synchronizuj licznik sidebara z realną liczbą z serwera
     try {

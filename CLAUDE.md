@@ -3,8 +3,24 @@
 Aplikacja webowa operatora systemu Danaco LexAI Pro. Wdrożenie na
 **danaco-system**: `/srv/danaco/danaco-hub/aplikacja/aplikacja` (usługa `danaco-hub`,
 nasłuch 127.0.0.1:18765; wystawienie przez odwrotne proxy Caddy — po
-decyzji Operatora o subdomenie). UI: `DanacoHub.redesign.html` (ładuje
-wyłącznie `*.redesign.js`).
+decyzji Operatora o subdomenie).
+
+## Trzy warstwy interfejsu
+
+| Warstwa | Powłoka | Skrypty | Style |
+|---|---|---|---|
+| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 33 znaczniki `<script>`, w tym 5 o nazwie `*.redesign.js` | `assets/tokens.css` + `assets/mostek-tokeny.css` |
+| E-Admin (pełny ekran) | `eadmin.html` | 19 plików `eadmin-*.js` + `eadmin.js` | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
+| Terminal | `terminal.html` | `terminal.js` | `vendor/xterm/xterm.css` |
+
+Nazwa `*.redesign.js` nie oznacza warstwy żywej ani wersji — pięć plików nosi ten
+przyrostek z przyczyn historycznych, pozostałe dwadzieścia osiem ładuje się tak samo.
+
+**Paleta obowiązująca pochodzi z `assets/mostek-tokeny.css`, nie z arkusza w powłoce.**
+Blok `:root` w `DanacoHub.redesign.html` jest nadpisywany przez mostek w całości —
+zmiana barwy w tym bloku nie daje żadnego skutku na ekranie (ustalenie `K-03` audytu
+frontendu z 2026-09-09). Jedynym źródłem tokenów jest `assets/tokens.css`
+w przestrzeni `--dn-*`, dostarczany do warstw przez mostek.
 
 ## Pochodzenie i zakres adaptacji
 To środowisko jest adaptacją zatwierdzonej przez Operatora aplikacji Hub
@@ -33,11 +49,37 @@ Stan sprawy — jedyne źródło prawdy — w repertorium serwera MCP
 - `DANACO_MCP_INBOX` / `DANACO_MCP_OUTBOX` — wskazane na te same skrzynki
   (jeden kanał backendu i obserwatora),
 - `DANACO_HUB_MAGAZYN` — magazyn spraw aplikacji Hub,
-- `DANACO_SERWER_SZABLONY` — katalog szablonów pisma serwera MCP.
+- `DANACO_SERWER_SZABLONY` — katalog szablonów pisma serwera MCP,
+- `DANACO_SPRAWY_DIR` — folder spraw skanowany przy starcie serwera.
+
+## Co wchodzi do repozytorium, a co nie
+Repozytorium obejmuje **kod aplikacji i system projektowy**: wszystkie skrypty
+warstwy Hub i E-Admin, moduły serwera, testy, `assets/tokens.css`,
+`assets/mostek-tokeny.css`, `assets/fonts/`, `assets/pilot/` (arkusze, ikony,
+marka, kroje E-Admina) oraz `vendor/`. Bez katalogu `assets/` świeży klon nie
+odtwarzał ani palety, ani krojów pisma, ani warstwy stylów E-Admina.
+
+Poza repozytorium zostają: sekrety (`.env`, `settings.json`, `vault.json`,
+konta poczty), dane runtime (`sprawy/`, `_lex/`, `_biblioteka/`, `_tablice/`,
+`_skaner_repo/`), logi oraz katalog `_backups/`.
+
+`_backups/` jest katalogiem **runtime**, nie archiwum: serwer tworzy go przy
+starcie (`serwer_hub.py:275`) i zapisuje tam kopie `vault.json`, `settings.json`,
+konfiguracji, szablonów i usuwanych spraw — z tego katalogu czyta interfejs
+przywracania. Migawki kodu sprzed wprowadzenia repozytorium wyprowadzono do
+`../_backups_archiwum/przed-git-2026-09-09/`; historia kodu żyje odtąd w Gicie.
 
 ## Zasady
 - Sekrety wyłącznie w `/srv/danaco/danaco-hub/aplikacja/.env` (token, hasło operatora, konta
   poczty) — nigdy w kodzie ani w repozytorium.
 - Dane runtime (magazyn spraw, biblioteka, skany, logi) poza repozytorium.
-- Pliki `*.legacy.js` i bliźniaki nieaktywne — do usunięcia przy dalszym
-  porządkowaniu; UI żywe to `*.redesign.js`.
+- Adres endpointów bierze się z pochodzenia dokumentu (`location.origin`).
+  Zaszyty numer portu kierował instancję uruchomioną na innym porcie do
+  instancji produkcyjnej (ustalenie `I-15`).
+- Bliźniaki `*.inline.js` (zrzuty bloku skryptowego powłoki) usunięto —
+  nie były ładowane przez nic.
+
+## Audyt frontendu 2026-09-09
+Raport, materiał dowodowy i plan naprawczy na 14 paczek:
+`../_audyt_higiena_raporty/audyt-frontendu-2026-09-09.md`.
+Przewodnik po komplecie: `../_audyt_higiena_raporty/CZYTAJ-audyt-2026-09-09.md`.

@@ -2069,7 +2069,7 @@ def _session_cookie(token):
     return cookie
 
 
-# Strona bramki logowania — trzy metody (Windows Hello / PIN / hasło operatora).
+# Strona bramki logowania — trzy metody (hasło operatora / PIN / klucz dostępu).
 # Layout wzorowany na ekranie blokady aplikacji (hub-lockscreen.js): kolorystyka Danaco
 # (zieleń #1A4D2E, złoto #aa8748), karta na gradientowym tle, język polski.
 _LOGIN_PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
@@ -2085,12 +2085,11 @@ _LOGIN_PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
   .logo{font-size:52px;line-height:1;margin-bottom:12px;filter:drop-shadow(0 2px 8px rgba(170,135,72,.30))}
   h1{font:500 28px/1.2 'Cormorant Garamond',Georgia,serif;color:#0c1f14;margin:0 0 6px;letter-spacing:.5px}
   .sub{font:600 12px 'Inter',system-ui;color:#aa8748;text-transform:uppercase;letter-spacing:.15em;margin-bottom:22px}
-  .btn-hello{display:inline-flex;align-items:center;gap:10px;padding:13px 26px;width:100%;
+  .btn-hello{display:inline-flex;align-items:center;gap:10px;padding:12px 26px;width:100%;
     box-sizing:border-box;justify-content:center;
-    background:linear-gradient(135deg,#1A4D2E,#2D6A4F);color:#fff;border:none;border-radius:12px;
-    font:600 14px 'Inter',system-ui;cursor:pointer;transition:all .18s ease;
-    box-shadow:0 6px 20px rgba(26,77,46,.30)}
-  .btn-hello:hover:not([disabled]){transform:translateY(-2px);box-shadow:0 10px 28px rgba(26,77,46,.40)}
+    background:transparent;color:#1A4D2E;border:1px solid rgba(26,77,46,.45);border-radius:12px;
+    font:600 13.5px 'Inter',system-ui;cursor:pointer;transition:background .18s ease,color .18s ease}
+  .btn-hello:hover:not([disabled]){background:#1A4D2E;color:#fff}
   .btn-hello:disabled{opacity:.6;cursor:wait}
   .sep{position:relative;margin:20px 0 13px;font:500 11px 'Inter',system-ui;color:#999;
     text-transform:uppercase;letter-spacing:.12em}
@@ -2107,6 +2106,9 @@ _LOGIN_PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
     border-radius:8px;font:600 13px 'Inter',system-ui;cursor:pointer;transition:all .15s;white-space:nowrap}
   .btn-gold:hover:not([disabled]){background:#aa8748;color:#fff}
   .btn-gold:disabled{opacity:.5;cursor:wait}
+  .btn-glowny{background:linear-gradient(135deg,#1A4D2E,#2D6A4F);color:#fff;border-color:#1A4D2E;
+    box-shadow:0 6px 20px rgba(26,77,46,.30)}
+  .btn-glowny:hover:not([disabled]){background:#143d24;color:#fff}
   .status{min-height:22px;margin:14px 0 2px;font:400 12.5px 'Inter',system-ui}
   .st-info{color:#aa8748}.st-ok{color:#4a7a60}.st-err{color:#a04040}
   .note{margin-top:16px;padding:10px 14px;border-radius:8px;background:rgba(170,135,72,.08);
@@ -2119,9 +2121,11 @@ _LOGIN_PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
   <h1>Danaco HUB</h1>
   <div class="sub">Dostęp chroniony — zaloguj się</div>
 
-  <button class="btn-hello" id="btn-hello" onclick="hello()">
-    <span>🔓</span><span>Zaloguj przez Windows Hello</span>
-  </button>
+  <div class="row" id="row-haslo">
+    <input type="password" id="haslo" autocomplete="current-password" placeholder="Hasło operatora"
+           onkeydown="if(event.key==='Enter'){event.preventDefault();hasloLogin()}">
+    <button class="btn-gold btn-glowny" id="btn-haslo" onclick="hasloLogin()">Zaloguj</button>
+  </div>
 
   <div class="sep" id="sep-pin"><span style="background:rgba(255,255,255,.96);padding:0 12px;position:relative">lub kod PIN</span></div>
   <div class="row" id="row-pin">
@@ -2130,12 +2134,10 @@ _LOGIN_PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
     <button class="btn-gold" id="btn-pin" onclick="pinLogin()">🔢 Zaloguj</button>
   </div>
 
-  <div class="sep" id="sep-haslo"><span style="background:rgba(255,255,255,.96);padding:0 12px;position:relative">lub hasło operatora</span></div>
-  <div class="row" id="row-haslo">
-    <input type="password" id="haslo" autocomplete="current-password" placeholder="Hasło operatora"
-           onkeydown="if(event.key==='Enter'){event.preventDefault();hasloLogin()}">
-    <button class="btn-gold" id="btn-haslo" onclick="hasloLogin()">Zaloguj</button>
-  </div>
+  <div class="sep" id="sep-klucz"><span style="background:rgba(255,255,255,.96);padding:0 12px;position:relative">lub klucz dostępu</span></div>
+  <button class="btn-hello" id="btn-hello" onclick="hello()">
+    <span>🔑</span><span>Zaloguj kluczem dostępu</span>
+  </button>
 
   <!-- Pierwsze uruchomienie: widoczne TYLKO dopóki hasło operatora nie jest
        ustawione (o widoczności rozstrzyga /api/auth/pierwsze-status). -->
@@ -2155,9 +2157,6 @@ _LOGIN_PAGE = """<!doctype html><html lang="pl"><head><meta charset="utf-8">
   </div>
 
   <div class="status" id="st"></div>
-  <div class="note">ℹ️ Passkey zarejestrowany przed migracją na domenę (na <b>localhost</b>) nie zadziała
-    tutaj — po zalogowaniu hasłem lub PIN-em zarejestruj Windows Hello ponownie w
-    <b>Ustawienia → Bezpieczeństwo</b>.</div>
   <div class="foot">Tajemnica adwokacka (art. 6 ust. 1 PoA) · Danaco HUB</div>
 </div>
 <script>
@@ -2169,14 +2168,14 @@ function b2a(b64u){b64u=b64u.replace(/-/g,'+').replace(/_/g,'/');while(b64u.leng
   var bin=atob(b64u),buf=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return buf.buffer}
 function a2b(buf){var b=new Uint8Array(buf),s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
   return btoa(s).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'')}
-// ── Windows Hello (WebAuthn) ──
+// ── Klucz dostępu (WebAuthn) ──
 async function hello(){
-  var btn=document.getElementById('btn-hello');btn.disabled=true;st('info','🔐 Otwieram Windows Hello…');
+  var btn=document.getElementById('btn-hello');btn.disabled=true;st('info','🔐 Otwieram klucz dostępu…');
   try{
     if(!window.PublicKeyCredential)throw new Error('Przeglądarka nie wspiera WebAuthn');
     var br=await fetch('/api/auth/webauthn/auth/begin',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});
     var bj=await br.json();
-    if(!br.ok)throw new Error(bj.error||'Brak zarejestrowanych passkey — zaloguj się hasłem i zarejestruj Hello w ustawieniach');
+    if(!br.ok)throw new Error(bj.error||'Brak zarejestrowanego klucza — zaloguj się hasłem i zarejestruj klucz w ustawieniach');
     var o=bj.options;o.challenge=b2a(o.challenge);
     if(o.allowCredentials)o.allowCredentials=o.allowCredentials.map(function(c){c.id=b2a(c.id);return c});
     var cred=await navigator.credentials.get({publicKey:o});
@@ -2190,7 +2189,7 @@ async function hello(){
     var jj=await cr.json();
     if(cr.ok&&jj.verified)finish(jj);else throw new Error(jj.error||'Weryfikacja nieudana');
   }catch(e){var m=e.message||e.name;
-    if(e.name==='NotAllowedError')m='Anulowano albo passkey nie pasuje do tej domeny (zarejestruj ponownie po zalogowaniu).';
+    if(e.name==='NotAllowedError')m='Anulowano albo klucz nie pasuje do tej domeny (zarejestruj ponownie po zalogowaniu).';
     st('err','✗ '+m)}
   btn.disabled=false;
 }
@@ -2237,7 +2236,7 @@ async function pierwszeUstaw(){
 // Tryb pierwszego uruchomienia: schowaj pola logowania, pokaż nadanie hasła.
 fetch('/api/auth/pierwsze-status',{cache:'no-store'}).then(function(r){return r.json()}).then(function(s){
   if(!s.wymaga_pierwszego)return;
-  ['btn-hello','sep-pin','row-pin','sep-haslo','row-haslo'].forEach(function(id){
+  ['btn-hello','sep-klucz','sep-pin','row-pin','row-haslo'].forEach(function(id){
     var el=document.getElementById(id);if(el)el.style.display='none'});
   document.querySelector('.sub').textContent='Pierwsze uruchomienie — nadaj hasło';
   document.getElementById('pierwsze').style.display='block';
@@ -2252,7 +2251,7 @@ fetch('/api/auth/webauthn/status',{cache:'no-store'}).then(function(r){return r.
   if(!pinOk){document.getElementById('sep-pin').style.display='none';
     document.getElementById('row-pin').style.display='none'}
   if(!waOk){var b=document.getElementById('btn-hello');b.disabled=true;
-    b.title='Brak zarejestrowanych passkey — zaloguj się hasłem i zarejestruj Hello w ustawieniach'}
+    b.title='Brak zarejestrowanego klucza — zaloguj się hasłem i zarejestruj klucz w ustawieniach'}
 }).catch(function(){});
 </script></body></html>"""
 

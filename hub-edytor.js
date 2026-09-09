@@ -1465,8 +1465,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     list.innerHTML = '<div class="ed-empty">Ładowanie…</div>';
     if(!LIVE){
       list.innerHTML = '<div class="ed-empty" style="color:#b4570a">'
-        + '⚠ Tryb DEMO (file://) — załączniki działają tylko z uruchomionym serwerem.<br>'
-        + '<small>Uruchom <code>START_DANACO.bat</code> i otwórz <code>http://localhost:18765/</code></small></div>';
+        + '⚠ Załączniki wymagają połączenia z serwerem Danaco Hub.</div>';
       return;
     }
     let resp, r;
@@ -1483,7 +1482,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       if(resp.status === 404){
         list.innerHTML = `<div class="ed-empty" style="color:#b4570a">⚠ Endpoint nie znaleziony (${esc(detail)}).<br>`
           + `<small>Najczęściej: serwer uruchomiony przed dodaniem nowych endpointów.<br>`
-          + `<strong>Zrestartuj serwer</strong> (Ctrl+C w oknie i ponownie <code>START_DANACO.bat</code>).</small></div>`;
+          + `<strong>Zrestartuj serwer Danaco Hub.</strong></small></div>`;
       } else {
         list.innerHTML = `<div class="ed-empty" style="color:#b4570a">⚠ Błąd serwera: ${esc(detail)}<br><small>Sprawa <code>${esc(caseId)}</code></small></div>`;
       }
@@ -1792,7 +1791,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
   async function edytorImportujPostBody(body, fileRef){
     if(!LIVE){
       if(body.format === 'docx'){
-        toast('Import DOCX wymaga uruchomionego serwera Danaco (jesteś w trybie DEMO/file://). Uruchom serwer_hub.py lub otwórz http://localhost:18765/', 'warn');
+        toast('Import DOCX wymaga połączenia z serwerem Danaco Hub.', 'warn');
       } else {
         toast('Tryb DEMO — brak połączenia z serwerem', 'warn');
       }
