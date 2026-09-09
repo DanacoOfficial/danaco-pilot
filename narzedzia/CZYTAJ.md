@@ -19,6 +19,7 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 | `kontrola-ladunku.py` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `kontrola-responsywnosci.py` | przewijanie poziome, elementy poza prawą krawędzią, cele dotykowe | po zerach |
 | `test-wstrzykniecia.py` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
+| `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku | trzy powłoki bez braków |
 
 ## Zmiana
 

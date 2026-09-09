@@ -16,7 +16,8 @@
     "kontrola": "npm run tokeny && npm run stylelint && npm run lint",
     "ladunek": "python3 narzedzia/kontrola-ladunku.py",
     "responsywnosc": "python3 narzedzia/kontrola-responsywnosci.py biezaca",
-    "test-wstrzykniecia": "python3 narzedzia/test-wstrzykniecia.py"
+    "test-wstrzykniecia": "python3 narzedzia/test-wstrzykniecia.py",
+    "warstwy": "python3 narzedzia/kontrola-warstw.py"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",
