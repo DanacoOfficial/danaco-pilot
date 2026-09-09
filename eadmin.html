@@ -1583,7 +1583,12 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
    czat.js. hub-czat.js sam rozpoznaje tryb: montaż panelu do body w oknie samodzielnym, brak
    drugiego panelu w nakładce Huba. Szczegóły: 10-decyzje-eadmin-html.md §46. -->
 <script src="/hub-czat-ustawienia.js?v=3"></script>
-<script src="/hub-studio-parser.js?v=2"></script>
+<!-- Parsery bloków sterujących [STUDIO-*] i [URUCHOM-SILNIK] — ten sam wynik
+     budowy co w Hubie (zrodlo/wejscie-parsery.js). E-Admin nie ładuje podstawy
+     Huba: ta owija window.fetch, a zachowania sieciowego E-Admina nikt nie
+     mierzył — audyt rozstrzygnął, że E-Admin jest wzorcem, nie przedmiotem
+     naprawy (I-22). -->
+<script src="/assets/zbudowane/parsery.js"></script>
 <script src="/hub-czat.js?v=16"></script>
 </body>
 </html>

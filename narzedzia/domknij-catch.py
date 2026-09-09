@@ -13,9 +13,9 @@ import sys
 from pathlib import Path
 
 BAZA = Path(__file__).resolve().parent.parent
-# Dziennik usterek jest teraz modułem (zrodlo/usterki.js) i nie leży wśród
-# plików przeglądanych; w zbiorze zostają pliki testowe warstwy parsera.
-POMIJANE = {'test_most_parser.js', 'test_studio_parser.js'}
+# Dziennik usterek jest modułem (zrodlo/usterki.js) i nie leży wśród
+# przeglądanych plików; testy przeniosły się do testy/ i też tu nie trafiają.
+POMIJANE = set()
 
 # catch(e){} · catch (e) { } · catch{}
 WZOR = re.compile(r'catch\s*(?:\(\s*([A-Za-z_$][\w$]*)\s*\)\s*)?\{\s*\}')

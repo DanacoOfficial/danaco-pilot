@@ -7,9 +7,10 @@ przez `serwer_podgladu.py` i **nie dotykają instancji produkcyjnej**.
 Zależności: `npm install` (Vite, stylelint, eslint, axe-core) oraz Playwright
 po stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 
-**Po każdej zmianie w `zrodlo/` trzeba zbudować podstawę:** `npm run buduj`.
-Wynik (`assets/zbudowane/podstawa.js`) leży w repozytorium, bo aplikacja nie ma
-kroku wdrożeniowego — serwer oddaje pliki wprost z katalogu roboczego.
+**Po każdej zmianie w `zrodlo/` trzeba zbudować:** `npm run buduj` — dwa wyniki,
+`assets/zbudowane/podstawa.js` (Hub) i `assets/zbudowane/parsery.js` (Hub
+i E-Admin). Oba leżą w repozytorium, bo aplikacja nie ma kroku wdrożeniowego —
+serwer oddaje pliki wprost z katalogu roboczego.
 
 ## Pomiar
 
@@ -19,12 +20,12 @@ kroku wdrożeniowego — serwer oddaje pliki wprost z katalogu roboczego.
 | `kontrola-kontrastu.py` | pary barw poniżej progu WCAG AA — po parach, nie po węzłach | 0 węzłów |
 | `kontrola-dostepnosci.py` | pełny zestaw reguł axe-core, 18 widoków × 2 motywy | 0 naruszeń |
 | `kontrola-struktury.py` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab do treści | `h1` = 1, `main` = 1 |
-| `kontrola-miary.py` | długość wiersza tekstu ciągłego, licząc średnią szerokość znaku | ≤ 75 znaków |
+| `kontrola-miary.py` | długość wiersza tekstu ciągłego oraz liczbę bloków, które zdążył obejrzeć w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `kontrola-ladunku.py` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `kontrola-responsywnosci.py` | przewijanie poziome, elementy poza prawą krawędzią, cele dotykowe | po zerach |
 | `test-wstrzykniecia.py` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
-| `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku | trzy powłoki bez braków |
-| `kontrola-budowy.py` | czy wynik budowy odpowiada źródłom w `zrodlo/` (suma SHA-256) | zgodne |
+| `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku i czy nazwy z granicy modułów stanęły na `window` | trzy powłoki bez braków |
+| `kontrola-budowy.py` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` (suma SHA-256) | zgodne |
 | `kontrola-modulow.py` | postęp paczki FUND-02: udział modułów ES, znaczniki `<script>`, odwołania do warstwy zgodności | liczby mają maleć (poza udziałem modułów) |
 
 ## Zmiana

@@ -1,9 +1,10 @@
 /* ════════════════════════════════════════════════════════════════════
    ŁAŃCUCH BUDOWY — Danaco Hub (paczka FUND-02)
    ════════════════════════════════════════════════════════════════════
-   Jeden punkt wejścia (`zrodlo/wejscie.js`), jeden wynik
-   (`assets/zbudowane/podstawa.js`), postać IIFE — czyli zwykły skrypt,
-   ładowany dokładnie tam, gdzie dotąd stały cztery znaczniki.
+   Dwa wyniki, oba w postaci IIFE, oba ładowane zwykłym znacznikiem:
+
+     assets/zbudowane/podstawa.js  — Hub (ten plik)
+     assets/zbudowane/parsery.js   — Hub i E-Admin (vite.parsery.config.js)
 
    Trzy decyzje wymagają uzasadnienia, bo nie są domyślne:
 
@@ -14,10 +15,10 @@
 
    2. BEZ MINIFIKACJI. Wynik budowy wchodzi do repozytorium (punkt 3),
       a zminifikowany plik daje różnicę nie do przeczytania przy każdej
-      rewizji. Podstawa waży 14 KiB przed kompresją i po gzipie schodzi
-      do 4,5 KiB — minifikacja oszczędziłaby ułamek procenta ładunku
-      strony kosztem możliwości sprawdzenia, co właściwie wchodzi.
-      Wraca, gdy paczka obejmie sześć dużych plików.
+      rewizji. Podstawa waży kilkanaście KiB i po gzipie schodzi do kilku —
+      minifikacja oszczędziłaby ułamek procenta ładunku strony kosztem
+      możliwości sprawdzenia, co właściwie wchodzi. Wraca, gdy paczka
+      obejmie sześć dużych plików.
 
    3. WYNIK BUDOWY W REPOZYTORIUM. Zwyczajowo `dist/` zostaje poza VCS,
       ale ta aplikacja nie ma kroku wdrożeniowego: `serwer_hub.py` oddaje
@@ -29,45 +30,11 @@
       przed rewizją.
    ════════════════════════════════════════════════════════════════════ */
 import { defineConfig } from 'vite';
+import { budowa } from './vite.wspolne.js';
 
-/* Nagłówek wyniku budowy. Esbuild usuwa komentarze przy przepisywaniu
-   modułów, więc uwaga „nie edytować" nie przetrwałaby w treści źródła —
-   dopisuje ją wtyczka, na gotowym pakiecie. */
-const NAGLOWEK = [
-  '/* ══════════════════════════════════════════════════════════════════',
-  '   PLIK WYTWORZONY — nie edytować.',
-  '   Źródło: zrodlo/wejscie.js i moduły obok. Budowa: npm run buduj.',
-  '   Poprawka naniesiona tutaj znika przy najbliższej budowie, a bramka',
-  '   przed rewizją (narzedzia/kontrola-budowy.py) i tak zgłosi rozjazd.',
-  '   ══════════════════════════════════════════════════════════════════ */',
-].join('\n');
-
-function naglowekWyniku(){
-  return {
-    name: 'danaco-naglowek-wyniku',
-    generateBundle(_opcje, pakiet){
-      for(const plik of Object.values(pakiet)){
-        if(plik.type === 'chunk') plik.code = NAGLOWEK + '\n' + plik.code;
-      }
-    },
-  };
-}
-
-export default defineConfig({
-  publicDir: false,
-  plugins: [naglowekWyniku()],
-  build: {
-    outDir: 'assets/zbudowane',
-    emptyOutDir: true,
-    copyPublicDir: false,
-    target: 'es2022',
-    minify: false,
-    sourcemap: false,
-    lib: {
-      entry: 'zrodlo/wejscie.js',
-      name: 'DanacoPodstawa',
-      formats: ['iife'],
-      fileName: () => 'podstawa.js',
-    },
-  },
-});
+export default defineConfig(budowa({
+  wejscie: 'zrodlo/wejscie.js',
+  nazwa: 'DanacoPodstawa',
+  plik: 'podstawa.js',
+  opisZrodla: 'zrodlo/wejscie.js i moduły obok',
+}));

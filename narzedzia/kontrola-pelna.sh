@@ -49,6 +49,12 @@ krok "miara wiersza"   python3 narzedzia/kontrola-miary.py "$(nastepny_port)"
 krok "ładunek"         python3 narzedzia/kontrola-ladunku.py "$(nastepny_port)"
 krok "responsywność"   python3 narzedzia/kontrola-responsywnosci.py bateria "$(nastepny_port)"
 
+# Pomiar postępu paczki FUND-02 — nie bramka, więc na końcu i bez wpływu
+# na kod wyjścia. Liczba w tym miejscu daje się porównać z poprzednim przebiegiem.
+echo
+echo "═══ postęp modułów ═══"
+python3 narzedzia/kontrola-modulow.py
+
 echo
 if [ "$WYNIK" -eq 0 ]; then
   echo "WSZYSTKO NA MIEJSCU"

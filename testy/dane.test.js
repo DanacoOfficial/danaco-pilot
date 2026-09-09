@@ -112,33 +112,31 @@ test('mutacja poza /api/ i /vault nie czyści pamięci', async () => {
   assert.equal(wywolania.filter(w => w.url === '/vault.json').length, 1);
 });
 
-test('cache: no-store omija pamięć, ale nadal scala równoległe żądania', async () => {
-  const { wywolania, zwolnij } = srodowisko({ opoznione: true });
-  const dane = await swiezyModul();
-  dane.zainstaluj();
-
-  const a = window.fetch('/vault.json', { cache: 'no-store' });
-  const b = window.fetch('/vault.json', { cache: 'no-store' });
-  zwolnij();
-  await Promise.all([a, b]);
-  assert.equal(wywolania.length, 1, 'dwa żądania w tej samej chwili to nadal jeden przebieg');
-
-  // Odpowiedzi na no-store nie wolno zapamiętać: kolejny odczyt idzie po sieci.
-  const c = window.fetch('/vault.json');
-  zwolnij();
-  await c;
-  assert.equal(wywolania.length, 2);
-});
-
-test('cache: reload i no-cache nie dostają kopii z pamięci', async () => {
+test('umową świeżości jest wyłącznie cache: reload', async () => {
   const { wywolania } = srodowisko();
   const dane = await swiezyModul();
   dane.zainstaluj();
 
   await window.fetch('/vault.json');
   await window.fetch('/vault.json', { cache: 'reload' });
-  await window.fetch('/vault.json', { cache: 'no-cache' });
-  assert.equal(wywolania.length, 3);
+  assert.equal(wywolania.length, 2, 'reload ma iść po sieci');
+});
+
+test('no-store nie omija pamięci — i jest to decyzja z pomiaru', async () => {
+  // `no-store` stoi w tej bazie przy wywołaniach startowych jako nawyk,
+  // nie jako żądanie świeżości: __loadVaultFromServer woła tak vault.json
+  // przy każdym uruchomieniu. Potraktowanie go jako obejścia pamięci
+  // kosztowało w pomiarze drugie pobranie vault.json (269 KiB) i pięć
+  // powtórzonych wywołań listujących. Ten test pilnuje, żeby ta decyzja
+  // nie została cofnięta przez nieuwagę.
+  const { wywolania } = srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+
+  await window.fetch('/vault.json?v=1788988387667');
+  await window.fetch('/vault.json', { cache: 'no-store' });
+  assert.equal(wywolania.length, 1,
+    'drugie pobranie vault.json przy starcie — regresja pomiaru ładunku');
 });
 
 test('żądanie z własnym przerwaniem idzie obok warstwy', async () => {

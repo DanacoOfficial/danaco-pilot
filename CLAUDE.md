@@ -9,14 +9,23 @@ decyzji Operatora o subdomenie).
 
 | Warstwa | Powłoka | Skrypty | Style |
 |---|---|---|---|
-| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 34 znaczniki `<script>`, w tym 5 o nazwie `*.redesign.js`, plus zbudowana podstawa | `assets/tokens.css` + `assets/mostek-tokeny.css` |
-| E-Admin (pełny ekran) | `eadmin.html` | 23 znaczniki `<script>`: 19 plików `eadmin-*.js`, `eadmin.js` i trzy współdzielone z Hubem | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
+| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 33 znaczniki `<script src>` (w tym 5 o nazwie `*.redesign.js`) plus zbudowana podstawa i trzy bloki wpisane wprost | `assets/tokens.css` + `assets/mostek-tokeny.css` |
+| E-Admin (pełny ekran) | `eadmin.html` | 23 znaczniki `<script src>`: 19 plików `eadmin-*.js`, `eadmin.js`, dwa współdzielone z Hubem i wspólny wynik budowy parserów | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
 | Terminal | `terminal.html` | 3 znaczniki `<script>` | `vendor/xterm/xterm.css` + `assets/tokens.css` |
 
 Nazwa `*.redesign.js` nie oznacza warstwy żywej ani wersji — pięć plików nosi ten
-przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Podstawa
-(`/assets/zbudowane/podstawa.js`) idzie przed resztą, bo pozostałe skrypty na niej
-polegają; jej źródłem są moduły ES w `zrodlo/`.
+przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Dwa wyniki
+budowy idą przed resztą, bo pozostałe skrypty na nich polegają; ich źródłem są
+moduły ES w `zrodlo/`:
+
+- `/assets/zbudowane/parsery.js` — **obie powłoki**: parsery bloków sterujących
+  w odpowiedzi modelu (`[STUDIO-*]`, `[URUCHOM-SILNIK]`),
+- `/assets/zbudowane/podstawa.js` — **tylko Hub**: dziennik usterek, daty,
+  warstwa dostępu do danych, prymitywy dostępności, pamięć trasy.
+
+Podział nie jest kosmetyczny: podstawa owija `window.fetch`, a zachowania
+sieciowego E-Admina nikt nie mierzył. E-Admin jest wzorcem, nie przedmiotem
+naprawy (`I-22`) — dostaje więc dokładnie to, czego potrzebuje, i nic ponadto.
 
 **Barwy, skale i kroje mają jedno źródło: `assets/tokens.css`** (przestrzeń `--dn-*`).
 Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css`,
@@ -38,14 +47,18 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
 | `npm run dostepnosc` | axe-core, pełny zestaw reguł, 18 widoków × 2 motywy | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
-| `npm run miara` | długość wiersza tekstu ciągłego | ≤ 75 znaków |
+| `npm run miara` | długość wiersza tekstu ciągłego oraz liczba bloków obejrzanych w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run warstwy` | czy każda z trzech powłok wstaje i czym renderuje | trzy powłoki bez braków |
 | `npm run kroje` | zawężenie krojów do znaków składanych przez aplikację (sucho, `--zapisz` zapisuje) | pokrycie pełne |
-| `npm run kontrola` | tokeny + stylelint + eslint razem — sekundy | wszystko powyżej |
+| `npm run buduj` | budowa podstawy z `zrodlo/` i zapis sumy kontrolnej | `podstawa.js` świeży |
+| `npm run budowa` | czy wynik budowy odpowiada źródłom w `zrodlo/` | zgodne |
+| `npm test` | testy jednostkowe modułów podstawy, bez przeglądarki | 0 niepowodzeń |
+| `npm run moduly` | postęp `FUND-02`: udział modułów, znaczniki `<script>`, odwołania do zgodności | liczby mają maleć |
+| `npm run kontrola` | budowa + testy + tokeny + stylelint + eslint razem — sekundy | wszystko powyżej |
 | `npm run sprawozdanie` | dokument Markdown do czytania w przeglądarce, jeden samodzielny plik | HTML obok źródła |
 | `npm run bateria` | cała bateria po kolei, nigdy równolegle — kilkanaście minut | „WSZYSTKO NA MIEJSCU" |
 
@@ -55,7 +68,7 @@ Sprowadzenie wartości wpisanych wprost do skal: `python3 narzedzia/normalizuj-s
 Narzędzia serwują katalog roboczy na wolnym porcie i **nie dotykają instancji
 produkcyjnej** — dane spraw dociągane są z katalogu roboczego, nie z repozytorium.
 
-## Podstawa: cztery moduły ES i łańcuch budowy
+## Moduły ES, dwie granice i łańcuch budowy
 
 Katalog `zrodlo/` jest **jedynym** miejscem, w którym wolno je poprawiać.
 `assets/zbudowane/podstawa.js` to wynik budowy — plik wytworzony, w repozytorium
@@ -84,9 +97,22 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
 - `zrodlo/dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
   nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól, nawigacja
   jako jeden przystanek Tab.
+- `zrodlo/studio-parser.js` — parser bloków sterujących `[STUDIO-*]`
+  w odpowiedzi modelu. Czysta funkcja, bez DOM i bez stanu; woła ją
+  `hub-czat.js` przez `window.DanacoStudioParser`.
+- `zrodlo/most-parser.js` — parser wywołania silnika `[URUCHOM-SILNIK]`,
+  wyjęty z wnętrza `hub-czat.js`. Komplet trzech atrybutów jest wymagany:
+  rozpoznany blok stawia Operatorowi kartę potwierdzenia uruchomienia silnika,
+  więc znacznik bez atrybutów ma zostać zwykłym tekstem.
+- `zrodlo/wejscie-parsery.js` — punkt wejścia obu parserów, wspólny z E-Adminem.
+- `zrodlo/trasa.js` — pamięć trasy: po F5 wraca widok, na którym operator
+  był, zamiast Pulpitu. Stan czytany z drzewa dokumentu, przechowywany
+  w `sessionStorage`; przywracanie czeka w pętli na magazyn i obie funkcje
+  nawigacji, więc jest niezależne od kolejności ładowania.
 - `zrodlo/zgodnosc.js` — **granica**. Jedyne miejsce, w którym moduł staje się
-  nazwą globalną (`window.__danacoUsterka`, `__danacoData`, `__danacoDane`).
-  Reszta aplikacji to wciąż klasyczne skrypty w jednej przestrzeni globalnej
+  nazwą globalną (`window.__danacoUsterka`, `__danacoData`, `__danacoDane`,
+  `window.DanacoStudioParser`). Ile odwołań zostało do przepisania, liczy
+  `npm run moduly`. Reszta aplikacji to wciąż klasyczne skrypty w jednej przestrzeni globalnej
   i innej drogi jeszcze nie ma. Ten plik ma **ubywać**: gdy ostatni skrypt
   przejdzie na `import`, znika cały.
 - `zrodlo/wejscie.js` — punkt wejścia. Kolejność uruchomienia jest istotna
@@ -103,8 +129,8 @@ npm test
 ```
 
 `testy/` to jedyne miejsce w tej bazie, gdzie zachowanie jest sprawdzane bez
-uruchamiania aplikacji — 21 przypadków na modułach dat i dostępu do danych,
-sekundy, bez przeglądarki. Bramka przed rewizją uruchamia je przy każdej rewizji.
+uruchamiania aplikacji — moduły dat, dostępu do danych, parsera Studia
+i pamięci trasy, sekundy, bez przeglądarki. Bramka przed rewizją uruchamia je przy każdej rewizji.
 Test pisze się razem z modułem: kod, który wchodzi do `zrodlo/`, ma zapis
 sprawdzalny w Node i nie ma powodu, żeby zostawał bez testu.
 

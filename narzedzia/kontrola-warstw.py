@@ -4,8 +4,13 @@
 Warstwa Hub ma osiem narzędzi pomiarowych; E-Admin i terminal nie mają
 żadnego, a zmiany w tokenach i skalach dotykają wszystkich trzech. Ten
 skrypt sprawdza rzecz podstawową: czy powłoka wstaje, ile ma treści,
-jakimi barwami maluje tło i tekst oraz czy nie brakuje jej pliku
-z własnego katalogu.
+jakimi barwami maluje tło i tekst, czy nie brakuje jej pliku z własnego
+katalogu — oraz czy nazwy z granicy modułów naprawdę stanęły na `window`.
+
+To ostatnie nie jest ozdobą. Brak pliku widać po 404; brak NAZWY nie widać
+wcale, bo wszystkie wywołania w bazie są strzeżone (`window.X && window.X(…)`)
+i po cichu nic nie robią. Powłoka wygląda wtedy na sprawną, a przestaje
+działać jedna funkcja.
 
 Żądania do /api/* kończą się tu błędem i tak ma być — serwer podglądu
 podaje pliki, nie obsługuje zapleczna.
@@ -22,18 +27,22 @@ BAZA = Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18890
 WYNIK = BAZA / '_zrzuty-kontrolne' / 'warstwy'
 
+# Nazwy, które MUSZĄ stać na `window` w danej powłoce po jej wstaniu.
+# Hub ładuje oba wyniki budowy, E-Admin tylko parsery, terminal żadnego.
 POWLOKI = [
-    ('Hub', '/'),
-    ('E-Admin', '/eadmin.html'),
-    ('terminal', '/terminal.html'),
+    ('Hub', '/', ['DanacoStudioParser', 'DanacoMostParser',
+                  '__danacoUsterka', '__danacoData', '__danacoDane']),
+    ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser']),
+    ('terminal', '/terminal.html', []),
 ]
 
-BADANIE = """() => ({
+BADANIE = """(nazwy) => ({
   tytul: document.title,
   wezly: document.getElementsByTagName('*').length,
   tresc: (document.body.innerText || '').trim().length,
   tlo: getComputedStyle(document.body).backgroundColor,
   tekst: getComputedStyle(document.body).color,
+  brakNazw: nazwy.filter(n => !window[n]),
 })"""
 
 
@@ -45,22 +54,26 @@ def main() -> int:
     wynik = 0
     with sync_playwright() as p:
         br = p.chromium.launch()
-        for nazwa, adres in POWLOKI:
+        for nazwa, adres, wymagane in POWLOKI:
             strona = br.new_page(viewport={'width': 1600, 'height': 1000})
             odpowiedzi = []
             strona.on('response', lambda r: odpowiedzi.append((r.status, r.url)))
             strona.goto(f'http://127.0.0.1:{PORT}{adres}',
                         wait_until='networkidle', timeout=120000)
             strona.wait_for_timeout(2500)
-            d = strona.evaluate(BADANIE)
+            d = strona.evaluate(BADANIE, wymagane)
             braki = [u.split('/')[-1] for s, u in odpowiedzi
                      if s == 404 and '/api/' not in u]
-            zarzut = braki or d['tresc'] < 50
+            zarzut = braki or d['tresc'] < 50 or d['brakNazw']
             print(f'{"✗" if zarzut else "✓"} {nazwa}')
             print(f'    tytuł: {d["tytul"]}')
             print(f'    węzły: {d["wezly"]} · znaki treści: {d["tresc"]}')
             print(f'    tło: {d["tlo"]} · tekst: {d["tekst"]}')
             print(f'    brakujące pliki: {braki or "brak"}')
+            if wymagane:
+                print(f'    nazwy z granicy modułów: '
+                      f'{len(wymagane) - len(d["brakNazw"])}/{len(wymagane)}'
+                      + (f' — BRAK: {d["brakNazw"]}' if d['brakNazw'] else ''))
             if zarzut:
                 wynik = 1
             # Zrzut jest dodatkiem, nie pomiarem: animacja awatara potrafi

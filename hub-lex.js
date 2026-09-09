@@ -867,7 +867,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
                 border:2px dashed var(--border); border-radius:var(--dn-r-lg); color:var(--text-3)}
       .lex-empty-ic{font-size:var(--dn-fs-display); margin-bottom:14px}
       .lex-empty-title{font:600 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif; color:var(--text); margin-bottom:8px}
-      .lex-empty-desc{font:400 var(--dn-fs-base)/1.6 'Inter',system-ui; max-width:520px; margin:0 auto 22px}
+      .lex-empty-desc{font:400 var(--dn-fs-base)/1.6 'Inter',system-ui; max-width:var(--dn-miara); margin:0 auto 22px}
       .lex-empty-acts{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
 
       .lex-item{background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md); transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s}

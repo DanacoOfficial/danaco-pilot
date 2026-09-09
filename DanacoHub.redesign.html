@@ -25,10 +25,13 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="256x256" href="/assets/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<!-- Podstawa: dziennik usterek, daty, warstwa dostępu do danych, prymitywy
-     dostępności. Cztery moduły ES z zrodlo/, złożone w jeden klasyczny skrypt
-     (npm run buduj). Klasyczny, a nie type="module", bo musi wykonać się PRZED
-     skryptami powłoki — te wołają window.__danacoUsterka i window.__danacoData
+<!-- Parsery bloków sterujących w odpowiedzi modelu — wspólne z E-Adminem,
+     dlatego osobny wynik budowy: E-Admin nie ładuje podstawy Huba. -->
+<script src="/assets/zbudowane/parsery.js"></script>
+<!-- Podstawa Huba: dziennik usterek, daty, warstwa dostępu do danych, prymitywy
+     dostępności, pamięć trasy. Moduły ES z zrodlo/, złożone w jeden klasyczny
+     skrypt (npm run buduj). Klasyczny, a nie type="module", bo musi wykonać się
+     PRZED skryptami powłoki — te wołają window.__danacoUsterka i window.__danacoData
      w trakcie własnego wykonania, a moduł jest odroczony. -->
 <script src="/assets/zbudowane/podstawa.js"></script>
 <script src="/hub-core.js"></script>
@@ -1500,7 +1503,16 @@ textarea:focus, select:focus,
    140 w karcie pamięci, 84 w opisie sekcji — dwukrotność optimum. Reguła
    dotyczy wyłącznie bloków tekstu ciągłego; tabele, listy pozycji i elementy
    siatki niosą szerokością informację i zostają bez ograniczenia. */
-.sec-desc, .adm-opis, .adm-nota, .pam-pusty, .card-label { max-width: var(--dn-miara); }
+/* Miara wiersza (ustalenie I-10): tekst ciągły dostaje sufit szerokości,
+   dane i etykiety nie. Klasa `.tekst-ciagly` jest hakiem dla miejsc bez
+   własnego selektora — akapitów pisanych wprost w powłoce albo składanych
+   w szablonach skryptów. Element liniowy musi przy tym stać się blokiem
+   liniowym, bo do liniowego `max-width` się nie stosuje. */
+.sec-desc, .adm-opis, .adm-nota, .pam-pusty, .card-label,
+.tekst-ciagly,
+.note-card .nc-title, .note-card .nc-body,
+.sk-empty, .lex-empty-desc { max-width: var(--dn-miara); }
+span.tekst-ciagly, .note-card .nc-case { display: inline-block; max-width: var(--dn-miara); }
 
 @media (prefers-reduced-motion: reduce) {
   /* Pełne pokrycie: czas trwania, liczba powtórzeń, opóźnienie i przewijanie.
@@ -2911,7 +2923,7 @@ textarea:focus, select:focus,
       <button class="btn ghost sm" onclick="edytorWczytajSzablonDocx('pelny')" title="Szablon pisma A–J z pluginu Danaco Core CRS (obszerny)">Szablon pisma A–J</button>
       <button class="btn ghost sm" onclick="edytorWczytajSzablonDocx('krotki')" title="Szablon pisma krótkiego z pluginu Danaco Core CRS">Szablon krótki</button>
       <button class="btn ghost sm" onclick="edytorKomentarzDodaj()" title="Zaznacz fragment pisma i dodaj komentarz do poprawek (trafia do Claude)">Komentarz do fragmentu</button>
-      <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">Drafty pism Claude wczytuj z panelu „Załączniki” (sekcje MD — bez strat formatowania). Import obcego DOCX odtwarza strukturę akapitów/nagłówków, nie pełny layout Worda.</span>
+      <span class="tekst-ciagly" style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">Drafty pism Claude wczytuj z panelu „Załączniki” (sekcje MD — bez strat formatowania). Import obcego DOCX odtwarza strukturę akapitów/nagłówków, nie pełny layout Worda.</span>
     </div>
     <input type="file" id="ed-import-file" style="display:none" accept=".docx,.md,.html,.htm,.txt,.markdown" onchange="edytorImportFileSelected(event)">
   </div></div>
@@ -2978,7 +2990,7 @@ textarea:focus, select:focus,
     <div class="card-body" style="padding:14px 18px">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <h3 style="margin:0;font:600 var(--dn-fs-base) var(--ff)">Komentarze do poprawek</h3>
-        <span id="ed-koment-info" style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">Zaznacz fragment pisma i kliknij „Komentarz do fragmentu”. Komentarze zapisują się do pliku <code>komentarze_pisma.json</code> w katalogu sprawy — Claude widzi je przy poprawkach i oznacza UWZGLĘDNIONE.</span>
+        <span id="ed-koment-info" class="tekst-ciagly" style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">Zaznacz fragment pisma i kliknij „Komentarz do fragmentu”. Komentarze zapisują się do pliku <code>komentarze_pisma.json</code> w katalogu sprawy — Claude widzi je przy poprawkach i oznacza UWZGLĘDNIONE.</span>
         <span style="margin-left:auto;display:flex;gap:8px">
           <button class="btn ghost sm" onclick="edytorKomentarzeWczytaj()" title="Odśwież statusy z pliku sprawy">Odśwież</button>
           <button class="btn ghost sm" onclick="edytorKomentarzeZapisz()" title="Zapisz komentarze do sprawy">Zapisz komentarze</button>
@@ -3105,7 +3117,7 @@ textarea:focus, select:focus,
       <label class="btn ghost" style="cursor:pointer">Wgraj plik MD<input type="file" id="szb-file" accept=".md,.txt" style="display:none" onchange="szablonUpload(event)"></label>
       <button class="btn gold" onclick="szablonNowyPusty()">+ Nowy pusty</button>
     </div>
-    <div style="margin-top:12px;padding:10px 12px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui">
+    <div class="tekst-ciagly" style="margin-top:12px;padding:10px 12px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui">
       <strong>Format:</strong> markdown z YAML front-matter (<code>nazwa</code>, <code>kategoria</code>, <code>opis</code>, <code>instrukcja_claude</code>) + treść struktury sekcji <code>##</code>. Aplikacja parsuje sekcje przy imporcie wyniku — Claude generuje zawsze tę samą strukturę.
     </div>
   </div></div>
@@ -4152,7 +4164,7 @@ const GLOBAL_TABS=['pulpit','sprawy','wokanda','zadania','terminy','akta','notat
 const PER_CASE_TABS=CASE_TABS.map(t=>t.sec||t.id);
 
 let IN_CASE_VIEW=false;
-window.__inCaseView = false;   // mirror dla skryptów zewn. (hub-route-persist) — `let` nie trafia na window
+window.__inCaseView = false;   // mirror dla skryptów zewn. (moduł trasy) — `let` nie trafia na window
 
 function exitCaseView(){
   IN_CASE_VIEW=false;
@@ -5436,7 +5448,6 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <!-- Akcje spraw: Portal Informacyjny, priorytet ★, usuwanie, monitor zleceń Claude -->
 <script src="/hub-sprawa-akcje.js"></script>
 <script src="/hub-autorefresh.js"></script>
-<script src="/hub-route-persist.js?v=2"></script>
 <script src="/hub-ux.js"></script>
 <!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
      MUSI być załadowany PRZED hub-czat.js — hak montażowy kompozytora. -->
@@ -5445,10 +5456,6 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
      ładowany PRZED hub-czat.js — menu zębatki i wysyłka sprawdzają
      window.__DANACO_CZAT_USTAWIENIA__. -->
 <script src="/hub-czat-ustawienia.js?v=2" defer></script>
-<!-- STUDIO: parser bloków sterujących [STUDIO-*] — czysta
-     funkcja (UMD, window.DanacoStudioParser), ładowany PRZED hub-czat.js;
-     testy node: test_studio_parser.js -->
-<script src="/hub-studio-parser.js?v=1" defer></script>
 <!-- Czat na żywo (N9): belka boczna + awatar z dymkiem szybkiego pytania -->
 <script src="/hub-czat.js?v=16" defer></script>
 <!-- FAZA B: KONSOLA OPERACYJNA — górny pasek kart (Harvey + Danaco Pilot),

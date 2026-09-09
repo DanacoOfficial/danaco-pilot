@@ -26,12 +26,15 @@ from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parent.parent
 ZRODLO = KORZEN / "zrodlo"
-ZGODNOSC = ZRODLO / "zgodnosc.js"
+# Nazwy globalne nadają dwa miejsca: warstwa zgodności podstawy oraz
+# punkt wejścia parserów, wspólny z E-Adminem.
+GRANICE = [ZRODLO / "zgodnosc.js", ZRODLO / "wejscie-parsery.js"]
 
 POWLOKI = ["DanacoHub.redesign.html", "eadmin.html", "terminal.html"]
 
 # Pliki spoza warstwy frontowej Hub/E-Admin — nie wchodzą do miary.
-POMIJANE = {"poczta_client.js", "test_most_parser.js", "test_studio_parser.js"}
+# Webmail to osobna aplikacja z własnym cyklem życia — nie wchodzi do miary.
+POMIJANE = {"poczta_client.js"}
 
 
 def wiersze(plik: Path) -> int:
@@ -50,11 +53,17 @@ def modulowe():
 
 
 def nazwy_globalne():
-    """Nazwy, które warstwa zgodności wystawia na `window`."""
-    if not ZGODNOSC.exists():
-        return []
-    tresc = ZGODNOSC.read_text(encoding="utf-8")
-    return sorted(set(re.findall(r"window\.(__danaco[A-Za-z]+)\s*=", tresc)))
+    """Nazwy, które granice wystawiają na `window`."""
+    nazwy = set()
+    for plik in GRANICE:
+        if not plik.exists():
+            continue
+        # Nie tylko nazwy z przedrostkiem `__danaco`: granice wystawiają też
+        # `DanacoStudioParser` i `DanacoMostParser`, a przy kolejnych
+        # migracjach dojdą następne nazwy odziedziczone po skryptach.
+        nazwy |= set(re.findall(r"window\.([A-Za-z_$][\w$]*)\s*=",
+                                plik.read_text(encoding="utf-8")))
+    return sorted(nazwy)
 
 
 def odwolania(nazwa: str, pliki):

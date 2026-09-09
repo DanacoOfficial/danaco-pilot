@@ -90,7 +90,7 @@ export default [
 
   /* ── Konfiguracja narzędzi: uruchamiana w Node, nie w przeglądarce ── */
   {
-    files: ['vite.config.js'],
+    files: ['vite.*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',

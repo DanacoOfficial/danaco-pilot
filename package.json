@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "lint": "eslint .",
-    "buduj": "vite build && python3 narzedzia/kontrola-budowy.py --zapisz",
+    "buduj": "vite build && vite build --config vite.parsery.config.js && python3 narzedzia/kontrola-budowy.py --zapisz",
     "budowa": "python3 narzedzia/kontrola-budowy.py",
+    "moduly": "python3 narzedzia/kontrola-modulow.py",
     "test": "node --test testy/*.test.js",
     "stylelint": "stylelint \"assets/**/*.css\" \"*.html\"",
     "tokeny": "python3 narzedzia/kontrola-tokenow.py",

@@ -8,7 +8,7 @@
   "use strict";
   const POJEMNOSC$1 = 200;
   const dziennik = [];
-  function zapisz(waga, blad, miejsce) {
+  function zapisz$1(waga, blad, miejsce) {
     try {
       const wpis = {
         czas: (/* @__PURE__ */ new Date()).toISOString(),
@@ -26,23 +26,23 @@
     }
   }
   function usterka(blad, miejsce) {
-    zapisz("pominieta", blad, miejsce);
+    zapisz$1("pominieta", blad, miejsce);
   }
   function usterki(ile) {
     return dziennik.slice(-(ile || POJEMNOSC$1));
   }
-  function zainstaluj$2() {
+  function zainstaluj$3() {
     window.addEventListener("error", function(e) {
-      zapisz("nieobsluzona", e.error || e.message, (e.filename || "") + ":" + (e.lineno || 0));
+      zapisz$1("nieobsluzona", e.error || e.message, (e.filename || "") + ":" + (e.lineno || 0));
     });
     window.addEventListener("unhandledrejection", function(e) {
-      zapisz("nieobsluzona", e.reason, "obietnica bez catch");
+      zapisz$1("nieobsluzona", e.reason, "obietnica bez catch");
     });
   }
   const PAMIEC_MS = 800;
   const POJEMNOSC = 60;
   const ZNACZNIKI = ["v", "_", "t", "ts", "cb", "nocache"];
-  const BEZ_PAMIECI = ["reload", "no-store", "no-cache"];
+  const BEZ_PAMIECI = ["reload"];
   const MUTACJA_UNIEWAZNIA = /\/api\/|\/vault/;
   const POLITYKA = [
     [/\/vault\.json$/, 1e4],
@@ -82,19 +82,16 @@
   function wolnoZPamieci(init) {
     return !(init && BEZ_PAMIECI.indexOf(init.cache) >= 0);
   }
-  function wolnoZapamietac(init) {
-    return !(init && init.cache === "no-store");
-  }
   const statystyki = () => Object.assign(
     {},
     licznik,
     { wLocie: wLocie.size, wPamieci: pamiec.size }
   );
-  const wyczysc = () => {
+  const wyczysc$1 = () => {
     pamiec.clear();
   };
   let zainstalowana = false;
-  function zainstaluj$1() {
+  function zainstaluj$2() {
     if (zainstalowana) return false;
     zainstalowana = true;
     const pierwotny = window.fetch.bind(window);
@@ -126,7 +123,7 @@
       }
       licznik.zadania++;
       const obietnica = pierwotny(zasob, init).then((odpowiedz) => {
-        if (odpowiedz && odpowiedz.ok && wolnoZapamietac(init)) {
+        if (odpowiedz && odpowiedz.ok) {
           if (pamiec.size >= POJEMNOSC) {
             const najstarszy = pamiec.keys().next().value;
             if (najstarszy !== void 0) pamiec.delete(najstarszy);
@@ -294,12 +291,133 @@
       window.goTab.__dostepnoscHooked = true;
     }
   }
-  function zainstaluj() {
+  function zainstaluj$1() {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", start);
     } else {
       start();
     }
+  }
+  const KLUCZ = "danaco_route";
+  const ZAKLADKI = [
+    "pulpit",
+    "sprawy",
+    "terminy",
+    "kalendarz",
+    "akta",
+    "notatki",
+    "zarzadzenia",
+    "biblioteka",
+    "materialy-pom",
+    "wzory-pism",
+    "pisma-robocze",
+    "edytor-pism",
+    "szablony",
+    "skaner",
+    "ustawienia",
+    "konfiguracja-prompt",
+    "pozostale",
+    "klienci",
+    "analityka"
+  ];
+  function migawka() {
+    try {
+      const sprawa = window.CURRENT_CASE;
+      if (window.__inCaseView === true && sprawa && sprawa.id) {
+        const zakladka = document.querySelector(".cv-tab.active[data-tabid]");
+        return {
+          view: "case",
+          caseId: sprawa.id,
+          subTab: zakladka ? zakladka.getAttribute("data-tabid") : "pulpit-sprawy"
+        };
+      }
+      for (const sekcja of document.querySelectorAll(".section.active")) {
+        if (ZAKLADKI.indexOf(sekcja.id) >= 0) return { view: "tab", tab: sekcja.id };
+      }
+      const lacze = document.querySelector(".sb-link.active[data-tab]");
+      if (lacze) {
+        const t = lacze.getAttribute("data-tab");
+        if (t) return { view: "tab", tab: t };
+      }
+    } catch (e) {
+      if (window.__danacoUsterka) window.__danacoUsterka(e, "trasa.js:migawka");
+    }
+    return null;
+  }
+  function zapisz() {
+    const stan = migawka();
+    if (!stan) return;
+    if (stan.view === "tab" && stan.tab === "pulpit") {
+      wyczysc();
+      return;
+    }
+    try {
+      sessionStorage.setItem(KLUCZ, JSON.stringify(stan));
+    } catch (e) {
+      if (window.__danacoUsterka) window.__danacoUsterka(e, "trasa.js:zapisz");
+    }
+  }
+  function wyczysc() {
+    try {
+      sessionStorage.removeItem(KLUCZ);
+    } catch (e) {
+      if (window.__danacoUsterka) window.__danacoUsterka(e, "trasa.js:wyczysc");
+    }
+  }
+  function odczytaj() {
+    try {
+      return JSON.parse(sessionStorage.getItem(KLUCZ) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+  function sprawaIstnieje(id) {
+    try {
+      if (window.__VAULT_BY_FOLDER) {
+        return Object.values(window.__VAULT_BY_FOLDER).some((vc) => (vc.id || vc.folder) === id || vc.folder === id);
+      }
+    } catch (e) {
+      if (window.__danacoUsterka) window.__danacoUsterka(e, "trasa.js:sprawaIstnieje");
+    }
+    return false;
+  }
+  function przywroc() {
+    const stan = odczytaj();
+    if (!stan) return;
+    try {
+      if (stan.view === "case" && stan.caseId && sprawaIstnieje(stan.caseId) && typeof window.enterCaseView === "function") {
+        window.enterCaseView(stan.caseId, stan.subTab || "pulpit-sprawy");
+      } else if (stan.view === "tab" && stan.tab && stan.tab !== "pulpit" && typeof window.goTab === "function") {
+        window.goTab(stan.tab);
+      }
+    } catch (e) {
+      console.warn("[trasa] przywracanie przerwane:", e);
+    }
+  }
+  function zainstaluj() {
+    window.addEventListener("pagehide", zapisz);
+    window.addEventListener("beforeunload", zapisz);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) zapisz();
+    });
+    let poKlikniecu = null;
+    document.addEventListener("click", () => {
+      clearTimeout(poKlikniecu);
+      poKlikniecu = setTimeout(zapisz, 400);
+    }, true);
+    (function czekaj(proba) {
+      const magazyn = window.__VAULT_BY_FOLDER && Object.keys(window.__VAULT_BY_FOLDER).length;
+      const gotowe = typeof window.goTab === "function" && typeof window.enterCaseView === "function";
+      if (magazyn && gotowe) {
+        setTimeout(przywroc, 250);
+        return;
+      }
+      if (proba > 80) {
+        if (gotowe) przywroc();
+        return;
+      }
+      setTimeout(() => czekaj(proba + 1), 250);
+    })(0);
   }
   const BRAK = "—";
   const NIECZYTELNA = "data nieczytelna";
@@ -404,16 +522,23 @@
     };
     window.__danacoDane = {
       statystyki,
-      wyczysc,
+      wyczysc: wyczysc$1,
       PAMIEC_MS
     };
     window.__danacoModuly = {
-      podstawa: ["usterki", "daty", "dane", "dostepnosc"],
-      globalneZeZgodnosci: ["__danacoUsterka", "__danacoUsterki", "__danacoData", "__danacoDane"]
+      podstawa: ["usterki", "daty", "dane", "dostepnosc", "trasa"],
+      parsery: ["studio-parser", "most-parser"],
+      globalneZeZgodnosci: [
+        "__danacoUsterka",
+        "__danacoUsterki",
+        "__danacoData",
+        "__danacoDane"
+      ]
     };
   }
+  zainstaluj$3();
   zainstaluj$2();
-  zainstaluj$1();
   nadajNazwyGlobalne();
+  zainstaluj$1();
   zainstaluj();
 })();

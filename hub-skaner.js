@@ -327,7 +327,7 @@
       // (panel skanowania nie renderuje się), pokazujemy czytelną alternatywę.
       return `<div class="sk-scanner-panel disabled">
         <div class="sk-scanner-h">Skanowanie ze sprzętu</div>
-        <div style="padding:14px 16px;color:var(--text-2);font:400 var(--dn-fs-base)/1.6 system-ui">
+        <div class="tekst-ciagly" style="padding:14px 16px;color:var(--text-2);font:400 var(--dn-fs-base)/1.6 system-ui">
           <div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:6px">Skaner fizyczny niedostępny w tej instalacji — to normalne w chmurze</div>
           Skanowanie sprzętowe (WIA) działa wyłącznie przy <strong>lokalnym uruchomieniu Danaco HUB na komputerze Windows</strong>
           z podłączonym skanerem. Serwer w chmurze nie ma fizycznego dostępu do Twojego urządzenia.

@@ -8,9 +8,9 @@ z katalogu roboczego, a świeży klon ma wystartować bez `npm install`
 ze źródłem: ktoś poprawia moduł w zrodlo/, zapomina zbudować i na
 ekranie dalej działa stara postać.
 
-Kontrola liczy sumę SHA-256 ze wszystkich źródeł podstawy oraz
-konfiguracji budowy i porównuje ją z sumą zapisaną obok wyniku przy
-ostatniej budowie. Rozjazd zatrzymuje rewizję.
+Kontrola liczy sumę SHA-256 ze wszystkich źródeł w zrodlo/ oraz z konfiguracji
+obu budów (podstawa Huba i parsery wspólne z E-Adminem) i porównuje ją z sumą
+zapisaną obok wyników przy ostatniej budowie. Rozjazd zatrzymuje rewizję.
 
     python3 narzedzia/kontrola-budowy.py           # sprawdź
     python3 narzedzia/kontrola-budowy.py --zapisz  # zapisz sumę po budowie
@@ -23,17 +23,23 @@ from pathlib import Path
 
 KORZEN = Path(__file__).resolve().parent.parent
 ZRODLO = KORZEN / "zrodlo"
-WYNIK = KORZEN / "assets" / "zbudowane" / "podstawa.js"
-SUMA = KORZEN / "assets" / "zbudowane" / "podstawa.suma"
-KONFIGURACJA = KORZEN / "vite.config.js"
+ZBUDOWANE = KORZEN / "assets" / "zbudowane"
+# Dwa wyniki: podstawa Huba i parsery wspólne z E-Adminem.
+WYNIKI = [ZBUDOWANE / "podstawa.js", ZBUDOWANE / "parsery.js"]
+SUMA = ZBUDOWANE / "budowa.suma"
+KONFIGURACJE = [KORZEN / "vite.config.js", KORZEN / "vite.parsery.config.js",
+                KORZEN / "vite.wspolne.js"]
 
 
 def zrodla():
-    """Pliki wchodzące do sumy — źródła podstawy i konfiguracja budowy."""
+    """Pliki wchodzące do sumy — źródła modułów i konfiguracje budowy."""
     pliki = sorted(ZRODLO.rglob("*.js")) if ZRODLO.is_dir() else []
-    if KONFIGURACJA.exists():
-        pliki.append(KONFIGURACJA)
+    pliki += [k for k in KONFIGURACJE if k.exists()]
     return pliki
+
+
+def brakujace():
+    return [w for w in WYNIKI if not w.exists()]
 
 
 def suma_zrodel():
@@ -49,8 +55,10 @@ def suma_zrodel():
 
 
 def zapisz():
-    if not WYNIK.exists():
-        print(f"✗ brak wyniku budowy: {WYNIK.relative_to(KORZEN)}")
+    brak = brakujace()
+    if brak:
+        print("✗ brak wyniku budowy: "
+              + ", ".join(str(w.relative_to(KORZEN)) for w in brak))
         return 1
     SUMA.write_text(suma_zrodel() + "\n", encoding="utf-8")
     print(f"  suma zapisana: {SUMA.relative_to(KORZEN)}")
@@ -62,8 +70,11 @@ def sprawdz():
     if not pliki:
         print("  brak źródeł podstawy — nie ma czego sprawdzać")
         return 0
-    if not WYNIK.exists():
-        print(f"✗ brak wyniku budowy ({WYNIK.relative_to(KORZEN)}). Uruchom: npm run buduj")
+    brak = brakujace()
+    if brak:
+        print("✗ brak wyniku budowy ("
+              + ", ".join(str(w.relative_to(KORZEN)) for w in brak)
+              + "). Uruchom: npm run buduj")
         return 1
     if not SUMA.exists():
         print(f"✗ brak sumy kontrolnej ({SUMA.relative_to(KORZEN)}). Uruchom: npm run buduj")
@@ -74,8 +85,8 @@ def sprawdz():
         print("✗ wynik budowy nie odpowiada źródłom w zrodlo/. Uruchom: npm run buduj")
         print(f"  zapisana: {zapisana[:16]}…  bieżąca: {biezaca[:16]}…")
         return 1
-    waga = WYNIK.stat().st_size / 1024
-    print(f"  budowa świeża — {len(pliki)} źródeł → podstawa.js ({waga:.0f} KiB)")
+    opis = " · ".join(f"{w.name} {w.stat().st_size / 1024:.0f} KiB" for w in WYNIKI)
+    print(f"  budowa świeża — {len(pliki)} źródeł → {opis}")
     return 0
 
 

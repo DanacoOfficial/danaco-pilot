@@ -19,13 +19,21 @@
    `vault.json` i `vault.json?v=1788980415053` to ten sam zasób i to
    właśnie ta różnica sprawiała, że plik szedł po sieci dwa razy.
 
-   Dyrektywa pamięci pytającego (`cache: 'reload' | 'no-store' | 'no-cache'`)
-   wyłącza punkt 2, a nie punkt 1. To rozróżnienie jest istotne: „nie
-   podawaj mi kopii sprzed chwili" znaczy co innego niż „wyślij dwa
-   identyczne żądania w tej samej milisekundzie". Pytający dostaje
-   odpowiedź z bieżącego przebiegu sieciowego — także wtedy, gdy ten
-   przebieg zamówił ktoś inny ułamek sekundy wcześniej. Odpowiedź na
-   żądanie z `no-store` nie jest zapamiętywana.
+   Świadome odświeżenie omija pamięć znacznikiem `cache: 'reload'` — i tylko
+   nim. To nie jest przeoczenie, tylko pomiar: `no-store` stoi w tej bazie
+   przy wywołaniach startowych jako nawyk, nie jako żądanie świeżości
+   (`__loadVaultFromServer` w `hub-core.js` woła tak `vault.json` przy każdym
+   uruchomieniu). Potraktowanie go jako obejścia pamięci kosztowało w pomiarze
+   drugie pobranie `vault.json` — 269 KiB — oraz pięć powtórzonych wywołań
+   listujących. Umowa jest więc jedna i wyrażona wprost: kto chce świeżego
+   przebiegu, pisze `cache: 'reload'`; tak robią odświeżanie cykliczne
+   i `reloadVault`.
+
+   Dyrektywa wyłącza punkt 2, a nie punkt 1. To rozróżnienie jest istotne:
+   „nie podawaj mi kopii sprzed chwili" znaczy co innego niż „wyślij dwa
+   identyczne żądania w tej samej milisekundzie". Pytający dostaje odpowiedź
+   z bieżącego przebiegu sieciowego — także wtedy, gdy ten przebieg zamówił
+   ktoś inny ułamek sekundy wcześniej.
 
    ── Unieważnianie po zapisie ──────────────────────────────────────
    Warstwa nie jest jedyną, która owija `window.fetch`: `hub-core.js`
@@ -45,9 +53,9 @@ const PAMIEC_MS = 800;
 const POJEMNOSC = 60;   // wpisów w pamięci; starsze ustępują nowym
 const ZNACZNIKI = ['v', '_', 't', 'ts', 'cb', 'nocache'];
 
-/* Dyrektywy pamięci przeglądarki, przy których pytający jawnie chce
-   świeżego przebiegu — warstwa ma wtedy zejść z drogi. */
-const BEZ_PAMIECI = ['reload', 'no-store', 'no-cache'];
+/* Dyrektywa, przy której pytający jawnie chce świeżego przebiegu i warstwa
+   schodzi z drogi. Uzasadnienie, dlaczego tylko ta — w nagłówku. */
+const BEZ_PAMIECI = ['reload'];
 
 /* Adresy, których mutacja unieważnia całą pamięć odczytów. */
 const MUTACJA_UNIEWAZNIA = /\/api\/|\/vault/;
@@ -97,11 +105,6 @@ function nadajeSieDoScalenia(url, init){
 /* Czy pytającemu wolno oddać odpowiedź zapamiętaną wcześniej. */
 function wolnoZPamieci(init){
   return !(init && BEZ_PAMIECI.indexOf(init.cache) >= 0);
-}
-
-/* Czy odpowiedź na to żądanie wolno zapamiętać. */
-function wolnoZapamietac(init){
-  return !(init && init.cache === 'no-store');
 }
 
 export const statystyki = () => Object.assign({}, licznik,
@@ -158,7 +161,7 @@ export function zainstaluj(){
     licznik.zadania++;
     const obietnica = pierwotny(zasob, init).then(odpowiedz => {
       // Do pamięci trafia wyłącznie odpowiedź udana; błąd ma być powtórzony.
-      if(odpowiedz && odpowiedz.ok && wolnoZapamietac(init)){
+      if(odpowiedz && odpowiedz.ok){
         // Kopia trzyma treść w pamięci karty, więc pamięć ma sufit: przy
         // długiej sesji z wieloma różnymi adresami rosłaby bez końca.
         // Usuwamy najstarszy wpis, nie cały zbiór — inaczej próg działałby

@@ -4,9 +4,12 @@
    Warstwa Hub to wciąż 36 klasycznych skryptów w jednej przestrzeni
    globalnej. Odwołują się do trzech nazw z tej podstawy w 20 plikach:
 
-     window.__danacoUsterka   — 390 domkniętych bloków `catch`
-     window.__danacoData      — formatowanie dat w tabelach i kartach
-     window.__danacoDane      — statystyki warstwy dostępu do danych
+     window.__danacoUsterka     — 390 domkniętych bloków `catch`
+     window.__danacoData        — formatowanie dat w tabelach i kartach
+     window.__danacoDane        — statystyki warstwy dostępu do danych
+
+   Parsery bloków sterujących mają własną granicę — `wejscie-parsery.js` —
+   bo potrzebuje ich także E-Admin, który tej podstawy nie ładuje.
 
    Modułów nie da się wprowadzić inaczej niż stopniowo, plik po pliku,
    a przez cały ten czas obie postaci muszą działać obok siebie. Ten
@@ -49,7 +52,9 @@ export function nadajNazwyGlobalne(){
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
      ten spis niczego nie zastępuje, tylko pokazuje stan uruchomiony. */
   window.__danacoModuly = {
-    podstawa: ['usterki', 'daty', 'dane', 'dostepnosc'],
-    globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki', '__danacoData', '__danacoDane'],
+    podstawa: ['usterki', 'daty', 'dane', 'dostepnosc', 'trasa'],
+    parsery: ['studio-parser', 'most-parser'],
+    globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
+      '__danacoData', '__danacoDane'],
   };
 }

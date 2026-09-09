@@ -18,15 +18,20 @@
      2. warstwa dostępu do danych — musi owinąć `window.fetch`, zanim
         którykolwiek skrypt powłoki wykona pierwsze żądanie;
      3. nazwy globalne — zanim skrypty powłoki zaczną je wołać;
-     4. dostępność — działa na gotowym drzewie, więc czeka na DOMContentLoaded.
+     4. dostępność — działa na gotowym drzewie, więc czeka na DOMContentLoaded;
+     5. pamięć trasy — zapisuje na zdarzeniach wyjścia, a przywraca dopiero
+        wtedy, gdy pojawi się magazyn i obie funkcje nawigacji, więc może
+        wystartować równie dobrze tutaj, co na końcu powłoki.
    ════════════════════════════════════════════════════════════════════ */
 
 import { zainstaluj as usterkiZainstaluj } from './usterki.js';
 import { zainstaluj as daneZainstaluj } from './dane.js';
 import { zainstaluj as dostepnoscZainstaluj } from './dostepnosc.js';
+import { zainstaluj as trasaZainstaluj } from './trasa.js';
 import { nadajNazwyGlobalne } from './zgodnosc.js';
 
 usterkiZainstaluj();
 daneZainstaluj();
 nadajNazwyGlobalne();
 dostepnoscZainstaluj();
+trasaZainstaluj();
