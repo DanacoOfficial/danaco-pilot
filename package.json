@@ -13,7 +13,9 @@
     "struktura": "python3 narzedzia/kontrola-struktury.py",
     "miara": "python3 narzedzia/kontrola-miary.py",
     "zrzuty": "python3 narzedzia/zrzuty-kontrolne.py biezacy",
-    "kontrola": "npm run tokeny && npm run stylelint && npm run lint"
+    "kontrola": "npm run tokeny && npm run stylelint && npm run lint",
+    "ladunek": "python3 narzedzia/kontrola-ladunku.py",
+    "responsywnosc": "python3 narzedzia/kontrola-responsywnosci.py biezaca"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

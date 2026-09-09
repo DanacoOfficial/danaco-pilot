@@ -38,6 +38,8 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
 | `npm run miara` | długość wiersza tekstu ciągłego | ≤ 75 znaków |
 | `npm run zrzuty` | zrzuty 8 widoków w obu motywach + wartości tokenów | do porównania |
+| `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
+| `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, elementy poza widokiem | bez przewijania poziomego |
 | `npm run kontrola` | tokeny + stylelint + eslint razem | wszystko powyżej |
 
 Porównanie wizualne dwóch stanów: `python3 narzedzia/porownaj-zrzuty.py <przed> <po>`.
@@ -56,6 +58,11 @@ produkcyjnej** — dane spraw dociągane są z katalogu roboczego, nie z repozyt
   „Invalid Date" bez rzucania wyjątku, więc żaden `catch` tego nie łapał.
 - `hub-dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
   nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól.
+- `hub-dane.js` — warstwa dostępu do danych na `window.fetch`: jedno żądanie
+  w locie na klucz i krótka pamięć na GET. Znacznik unieważniający (`?v=…`)
+  nie wchodzi do klucza; `vault.json` (11,3 MB) szedł przez to po sieci dwa
+  razy przy każdym ładowaniu. Świadome odświeżenie omija pamięć znacznikiem
+  `cache: 'reload'` — tak robią odświeżanie cykliczne i `reloadVault`.
 
 ## Pochodzenie i zakres adaptacji
 To środowisko jest adaptacją zatwierdzonej przez Operatora aplikacji Hub
