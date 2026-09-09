@@ -20,25 +20,27 @@ function srodowisko({ selektory = {}, listy = {}, sprawa = null, wCase = false,
   const magazynSesji = new Map();
   const wywolane = [];
 
-  globalThis.sessionStorage = {
+  // Rzutowania: podstawiamy tyle, ile moduł czyta. Pełne `Storage`,
+  // `Document` i `Window` to setki pól bez znaczenia dla tych przypadków.
+  globalThis.sessionStorage = /** @type {any} */ ({
     getItem: k => (magazynSesji.has(k) ? magazynSesji.get(k) : null),
     setItem: (k, v) => magazynSesji.set(k, String(v)),
     removeItem: k => magazynSesji.delete(k),
-  };
-  globalThis.document = {
+  });
+  globalThis.document = /** @type {any} */ ({
     hidden: false,
     querySelector: sel => selektory[sel] || null,
     querySelectorAll: sel => listy[sel] || [],
     addEventListener(){},
-  };
-  globalThis.window = {
+  });
+  globalThis.window = /** @type {any} */ ({
     CURRENT_CASE: sprawa,
     __inCaseView: wCase,
     __VAULT_BY_FOLDER: magazyn,
     addEventListener(){},
     goTab: (t) => wywolane.push(['goTab', t]),
     enterCaseView: (id, sub) => wywolane.push(['enterCaseView', id, sub]),
-  };
+  });
   return { magazynSesji, wywolane };
 }
 

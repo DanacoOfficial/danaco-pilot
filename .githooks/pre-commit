@@ -31,6 +31,11 @@ if [ -d node_modules ]; then
   # ich przy każdej rewizji zamieniłoby bramkę w ścianę tekstu.
   npx --no-install stylelint --quiet "assets/**/*.css" "*.html" || WYNIK=1
 
+  echo "── typy ──"
+  # checkJs na zrodlo/ i testy/: literówka w nazwie pola i wywołanie
+  # z niewłaściwą liczbą argumentów wychodzą tu, a nie na ekranie.
+  npx --no-install tsc --noEmit || WYNIK=1
+
   echo "── eslint ──"
   # --quiet z tego samego powodu co przy stylelint: ostrzeżenia (nieużywane
   # nazwy, zbędne ucieczki) są znane i nie wstrzymują rewizji.

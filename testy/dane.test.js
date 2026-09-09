@@ -23,8 +23,11 @@ function srodowisko({ opoznione = false } = {}){
   const wywolania = [];
   const oczekujace = [];
 
-  globalThis.location = { href: 'http://localhost/', origin: 'http://localhost' };
-  globalThis.window = {
+  // Podstawiamy tyle środowiska, ile moduł naprawdę czyta — stąd rzutowania:
+  // pełne `Location` i `Window` miałyby po dwieście pól bez znaczenia dla testu.
+  globalThis.location = /** @type {any} */ ({
+    href: 'http://localhost/', origin: 'http://localhost' });
+  globalThis.window = /** @type {any} */ ({
     addEventListener(){},
     fetch(zasob, init){
       wywolania.push({
@@ -37,7 +40,7 @@ function srodowisko({ opoznione = false } = {}){
       if(!opoznione) return Promise.resolve(odpowiedz);
       return new Promise(res => oczekujace.push(() => res(odpowiedz)));
     },
-  };
+  });
   return { wywolania, zwolnij: () => oczekujace.splice(0).forEach(f => f()) };
 }
 

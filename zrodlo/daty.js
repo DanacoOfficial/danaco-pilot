@@ -119,7 +119,10 @@ export function dniDo(wartosc){
   if(!d) return null;
   const dzis = new Date(); dzis.setHours(0, 0, 0, 0);
   const cel = new Date(d.getTime()); cel.setHours(0, 0, 0, 0);
-  return Math.round((cel - dzis) / 86400000);
+  // Odejmowanie na milisekundach, nie na obiektach Date: `cel - dzis`
+  // działa przez niejawną konwersję i jest jedynym miejscem w module,
+  // w którym typ wyniku zależy od tego, jak silnik zinterpretuje operator.
+  return Math.round((cel.getTime() - dzis.getTime()) / 86400000);
 }
 
 /* Liczba dni ubrana w słowo, żeby „-177" nie stało w kolumnie

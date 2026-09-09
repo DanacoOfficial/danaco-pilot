@@ -20,7 +20,9 @@ function srodowisko(trasy){
   const wyslane = [];
 
   globalThis.atob = (b64) => Buffer.from(b64, 'base64').toString('binary');
-  globalThis.AbortController = class { constructor(){ this.signal = {}; } abort(){} };
+  // Przerwanie nas tu nie interesuje — moduł tylko zakłada limit czasu.
+  globalThis.AbortController = /** @type {any} */ (
+    class { constructor(){ this.signal = {}; } abort(){} });
   globalThis.fetch = async (url, opcje) => {
     wyslane.push({ url, opcje });
     for(const [wzor, odpowiedz] of Object.entries(trasy)){
@@ -31,10 +33,10 @@ function srodowisko(trasy){
     }
     throw new Error('brak trasy: ' + url);
   };
-  globalThis.window = {
+  globalThis.window = /** @type {any} */ ({
     toast: (tresc, rodzaj) => powiadomienia.push({ tresc, rodzaj }),
     docsRepoSetScope: () => { powiadomienia.push({ tresc: '<odswiez>', rodzaj: 'ok' }); },
-  };
+  });
   return { powiadomienia, wyslane };
 }
 

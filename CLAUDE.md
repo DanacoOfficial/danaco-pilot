@@ -49,6 +49,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run tokeny` | nazwy `var(--*)` użyte minus zdefiniowane, dla każdej warstwy | różnica pusta |
 | `npm run stylelint` | barwa poza tokenem, `transition: all`, `z-index` liczbowy, `!important` | kod wyjścia 0 |
 | `npm run lint` | usterki niezależne od sposobu ładowania, wypisywanie diagnostyki | 0 błędów |
+| `npm run typy` | kontrola typów (`checkJs`) na `zrodlo/` i `testy/` | 0 błędów |
 | `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
 | `npm run dostepnosc` | axe-core, pełny zestaw reguł, 18 widoków × 2 motywy | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
@@ -130,10 +131,31 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   przejdzie na `import`, znika cały.
 - `zrodlo/wejscie.js` — punkt wejścia. Kolejność uruchomienia jest istotna
   i opisana w nagłówku pliku.
+- `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
+  się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
+  potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem
+  paczki: każdy wpis to zależność modułu od kodu, który modułem nie jest.
+  Wpis znika stąd wtedy, gdy nikt już nie sięga po daną nazwę przez `window`.
 
 Wynik budowy jest klasycznym skryptem (IIFE), nie modułem: `<script type="module">`
 jest odroczony i wykonałby się po wszystkich skryptach powłoki, a te wołają nazwy
 z podstawy w trakcie własnego wykonania.
+
+### Kontrola typów
+
+```
+npm run typy
+```
+
+`tsconfig.json` ustawia `checkJs` i `noEmit`: sprawdzany jest zwykły JavaScript,
+nic się nie wytwarza, języka nie zmieniamy. Zakres to `zrodlo/` i `testy/` —
+klasyczne skrypty dzielą jedną przestrzeń globalną i puszczenie na nie kontroli
+typów dałoby tysiące zgłoszeń o nazwach, których TypeScript nie ma jak znaleźć.
+Zakres rośnie razem z migracją, tak samo jak `no-undef` w ESLint.
+
+`strict: false` jest świadome: cel to literówka w nazwie pola, wywołanie
+z niewłaściwą liczbą argumentów i wartość, która może być `null` — a nie
+przepisanie bazy na typy jawne.
 
 ### Testy
 

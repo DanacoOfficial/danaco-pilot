@@ -64,6 +64,7 @@ const MUTACJA_UNIEWAZNIA = /\/api\/|\/vault/;
    waży 11 MB i przy starcie idzie po sieci dwa razy (hub-core.js i hub-nav.js
    wołają go niezależnie, w odstępie większym niż 800 ms). Świadome
    odświeżenie omija pamięć znacznikiem `cache: 'reload'`. */
+/** @type {Array<[RegExp, number]>} */
 const POLITYKA = [
   [/\/vault\.json$/, 10000],
   [/\/api\/(biblioteka|lex)\//, 3000],
@@ -126,13 +127,16 @@ export function zainstaluj(){
   const pierwotny = window.fetch.bind(window);
 
   window.fetch = function(zasob, init){
+    // `zasob` bywa napisem, obiektem Request albo URL — tylko dwa pierwsze
+    // niosą adres w postaci, której warstwa tu potrzebuje.
+    const zadanie = /** @type {Request} */ (zasob);
     const url = (typeof zasob === 'string') ? zasob
-      : (zasob && zasob.url) ? zasob.url : null;
+      : (zadanie && zadanie.url) ? zadanie.url : null;
 
     if(url === null || !nadajeSieDoScalenia(url, init)){
       licznik.zadania++;
       const metoda = ((init && init.method)
-        || (zasob && zasob.method) || 'GET').toUpperCase();
+        || (zadanie && zadanie.method) || 'GET').toUpperCase();
       if(metoda !== 'GET' && MUTACJA_UNIEWAZNIA.test(String(url || ''))){
         licznik.uniewaznienia++;
         pamiec.clear();

@@ -83,7 +83,7 @@
     dzis.setHours(0, 0, 0, 0);
     const cel = new Date(d.getTime());
     cel.setHours(0, 0, 0, 0);
-    return Math.round((cel - dzis) / 864e5);
+    return Math.round((cel.getTime() - dzis.getTime()) / 864e5);
   }
   function opisDni(dni) {
     if (dni == null) return "termin nieustalony";

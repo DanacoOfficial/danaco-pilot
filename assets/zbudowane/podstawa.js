@@ -96,10 +96,14 @@
     zainstalowana = true;
     const pierwotny = window.fetch.bind(window);
     window.fetch = function(zasob, init) {
-      const url = typeof zasob === "string" ? zasob : zasob && zasob.url ? zasob.url : null;
+      const zadanie = (
+        /** @type {Request} */
+        zasob
+      );
+      const url = typeof zasob === "string" ? zasob : zadanie && zadanie.url ? zadanie.url : null;
       if (url === null || !nadajeSieDoScalenia(url, init)) {
         licznik.zadania++;
-        const metoda = (init && init.method || zasob && zasob.method || "GET").toUpperCase();
+        const metoda = (init && init.method || zadanie && zadanie.method || "GET").toUpperCase();
         if (metoda !== "GET" && MUTACJA_UNIEWAZNIA.test(String(url || ""))) {
           licznik.uniewaznienia++;
           pamiec.clear();
@@ -155,7 +159,11 @@
     return "";
   }
   function nazwijObszaryPrzewijalne(korzen) {
-    korzen.querySelectorAll("div, section, nav, aside, ul, ol, table").forEach((el) => {
+    const kandydaci = (
+      /** @type {NodeListOf<HTMLElement>} */
+      korzen.querySelectorAll("div, section, nav, aside, ul, ol, table")
+    );
+    kandydaci.forEach((el) => {
       if (el.dataset[ZNACZNIK]) return;
       if (el.offsetParent === null) return;
       const st = getComputedStyle(el);
@@ -220,10 +228,16 @@
   }
   let odswiezNawigacje = null;
   function nawigacjaJednymPrzystankiem() {
-    const nawigacja = document.querySelector("nav.sb-nav");
+    const nawigacja = (
+      /** @type {HTMLElement} */
+      document.querySelector("nav.sb-nav")
+    );
     if (!nawigacja || nawigacja.dataset.danacoNawigacja) return;
     nawigacja.dataset.danacoNawigacja = "jeden-przystanek";
-    const pozycje = () => Array.from(nawigacja.querySelectorAll("a[href], button")).filter(widocznyElement);
+    const pozycje = () => Array.from(
+      /** @type {NodeListOf<HTMLElement>} */
+      nawigacja.querySelectorAll("a[href], button")
+    ).filter(widocznyElement);
     function ustaw(aktywna) {
       pozycje().forEach((el) => {
         el.tabIndex = el === aktywna ? 0 : -1;
@@ -232,12 +246,20 @@
     function odswiez() {
       const lista = pozycje();
       if (!lista.length) return;
-      const biezaca = lista.find((el) => el.tabIndex === 0) || nawigacja.querySelector(".sb-link.active") || lista[0];
+      const biezaca = lista.find((el) => el.tabIndex === 0) || /** @type {HTMLElement} */
+      nawigacja.querySelector(".sb-link.active") || lista[0];
       ustaw(lista.includes(biezaca) ? biezaca : lista[0]);
     }
-    nawigacja.addEventListener("keydown", (e) => {
+    nawigacja.addEventListener("keydown", (zdarzenie) => {
+      const e = (
+        /** @type {KeyboardEvent} */
+        zdarzenie
+      );
       const lista = pozycje();
-      const i = lista.indexOf(document.activeElement);
+      const i = lista.indexOf(
+        /** @type {HTMLElement} */
+        document.activeElement
+      );
       if (i < 0) return;
       let cel = null;
       if (e.key === "ArrowDown" || e.key === "ArrowRight") cel = lista[(i + 1) % lista.length];
@@ -249,8 +271,15 @@
       ustaw(cel);
       cel.focus();
     });
-    nawigacja.addEventListener("focusin", (e) => {
-      const el = e.target.closest && e.target.closest("a[href], button");
+    nawigacja.addEventListener("focusin", (zdarzenie) => {
+      const cel = (
+        /** @type {HTMLElement} */
+        zdarzenie.target
+      );
+      const el = (
+        /** @type {HTMLElement} */
+        cel.closest && cel.closest("a[href], button")
+      );
       if (el && nawigacja.contains(el)) ustaw(el);
     });
     odswiez();
@@ -267,11 +296,11 @@
       console.warn("[dostępność] przebieg przerwany:", e);
     }
   }
-  let zaplanowane = 0;
+  let zaplanowane = null;
   function zaplanuj() {
     if (zaplanowane) return;
     zaplanowane = setTimeout(() => {
-      zaplanowane = 0;
+      zaplanowane = null;
       przejdz(document);
     }, 400);
   }

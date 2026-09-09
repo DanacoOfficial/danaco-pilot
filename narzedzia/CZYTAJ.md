@@ -4,8 +4,8 @@ Każde narzędzie mierzy jedną rzecz i podaje liczbę, którą da się porówna
 z poprzednim przebiegiem. Wszystkie serwują katalog roboczy na wolnym porcie
 przez `serwer_podgladu.py` i **nie dotykają instancji produkcyjnej**.
 
-Zależności: `npm install` (Vite, stylelint, eslint, axe-core) oraz Playwright
-po stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
+Zależności: `npm install` (Vite, TypeScript, stylelint, eslint, axe-core) oraz
+Playwright po stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 
 **Po każdej zmianie w `zrodlo/` trzeba zbudować:** `npm run buduj` — dwa wyniki,
 `assets/zbudowane/podstawa.js` (Hub) i `assets/zbudowane/parsery.js` (Hub
