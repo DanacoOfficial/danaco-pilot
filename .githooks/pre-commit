@@ -13,15 +13,22 @@ WYNIK=0
 
 echo "── kontrola tokenów ──"
 if ! python3 narzedzia/kontrola-tokenow.py > /tmp/danaco-tokeny.$$ 2>&1; then WYNIK=1; fi
-tail -4 /tmp/danaco-tokeny.$$
+# Jedna linia na warstwę plus werdykt — pełny wykaz nazw bez definicji
+# tylko wtedy, gdy jakieś są.
+grep -E "^══|bez definicji|^SYSTEM|^ZOSTAŁY|✗" /tmp/danaco-tokeny.$$ | sed 's/^/  /'
 rm -f /tmp/danaco-tokeny.$$
 
 if [ -d node_modules ]; then
   echo "── stylelint ──"
-  npx --no-install stylelint "assets/**/*.css" "*.html" || WYNIK=1
+  # --quiet: bramka pokazuje wyłącznie błędy. Ostrzeżenia (48 wymuszeń
+  # ważności, w większości strukturalnych) są znane i opisane; wypisywanie
+  # ich przy każdej rewizji zamieniłoby bramkę w ścianę tekstu.
+  npx --no-install stylelint --quiet "assets/**/*.css" "*.html" || WYNIK=1
 
   echo "── eslint ──"
-  npx --no-install eslint . || WYNIK=1
+  # --quiet z tego samego powodu co przy stylelint: ostrzeżenia (nieużywane
+  # nazwy, zbędne ucieczki) są znane i nie wstrzymują rewizji.
+  npx --no-install eslint --quiet . || WYNIK=1
 else
   echo "── stylelint i eslint pominięte: brak node_modules (npm install) ──"
 fi
