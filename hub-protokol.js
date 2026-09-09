@@ -2451,7 +2451,7 @@
         <div style="padding:0 18px 14px;display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn gold sm" onclick="openProtokolExport('${jsA(agentKey)}')" title="Wygeneruj prompt do Claude.ai z pełnym kontekstem sprawy + protokół silnika danaco-core-crs">Uruchom ${esc(agentKey)}</button>
           <button class="btn ghost sm" onclick="window.__crsWklejWynik('analiza','${jsA(agentKey)}')" title="Wklej odpowiedź Claude Desktop — backend wyciągnie sekcje i zaimportuje do tej sprawy">Wklej wynik</button>
-          <button class="btn ghost sm" onclick="document.querySelector('#analiza-artefakty-${esc(agentKey)}')?.scrollIntoView({behavior:'smooth',block:'start'})" title="Skocz do listy zapisanych artefaktów tego agenta">Lista artefaktów</button>
+          <button class="btn ghost sm" onclick="document.querySelector('#analiza-artefakty-${jsA(agentKey)}')?.scrollIntoView({behavior:'smooth',block:'start'})" title="Skocz do listy zapisanych artefaktów tego agenta">Lista artefaktów</button>
         </div>
         <div id="analiza-artefakty-${esc(agentKey)}" class="analiza-sub-artefakty" data-agent-key="${esc(agentKey)}"></div>
       </div>

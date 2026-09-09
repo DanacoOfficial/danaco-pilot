@@ -17,6 +17,11 @@ echo "── świeżość budowy ──"
 # oddałaby na ekran starą postać, więc bramka pilnuje zgodności.
 python3 narzedzia/kontrola-budowy.py || WYNIK=1
 
+echo "── ucieczki w atrybutach ──"
+# Zamiana na encje nie zabezpiecza łańcucha JavaScript w atrybucie zdarzenia:
+# przeglądarka rozkodowuje encje, zanim JavaScript zobaczy łańcuch.
+python3 narzedzia/kontrola-ucieczek.py || WYNIK=1
+
 echo "── kontrola tokenów ──"
 if ! python3 narzedzia/kontrola-tokenow.py > /tmp/danaco-tokeny.$$ 2>&1; then WYNIK=1; fi
 # Jedna linia na warstwę plus werdykt — pełny wykaz nazw bez definicji

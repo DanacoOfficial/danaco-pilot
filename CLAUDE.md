@@ -32,6 +32,12 @@ które brak modułu dat wywracał renderowanie wiadomości w E-Adminie. Pilnuje
 tego `npm run warstwy`: sprawdza, czy nazwy z granicy modułów faktycznie
 stanęły na `window` w każdej powłoce.
 
+**Wartość wstawiana do łańcucha JavaScript w atrybucie zdarzenia wymaga
+osłony `jsA`, nie `esc`.** Zamiana na encje tego nie zabezpiecza: przeglądarka
+rozkodowuje encje, zanim JavaScript zobaczy łańcuch, więc apostrof w danych
+zamyka literał — a apostrof w nazwie pliku czy nazwisku jest zwyczajny.
+Pilnuje tego `npm run ucieczki`.
+
 **Po wyjęciu funkcji do modułu usuń stare `window.NAZWA = funkcja`** z pliku
 źródłowego. Zostaje tam osłona wołająca `window.NAZWA(…)`; przypisanie obok
 wskaże z powrotem na osłonę i wywołanie zapętli się. `npm run moduly` sprawdza
@@ -55,6 +61,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run stylelint` | barwa poza tokenem, `transition: all`, `z-index` liczbowy, `!important` | kod wyjścia 0 |
 | `npm run lint` | usterki niezależne od sposobu ładowania, wypisywanie diagnostyki | 0 błędów |
 | `npm run typy` | kontrola typów (`checkJs`) na `zrodlo/` i `testy/` | 0 błędów |
+| `npm run ucieczki` | wartości w łańcuchu JS w atrybucie zdarzenia bez ucieczki | 0 |
 | `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
 | `npm run dostepnosc` | axe-core, pełny zestaw reguł, 18 widoków × 2 motywy | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |

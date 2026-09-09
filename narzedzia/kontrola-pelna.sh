@@ -28,6 +28,7 @@ nastepny_port() { PORT=$((PORT + 1)); echo "$PORT"; }
 
 krok "świeżość budowy" python3 narzedzia/kontrola-budowy.py
 krok "testy modułów"   node --test testy/*.test.js
+krok "ucieczki"        python3 narzedzia/kontrola-ucieczek.py
 krok "tokeny"          python3 narzedzia/kontrola-tokenow.py
 krok "stylelint"       npx --no-install stylelint "assets/**/*.css" "zrodlo/**/*.css" "*.html"
 krok "typy"            npx --no-install tsc --noEmit
