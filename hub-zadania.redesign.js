@@ -54,7 +54,7 @@
       #zadania .zd-act.del:hover{border-color:var(--red);color:var(--red)}
       #zadania .zd-item.done .zd-tt{text-decoration:line-through;color:var(--text-3)}
       #zadania .zd-chip{font:600 var(--dn-fs-xs) var(--ff,inherit);padding:4px 10px;border-radius:var(--dn-r-xl);white-space:nowrap;background:var(--surface);color:var(--text-3)}
-      #zadania .zd-chip.crit{background:rgba(160,64,64,.12);color:var(--red)} #zadania .zd-chip.soon{background:rgba(138,104,32,.12);color:var(--amber)} #zadania .zd-chip.past{background:var(--dn-blad-bg);color:var(--dn-blad-fg)}
+      #zadania .zd-chip.crit{background:var(--dn-blad-bg);color:var(--dn-blad-fg)} #zadania .zd-chip.soon{background:var(--dn-ostrz-bg);color:var(--dn-ostrz-fg)} #zadania .zd-chip.past{background:var(--dn-blad-bg);color:var(--dn-blad-fg)}
       #zadania .zd-godz{font:600 var(--dn-fs-sm) var(--ff-m,inherit);color:var(--text-2)}
       #zadania .zd-empty{padding:30px 20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) var(--ff,inherit)}
     `;
