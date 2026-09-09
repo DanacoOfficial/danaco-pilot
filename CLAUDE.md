@@ -74,13 +74,13 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run warstwy` | czy każda z trzech powłok wstaje i czym renderuje | trzy powłoki bez braków |
 | `npm run kroje` | zawężenie krojów do znaków składanych przez aplikację (sucho, `--zapisz` zapisuje) | pokrycie pełne |
-| `npm run buduj` | budowa podstawy z `zrodlo/` i zapis sumy kontrolnej | `podstawa.js` świeży |
-| `npm run budowa` | czy wynik budowy odpowiada źródłom w `zrodlo/` | zgodne |
-| `npm test` | testy jednostkowe modułów podstawy, bez przeglądarki | 0 niepowodzeń |
+| `npm run buduj` | budowa obu wyników z `zrodlo/` i zapis sumy kontrolnej | `podstawa.js` i `wspolne.js` świeże |
+| `npm run budowa` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` | zgodne |
+| `npm test` | testy jednostkowe modułów, bez przeglądarki | 0 niepowodzeń |
 | `npm run moduly` | postęp `FUND-02`: udział modułów, znaczniki `<script>`, odwołania do zgodności | liczby mają maleć |
 | `npm run kandydaci` | funkcje w sześciu dużych plikach, które da się wyjąć do `zrodlo/` bez dotykania drzewa dokumentu | wykaz do przeczytania |
 | `npm run martwe` | funkcje zadeklarowane i nigdy nie wołane | wykaz do przeczytania |
-| `npm run kontrola` | budowa + testy + tokeny + stylelint + eslint razem — sekundy | wszystko powyżej |
+| `npm run kontrola` | budowa + testy + typy + ucieczki + tokeny + stylelint + eslint — sekundy | wszystko powyżej |
 | `npm run sprawozdanie` | dokument Markdown do czytania w przeglądarce, jeden samodzielny plik | HTML obok źródła |
 | `npm run bateria` | cała bateria po kolei, nigdy równolegle — kilkanaście minut | „WSZYSTKO NA MIEJSCU" |
 
