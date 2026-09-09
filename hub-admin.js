@@ -345,11 +345,12 @@
         .forEach(function (wartosc, i) {
           const td = document.createElement('td');
           const tekst = String(wartosc == null ? '' : wartosc).replace(/\s+/g, ' ');
-          // Treść wyjątku bywa całą odpowiedzią serwera; w komórce ma zmieścić
-          // się jedno zdanie, całość zostaje w podpowiedzi.
-          td.textContent = tekst.length > 120 ? tekst.slice(0, 120) + '…' : tekst;
-          if (tekst.length > 120) td.title = tekst;
-          if (i === 4) td.style.maxWidth = 'var(--dn-miara)';
+          // Treść wyjątku bywa całą odpowiedzią serwera. Ograniczenie idzie
+          // po znakach, nie przez max-width: komórka tabeli o zsuniętych
+          // obramowaniach i tak tej własności nie honoruje. Całość w podpowiedzi.
+          const LIMIT = 60;
+          td.textContent = tekst.length > LIMIT ? tekst.slice(0, LIMIT) + '…' : tekst;
+          if (tekst.length > LIMIT) td.title = tekst;
           if (i === 1 && w.waga === 'nieobsluzona') td.style.color = 'var(--red)';
           tr.appendChild(td);
         });
