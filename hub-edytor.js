@@ -1730,7 +1730,13 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
   function edytorKonwertujKlient(content, fmt){
     if(fmt === 'html'){
       const m = content.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-      return m ? m[1] : content;
+      const surowy = m ? m[1] : content;
+      // Plik .html z dysku to ta sama droga wejścia co wklejka ze schowka:
+      // treść z dowolnego źródła, wstawiana potem przez innerHTML albo
+      // insertHTML. `innerHTML` nie wykonuje <script>, ale atrybuty zdarzeń
+      // na wstawionych elementach owszem. Przepuszczamy więc przez to samo
+      // czyszczenie co wklejkę (zrodlo/wklejony-html.js).
+      return edytorOczyscHTML(surowy);
     }
     if(fmt === 'txt'){
       const paras = content.split(/\r?\n\r?\n/).filter(p => p.trim());
