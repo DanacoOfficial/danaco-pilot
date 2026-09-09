@@ -137,7 +137,8 @@
   async function reloadVault(){
     if(!LIVE) return;
     try {
-      const r = await fetch('/vault.json?v='+Date.now(), {cache:'no-store'});
+      // Wywołanie świadome — po zmianie danych. Omija pamięć warstwy danych.
+      const r = await fetch('/vault.json?v='+Date.now(), {cache:'reload'});
       if(!r.ok) return;
       const v = await r.json();
       const m = {};

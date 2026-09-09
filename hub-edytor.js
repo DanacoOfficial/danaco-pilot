@@ -2748,7 +2748,7 @@ krótki akapit
       body section.section .sec-head .sec-desc{
         font: 400 var(--dn-fs-base)/1.6 'Inter',system-ui,sans-serif !important;
         color: var(--text-3) !important;
-        max-width: 760px !important;
+        max-width: var(--dn-miara) !important;
         margin: 0 !important;
       }
       #ustawienia .card{ background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md); box-shadow:var(--sh-1,0 1px 2px rgba(0,0,0,0.03)); }
@@ -2835,7 +2835,7 @@ krótki akapit
       #ustawienia .grid-2 > div + div .card{ margin-bottom:18px; }
       /* Ogólny rytm: górny header sekcji */
       #ustawienia .sec-head{ margin-bottom:24px; }
-      #ustawienia .sec-desc{ font:400 var(--dn-fs-base)/1.6 'Inter',system-ui,sans-serif !important; color:var(--text-2) !important; max-width:920px; }
+      #ustawienia .sec-desc{ font:400 var(--dn-fs-base)/1.6 'Inter',system-ui,sans-serif !important; color:var(--text-2) !important; max-width:var(--dn-miara); }
       /* W trybie ciemnym — kontrast inputów */
       html[data-theme="dark"] #ustawienia .fld-input,
       html[data-theme="dark"] #ustawienia .fld-select{ background:var(--surface) !important; }

@@ -91,8 +91,12 @@
 
   /* Miara wiersza — optimum czytelności to 45–75 znaków (ustalenie I-10).
      Jednostka ch wiąże ograniczenie ze stopniem pisma, więc trzyma się
-     przy każdym z dziewięciu stopni skali. */
-  --dn-miara: 72ch;
+     przy każdym z dziewięciu stopni skali. Nie jest jednak równa znakowi:
+     ch to szerokość cyfry „0" (0,64 em w Inter), a przeciętna litera ma
+     0,47 em — jeden ch mieści około 1,4 znaku tekstu. Pomiar na żywym
+     układzie: 53ch mieści 75 znaków w wierszu, czyli górną granicę optimum
+     (narzedzia/kontrola-miary.py liczy średnią z rzeczywistej treści). */
+  --dn-miara: 53ch;
 
   --dn-lh-ciasny: 1.25;
   --dn-lh-bazowy: 1.5;

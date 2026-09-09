@@ -2618,7 +2618,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       #akta .section-label{font-size:var(--dn-fs-xs);font-weight:500;color:var(--text-4);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
       #akta .sh-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
       #akta .sec-title{font-family:var(--ff-s);font-size:var(--dn-fs-2xl);font-weight:600;color:var(--text);line-height:1.1;margin:0 0 6px}
-      #akta .sec-desc{font-size:var(--dn-fs-base);color:var(--text-3);line-height:1.6;max-width:640px;margin:0}
+      #akta .sec-desc{font-size:var(--dn-fs-base);color:var(--text-3);line-height:1.6;max-width:var(--dn-miara);margin:0}
       #akta .m2-head-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
       #akta .m2-count{text-align:center;padding:10px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--dn-r-md)}
       #akta .m2-count-v{font-family:var(--ff-s);font-size:var(--dn-fs-3xl);font-weight:600;color:var(--gold-dark);line-height:1}

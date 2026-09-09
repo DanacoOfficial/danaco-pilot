@@ -150,7 +150,8 @@
     }
     _reloadInFlight = true;
     try {
-      const r = await fetch('/vault.json?v='+Date.now(), {cache:'no-store'});
+      // Odświeżanie cykliczne ma dostać stan świeży, nie zapamiętany.
+      const r = await fetch('/vault.json?v='+Date.now(), {cache:'reload'});
       if(!r.ok) return false;
       const v = await r.json();
       const sig = _sig(v);

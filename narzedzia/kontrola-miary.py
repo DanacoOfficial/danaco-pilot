@@ -30,7 +30,12 @@ POMIAR = r"""() => {
     if (wlasny.replace(/\s+/g, ' ').trim().length < 60) return;
     const st = getComputedStyle(el);
     kanwa.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
-    const znak = kanwa.measureText('0').width || 8;
+    // Szerokość „0" jest większa od przeciętnej litery, więc dzielenie przez
+    // nią zaniża liczbę znaków. Mierzymy średnią na rzeczywistej treści.
+    const probkaSzer = kanwa.measureText(wlasny.slice(0, 200)).width;
+    const znak = probkaSzer > 0
+      ? probkaSzer / Math.min(wlasny.length, 200)
+      : (kanwa.measureText('0').width || 8);
     const szer = el.getBoundingClientRect().width;
     const znakow = Math.round(szer / znak);
     if (znakow <= 75) return;
