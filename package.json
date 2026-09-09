@@ -18,7 +18,8 @@
     "responsywnosc": "python3 narzedzia/kontrola-responsywnosci.py biezaca",
     "test-wstrzykniecia": "python3 narzedzia/test-wstrzykniecia.py",
     "warstwy": "python3 narzedzia/kontrola-warstw.py",
-    "kroje": "python3 narzedzia/zawez-kroje.py"
+    "kroje": "python3 narzedzia/zawez-kroje.py",
+    "bateria": "bash narzedzia/kontrola-pelna.sh"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

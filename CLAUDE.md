@@ -45,7 +45,8 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run warstwy` | czy każda z trzech powłok wstaje i czym renderuje | trzy powłoki bez braków |
 | `npm run kroje` | zawężenie krojów do znaków składanych przez aplikację (sucho, `--zapisz` zapisuje) | pokrycie pełne |
-| `npm run kontrola` | tokeny + stylelint + eslint razem | wszystko powyżej |
+| `npm run kontrola` | tokeny + stylelint + eslint razem — sekundy | wszystko powyżej |
+| `npm run bateria` | cała bateria po kolei, nigdy równolegle — kilkanaście minut | „WSZYSTKO NA MIEJSCU" |
 
 Porównanie wizualne dwóch stanów: `python3 narzedzia/porownaj-zrzuty.py <przed> <po>`.
 Sprowadzenie wartości wpisanych wprost do skal: `python3 narzedzia/normalizuj-skale.py`

@@ -42,6 +42,13 @@ Zmienna `DANACO_ZRZUTY_KORZEN` pozwala wskazać `zrzuty-kontrolne.py` kopię
 roboczą Gita ze stanem sprzed zmiany; dane runtime dociągane są wtedy
 z katalogu produkcyjnego, bo do repozytorium nie należą.
 
+## Wszystko naraz
+
+`bash narzedzia/kontrola-pelna.sh` (albo `npm run bateria`) przechodzi całą baterię
+**po kolei, nigdy równolegle** — dwa Chromium liczące axe na drzewie ośmiu tysięcy
+węzłów wchodzą sobie w drogę. Trwa kilkanaście minut, kończy się jednym zdaniem
+i kodem wyjścia.
+
 ## Uwagi z praktyki
 
 - **Jeden przebieg naraz.** Dwa Chromium liczące axe na drzewie ośmiu tysięcy
