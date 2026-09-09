@@ -1448,11 +1448,15 @@ textarea:focus, select:focus,
 /* Cel dotykowy poniżej 24 px (WCAG 2.2 AA 2.5.8). Wygląd zostaje bez zmian —
    obszar trafienia rozszerza pseudoelement, bo norma liczy obszar aktywny,
    nie ramkę rysowaną na ekranie. Pomiar: narzedzia/kontrola-responsywnosci.py. */
-.pul-check, .dck-nrz, .cc-star, .icon-btn.sm{position:relative}
-.pul-check::before, .dck-nrz::before, .cc-star::before, .icon-btn.sm::before{
+.pul-check, .dck-nrz, .cc-star, .dcz-tryb, .icon-btn.sm{position:relative}
+.pul-check::before, .dck-nrz::before, .cc-star::before, .dcz-tryb::before,
+.icon-btn.sm::before{
   content:'';position:absolute;left:50%;top:50%;
   transform:translate(-50%, -50%);
-  width:max(100%, 24px);height:max(100%, 24px);
+  /* 28, nie 24: przy dokładnie 24 px punkt kontrolny w odległości 12 px od
+     środka leży NA krawędzi i trafia w sąsiada. Margines dwóch pikseli
+     z każdej strony zamyka tę niepewność. */
+  width:max(100%, 28px);height:max(100%, 28px);
 }
 
 /* Pole wyszukiwania ma 17 px wysokości własnej; obszar trafienia daje mu
