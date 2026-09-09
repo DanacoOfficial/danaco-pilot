@@ -19,7 +19,8 @@
     "test-wstrzykniecia": "python3 narzedzia/test-wstrzykniecia.py",
     "warstwy": "python3 narzedzia/kontrola-warstw.py",
     "kroje": "python3 narzedzia/zawez-kroje.py",
-    "bateria": "bash narzedzia/kontrola-pelna.sh"
+    "bateria": "bash narzedzia/kontrola-pelna.sh",
+    "sprawozdanie": "python3 narzedzia/sprawozdanie-do-html.py"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

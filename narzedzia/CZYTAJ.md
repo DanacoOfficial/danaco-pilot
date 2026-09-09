@@ -37,6 +37,7 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 | `zrzuty-kontrolne.py` | zrzuty osiemnastu widoków w obu motywach + wartości tokenów zmierzone w przeglądarce |
 | `porownaj-zrzuty.py` | różnica piksel po pikselu między dwoma zestawami zrzutów |
 | `podsumuj-stylelint.py` | zwięzłe podsumowanie raportu stylelint w formacie JSON |
+| `sprawozdanie-do-html.py` | dokument Markdown do czytania w przeglądarce — jeden samodzielny plik w barwach aplikacji |
 
 Zmienna `DANACO_ZRZUTY_KORZEN` pozwala wskazać `zrzuty-kontrolne.py` kopię
 roboczą Gita ze stanem sprzed zmiany; dane runtime dociągane są wtedy
