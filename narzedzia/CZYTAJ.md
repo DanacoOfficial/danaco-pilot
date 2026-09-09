@@ -50,6 +50,26 @@ z katalogu produkcyjnego, bo do repozytorium nie należą.
 węzłów wchodzą sobie w drogę. Trwa kilkanaście minut, kończy się jednym zdaniem
 i kodem wyjścia.
 
+## Stan odniesienia — 9 września 2026
+
+Liczby, poniżej których nie wolno zejść. Regresja w którejkolwiek oznacza,
+że ostatnia zmiana coś zepsuła.
+
+```
+tokeny             0 nazw bez definicji w trzech warstwach
+stylelint          kod wyjścia 0
+eslint             0 błędów
+składnia           wszystkie pliki .js parsują się
+warstwy            Hub, E-Admin, terminal — trzy na trzy
+wstrzyknięcie      20 przypadków, 0 niepowodzeń
+kontrast           0 węzłów, 0 par barw (18 widoków × 2 motywy)
+dostępność         0 naruszeń axe (18 widoków × 2 motywy)
+struktura          h1 = 1, main = 1, 0 pól bez etykiety, Tab do treści = 6
+miara wiersza      0 bloków powyżej 75 znaków
+ładunek            95 żądań, ~1 580 KiB, vault.json raz
+responsywność      390 / 834 / 1600 px — 0 poza widokiem, 0 celów poniżej progu
+```
+
 ## Uwagi z praktyki
 
 - **Zakres pomiaru decyduje o wartości wyniku.** Wykaz widoków jest jeden dla
