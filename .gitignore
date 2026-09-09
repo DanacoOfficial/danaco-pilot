@@ -13,10 +13,13 @@ _poczta_*.json
 secrets.json
 *.key
 *.age
+# ── Trwałość sesji autoryzacji (stan runtime, plik żyje w hub/ POZA tym repo;
+#    wpis defensywny na wypadek przeniesienia pliku do katalogu aplikacja/) ──
+.auth-sesje.json
+.auth-sesje.json.*
 
 # ── Dane runtime spraw / bibliotek / skanów (to nie kod) ──
 sprawy/
-assets/
 _lex/
 _biblioteka/
 _panel/
@@ -24,13 +27,30 @@ _poczta_sig/
 _skaner_repo/
 _konwersja_cache/
 _czat_sesje.json
+_tablice/
 # webmail (osobna aplikacja z własnymi danymi/konfiguracją)
 danaco-mail/
+
+# ── assets/ — system projektowy wchodzi do repozytorium, dane runtime zostają poza.
+#    Bez tokenów, mostka i krojów pisma świeży klon nie odtwarza wyglądu aplikacji;
+#    bez assets/pilot/ nie renderuje się E-Admin (eadmin.html ładuje stamtąd cztery
+#    arkusze i sygnet). Reguła wyklucza katalog i wpuszcza wyliczone pozycje. ──
+assets/*
+!assets/tokens.css
+!assets/mostek-tokeny.css
+!assets/favicon.ico
+!assets/favicon.png
+!assets/fonts/
+!assets/pilot/
+assets/podglady/
+assets/cache/
+assets/_tmp/
 
 # ── Backupy i archiwa ──
 _backups/
 _old_backups/
 _backups_archiwum/
+_kopie-*/
 # (raporty i skrypty audytu higieny — poza aplikacja/, ale na wszelki wypadek)
 _audyt_higiena_raporty/
 _audyt_higiena_skrypty/
@@ -52,6 +72,8 @@ __pycache__/
 *.bak
 *.bak-*
 *.bak_*
+*.przed
+*.przed-*
 *.tmp
 *.~lock.*#
 desktop.ini

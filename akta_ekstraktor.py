@@ -13,7 +13,8 @@ Strategie ekstrakcji:
   - PDF   → pdfplumber (preferowane, lepsza jakość) z fallback'iem na pypdf;
             per strona z markerem `--- k. NN ---`; wykrywanie skanów (pusty tekst)
   - TXT/MD→ raw read
-  - OCR   → opcjonalnie pytesseract (wymaga Tesseract w PATH)
+  - OCR   → fallback dla skanów PDF bez warstwy tekstowej: pdf2image (poppler)
+            → pytesseract (wymaga Tesseract w PATH; lang=pol+eng)
 
 Każdy dokument zwraca dict:
   {
@@ -66,6 +67,13 @@ try:
 except ImportError:
     _PILImage = None
     _HAS_PIL = False
+
+try:
+    from pdf2image import convert_from_path as _pdf2image_convert
+    _HAS_PDF2IMAGE = True
+except ImportError:
+    _pdf2image_convert = None
+    _HAS_PDF2IMAGE = False
 
 
 def _extract_docx_table_md(table) -> str:
@@ -304,21 +312,117 @@ def extract_pdf_pypdf(fp: Path, max_chars: int = 200000) -> dict:
     return out
 
 
+def extract_pdf_tesseract(fp: Path, max_chars: int = 200000,
+                          dpi: int = 300, lang: str = 'pol+eng') -> dict:
+    """OCR skanu PDF: pdf2image (poppler/pdftoppm) → pytesseract.
+    Fallback wywoływany, gdy PDF nie ma warstwy tekstowej ('skan_brak_ocr').
+    Utwardzenie (rewizja 16.07): konwersja PARTIAMI + twardy limit stron
+    + timeout per strona — render całego PDF naraz przy dpi=300 to ~26 MB
+    RAM na stronę, więc długi skan groził OOM-killem całego huba."""
+    import shutil
+    out = {'tekst':'', 'status':'pusty', 'liczba_kart':0, 'znakow':0,
+           'metoda':'tesseract', 'uwagi':[]}
+    if not (_HAS_PYTESSERACT and shutil.which('tesseract')):
+        out['status'] = 'skan_brak_ocr'
+        out['uwagi'].append('Brak pytesseract lub binarki Tesseract w PATH — OCR niedostępny.')
+        return out
+    if not _HAS_PDF2IMAGE:
+        out['status'] = 'brak_modulu_pdf2image'
+        out['uwagi'].append('Brak pdf2image (pip install pdf2image; wymaga poppler-utils).')
+        return out
+    LIMIT_STRON_OCR = 50
+    PARTIA_STRON = 5
+    parts = []
+    total = 0
+    pusty_count = 0
+    karta_nr = 0
+    liczba_stron = 0
+    try:
+        try:
+            from pdf2image.pdf2image import pdfinfo_from_path
+            liczba_stron = int(pdfinfo_from_path(str(fp)).get('Pages') or 0)
+        except Exception:
+            liczba_stron = 0
+        out['liczba_kart'] = liczba_stron
+        granica = min(LIMIT_STRON_OCR, liczba_stron) if liczba_stron else LIMIT_STRON_OCR
+        while karta_nr < granica:
+            pages = _pdf2image_convert(str(fp), dpi=dpi,
+                                       first_page=karta_nr + 1,
+                                       last_page=min(karta_nr + PARTIA_STRON,
+                                                     granica))
+            if not pages:
+                break
+            partia_pelna = len(pages) == min(PARTIA_STRON,
+                                             granica - karta_nr)
+            for img in pages:
+                karta_nr += 1
+                try:
+                    t = _pytesseract.image_to_string(img, lang=lang,
+                                                     timeout=120)
+                except Exception as e:
+                    t = ''
+                    out['uwagi'].append(f'k. {karta_nr}: błąd OCR — {type(e).__name__}: {str(e)[:120]}')
+                t = (t or '').rstrip()
+                if not t.strip():
+                    pusty_count += 1
+                    parts.append(f'\n--- k. {karta_nr} ---\n_[OCR nie rozpoznał tekstu na stronie]_')
+                    continue
+                parts.append(f'\n--- k. {karta_nr} ---\n{t}')
+                total += len(t) + 32
+                if total > max_chars:
+                    parts.append(f'\n_[... ucięto po {max_chars} znakach (str. {karta_nr}/{liczba_stron or karta_nr}) ...]_')
+                    out['status'] = 'ok_uciety'
+                    out['znakow'] = total
+                    out['tekst'] = '\n'.join(parts).strip()
+                    out['uwagi'].append(f'OCR Tesseract (lang={lang}, dpi={dpi}).')
+                    return out
+            del pages
+            if not partia_pelna:
+                break
+        if not out['liczba_kart']:
+            out['liczba_kart'] = karta_nr
+        if liczba_stron > LIMIT_STRON_OCR or (not liczba_stron and karta_nr >= LIMIT_STRON_OCR):
+            out['uwagi'].append(f'OCR ograniczony do pierwszych {LIMIT_STRON_OCR} stron (ochrona zasobów huba).')
+    except Exception as e:
+        out['status'] = f'blad_ocr:{type(e).__name__}'
+        out['uwagi'].append(str(e)[:200])
+        return out
+
+    if karta_nr > 0 and pusty_count == karta_nr:
+        out['status'] = 'pusty'
+        out['uwagi'].append('OCR nie rozpoznał tekstu na żadnej stronie.')
+    else:
+        out['status'] = 'ok'
+    text = '\n'.join(parts).strip()
+    out['tekst'] = text
+    out['znakow'] = len(text)
+    out['uwagi'].append(f'OCR Tesseract (lang={lang}, dpi={dpi}).')
+    return out
+
 def extract_pdf(fp: Path, max_chars: int = 200000) -> dict:
-    """Główny ekstraktor PDF — pdfplumber preferowany, pypdf jako fallback."""
+    """Główny ekstraktor PDF — pdfplumber preferowany, pypdf jako fallback;
+    dla skanów bez warstwy tekstowej fallback OCR (Tesseract)."""
     if _HAS_PDFPLUMBER:
         r = extract_pdf_pdfplumber(fp, max_chars)
         # Jeśli pdfplumber się wywalił, spróbuj pypdf
         if r['status'].startswith('blad_') and _HAS_PYPDF:
-            r2 = extract_pdf_pypdf(fp, max_chars)
-            r2['uwagi'].insert(0, 'pdfplumber padł — użyto pypdf jako fallback')
-            return r2
-        return r
-    if _HAS_PYPDF:
-        return extract_pdf_pypdf(fp, max_chars)
-    return {'tekst':'', 'status':'brak_modulu_pdf',
-            'liczba_kart':0, 'znakow':0, 'metoda':'—',
-            'uwagi':['Brak pdfplumber i pypdf — zainstaluj jedno z nich: pip install pdfplumber']}
+            r = extract_pdf_pypdf(fp, max_chars)
+            r['uwagi'].insert(0, 'pdfplumber padł — użyto pypdf jako fallback')
+    elif _HAS_PYPDF:
+        r = extract_pdf_pypdf(fp, max_chars)
+    else:
+        return {'tekst':'', 'status':'brak_modulu_pdf',
+                'liczba_kart':0, 'znakow':0, 'metoda':'—',
+                'uwagi':['Brak pdfplumber i pypdf — zainstaluj jedno z nich: pip install pdfplumber']}
+    # PDF jest skanem bez warstwy tekstowej → spróbuj OCR
+    if r['status'] == 'skan_brak_ocr':
+        r_ocr = extract_pdf_tesseract(fp, max_chars)
+        if r_ocr['status'] in ('ok', 'ok_uciety'):
+            r_ocr['uwagi'].insert(0, 'Skan bez warstwy tekstowej — treść odzyskana przez OCR.')
+            return r_ocr
+        # OCR nieudany/niedostępny — zostaje skan_brak_ocr z dopisanym powodem
+        r['uwagi'].extend(r_ocr['uwagi'])
+    return r
 
 
 def extract_txt(fp: Path, max_chars: int = 200000) -> dict:
@@ -365,6 +469,7 @@ def diagnose() -> dict:
         'pypdf':       '6.x OK (fallback)' if _HAS_PYPDF else '— brak',
         'pytesseract': 'OK' if _HAS_PYTESSERACT else '— brak (pip install pytesseract)',
         'Tesseract binary': 'OK w PATH' if shutil.which('tesseract') else '— BRAK (zainstaluj Tesseract OCR + dodaj do PATH)',
+        'pdf2image':   'OK' if _HAS_PDF2IMAGE else '— brak (pip install pdf2image; wymaga poppler-utils)',
         'PIL/Pillow':  'OK' if _HAS_PIL else '— brak',
     }
 

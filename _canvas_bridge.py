@@ -5,12 +5,12 @@ Idempotentny: kopiuje tylko brakujace. Log do _canvas_bridge.log."""
 import os, re, json, shutil, time
 import os as _os
 # Ścieżki wyłącznie ze zmiennych środowiskowych (układ nowego serwera:
-# repertorium /opt/danaco/repertorium/sprawy, magazyn spraw Hub).
+# repertorium /srv/danaco/danaco-hub/repertorium/sprawy, magazyn spraw Hub).
 SPRAWY = _os.environ.get("DANACO_HUB_SPRAWY",
-                         "/opt/danaco/repertorium/sprawy")
-MCP = _os.environ.get("DANACO_REPERTORIUM", "/opt/danaco/repertorium") + "/sprawy"
+                         "/srv/danaco/danaco-hub/repertorium/sprawy")
+MCP = _os.environ.get("DANACO_REPERTORIUM", "/srv/danaco/danaco-hub/repertorium") + "/sprawy"
 VAULT = _os.environ.get("DANACO_HUB_MAGAZYN",
-                        "/opt/danaco/hub/magazyn-spraw.json")
+                        "/srv/danaco/danaco-hub/aplikacja/magazyn-spraw.json")
 RX = re.compile(r'^(.+?)_v(\d+)\.(pdf|md|docx)$')
 def log(m): print(time.strftime("%Y-%m-%dT%H:%M:%S")+" | "+m, flush=True)
 def slug(syg): return (syg or "").strip().replace(" ", "_").replace("/", "-")

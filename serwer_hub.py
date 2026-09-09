@@ -3,41 +3,8 @@
 DANACO Hub — Mini-serwer lokalny.
 Bez zewnętrznych zależności — stdlib only. Działa z `python serwer_hub.py`.
 
-Endpointy (skrót):
-- GET  /                          → DanacoHub.html
-- GET  /vault.json                → metadane wszystkich spraw
-- POST /api/vault                 → zapis modyfikacji vault.json (atomicznie, z backupem)
-- GET  /api/case/{id}             → szczegóły jednej sprawy
-- POST /api/case/{id}             → shallow patch
-- POST /api/case/{id}/merge       → deep-merge patch
-- POST /api/case/{id}/append/{f}  → dopisz wpis do tablicy (zarzuty, dziennik, todo, terminy...)
-- GET  /api/case/{id}/pismo/{p}/docx        → eksport DOCX pisma
-- GET  /api/case/{id}/memorandum/docx       → dossier sprawy DOCX
-- GET  /api/settings              → globalne ustawienia (settings.json)
-- POST /api/settings              → zapis (deep_merge) — TRWAŁY na dysku
-- GET  /api/szablony              → lista szablonów z katalogu szablony/
-- GET  /api/szablony/{nazwa}      → odczyt
-- POST /api/szablony/{nazwa}      → utwórz/nadpisz
-- DEL  /api/szablony/{nazwa}      → skasuj (z backupem)
-- POST /api/pismo/save-local      → zapis pisma (DOCX/MD/HTML/TXT) do dysku
-- POST /api/pismo/eksport         → DOCX/PDF pisma na szablonie DOCX pluginu (Pismo Studio)
-- GET  /api/pismo/szablony-docx   → dostępność szablonów DOCX pluginu
-- GET  /api/pismo/szablon-tresc   → treść szablonu DOCX (A–J) jako HTML edytora
-- GET/POST /api/case/{id}/komentarze-pisma → komentarze do poprawek pisma
-                                    (plik <sprawa>/komentarze_pisma.json dla Claude)
-- GET  /api/analityka             → przeliczone statystyki z vault.json
-- GET  /api/audit-log             → ostatnie 200 wpisów dziennika akcji
-- POST /api/reindex               → przeindeksuj folder Sprawy procesowe
-- GET  /pliki/{...}               → serwowanie PDF/DOCX z folderu Sprawy procesowe
-- GET  /api/health                → health check
-
-Konfiguracja:
-- SPRAWY_DIR — ścieżka do folderu "Sprawy procesowe" (env DANACO_SPRAWY_DIR)
-- VAULT      — ścieżka do vault.json (domyślnie obok pliku)
-- PORT       — port (domyślnie 18765)
-- settings.json — trwałe ustawienia per użytkownik (auto-tworzony)
-- szablony/    — folder z szablonami markdown dla Claude (5 domyślnych)
-- _audit.log   — dziennik akcji (settings_save, szablon_save/delete, pismo_save_local)
+Wykaz endpointów i konfiguracji: robocze/audyt-pilot/13-decyzje-serwer-hub.md
+§Nagłówek serwera — endpointy i konfiguracja.
 """
 
 import os
@@ -47,6 +14,7 @@ import shutil
 import time
 import re
 import hmac
+import traceback          # P2-16: pelny slad awarii adaptera do journala
 import urllib.parse
 from pathlib import Path
 from datetime import datetime, timezone
@@ -75,16 +43,72 @@ PORT = int(os.environ.get('DANACO_PORT', 18765))
 # drenuje i wykonuje narzędziami serwera, po czym odkłada wynik do _mcp_outbox.
 MCP_INBOX = Path(os.environ.get('DANACO_MCP_INBOX', BASE.parent / '_mcp_inbox'))
 MCP_OUTBOX = Path(os.environ.get('DANACO_MCP_OUTBOX', BASE.parent / '_mcp_outbox'))
-# 'etap' — uruchomienie JEDNEGO etapu analizy (klastra operacyjnego) jako jednostki;
-# nazwa klastra w parametry.klaster (kanon: danaco_kontrakty.KLASTRY_OPERACYJNE pluginu).
-# 'metadane' — ekstrakcja metadanych sprawy z treści akt + zapis do banera vault
-# (hub_metadane_zapisz; biała lista pól = __METADANE_KEY_MAP).
-# Jedno źródło prawdy presetów = SILNIK (danaco_most/skrzynka.py PRESETY). HUB MUSI
-# akceptować dokładnie ten kanon, inaczej przycisk wg most-hub/presety_hub.json padnie
-# na 400 (Nieznany preset) zanim w ogóle trafi do skrzynki. Trzy grupy:
-#   (1) kanon 11 przycisków (recepta wykonania: most-hub/prompty/01..11_*.md),
-#   (2) presety sterujące/wewnętrzne (checkpointy, etapy, delty — nie-przyciskowe),
-#   (3) rozszerzenia HUB (wykonawca: watcher Claude wg most_watcher.PROMPT).
+
+# ─── MOST czat→silnik (handoff Harveya do pełnej procedury) ──────────────────
+# Producent zdarzeń (obserwator_zlecen.py) i konsument SSE to RÓŻNE procesy →
+# strumień idzie przez PLIK, nie przez pamięć. Kolejność zmiennych env dla
+# katalogu wyników musi być identyczna jak w obserwatorze.
+# 13-decyzje-serwer-hub.md §Most czat→silnik.
+MOST_STRUMIENIE = Path(os.environ.get('DANACO_HUB_STRUMIENIE', str(BASE.parent / 'strumienie')))
+
+
+def _most_wyniki_dir() -> Path:
+    """Katalog wyników mostu — priorytet zmiennych env identyczny z
+    integracja/obserwator_zlecen.py:katalog_wynikow() (MCP_OUTBOX już istnieje
+    jako stała modułu, ale z INNĄ wartością domyślą — tu trzeba dokładnie
+    powtórzyć logikę obserwatora, nie skrót przez MCP_OUTBOX)."""
+    for klucz in ('DANACO_MCP_OUTBOX', 'DANACO_HUB_WYNIKI'):
+        wartosc = (os.environ.get(klucz) or '').strip()
+        if wartosc:
+            return Path(wartosc)
+    return BASE.parent / 'wyniki'
+
+
+# Stałe modułu (nie lokalne), żeby testy podmieniały je na małe wartości.
+# W trybie blokującym .jsonl nie powstaje wcale, a wynik ląduje dopiero po
+# biegu — stąd osobny, długi MOST_SSE_LIMIT_WYNIK_S.
+# 13-decyzje-serwer-hub.md §Strojenie pętli SSE mostu.
+
+MOST_SSE_KROK_S = 0.5                    # krok pollingu pliku .jsonl
+MOST_SSE_KEEPALIVE_S = 15.0              # komentarz SSE ': keep-alive' co ile
+MOST_SSE_LIMIT_START_S = 30.0            # czekanie na pierwszy zapis .jsonl
+MOST_SSE_LIMIT_NIEAKTYWNOSCI_S = 300.0   # bez nowej linii → strumień martwy
+MOST_SSE_LIMIT_WYNIK_S = 1830.0          # maks. oczekiwanie na wynik bez .jsonl
+
+
+def _most_znormalizuj_pliki(rec: dict) -> dict:
+    """Znormalizowana kopia wyniku mostu: pole 'pliki' (ścieżki wytworzonych
+    dokumentów, kształt zależny od silnika — string albo dict) dostaje jednolite
+    {nazwa, sciezka, url}, gdzie url = istniejący GET /api/czat-live/pobierz
+    (ta sama biała lista korzeni co dziś — link nie omija kontroli dostępu)."""
+    surowe = rec.get('pliki') if isinstance(rec, dict) else None
+    if not isinstance(surowe, list):
+        return rec
+    znorm = []
+    for wpis in surowe:
+        if isinstance(wpis, str):
+            sciezka, baza = wpis, {}
+        elif isinstance(wpis, dict):
+            sciezka = (wpis.get('sciezka') or wpis.get('plik')
+                      or wpis.get('path') or '')
+            baza = dict(wpis)
+        else:
+            continue
+        if not sciezka:
+            continue
+        baza['nazwa'] = baza.get('nazwa') or os.path.basename(str(sciezka))
+        baza['sciezka'] = sciezka
+        baza['url'] = '/api/czat-live/pobierz?p=' + urllib.parse.quote(str(sciezka))
+        znorm.append(baza)
+    rec = dict(rec)
+    rec['pliki'] = znorm
+    return rec
+
+
+# Jedno źródło prawdy presetów = SILNIK (danaco_most/skrzynka.py PRESETY). HUB
+# MUSI akceptować dokładnie ten kanon, inaczej przycisk padnie na 400 (Nieznany
+# preset) zanim trafi do skrzynki.
+# 13-decyzje-serwer-hub.md §Presety mostu — kanon i trzy grupy.
 MCP_PRESETY = (
     # ── (1) Kanon 11 — przyciski HUB (most-hub/presety_hub.json) ──
     # kanon SLOWNIK_NAZW_FINAL §F: nowe slugi + stare (mapa/karta) jako aliasy zgodności
@@ -96,20 +120,8 @@ MCP_PRESETY = (
     # N8 Typ E (C-3): reanaliza zakresowa strategii bez restartu sprawy.
     'czat_reanalizuj',
     # ── (3) Rozszerzone HUB (wykonawca: Claude wg promptu watchera;
-    #        autoryzacja = kliknięcie operatora w UI, kontrakt: most_watcher.PROMPT):
-    # 'dokument' — akcja na JEDNYM dokumencie akt; parametry:
-    #   {dokument: <id D-XX lub nazwa pliku>, nazwa: <nazwa pliku>,
-    #    akcja: 'ocr'|'streszczenie'|'analiza', uwagi?: str}
-    # 'zlecenie' — indywidualne polecenie operatora (prompt ogólny);
-    #   parametry: {tresc: <treść zlecenia>, uwagi?: str}
-    # 'lex' — praca z materiałem prawnym; parametry:
-    #   {akcja: 'wykaz'|'ocena', pliki?: [nazwy z _lex/], uwagi?: str}
-    #   wykaz = dobór materiałów z bazy LEX do sprawy;
-    #   ocena = ocena materiałów operatora + utrwalenie dobrych w sprawie
-    # 'stan_sprawy' — krótki brief aktualnego stanu sprawy do pulpitu;
-    #   wynik = sekcja 'opis_pulpit' (sprawa_zapisz_sekcje → sync-back do vault),
-    #   którą panel 'Aktualny stan sprawy' renderuje; dodatkowo PDF do artefaktów
-    #   (zbieżny z kanonicznym 'opis_pulpit' = pełny opis na pulpit)
+    #        autoryzacja = kliknięcie operatora w UI, kontrakt: most_watcher.PROMPT)
+    # Parametry presetów: 13-decyzje-serwer-hub.md §Presety mostu.
     'dokument', 'zlecenie', 'lex', 'stan_sprawy',
 )
 
@@ -148,11 +160,8 @@ def _mcp_dokumenty_sprawy(case_folder):
 
     Wykonawca (Claude przez zdalny silnik MCP) nie ma narzędzia listowania
     katalogów — bez enumeracji plików zlecenia typu 'metadane' padały.
-    Skanuje rekurencyjnie SPRAWY_DIR/<case_folder> (m.in. „akta sprawy",
-    „pisma procesowe"); tylko rozszerzenia MCP_DOKUMENTY_EXTS. Sidecary
-    *.ocr.txt nie są osobnymi pozycjami — plik macierzysty dostaje flagę
-    ocr_sidecar: true. Podkatalogi techniczne (prefiks '_', np. _claude)
-    są pomijane. Zwraca None gdy folder sprawy nie istnieje."""
+    Zwraca None gdy folder sprawy nie istnieje.
+    Zakres skanu: 13-decyzje-serwer-hub.md §Lista dokumentów sprawy."""
     if not case_folder:
         return None
     case_dir = SPRAWY_DIR / case_folder
@@ -235,9 +244,9 @@ def _mcp_rotacja():
     """Cykl życia skrzynek: domknięte zlecenia (inbox: GOTOWE/BLAD; outbox: OK/BLAD)
     starsze niż MCP_RETENCJA_DNI przenosi do _mcp_archiwum/<inbox|outbox>/.
 
-    Bez rotacji skrzynki rosłyby bez limitu, a każdy GET /api/*-mcp parsował
-    wszystkie pliki. CZEKA_NA_OPERATORA i NOWE/PRZETWARZANE nigdy nie są ruszane.
-    Wołane przy każdym POST /api/inbox (tanio: akcja operatora, nie pętla)."""
+    Bez rotacji każdy GET /api/*-mcp parsował rosnące bez limitu skrzynki.
+    CZEKA_NA_OPERATORA i NOWE/PRZETWARZANE nigdy nie są ruszane.
+    13-decyzje-serwer-hub.md §Rotacja skrzynek MCP."""
     prog_s = MCP_RETENCJA_DNI * 86400
     teraz = time.time()
     przeniesione = 0
@@ -306,23 +315,12 @@ except (TypeError, ValueError):
 
 
 class _VaultFileLock:
-    """Blokada vaulta: wątkowa (jak dotąd) + MIĘDZYPROCESOWA przez plik `vault.json.lock`.
+    """Blokada vaulta: wątkowa + MIĘDZYPROCESOWA przez plik `vault.json.lock`.
 
-    Dotychczasowy threading.Lock chronił tylko wątki tego procesu; zapisy z procesu
-    serwera MCP pluginu danaco-core-crs (hub_sync_vault) mogły ginąć w wyścigu
-    read-modify-write. Protokół wspólny z pluginem (danaco_most.skrzynka):
-    O_CREAT|O_EXCL na `<vault>.lock`, osierocona blokada (>30 s) przejmowana.
-
-    Mutex wątkowy współdzielony (klasowy) — wszystkie instancje (singleton odczytowy
-    `VAULT_LOCK` oraz instancje fail_closed=True w ścieżkach mutujących) serializują
-    się na tym samym wątkowym Locku, więc dodatkowe instancje nie osłabiają wątkowej
-    spójności wewnątrz procesu.
-
-    fail_closed:
-      - False (domyślnie, ścieżki ODCZYTOWE): po timeoutcie/OSError kontynuuje BEZ
-        blokady plikowej z ostrzeżeniem — UI nie może zawisnąć (stare zachowanie).
-      - True (ścieżki MUTUJĄCE vault): po timeoutcie/OSError podnosi VaultLockTimeout
-        zamiast zapisywać bez blokady (fail-closed — chroni przed wyścigiem zapisu)."""
+    Sam threading.Lock nie chronił przed zapisem z procesu serwera MCP pluginu.
+    fail_closed=True (ścieżki MUTUJĄCE) podnosi VaultLockTimeout zamiast zapisu
+    bez blokady; False (ODCZYT) degraduje się z ostrzeżeniem.
+    13-decyzje-serwer-hub.md §Blokada vaulta."""
 
     _shared_t = Lock()   # współdzielony mutex wątkowy (klasowy)
 
@@ -376,17 +374,14 @@ class _VaultFileLock:
         return False
 
 
-# F-K3: domyślnie FAIL-CLOSED. Po timeoucie blokady ścieżka MUTUJĄCA vault podnosi
-# VaultLockTimeout (handler dispatchu → 503 VAULT_ZAJETY) zamiast pisać bez blokady
-# — koniec ryzyka zgubionego zapisu (np. zarejestrowanego terminu). Odczyty przy
-# atomowym os.replace nie mają realnej >10 s kontencji; jeśli wystąpi — degradują się
-# przez własny inner-except albo 503. (3 główne endpointy już były fail_closed=True.)
+# F-K3: domyślnie FAIL-CLOSED. Po timeoucie blokady ścieżka MUTUJĄCA vault
+# podnosi VaultLockTimeout (→ 503 VAULT_ZAJETY) zamiast pisać bez blokady —
+# koniec ryzyka zgubionego zapisu (np. zarejestrowanego terminu).
+# 13-decyzje-serwer-hub.md §Blokada vaulta.
 VAULT_LOCK = _VaultFileLock(fail_closed=True)
 # audyt v2 #48: OSOBNA instancja read-only dla CZYSTYCH GET-ów czytających vault.
-# fail_closed=False → pod kontencją >10 s GET degraduje się łagodnie (czyta bez
-# blokady plikowej, z ostrzeżeniem) zamiast zwracać 503. Mutex wątkowy jest
-# współdzielony klasowo, więc spójność wewnątrzprocesowa nie słabnie. Ścieżki
-# MUTUJĄCE (POST/DELETE/patch/append/merge/sync) ZOSTAJĄ na VAULT_LOCK fail_closed=True.
+# Pod kontencją >10 s GET degraduje się łagodnie zamiast zwracać 503; ścieżki
+# MUTUJĄCE ZOSTAJĄ na VAULT_LOCK fail_closed=True.
 VAULT_LOCK_RO = _VaultFileLock(fail_closed=False)
 SETTINGS_LOCK = Lock()
 OCR_LOCK = Lock()  # serializacja OCR: jeden tesseract/pdfplumber naraz (anti-thrash)
@@ -695,14 +690,10 @@ def _audit_log(action: str, detail: str = ''):
 def _safe_content_disposition(filename: str, disposition: str = 'attachment') -> str:
     """Buduje nagłówek Content-Disposition bezpieczny dla nazw plików z polskimi znakami.
 
-    Python's http.server używa latin-1 do nagłówków. Jeśli filename zawiera 'ą', 'ę' itp.,
-    serwer wywala się z błędem: "'latin-1' codec can't encode character".
-
-    Zgodnie z RFC 5987 zwracamy DWIE wersje filename:
-      - filename="..."   (ASCII fallback — polskie znaki zamienione na łacińskie odpowiedniki)
-      - filename*=UTF-8''<percent-encoded>  (poprawna nazwa z polskimi znakami)
-    Nowoczesne przeglądarki (Chrome/Firefox/Edge/Safari) preferują filename* i wyświetlają oryginał.
-    """
+    http.server używa latin-1 do nagłówków — 'ą' w filename kończy się błędem
+    kodowania. Wg RFC 5987 zwracamy filename= (ASCII fallback) i
+    filename*=UTF-8'' (oryginał, preferowany przez przeglądarki).
+    13-decyzje-serwer-hub.md §Content-Disposition."""
     pl_map = str.maketrans({
         'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ź':'z','ż':'z',
         'Ą':'A','Ć':'C','Ę':'E','Ł':'L','Ń':'N','Ó':'O','Ś':'S','Ź':'Z','Ż':'Z',
@@ -718,34 +709,36 @@ def _safe_content_disposition(filename: str, disposition: str = 'attachment') ->
 
 # ─── Pola tablicowe dopisywalne przez POST /api/case/{id}/append/{field} ─
 # (osobiste narzędzie procesowe — bez CRM klientów, bez rozliczeń)
+# Wartość = prefiks ID wpisu. Opis pól: 13-decyzje-serwer-hub.md
+# §Pola tablicowe sprawy — kanon APPEND_FIELDS.
 APPEND_FIELDS = {
-    'stan_faktyczny':  'SF',   # chronologia faktów (z analizy Claude)
-    'zarzuty':         'Z',    # zarzuty / podstawy prawne
-    'dowody':          'DW',   # dowody kluczowe (mapowane na D-XX)
-    'strategia':       'ST',   # warianty PVP A/B/C
-    'ryzyka':          'RZ',   # ryzyka procesowe
-    'terminy':         'T',    # terminy procesowe per sprawa (rozprawy, pisma, opłaty)
-    'korespondencja':  'KR',   # przychodząca/wychodząca z sądem/stroną przeciwną/organem
-    'pisma':           'P',    # wersje pism procesowych (v1, v2...)
-    'sesje_claude':    'SC',   # historia rozmów z Claude (kontekst + wynik)
-    'orzecznictwo':    'OR',   # linia orzecznicza (SN/SA tezy)
-    'notatki_sprawy':  'N',    # notatki wewnętrzne per sprawa
-    'dziennik':        'DZ',   # dziennik czynności procesowych (chronologia akcji)
-    'todo':            'TD',   # lista zadań procesowych z deadline/priorytetem
-    'watki':           'W',    # wątki pism: pozew→odp→replika, apelacja→odp, wniosek→postanowienie
+    'stan_faktyczny':  'SF',
+    'zarzuty':         'Z',
+    'dowody':          'DW',
+    'strategia':       'ST',
+    'ryzyka':          'RZ',
+    'terminy':         'T',
+    'korespondencja':  'KR',
+    'pisma':           'P',
+    'sesje_claude':    'SC',
+    'orzecznictwo':    'OR',
+    'notatki_sprawy':  'N',
+    'dziennik':        'DZ',
+    'todo':            'TD',
+    'watki':           'W',
     # === Danaco Core CRS 7.0 — pola pipeline'u silnika ===
-    'lex_trace':       'LT',   # ślad wywołań LEX (Agent-3): {progi_liczbowe, art, komentarze, orzecznictwo}
-    'audyt_log':       'AU',   # log audytów Agent-9: per pismo {gate_0..gate_6, konkluzja, PASS/FAIL}
-    'kandydaci_armaty':'KA',   # kandydaci na "armatę główną" (Agent-4)
-    'kontrargumenty':  'KG',   # ataki Agent-6 (6 wymiarów per kandydat)
-    'subsumpcja_kreatywna':'SK', # warianty Agent-5 (6 wymiarów)
-    'subsumpcja_kotwice':'SA', # kotwice 5-elementowe Agent-4
-    'warianty_pvp':    'PVP',  # warianty A/B/C z Agent-4
-    'mowa_przesluchania':'MP', # plan przesłuchania świadka/strony
-    'plan_dlugoterminowy':'PD',# plan długoterminowy strategiczny
-    'koszty_kalkulacja':'KK',  # kalkulator kosztów procesowych
-    'zarzuty_zaskarzenia':'ZZ',# hierarchia zarzutów + granice zaskarżenia
-    'egzekucja_plan':  'EG',   # plan egzekucji wyroku
+    'lex_trace':       'LT',
+    'audyt_log':       'AU',
+    'kandydaci_armaty':'KA',
+    'kontrargumenty':  'KG',
+    'subsumpcja_kreatywna':'SK',
+    'subsumpcja_kotwice':'SA',
+    'warianty_pvp':    'PVP',
+    'mowa_przesluchania':'MP',
+    'plan_dlugoterminowy':'PD',
+    'koszty_kalkulacja':'KK',
+    'zarzuty_zaskarzenia':'ZZ',
+    'egzekucja_plan':  'EG',
 }
 
 # Typy pism w wątku (z hint'ami do auto-detekcji z nazwy)
@@ -789,11 +782,11 @@ def detect_pismo_typ(nazwa: str) -> str:
     return 'inne'
 
 
-# audyt v2 #7: pola AUTORSTWA SILNIKA (werdykty bramek + sekcje analityczne).
-# Trafiają do vaulta WYŁĄCZNIE kanałem sync-back z realnego audytu/analizy
-# (gate.py / .danaco-index), NIGDY ścieżką CRM/czat (/api/case/{id}/merge), gdzie
-# werdykt „PASS" wyciągany jest regexem z prozy Claude. Wpis taki ścieżką merge
-# jest odrzucany (fałszywie zielone bramki na pulpicie).
+# audyt v2 #7: pola AUTORSTWA SILNIKA trafiają do vaulta WYŁĄCZNIE kanałem
+# sync-back z realnego audytu (gate.py / .danaco-index), NIGDY ścieżką CRM/czat,
+# gdzie werdykt „PASS" wyciągany jest regexem z prozy. Wpis ścieżką merge jest
+# odrzucany (fałszywie zielone bramki na pulpicie).
+# 13-decyzje-serwer-hub.md §Pola autorstwa silnika.
 POLA_SILNIKA_TYLKO = frozenset({
     'audyt_gate', 'bramy', 'lex_trace_ok',
     'dowody', 'ryzyka', 'subsumpcja_kotwice', 'warianty_pvp',
@@ -956,16 +949,10 @@ except Exception as e:
     print(f'[OSTRZEŻENIE] integralnosc nie załadowany: {e}')
 
 # ─── MODUŁ ENGINE CLIENT — most do silnika danaco-core-crs (MCP-1) ───
-# ⚠️ DEPRECATED (K6 — MASTER §6.1 tabela kanał C / Dok.2 §5.3 H-1). Kanał B
-# „engine_client in-process" (import runtime silnika w procesie HTTP) jest WYCOFYWANY:
-#   (a) brak izolacji — wyjątek runtime silnika leci w proces serwera HTTP;
-#   (b) inny kontrakt zapisu niż sync-back mostu plikowego (dwa źródła prawdy K6);
-#   (c) plugin i tak jest zdalny po MCP HTTPS (MASTER §6.1).
-# JEDEN KANAŁ SILNIKA = most plikowy (Tor A). UI MUSI wołać WYŁĄCZNIE
-#   POST /api/inbox  (zlecenie → _mcp_inbox)  +  GET /api/outbox-mcp (odbiór wyniku).
-# Modułu NIE usuwamy fizycznie (kompatybilność wsteczna istniejących integracji);
-# endpointy /api/engine/* pozostają, ale logują ostrzeżenie deprecacji i odradzają
-# użycie. Docelowe usunięcie: po migracji wszystkich wywołań UI na most plikowy.
+# DEPRECATED (K6): brak izolacji, drugi kontrakt zapisu, plugin i tak zdalny
+# po MCP HTTPS. JEDEN KANAŁ SILNIKA = most plikowy (POST /api/inbox + GET
+# /api/outbox-mcp). Modułu NIE usuwamy — kompatybilność wsteczna.
+# 13-decyzje-serwer-hub.md §Engine client — kanał wycofany.
 try:
     import engine_client as engine_mod
     if engine_mod.is_available():
@@ -974,7 +961,7 @@ try:
         print(f'[ENGINE][DEPRECATED] Silnik in-process niedostępny (brak {engine_mod.ENGINE_DIR}) — kanał WYCOFYWANY (K6)')
 except Exception as e:
     engine_mod = None
-    print(f'[OSTRZEŻENIE] engine_client nie załadowany: {e}')
+    print('[ENGINE] Kanal in-process wylaczony (K6, DEPRECATED) — jedyny kanal silnika to most plikowy /api/inbox + /api/outbox-mcp')
 
 # Jednorazowy znacznik, by ostrzeżenie deprecacji /api/engine/* trafiło do logu/audytu
 # raz na proces (a nie przy każdym żądaniu) — sygnał operacyjny „ktoś jeszcze używa kanału B".
@@ -1005,10 +992,9 @@ except Exception as e:
 # ═══════════════════════════════════════════════════════════════════════════
 # N7 — DANACO PULPIT: projekcja 17 sekcji vault 2.2 (MASTER §6.3, Dok.2 §7.1)
 # ═══════════════════════════════════════════════════════════════════════════
-# Kanon nazw 2.2 niesie sync_back_mod (kopia wierna danaco_most.skrzynka — patrz
-# komentarz w sync_back.py). Reużywamy go zamiast duplikować krotki w HUB:
-# jedno źródło prawdy → brak dryfu K10. Fallback (gdyby sync_back nie wstał) to
-# lokalna kopia awaryjna — projekcja nigdy nie kończy się pustką (§6.6).
+
+# Kanon nazw 2.2 reużywamy z sync_back_mod — jedno źródło prawdy (K10);
+# fallback = lokalna kopia awaryjna. 13-decyzje-serwer-hub.md §Pulpit.
 _VAULT_2_2_SEKCJE_FALLBACK = (
     "ewidencja", "terminy", "chronologia", "akta", "briefing", "lex",
     "watki", "czat_historia", "notatki_operatora", "koszty", "dowody",
@@ -1071,20 +1057,10 @@ def _pulpit_pusta(wartosc) -> bool:
 
 
 # ─── STEMPEL 2.2 PO STRONIE HUB ─────────────────────────────────────────────
-# PO CO: append/merge dopisują dane operatora (np. notatki_sprawy), ale
-# meta.sekcje_status przeliczał dotąd wyłącznie reindex
-# (index_sprawy.sekcje_status_2_2) i sync-back silnika (sync_back.stempel_2_2).
-# Zapis zrobiony ręcznie w HUB zostawiał więc stan pozorny: dane w rekordzie
-# są, a wymaga_uzupelnienia dalej True (żywy przykład: 4084-4.Ds.46.2026 —
-# notatki_sprawy vs sekcja notatki_operatora). Ten stempel domyka lukę
-# po stronie HUB — od razu po udanym zapisie, dla dotkniętych sekcji.
-#
-# Kanon mapy sekcja→pola źródłowe ORAZ testu realnej treści niesie
-# index_sprawy.py (SEKCJA_2_2_ZRODLA + _ma_tresc; ich lustrem jest mapa
-# SEK_2_2[].flat i helper `niepuste` frontendu w hub-casebody.redesign.js).
-# Reużywamy ich WPROST — jedno źródło prawdy, brak dryfu K10 między
-# stemplem HUB a stemplem reindexu. Kopia awaryjna niżej tylko na wypadek,
-# gdyby import nie wstał — ścieżki zapisu nie mogą paść na stemplu.
+# PO CO: append/merge dopisują dane, ale meta.sekcje_status przeliczał dotąd
+# tylko reindex i sync-back — zapis w HUB zostawiał stan pozorny. Mapę
+# sekcja→pola reużywamy z index_sprawy.py (brak dryfu K10).
+# 13-decyzje-serwer-hub.md §Stempel 2.2 po stronie HUB.
 try:
     from index_sprawy import SEKCJA_2_2_ZRODLA as SEKCJE_2_2_POLA_ZRODLOWE
     from index_sprawy import _ma_tresc as _stempel_ma_tresc
@@ -1129,12 +1105,10 @@ except Exception:
 
 def stempel_2_2(case: dict, sekcja: str = None) -> list:
     """Przelicza case['meta']['sekcje_status'][sek]['wymaga_uzupelnienia']
-    ze STANU FAKTYCZNEGO pól źródłowych — semantyka IDENTYCZNA z reindexem
-    (index_sprawy.sekcje_status_2_2): sekcja jest zasilona, gdy DOWOLNE jej
-    pole źródłowe niesie realną treść wg _ma_tresc.
+    ze STANU FAKTYCZNEGO pól źródłowych — semantyka IDENTYCZNA z reindexem.
     sekcja=None → przelicz wszystkie sekcje kanonu.
-    Zwraca listę sekcji, którym stempel ZMIENIŁ wartość — PO CO: logi
-    i skrypty naprawcze raportują tylko realne rozjazdy, nie każdy przebieg."""
+    Zwraca listę sekcji, którym stempel ZMIENIŁ wartość — logi raportują wtedy
+    tylko realne rozjazdy. 13-decyzje-serwer-hub.md §Stempel 2.2."""
     if not isinstance(case, dict):
         return []
     sekcje = [sekcja] if sekcja else list(SEKCJE_2_2_POLA_ZRODLOWE)
@@ -1176,12 +1150,10 @@ def _sekcje_dla_pola(pole: str) -> set:
 
 def _pulpit_status_sekcji(case: dict, sekcja: str, mapa: dict) -> bool:
     """Zwraca wymaga_uzupelnienia dla jednej sekcji 2.2.
-    Priorytet (Dok.2 §5 — HUB toleruje brak nowych sekcji → placeholder):
-      1. meta.sekcje_status[sekcja].wymaga_uzupelnienia (zapisany przez stempel_2_2
-         w czasie sync-backu) — autorytatywne;
-      2. gdy brak statusu (stary schemat 10-sekcyjny) — wyliczamy: sekcja jest
-         zasilona, jeśli (a) klucz sekcji obecny i niepusty, albo (b) któreś pole
-         płaskie POLA_SYNC zmapowane na tę sekcję jest niepuste.
+    Priorytet: (1) meta.sekcje_status[sekcja].wymaga_uzupelnienia zapisane przez
+    stempel_2_2 — autorytatywne; (2) gdy brak statusu (stary schemat
+    10-sekcyjny) — wyliczenie z pól źródłowych.
+    13-decyzje-serwer-hub.md §Stempel 2.2 po stronie HUB.
     """
     meta = case.get('meta') if isinstance(case.get('meta'), dict) else {}
     status = meta.get('sekcje_status') if isinstance(meta.get('sekcje_status'), dict) else {}
@@ -1271,9 +1243,9 @@ def _pulpit_projekcja(case: dict, tryb: str = 'pelny') -> dict:
 # ═══════════════════════════════════════════════════════════════════════════
 # N8 — DANACO CHAT: szyna SSE + mapowanie typów A–D na presety mostu
 # ═══════════════════════════════════════════════════════════════════════════
-# SSE push: każdy klient (po user_id) trzyma kolejkę; publish() rozsyła zdarzenie
-# do wszystkich kolejek danego user_id. ThreadingHTTPServer → strumień we własnym
-# wątku (nie blokuje innych żądań). Keep-alive komentarzem co _SSE_KEEPALIVE_S.
+
+# Kolejka na klienta (user_id); publish() rozsyła do wszystkich jego kolejek.
+# 13-decyzje-serwer-hub.md §Czat — szyna SSE.
 _SSE_KEEPALIVE_S = float(os.environ.get('DANACO_SSE_KEEPALIVE_S', '20'))
 _sse_lock = threading.Lock()
 _sse_klienci = {}   # user_id -> list[queue.Queue]
@@ -1315,11 +1287,8 @@ def _sse_publish(user_id: str, event: str, data: dict):
 
 
 # Mapowanie typów czatu A–D → preset mostu (kanał plikowy _mcp_inbox). Typ E
-# (reanaliza zakresowa) celowo POMINIĘTY — to M2 (MASTER §5 N8: A–D w M1, E → M2).
-# A zapytanie → 'stan_sprawy' (lekka synteza stanu, bez akt — MCP_PRESETY_BEZ_DOKUMENTOW)
-# B korekta_danych → 'metadane' (korekta pól rejestru sprawy)
-# C korekta_artefaktu → 'dokument' (akcja na jednym artefakcie/dokumencie)
-# D zlecenie_etapu → 'etap' (uruchomienie etapu pipeline)
+# (reanaliza zakresowa) celowo POMINIĘTY — to M2.
+# Tabela typów: 13-decyzje-serwer-hub.md §Czat — szyna SSE i mapowanie typów.
 _CZAT_TYP_PRESET = {
     'A': 'stan_sprawy', 'zapytanie': 'stan_sprawy',
     'B': 'metadane', 'korekta_danych': 'metadane',
@@ -1330,15 +1299,10 @@ _CZAT_TYP_PRESET = {
 # ═══════════════════════════════════════════════════════════════════════════
 # N8 TYP E — REANALIZA ZAKRESOWA (C-3): GUARD_SEKCJI + osobny licznik ZAWRÓĆ
 # ═══════════════════════════════════════════════════════════════════════════
-# MASTER §3.6/§6.4 (kontrakt C-3): operator zgłasza zastrzeżenie do STRATEGII bez
-# restartu sprawy. Router pomija Start/Akta; reanalizowany jest wąski zakres
-# (np. strategia: contra+trigger+sedzia). Sekcje CHRONIONE (terminy/ewidencja/
-# akta/meta) są nietykalne — zapis do nich jest blokowany po stronie wykonawcy,
-# a HUB deklaruje to wprost w zleceniu (GUARD_SEKCJI) i odrzuca jawną próbę
-# wskazania sekcji chronionej jako pisalnej. Reanaliza ma OSOBNY licznik ZAWRÓĆ
-# (inaczej trzecia korekta operatora wyzwoliłaby fałszywą eskalację „3× ZAWRÓĆ"
-# pipeline'u). Preset mostu: 'czat_reanalizuj'.
-#
+
+# Sekcje chronione są nietykalne; licznik ZAWRÓĆ jest OSOBNY (inaczej trzecia
+# korekta dałaby fałszywą eskalację). 13-decyzje-serwer-hub.md §Reanaliza.
+
 # Mapa zakresów (scope → komponenty danaco-*). 'strategia' to kanon z C-3.
 _CZAT_REANALIZA_PRESET = 'czat_reanalizuj'
 _CZAT_REANALIZA_ZAKRESY = {
@@ -1384,9 +1348,9 @@ def _czat_reanaliza_zawroc_stan(case_folder: str) -> dict:
 # ═══════════════════════════════════════════════════════════════════════════
 # N5 — DANACO WOKANDA: projekcja portfelowa (MASTER §5 N5, Dok.2 §6.4)
 # ═══════════════════════════════════════════════════════════════════════════
-# wokanda_zbierz({horyzont_dni}) → lista spraw z dni_pozostalo/swiatlo/stagnacja,
-# sortowana po dni_pozostalo. Czysty ODCZYT vaulta (R-4: tryb pasywny). NP-1
-# stagnacja: brak nadchodzącego terminu + brak czynności > prog dni (domyślnie 30).
+
+# Czysty ODCZYT vaulta (R-4: tryb pasywny). NP-1 stagnacja: brak nadchodzącego
+# terminu + brak czynności > prog dni. 13-decyzje-serwer-hub.md §Wokanda.
 NP1_STAGNACJA_PROG_DNI = int(os.environ.get('DANACO_STAGNACJA_PROG_DNI', '30'))
 
 
@@ -1566,13 +1530,81 @@ def _ob_save_response(case_folder: str, tool: str, result: dict):
         print(f'[_ob_save_response] {e}')
 
 
-# ─── SESJE AUTORYZACJI (Windows Hello) — in-memory ────────────────
+# ─── SESJE AUTORYZACJI (Windows Hello) — trwałe (przetrwanie restartu) ────
 # Format: {session_token: {'verified_at_iso': ..., 'expires_iso': ...}}
+# Plik POZA repo git (katalog hub/). Logika weryfikacji/TTL/lock BEZ ZMIAN —
+# dodane tylko ładowanie przy starcie i atomowy zapis po mutacji.
+# 13-decyzje-serwer-hub.md §Sesje autoryzacji.
 import secrets as _secrets
 import threading as _threading
-AUTH_SESSIONS = {}
+
+# Ścieżka pliku stanu sesji — konfigurowalna; domyślnie w katalogu hub/ (poza repo
+# aplikacja/). Prawa pliku 600 (tylko właściciel).
+AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/srv/danaco/danaco-hub/aplikacja/.auth-sesje.json'))
 AUTH_LOCK = _threading.Lock()
-AUTH_SESSION_TTL_MIN = 30   # Auto-lock po 30 min bezczynności (konfigurowalne)
+# TTL sesji (min) — auto-lock po bezczynności. Nowy env DANACO_AUTH_TTL_MIN ma
+# pierwszeństwo; zgodność wstecz z DANACO_SESSION_TTL_MIN; domyślnie 480 = 8 h.
+AUTH_SESSION_TTL_MIN = int(os.environ.get('DANACO_AUTH_TTL_MIN')
+                           or os.environ.get('DANACO_SESSION_TTL_MIN')
+                           or '480')
+
+# Throttling zapisu przy sliding-refresh (poprawność zachowana: starszy expires_iso
+# nadal jest ważny, więc pominięcie części zapisów odświeżenia nie szkodzi).
+_AUTH_PERSIST_THROTTLE_S = 30.0
+_auth_last_persist = 0.0
+
+
+def _auth_load_sessions():
+    """Wczytuje sesje z pliku trwałości przy starcie, ODRZUCAJĄC wpisy wygasłe.
+    Odporne na brak/uszkodzenie/niepełność pliku → zwraca pusty słownik (nie crash)."""
+    try:
+        if not AUTH_SESJE_PLIK.exists():
+            return {}
+        with open(AUTH_SESJE_PLIK, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return {}
+        now = datetime.now()
+        out = {}
+        for token, sess in data.items():
+            try:
+                if not isinstance(sess, dict) or 'expires_iso' not in sess:
+                    continue
+                if now > datetime.fromisoformat(sess['expires_iso']):
+                    continue  # wygasła — pomiń
+                out[token] = sess
+            except Exception:
+                continue  # uszkodzony pojedynczy wpis — pomiń, nie przerywaj
+        return out
+    except Exception as e:
+        print(f'[_auth_load_sessions] pominięto uszkodzony/nieczytelny plik sesji: {type(e).__name__}: {e}')
+        return {}
+
+
+def _auth_save_sessions_locked():
+    """Atomowy zapis AUTH_SESSIONS do pliku trwałości (tmp + os.replace, prawa 600).
+    UWAGA: wołać przy TRZYMANYM AUTH_LOCK — funkcja NIE pobiera locka (unika
+    zakleszczenia z threading.Lock, który nie jest reentrantny). Błąd zapisu nie
+    przerywa działania auth (best-effort — stan w pamięci pozostaje źródłem prawdy)."""
+    global _auth_last_persist
+    try:
+        snapshot = dict(AUTH_SESSIONS)
+        tmp = f'{AUTH_SESJE_PLIK}.tmp.{os.getpid()}'
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(snapshot, f, ensure_ascii=False)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, str(AUTH_SESJE_PLIK))
+        try:
+            os.chmod(str(AUTH_SESJE_PLIK), 0o600)
+        except Exception:
+            pass
+        _auth_last_persist = time.monotonic()
+    except Exception as e:
+        print(f'[_auth_save_sessions] błąd zapisu pliku sesji: {type(e).__name__}: {e}')
+
+
+# Inicjalizacja AUTH_SESSIONS: wczytaj z dysku (odrzucając wygasłe) → przetrwanie restartu.
+AUTH_SESSIONS = _auth_load_sessions()
 
 
 def _auth_create_session():
@@ -1584,6 +1616,7 @@ def _auth_create_session():
             'verified_at_iso': now.isoformat(),
             'expires_iso': (now + timedelta(minutes=AUTH_SESSION_TTL_MIN)).isoformat(),
         }
+        _auth_save_sessions_locked()   # nowa sesja — zapis natychmiastowy
     return token
 
 
@@ -1600,9 +1633,13 @@ def _auth_check_session(token):
             if datetime.now() > expires:
                 # Wygasła — usuń
                 del AUTH_SESSIONS[token]
+                _auth_save_sessions_locked()   # usunięcie — zapis natychmiastowy
                 return False
             # Przedłuż TTL — sliding expiration
             sess['expires_iso'] = (datetime.now() + timedelta(minutes=AUTH_SESSION_TTL_MIN)).isoformat()
+            # Zapis odświeżenia z throttlingiem (poprawność: starszy expires też ważny).
+            if time.monotonic() - _auth_last_persist >= _AUTH_PERSIST_THROTTLE_S:
+                _auth_save_sessions_locked()
         except Exception:
             return False
     return True
@@ -1612,7 +1649,8 @@ def _auth_revoke(token):
     if not token:
         return
     with AUTH_LOCK:
-        AUTH_SESSIONS.pop(token, None)
+        if AUTH_SESSIONS.pop(token, None) is not None:
+            _auth_save_sessions_locked()   # lock/usunięcie — zapis natychmiastowy
 
 
 # Importy z datetime używane w funkcjach sesji
@@ -1620,10 +1658,9 @@ from datetime import timedelta
 
 
 # ─── BRAMKA LOGOWANIA UI (wdrożenie chmurowe) — hasło argon2 + cookie sesji ──
-# FAIL-CLOSED: domyślnie logowanie WYMAGANE (brak/niezdefiniowany DANACO_REQUIRE_LOGIN
-# = bramka WŁĄCZONA). Opt-out lokalny: jawne ustawienie na wartość falsy
-# ('0','false','no','off') wyłącza bramkę (stary tryb otwarty — tylko świadomie, lokalnie).
-# W chmurze NIE ustawiaj (lub ustaw =1) + DANACO_OPERATOR_PASSWORD_HASH (argon2).
+# FAIL-CLOSED: brak/niezdefiniowany DANACO_REQUIRE_LOGIN = bramka WŁĄCZONA.
+# Opt-out tylko lokalnie, jawną wartością falsy.
+# 13-decyzje-serwer-hub.md §Bramka logowania UI.
 DANACO_REQUIRE_LOGIN = os.environ.get('DANACO_REQUIRE_LOGIN', '1').lower() not in ('0', 'false', 'no', 'off')
 DANACO_OPERATOR_PASSWORD_HASH = os.environ.get('DANACO_OPERATOR_PASSWORD_HASH', '')
 DANACO_ARGON2_PEPPER = os.environ.get('DANACO_ARGON2_PEPPER', '')
@@ -1653,14 +1690,10 @@ _PUBLIC_EXACT = {'/login', '/api/auth/login-haslo', '/api/auth/login-pin',
 # ═══════════════════════════════════════════════════════════════════════════
 # WARSTWA TABLICY TRAS — tylko dla NOWYCH endpointów (Dok.2 §3.2 routing tablicowy)
 # ═══════════════════════════════════════════════════════════════════════════
-# NIE przepisujemy istniejącego if-chain (setki gałęzi) — to byłaby zmiana łamiąca.
-# Addytywnie: nowe trasy (N7 pulpit, N8 czat/SSE) deklarujemy w TABLICY, gdzie
-#   _guard jest DOMYŚLNIE WYMAGANY (wymaga_auth=True) i tylko jawnie oznaczone
-# trasy są publiczne. To strukturalnie likwiduje klasę błędu K1 dla nowych
-# endpointów: brak wpisu = brak trasy, nie da się „zapomnieć" bramki.
-# Pola: (metoda, wzorzec_regex, nazwa_handlera, wymaga_auth).
-# Dispatch (do_GET/do_POST) i tak wykonuje _guard PRZED tablicą — tablica jest
-# WARSTWĄ KONTRAKTU (jawny rejestr + opcjonalny dispatch), nie obejściem bramki.
+
+# Istniejącego if-chain NIE przepisujemy; w tablicy _guard jest DOMYŚLNIE
+# WYMAGANY — brak wpisu = brak trasy, nie da się zapomnieć bramki.
+# 13-decyzje-serwer-hub.md §Tablica tras.
 _ROUTES_NOWE = (
     # N7 — Danaco Pulpit (projekcja 17 sekcji vault 2.2)
     {'metoda': 'GET',  'wzorzec': r'^/api/pulpit$',                 'handler': '_serve_pulpit',      'wymaga_auth': True},
@@ -1688,14 +1721,25 @@ _ROUTES_NOWE = (
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live$',              'handler': '_handle_czat_live',       'wymaga_auth': True},
     # CZAT v2 — STOP biegu, załączniki, lista skilli (adaptery → hub_czat)
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/stop$',         'handler': '_handle_czat_live_stop',  'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/pauza$',        'handler': '_handle_czat_live_pauza', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/wznow$',        'handler': '_handle_czat_live_wznow', 'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/plik$',         'handler': '_handle_czat_live_plik',  'wymaga_auth': True},
     {'metoda': 'GET',  'wzorzec': r'^/api/czat-live/skille$',       'handler': '_serve_czat_live_skille', 'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-live/pobierz$',      'handler': '_serve_czat_live_pobierz', 'wymaga_auth': True},
+    # MOST czat→silnik — handoff Harveya do pełnej procedury
+    # w silniku (obserwator, skill most-hub, preset 'etap'), strumień SSE NA ŻYWO
+    # (tail pliku strumienie/<job_id>.jsonl — obserwator to OSOBNY proces, tu
+    # NIE uruchamiamy modelu) i pobranie wyniku zlecenia. Adaptery → hub_czat
+    # (uruchom-silnik) / metody klasy niżej (strumien, wynik — dostęp do wfile).
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/uruchom-silnik$',        'handler': '_handle_czat_live_uruchom_silnik', 'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/most/strumien/([A-Za-z0-9_\-.]+)$', 'handler': '_serve_most_strumien',             'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/most/wynik/([A-Za-z0-9_\-.]+)$',    'handler': '_serve_most_wynik',                'wymaga_auth': True},
     # FAZA A — okna decyzyjne Senior Partnera (Harvey): lista spraw czekających
     # na decyzję Operatora + zapis decyzji (wznowienie biegu obsługuje obserwator
     # przez rejestr okien). Adaptery → hub_decyzje. Wszystkie wymaga_auth=True.
     {'metoda': 'GET',  'wzorzec': r'^/api/okna-decyzyjne$',         'handler': '_serve_okna_decyzyjne',   'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/okna-decyzyjne/([A-Za-z0-9_\-.]+)/odpowiedz$', 'handler': '_handle_okno_decyzyjne_odpowiedz', 'wymaga_auth': True},
-    # e-ADMINISTRATOR DANACO GROUP — osobne pełne okno (eadmin.html) + API
+    # DANACO PILOT DANACO GROUP — osobne pełne okno (eadmin.html) + API
     # modułu (hub_eadmin.py): bieg claude stream-json → SSE, drzewo katalogów,
     # status hostów, STOP. Wszystkie trasy wymaga_auth=True (fail-closed).
     {'metoda': 'GET',  'wzorzec': r'^/eadmin$',                     'handler': '_serve_eadmin_html',     'wymaga_auth': True},
@@ -1704,6 +1748,102 @@ _ROUTES_NOWE = (
     {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/stop$',            'handler': '_handle_eadmin_stop',    'wymaga_auth': True},
     {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/drzewo$',          'handler': '_serve_eadmin_drzewo',   'wymaga_auth': True},
     {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/status$',          'handler': '_serve_eadmin_status',   'wymaga_auth': True},
+    # FAZA C1 fala 1 — wymiana plików (F1), ustawienia (F2), dziennik (F3),
+    # licznik zużycia (F4). Wszystkie wymaga_auth=True (fail-closed).
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/plik$',            'handler': '_handle_eadmin_plik',      'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/pobierz$',         'handler': '_serve_eadmin_pobierz',    'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/ustawienia$',      'handler': '_serve_eadmin_ustawienia', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/ustawienia$',      'handler': '_handle_eadmin_ustawienia','wymaga_auth': True},
+    # Subskrypcje — przełączanie profilu konta Claude per kanał (bez sekretów).
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/srodowiska$',      'handler': '_serve_eadmin_srodowiska','wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/konfiguracja$',    'handler': '_serve_eadmin_konfiguracja','wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/skille-wykaz$',    'handler': '_serve_eadmin_skille_wykaz','wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/konektory-wykaz$', 'handler': '_serve_eadmin_konektory_wykaz','wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/konfiguracja$',    'handler': '_handle_eadmin_konfiguracja','wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/subskrypcje$',     'handler': '_serve_eadmin_subskrypcje','wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/subskrypcje$',     'handler': '_handle_eadmin_subskrypcje','wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/dziennik$',        'handler': '_serve_eadmin_dziennik',   'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/zuzycie$',         'handler': '_serve_eadmin_zuzycie',    'wymaga_auth': True},
+    # FAZA C2 fala 2 (wariant bezpieczny) — panel pamięci (G5) + cofanie zmian
+    # biegu RW / snapshoty (G6). Wszystkie wymaga_auth=True (fail-closed).
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/pamiec$',          'handler': '_serve_eadmin_pamiec',      'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/pamiec$',          'handler': '_handle_eadmin_pamiec',     'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/pamiec/kosz$',     'handler': '_handle_eadmin_pamiec_kosz','wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/cofnij$',          'handler': '_handle_eadmin_cofnij',     'wymaga_auth': True},
+    # FUNKCJA 1 — BIBLIOTEKA SKRYPTÓW DANACO PILOTA (lista/zapis/usuń/uruchom).
+    # Uruchomienie bramkowane uprawnieniem „Powłoka (Bash)" okna. wymaga_auth=True.
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/biblioteka$',         'handler': '_serve_eadmin_biblioteka',          'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/biblioteka$',         'handler': '_handle_eadmin_biblioteka',         'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/biblioteka/usun$',    'handler': '_handle_eadmin_biblioteka_usun',    'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/biblioteka/uruchom$', 'handler': '_handle_eadmin_biblioteka_uruchom', 'wymaga_auth': True},
+    # FUNKCJA 2 — UPLOAD SKILLI (katalog przejściowy, bez auto-podpięcia). wymaga_auth=True.
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/skille$',             'handler': '_serve_eadmin_skille',              'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/skille$',             'handler': '_handle_eadmin_skille_upload',      'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/skille/usun$',        'handler': '_handle_eadmin_skille_usun',        'wymaga_auth': True},
+    # E-1 — transkrypt natywnej sesji CLI (myslenie + pelne dane narzedzi).
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/transkrypt/([A-Za-z0-9_\-.]+)$', 'handler': '_serve_eadmin_transkrypt', 'wymaga_auth': True},
+    # E-3 — rejestr biegow (Background tasks): aktywne + historyczne.
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/zadania$',       'handler': '_serve_eadmin_zadania',    'wymaga_auth': True},
+    # E-4 — panel Files: lista zmienionych plikow calej sesji + podglad przed/po.
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/pliki$',         'handler': '_serve_eadmin_pliki',         'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/snapshot/plik$', 'handler': '_serve_eadmin_snapshot_plik', 'wymaga_auth': True},
+    # E-2 - sesje serwerowe z historia (prawdziwe tytuly z ai-title).
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/sesje$',         'handler': '_serve_eadmin_sesje',         'wymaga_auth': True},
+    # KOKPIT — tablice zadan (lista + operacje na zadaniu: nowe/aktualizuj/
+    # zalacznik/pytanie/odpowiedz/usun). Handlery w hub_eadmin.obsluz_tablice*.
+    {'metoda': 'GET',  'wzorzec': r'^/api/eadmin/tablice$',                                          'handler': '_serve_eadmin_tablice',            'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/tablice/zadanie$',                                  'handler': '_handle_eadmin_tablice_nowe',      'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/tablice/zadanie/([A-Za-z0-9_\-.]+)/aktualizuj$',    'handler': '_handle_eadmin_tablice_aktualizuj','wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/tablice/zadanie/([A-Za-z0-9_\-.]+)/zalacznik$',     'handler': '_handle_eadmin_tablice_zalacznik', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/tablice/zadanie/([A-Za-z0-9_\-.]+)/pytanie$',       'handler': '_handle_eadmin_tablice_pytanie',   'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/tablice/zadanie/([A-Za-z0-9_\-.]+)/odpowiedz$',     'handler': '_handle_eadmin_tablice_odpowiedz', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/eadmin/tablice/zadanie/([A-Za-z0-9_\-.]+)/usun$',          'handler': '_handle_eadmin_tablice_usun',      'wymaga_auth': True},
+    # UDOSTĘPNIANIE KATALOGU OPERATORA — mirror katalogu z komputera
+    # Operatora per rozmowa czatu (Harvey i Danaco Pilot), tryb RO/RW, manifest
+    # + synchronizacja zwrotna. Adaptery → hub_udostepnienia. Wszystkie
+    # trasy wymaga_auth=True (fail-closed).
+    {'metoda': 'POST', 'wzorzec': r'^/api/udostepnienia/zaloz$',    'handler': '_handle_udostepnienia_zaloz',    'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/udostepnienia/wgraj$',    'handler': '_handle_udostepnienia_wgraj',    'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/udostepnienia/manifest$', 'handler': '_handle_udostepnienia_manifest', 'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/udostepnienia/pobierz$',  'handler': '_serve_udostepnienia_pobierz',   'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/udostepnienia/tryb$',     'handler': '_handle_udostepnienia_tryb',     'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/udostepnienia/odlacz$',   'handler': '_handle_udostepnienia_odlacz',   'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/udostepnienia/stan$',     'handler': '_handle_udostepnienia_stan',     'wymaga_auth': True},
+    # PANEL KONFIGURACJI CZATU HARVEYA (hub-czat-ustawienia.js) — parametry
+    # agentowe, instrukcje, tryby pamięci, skille, zapisy modelu, historia
+    # natywnych sesji CLI i logi. Adaptery → hub_czat_konfig. Wszystkie
+    # operacje plikowe po białych listach nazw; usunięcia wyłącznie do kosza.
+    # Wszystkie trasy wymaga_auth=True (fail-closed).
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/agenty$',                 'handler': '_serve_czat_konfig_agenty',        'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/agenty$',                 'handler': '_handle_czat_konfig_agenty',       'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/instrukcje$',             'handler': '_serve_czat_konfig_instrukcje',    'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/instrukcje/([a-z-]+)$',   'handler': '_serve_czat_konfig_instrukcja',    'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/instrukcje/([a-z-]+)$',   'handler': '_handle_czat_konfig_instrukcja',   'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/tryby$',                  'handler': '_serve_czat_konfig_tryby',         'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/tryby/([a-z]+)$',         'handler': '_serve_czat_konfig_tryb',          'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/tryby/([a-z]+)$',         'handler': '_handle_czat_konfig_tryb',         'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/skille$',                 'handler': '_serve_czat_konfig_skille',        'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/skille/wgraj$',           'handler': '_handle_czat_konfig_skille_wgraj', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/skille/usun$',            'handler': '_handle_czat_konfig_skille_usun',  'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/zapisy$',                 'handler': '_serve_czat_konfig_zapisy',        'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/pamiec-drzewo$',          'handler': '_serve_czat_konfig_pamiec_drzewo', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/pamiec-usun$',            'handler': '_handle_czat_konfig_pamiec_usun',  'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/sesje$',                  'handler': '_serve_czat_konfig_sesje',         'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/transkrypt/([A-Za-z0-9-]+)$', 'handler': '_serve_czat_konfig_transkrypt', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-konfig/sesje-usun$',             'handler': '_handle_czat_konfig_sesje_usun',   'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/eksport/([A-Za-z0-9-]+)$', 'handler': '_serve_czat_konfig_eksport',      'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/audyt$',                  'handler': '_serve_czat_konfig_audyt',         'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-konfig/dziennik-obserwatora$',   'handler': '_serve_czat_konfig_dziennik_obs',  'wymaga_auth': True},
+    # TERMINAL (PTY) Danaco Pilota — sesje powłoki bash na PTY + strumień
+    # SSE wyjścia. Adaptery → hub_terminal; vendor xterm serwowany trasą
+    # /vendor/xterm/<plik>. Wszystkie trasy wymaga_auth=True (fail-closed).
+    {'metoda': 'GET',  'wzorzec': r'^/terminal$',                              'handler': '_serve_terminal_html',     'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/vendor/xterm/([A-Za-z0-9_.\-]+)$',       'handler': '_serve_vendor_xterm',      'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/terminal/start$',                    'handler': '_handle_terminal_start',   'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/terminal/wejscie$',                  'handler': '_handle_terminal_wejscie', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/terminal/rozmiar$',                  'handler': '_handle_terminal_rozmiar', 'wymaga_auth': True},
+    {'metoda': 'GET',  'wzorzec': r'^/api/terminal/strumien/([A-Za-z0-9_\-.]+)$', 'handler': '_serve_terminal_strumien', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/terminal/zamknij$',                  'handler': '_handle_terminal_zamknij', 'wymaga_auth': True},
 )
 _ROUTES_NOWE_COMPILED = tuple(
     {**r, 're': re.compile(r['wzorzec'])} for r in _ROUTES_NOWE
@@ -1724,11 +1864,10 @@ def _route_dopasuj(metoda: str, path: str):
 # ═══════════════════════════════════════════════════════════════════════════
 # ETAP 7/8 — PAMIĘĆ MODELI (podgląd) + PANEL ADMINISTRACYJNY (Ustawienia)
 # ═══════════════════════════════════════════════════════════════════════════
-# Źródła danych tworzy RÓWNOLEGLE inny moduł (kanał czatu / obserwator) — każda
-# funkcja niżej TOLERUJE nieistnienie katalogów i plików (puste stany), bo mogą
-# powstać później. Czysty odczyt; jedyne mutacje to: zapis instrukcji (z kopią
-# do _backups), zapis agenty.json (z kopią) i przeniesienie pliku pamięci do
-# kosza (_kosz) — NIGDY twarde kasowanie.
+
+# Źródła danych tworzy RÓWNOLEGLE inny moduł — funkcje niżej TOLERUJĄ brak
+# katalogów i plików. Czysty odczyt; kasowanie tylko do _kosza.
+# 13-decyzje-serwer-hub.md §Pamięć modeli.
 PAMIEC_DIR = Path(os.environ.get('DANACO_PAMIEC_DIR', BASE.parent / 'pamiec'))
 PAMIEC_SYSTEM_DIR = PAMIEC_DIR / 'system'
 PAMIEC_KOSZ_DIR = PAMIEC_DIR / '_kosz'
@@ -1736,8 +1875,9 @@ PAMIEC_DZIENNIK = PAMIEC_DIR / 'dziennik.jsonl'
 KONFIG_DIR = Path(os.environ.get('DANACO_KONFIG_DIR', BASE.parent / 'konfiguracja'))
 
 # Whitelist plików instrukcji NA SZTYWNO — żadnych ścieżek od klienta.
-ADMIN_INSTRUKCJE_WHITELIST = ('instrukcja-systemowa', 'instrukcja-jezykowa', 'instrukcja-czat',
-                              'instrukcja-obserwator', 'czat-rola', 'instrukcja-eadmin')
+ADMIN_INSTRUKCJE_WHITELIST = ('instrukcja-systemowa', 'instrukcja-kontraktowa', 'instrukcja-jezykowa',
+                              'instrukcja-czat', 'instrukcja-obserwator', 'czat-rola', 'instrukcja-eadmin',
+                              'tozsamosc-rozmowcy')
 AGENTY_PLIK = KONFIG_DIR / 'agenty.json'
 AGENTY_DOMYSLNE = {
     'czat': {'model_domyslny': '', 'limit_czasu_s': 300,
@@ -1888,7 +2028,7 @@ def _verify_operator_password(haslo):
 
 # Plik środowiska usługi — cel utrwalenia hasła ustawionego przy pierwszym
 # uruchomieniu (formularz na /login, dopóki hasło nie jest ustawione).
-_ENV_PLIK = os.environ.get('DANACO_HUB_ENV', '/opt/danaco/hub/.env')
+_ENV_PLIK = os.environ.get('DANACO_HUB_ENV', '/srv/danaco/danaco-hub/aplikacja/.env')
 
 
 def _zapisz_haslo_do_env(skrot, pieprz):
@@ -2118,12 +2258,10 @@ fetch('/api/auth/webauthn/status',{cache:'no-store'}).then(function(r){return r.
 
 
 # ─── CORS (AUDYT U-3/U-7) ───────────────────────────────────────
-# Zamiast otwartego "Access-Control-Allow-Origin: *" — allowlista origin.
-# Dozwolone: localhost/127.0.0.1/::1 (dowolny port — praca lokalna), własna
-# domena HUB (env DANACO_HUB_DOMAIN, domyślnie hub.danaco-core.pl) oraz dodatkowe
-# z DANACO_CORS_ORIGINS (CSV pełnych origin). Żądania bez nagłówka Origin
-# (nawigacje same-origin, curl, serwer↔serwer) działają bez nagłówków CORS.
-# Bez Access-Control-Allow-Credentials → ciasteczko sesji nie leci cross-origin.
+# Zamiast otwartego "*" — allowlista origin: localhost/127.0.0.1/::1, domena
+# HUB (DANACO_HUB_DOMAIN) i DANACO_CORS_ORIGINS. Bez Allow-Credentials →
+# ciasteczko sesji nie leci cross-origin.
+# 13-decyzje-serwer-hub.md §CORS — allowlista origin.
 _CORS_EXTRA = set(o.strip() for o in (os.environ.get('DANACO_CORS_ORIGINS', '') or '').split(',') if o.strip())
 _HUB_DOMAIN = (os.environ.get('DANACO_HUB_DOMAIN', 'hub.danaco-core.pl') or '').strip().lower()
 
@@ -2144,6 +2282,14 @@ def _cors_allow_origin(origin):
     return ''
 
 
+# P3-3: log dostepu HTTP to jedna linia na KAZDE zadanie — ok. 20 tys.
+# wierszy na dobe robocza, ktore wypychaja tresc diagnostyczna z journala.
+# Domyslnie logujemy wylacznie odpowiedzi 4xx/5xx; pelny log dostepu wraca
+# po ustawieniu DANACO_HUB_LOG_DOSTEP=on w srodowisku uslugi.
+_LOG_DOSTEP_PELNY = (os.environ.get('DANACO_HUB_LOG_DOSTEP', '') or ''
+                     ).strip().lower() in ('1', 'on', 'tak', 'true', 'yes')
+
+
 class Handler(BaseHTTPRequestHandler):
     # AUDYT U-5: nie ujawniaj wersji BaseHTTP/Python w nagłówku Server.
     server_version = 'Danaco'
@@ -2154,6 +2300,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, fmt, *args):
         sys.stdout.write(f"[{datetime.now().strftime('%H:%M:%S')}] {self.address_string()} — {fmt%args}\n")
+
+    # P3-3: wycisza log dostepu dla odpowiedzi udanych (2xx/3xx). Bledy
+    # (4xx/5xx) loguja sie ZAWSZE, a log_message zostaje nietkniety, wiec
+    # log_error i komunikaty aplikacji ida do journala jak dotad.
+    def log_request(self, code='-', size='-'):
+        if _LOG_DOSTEP_PELNY:
+            super().log_request(code, size)
+            return
+        try:
+            kod = int(getattr(code, 'value', code))
+        except (TypeError, ValueError):
+            kod = 0
+        if kod >= 400:
+            super().log_request(code, size)
 
     def _set_headers(self, code=200, ctype='application/json; charset=utf-8', extra=None):
         self.send_response(code)
@@ -2175,7 +2335,52 @@ class Handler(BaseHTTPRequestHandler):
         if extra:
             for k, v in extra.items():
                 self.send_header(k, v)
+        # Sliding cookie sesji UI: odśwież Max-Age przy autoryzowanej odpowiedzi
+        # (ustawiane w _is_authed; jednorazowo na żądanie — keep-alive nie
+        # przenosi stanu na kolejne żądania, bo _is_authed zeruje pole).
+        # Nie dublujemy, gdy odpowiedź sama ustawia Set-Cookie (logowanie).
+        _ref = getattr(self, '_auth_cookie_refresh', None)
+        if _ref and not (extra and 'Set-Cookie' in extra):
+            self.send_header('Set-Cookie', _ref)
+            self._auth_cookie_refresh = None
         self.end_headers()
+
+    # ── P2-16: czy na to zadanie poszla juz odpowiedz? ──────────────────
+    # Gdy naglowki juz poszly (SSE, przerwany zapis ciala), a adapter wolal
+    # _error(500, ...), do gniazda leciala DRUGA odpowiedz HTTP: sklejone
+    # ramki i rozjazd kolejki keep-alive. Znacznik ustawia sam send_response.
+    # 13-decyzje-serwer-hub.md §Znacznik wysłanej odpowiedzi.
+    def handle_one_request(self):
+        self._odpowiedziano = False
+        return super().handle_one_request()
+
+    def send_response(self, code, message=None):
+        self._odpowiedziano = True
+        return super().send_response(code, message)
+
+    def _blad_adaptera(self, etykieta: str, wyj: BaseException) -> None:
+        """P2-16: jedyna droga zgloszenia awarii adaptera modulu.
+
+        1. Pelny slad (z trescia wyjatku i sciezkami) idzie do journala.
+        2. Do klienta trafia komunikat BEZ tresci wyjatku — dotad w ciele 500
+           ladowaly bezwzglednie sciezki serwera i fragmenty konfiguracji.
+        3. Gdy odpowiedz juz poszla, NIE wysylamy drugiej."""
+        try:
+            sys.stdout.write(
+                f"[{datetime.now().strftime('%H:%M:%S')}] BLAD ADAPTERA "
+                f"{etykieta}: {type(wyj).__name__}: {wyj}\n")
+            traceback.print_exc(file=sys.stdout)
+            sys.stdout.flush()
+        except Exception:  # noqa: BLE001 — logowanie nie moze rzucac
+            pass
+        if getattr(self, '_odpowiedziano', False):
+            return
+        try:
+            self._error(500, f'{etykieta}: blad wewnetrzny modulu '
+                             f'({type(wyj).__name__}). Szczegoly w dzienniku '
+                             f'uslugi.')
+        except Exception:  # noqa: BLE001 — klient mogl juz zniknac
+            pass
 
     def _json(self, obj, code=200):
         body = json.dumps(obj, ensure_ascii=False, indent=2).encode('utf-8')
@@ -2197,6 +2402,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._set_headers(204)
 
+    # P3-2: bez tej metody stdlib odpowiada na HEAD kodem 501 'Unsupported
+    # method' — na zewnatrz czyta sie to jako awarie serwera, nie jako
+    # metode nieobslugiwana. Tresc odpowiedzi powstaje wprost w do_GET,
+    # wiec taniego 200-bez-ciala tu nie ma; zwracamy poprawne 405 z Allow.
+    def do_HEAD(self):
+        self.send_response(405)
+        self.send_header('Allow', 'GET, POST, DELETE, OPTIONS')
+        self.send_header('Content-Length', '0')
+        self.end_headers()
+
     # ─── Bramka logowania (chmura) ───────────────────────────
     def _cookie_token(self):
         raw = self.headers.get('Cookie', '') or ''
@@ -2208,11 +2423,25 @@ class Handler(BaseHTTPRequestHandler):
         return ''
 
     def _is_authed(self):
-        tok = self.headers.get('X-Auth-Token', '') or self._cookie_token()
-        return _auth_check_session(tok)
+        # Sliding cookie: rejestr przedłuża TTL przy aktywności, ale cookie
+        # miało sztywny Max-Age od LOGOWANIA — przeglądarka kasowała je
+        # w trakcie pracy. Odświeżamy Max-Age tylko gdy autoryzacja przyszła
+        # z cookie (X-Auth-Token nie ustanawia cookie).
+        # 13-decyzje-serwer-hub.md §Sliding cookie sesji.
+        self._auth_cookie_refresh = None
+        hdr_tok = self.headers.get('X-Auth-Token', '') or ''
+        cookie_tok = self._cookie_token()
+        tok = hdr_tok or cookie_tok
+        ok = _auth_check_session(tok)
+        if ok and cookie_tok and tok == cookie_tok:
+            self._auth_cookie_refresh = _session_cookie(cookie_tok)
+        return ok
 
     def _guard(self, path):
         """True = żądanie zablokowane (odpowiedź już wysłana)."""
+        # Reset flagi sliding-cookie na starcie każdego żądania (keep-alive
+        # współdzieli instancję handlera między żądaniami tego samego klienta).
+        self._auth_cookie_refresh = None
         if not DANACO_REQUIRE_LOGIN:
             return False
         # Ruch serwisowy (connector MCP po localhost) — token z hub.env.
@@ -2692,11 +2921,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._serve_attachment_content(case_id, rel)
                 return
 
-            # /api/case/{id}/akta-tekst.md — pełna treść wszystkich dokumentów akt sprawy
-            # zekstraktowana do plain text (DOCX paragraphs, PDF text extraction).
-            # Krytyczne dla wywołań Claude.ai — bez tego Agent-1 nie ma materiału do
-            # ekstrakcji ≥30 faktów z pinpointami. Każdy dokument poprzedzony nagłówkiem
-            # ### D-XX · nazwa.ext (rozmiar). Limit per dokument ~120000 znaków.
+            # /api/case/{id}/akta-tekst.md — pełna treść dokumentów akt jako
+            # plain text. Krytyczne dla wywołań Claude.ai: bez tego Agent-1
+            # nie ma materiału do ekstrakcji faktów z pinpointami.
+            # 13-decyzje-serwer-hub.md §Akta sprawy jako tekst.
             m = re.match(r'^/api/case/([^/]+)/akta-tekst\.md$', path)
             if m:
                 case_id = urllib.parse.unquote(m.group(1))
@@ -3719,10 +3947,9 @@ class Handler(BaseHTTPRequestHandler):
 
             # Pierwsze uruchomienie (publiczne, JEDNORAZOWE): ustawienie hasła
             # operatora z przeglądarki, dopóki ŻADNE hasło nie jest ustawione.
-            # Z chwilą zapisania skrótu ścieżka trwale odmawia (403) — formularz
-            # na /login znika razem z nią. Osłona okna czasowego: opcjonalna
-            # allowlista adresów (DANACO_PIERWSZE_HASLO_IP, po przecinku);
-            # X-Forwarded-For honorowane wyłącznie z pętli lokalnej (od Caddy).
+            # Po zapisaniu skrótu ścieżka trwale odmawia (403). Osłona okna
+            # czasowego: opcjonalna allowlista adresów.
+            # 13-decyzje-serwer-hub.md §Bramka logowania UI.
             if path == '/api/auth/pierwsze-haslo':
                 global DANACO_OPERATOR_PASSWORD_HASH, DANACO_ARGON2_PEPPER
                 if DANACO_OPERATOR_PASSWORD_HASH:
@@ -5398,7 +5625,13 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(body)
                 return
             data = fp.read_bytes()
-            body, extra = self._gzip_maybe(data, ext, {'Content-Disposition': _safe_content_disposition(fp.name, 'inline')})
+            _dod = {'Content-Disposition': _safe_content_disposition(fp.name, 'inline')}
+            if ext in ('.html', '.htm'):
+                # HTML BEZ no-cache było źródłem „zmiany nie widać": okno trzymało
+                # stary eadmin.html ze starymi ?v → nowy JS nigdy nie wchodził.
+                # no-cache = przeglądarka MUSI rewalidować HTML przy każdym wejściu.
+                _dod['Cache-Control'] = 'no-cache'
+            body, extra = self._gzip_maybe(data, ext, _dod)
             self._set_headers(200, ctype, extra)
             self.wfile.write(body)
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
@@ -5492,6 +5725,24 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             self._error(500, f'czat-live stop: {type(e).__name__}: {e}')
 
+    def _handle_czat_live_pauza(self, body_raw: bytes):
+        """POST /api/czat-live/pauza — wstrzymanie wymiany {id_biegu} (SIGSTOP)."""
+        try:
+            import hub_czat
+            dane = json.loads(body_raw or b'{}')
+            hub_czat.obsluz_pauza(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-live pauza: {type(e).__name__}: {e}')
+
+    def _handle_czat_live_wznow(self, body_raw: bytes):
+        """POST /api/czat-live/wznow — wznowienie wymiany {id_biegu} (SIGCONT)."""
+        try:
+            import hub_czat
+            dane = json.loads(body_raw or b'{}')
+            hub_czat.obsluz_wznow(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-live wznow: {type(e).__name__}: {e}')
+
     def _handle_czat_live_plik(self, body_raw: bytes):
         """POST /api/czat-live/plik — załącznik czatu (base64 → dysk serwera)."""
         try:
@@ -5508,6 +5759,445 @@ class Handler(BaseHTTPRequestHandler):
             hub_czat.obsluz_skille(self)
         except Exception as e:
             self._error(500, f'czat-live skille: {type(e).__name__}: {e}')
+
+    def _serve_czat_live_pobierz(self):
+        """GET /api/czat-live/pobierz?p=<sciezka> — pobranie/podgląd pliku
+        wygenerowanego przez model (Harvey lub Danaco Pilot). Walidacja:
+        realpath + biała lista korzeni (wzór hub_eadmin._sciezka_dozwolona);
+        serwujemy wyłącznie zwykłe pliki, jako załącznik (attachment)."""
+        try:
+            _KORZ = ('/srv/danaco/danaco-hub/aplikacja/pamiec', '/srv/danaco/danaco-hub/aplikacja/danaco-pilot',
+                     '/srv/danaco', '/opt/danaco', '/home/ubuntu', '/srv')
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            surowa = (q.get('p') or [''])[0]
+            if not surowa:
+                self._error(400, 'Brak parametru p (ścieżka pliku).')
+                return
+            rzecz = os.path.realpath(urllib.parse.unquote(surowa))
+            if not any(rzecz == k or rzecz.startswith(k + '/') for k in _KORZ):
+                self._error(403, 'Ścieżka poza dozwolonymi korzeniami.')
+                return
+            fp = Path(rzecz)
+            if not fp.is_file():
+                self._error(404, f'Plik nie znaleziony: {fp.name}')
+                return
+            ctype = CONTENT_TYPES.get(fp.suffix.lower(), 'application/octet-stream')
+            data = fp.read_bytes()
+            self._set_headers(200, ctype, {
+                'Content-Disposition': _safe_content_disposition(fp.name, 'attachment'),
+                'Content-Length': str(len(data)),
+            })
+            self.wfile.write(data)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
+        except Exception as e:
+            self._error(500, f'czat-live pobierz: {type(e).__name__}: {e}')
+
+    # ─── MOST czat→silnik ──────────────────────────────────────────────
+    def _handle_czat_live_uruchom_silnik(self, body_raw: bytes):
+        """POST /api/czat-live/uruchom-silnik — handoff Harveya do pełnej
+        procedury silnika. Adapter cienki → hub_czat."""
+        try:
+            import hub_czat
+            dane = json.loads(body_raw or b'{}')
+            hub_czat.obsluz_uruchom_silnik(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-live uruchom-silnik: {type(e).__name__}: {e}')
+
+    def _serve_most_strumien(self, job_id: str):
+        """GET /api/most/strumien/<job_id>?od=<n> — SSE tailujące na żywo
+        strumienie/<job_id>.jsonl.
+
+        Producent jest procesem ODDZIELNYM — model TU NIE jest uruchamiany.
+        Offset `od` = liczba linii już odebranych (reconnect bez duplikatów).
+        13-decyzje-serwer-hub.md §Strumień SSE mostu — endpoint."""
+        jid = re.sub(r'[^A-Za-z0-9_\-.]', '', str(job_id or ''))[:120]
+        if not jid:
+            self._error(400, 'Niepoprawny job_id.')
+            return
+        q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        try:
+            od = int((q.get('od') or ['0'])[0])
+        except (TypeError, ValueError):
+            od = 0
+        if od < 0:
+            od = 0
+
+        plik_strumienia = MOST_STRUMIENIE / f'{jid}.jsonl'
+        plik_wyniku = _most_wyniki_dir() / f'{jid}.json'
+
+        try:
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
+            self.send_header('Cache-Control', 'no-cache, no-store')
+            self.send_header('Connection', 'keep-alive')
+            self.send_header('X-Accel-Buffering', 'no')   # bez buforowania proxy (Caddy)
+            self.end_headers()
+            self.wfile.write(b'retry: 3000\n\n')
+            self.wfile.flush()
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            return
+
+        # Czytane z atrybutów modułu przy KAŻDYM wywołaniu (nie stałe funkcji) —
+        # testy podmieniają serwer_hub.MOST_SSE_* na małe wartości, żeby nie
+        # czekać realnych 30 s / 5 min.
+        KROK_S = MOST_SSE_KROK_S
+        KEEPALIVE_S = MOST_SSE_KEEPALIVE_S
+        LIMIT_START_S = MOST_SSE_LIMIT_START_S
+        LIMIT_NIEAKTYWNOSCI_S = MOST_SSE_LIMIT_NIEAKTYWNOSCI_S
+        LIMIT_WYNIK_S = MOST_SSE_LIMIT_WYNIK_S
+
+        def _wyslij(zdarzenie: str, dane_surowe: str) -> None:
+            self.wfile.write(
+                f'event: {zdarzenie}\ndata: {dane_surowe}\n\n'.encode('utf-8'))
+            self.wfile.flush()
+
+        def _degraduj_do_wyniku(przyczyna: str | None = None) -> None:
+            """Brak/martwy strumień — jedno zdarzenie 'koniec' z wyniku.json,
+            albo (gdy i wyniku brak) zdarzenie 'koniec' z błędem, żeby front
+            nie czekał w nieskończoność."""
+            if not plik_wyniku.is_file():
+                _wyslij('koniec', json.dumps({
+                    'ok': False, 'status': 'BLAD', 'job_id': jid,
+                    'przyczyna': przyczyna or 'Brak strumienia i wyniku zlecenia.',
+                }, ensure_ascii=False))
+                return
+            try:
+                rec = json.loads(plik_wyniku.read_text(encoding='utf-8'))
+            except (OSError, ValueError) as e:
+                _wyslij('koniec', json.dumps({
+                    'ok': False, 'status': 'BLAD', 'job_id': jid,
+                    'przyczyna': f'Odczyt wyniku: {type(e).__name__}: {e}',
+                }, ensure_ascii=False))
+                return
+            _wyslij('koniec', json.dumps({
+                'ok': rec.get('status') == 'OK', 'status': rec.get('status'),
+                'wynik': rec.get('wynik'), 'job_id': jid,
+                'pliki': rec.get('pliki'),
+            }, ensure_ascii=False))
+
+        try:
+            # ── Faza 1: czekaj aż .jsonl się pojawi (bieg mógł jeszcze nie
+            #    ruszyć) — degraduj natychmiast, jeśli wynik już gotowy.
+            czekano = 0.0
+            ost_keepalive = time.monotonic()
+            while not plik_strumienia.is_file():
+                if plik_wyniku.is_file():
+                    _degraduj_do_wyniku()
+                    return
+                if czekano >= LIMIT_WYNIK_S:
+                    _degraduj_do_wyniku('Zlecenie nie zapisało ani strumienia, ani '
+                                        f'wyniku w ciągu {LIMIT_WYNIK_S:.0f} s.')
+                    return
+                time.sleep(KROK_S)
+                czekano += KROK_S
+                if time.monotonic() - ost_keepalive >= KEEPALIVE_S:
+                    self.wfile.write(b': keep-alive\n\n')
+                    self.wfile.flush()
+                    ost_keepalive = time.monotonic()
+
+            # ── Faza 2: tail linia po linii od offsetu `od`. Linie NIEPEŁNE
+            #    (producent w trakcie zapisu) cofamy przez seek — nie liczymy
+            #    ich jako odebrane, inaczej offset `od` przy reconnect by się
+            #    rozjechał z realną liczbą kompletnych zdarzeń.
+            numer_linii = 0
+            nieaktywne_s = 0.0
+            ost_keepalive = time.monotonic()
+            with plik_strumienia.open('r', encoding='utf-8') as f:
+                while True:
+                    pozycja = f.tell()
+                    linia = f.readline()
+                    if not linia or not linia.endswith('\n'):
+                        f.seek(pozycja)   # brak/niepełna linia — poczekaj na resztę
+                        if time.monotonic() - ost_keepalive >= KEEPALIVE_S:
+                            self.wfile.write(b': keep-alive\n\n')
+                            self.wfile.flush()
+                            ost_keepalive = time.monotonic()
+                        time.sleep(KROK_S)
+                        nieaktywne_s += KROK_S
+                        if nieaktywne_s >= LIMIT_NIEAKTYWNOSCI_S:
+                            _degraduj_do_wyniku('Strumień nieaktywny (timeout) — '
+                                                'brak zdarzenia koniec.')
+                            return
+                        continue
+                    nieaktywne_s = 0.0
+                    numer_linii += 1
+                    if numer_linii <= od:
+                        continue   # klient już odebrał (reconnect z offsetem)
+                    tresc_linii = linia.strip()
+                    if not tresc_linii:
+                        continue
+                    try:
+                        zdarzenie = json.loads(tresc_linii)
+                    except ValueError:
+                        continue   # niepoprawny JSON — pomiń, nie wywracaj strumienia
+                    typ = zdarzenie.get('typ') or 'text'
+                    _wyslij(typ, tresc_linii)
+                    ost_keepalive = time.monotonic()
+                    if typ == 'koniec':
+                        return
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError, OSError):
+            pass
+
+    def _serve_most_wynik(self, job_id: str):
+        """GET /api/most/wynik/<job_id> — treść wyniki/<job_id>.json,
+        z listą `pliki` znormalizowaną na linki do istniejącego
+        GET /api/czat-live/pobierz?p=... . 404 gdy brak wyniku."""
+        jid = re.sub(r'[^A-Za-z0-9_\-.]', '', str(job_id or ''))[:120]
+        if not jid:
+            self._error(400, 'Niepoprawny job_id.')
+            return
+        plik = _most_wyniki_dir() / f'{jid}.json'
+        if not plik.is_file():
+            self._error(404, f'Brak wyniku dla job_id={jid}.')
+            return
+        try:
+            rec = json.loads(plik.read_text(encoding='utf-8'))
+        except (OSError, ValueError) as e:
+            self._error(500, f'Odczyt wyniku: {type(e).__name__}: {e}')
+            return
+        self._json(_most_znormalizuj_pliki(rec))
+
+    # ─── UDOSTĘPNIANIE KATALOGU OPERATORA — adaptery → hub_udostepnienia ───
+    # Mirror katalogu z komputera Operatora per rozmowa (Harvey/Danaco Pilot);
+    # front: czat-udostepnienia.js. Wzorzec cienkich adapterów jak wyżej.
+    def _handle_udostepnienia_zaloz(self, body_raw: bytes):
+        """POST /api/udostepnienia/zaloz — założenie/zastąpienie mirrora."""
+        try:
+            import hub_udostepnienia
+            dane = json.loads(body_raw or b'{}')
+            hub_udostepnienia.obsluz_zaloz(self, dane)
+        except Exception as e:
+            self._error(500, f'udostepnienia zaloz: {type(e).__name__}: {e}')
+
+    def _handle_udostepnienia_wgraj(self, body_raw: bytes):
+        """POST /api/udostepnienia/wgraj — paczka plików base64 → mirror."""
+        try:
+            import hub_udostepnienia
+            dane = json.loads(body_raw or b'{}')
+            hub_udostepnienia.obsluz_wgraj(self, dane)
+        except Exception as e:
+            self._error(500, f'udostepnienia wgraj: {type(e).__name__}: {e}')
+
+    def _handle_udostepnienia_manifest(self, body_raw: bytes):
+        """POST /api/udostepnienia/manifest — manifest mirrora (sync RW)."""
+        try:
+            import hub_udostepnienia
+            dane = json.loads(body_raw or b'{}')
+            hub_udostepnienia.obsluz_manifest(self, dane)
+        except Exception as e:
+            self._error(500, f'udostepnienia manifest: {type(e).__name__}: {e}')
+
+    def _serve_udostepnienia_pobierz(self):
+        """GET /api/udostepnienia/pobierz?typ=&rozmowa=&p= — plik z mirrora."""
+        try:
+            import hub_udostepnienia
+            hub_udostepnienia.obsluz_pobierz(self)
+        except (ConnectionAbortedError, ConnectionResetError,
+                BrokenPipeError):
+            pass
+        except Exception as e:
+            self._error(500, f'udostepnienia pobierz: {type(e).__name__}: {e}')
+
+    def _handle_udostepnienia_tryb(self, body_raw: bytes):
+        """POST /api/udostepnienia/tryb — przełączenie RO/RW mirrora."""
+        try:
+            import hub_udostepnienia
+            dane = json.loads(body_raw or b'{}')
+            hub_udostepnienia.obsluz_tryb(self, dane)
+        except Exception as e:
+            self._error(500, f'udostepnienia tryb: {type(e).__name__}: {e}')
+
+    def _handle_udostepnienia_odlacz(self, body_raw: bytes):
+        """POST /api/udostepnienia/odlacz — odłączenie (czyści mirror)."""
+        try:
+            import hub_udostepnienia
+            dane = json.loads(body_raw or b'{}')
+            hub_udostepnienia.obsluz_odlacz(self, dane)
+        except Exception as e:
+            self._error(500, f'udostepnienia odlacz: {type(e).__name__}: {e}')
+
+    def _handle_udostepnienia_stan(self, body_raw: bytes):
+        """POST /api/udostepnienia/stan — stan udostępnienia rozmowy."""
+        try:
+            import hub_udostepnienia
+            dane = json.loads(body_raw or b'{}')
+            hub_udostepnienia.obsluz_stan(self, dane)
+        except Exception as e:
+            self._error(500, f'udostepnienia stan: {type(e).__name__}: {e}')
+
+    # ─── PANEL KONFIGURACJI CZATU HARVEYA — adaptery → hub_czat_konfig ─────
+    # Cienkie adaptery (leniwy import, json.loads, except → _error 500);
+    # cała logika i walidacja białych list w hub_czat_konfig.py.
+    def _serve_czat_konfig_agenty(self):
+        """GET /api/czat-konfig/agenty — sekcja `czat` agenty.json."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_agenty_get(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig agenty: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_agenty(self, body_raw: bytes):
+        """POST /api/czat-konfig/agenty — zapis sekcji `czat` (walidacja+kopia)."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_agenty_post(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig agenty: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_instrukcje(self):
+        """GET /api/czat-konfig/instrukcje — lista plików instrukcji czatu."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_instrukcje_lista(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig instrukcje: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_instrukcja(self, nazwa: str):
+        """GET /api/czat-konfig/instrukcje/<nazwa> — treść instrukcji."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_instrukcja_get(self, nazwa)
+        except Exception as e:
+            self._error(500, f'czat-konfig instrukcja: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_instrukcja(self, nazwa: str, body_raw: bytes):
+        """POST /api/czat-konfig/instrukcje/<nazwa> — zapis z kopią zapasową."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_instrukcja_post(self, nazwa, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig instrukcja: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_tryby(self):
+        """GET /api/czat-konfig/tryby — tryby pamięci z parsowanym allow/deny."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_tryby_lista(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig tryby: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_tryb(self, tryb: str):
+        """GET /api/czat-konfig/tryby/<tryb> — treść pliku ustawień trybu."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_tryb_get(self, tryb)
+        except Exception as e:
+            self._error(500, f'czat-konfig tryb: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_tryb(self, tryb: str, body_raw: bytes):
+        """POST /api/czat-konfig/tryby/<tryb> — zapis (walidacja JSON+kopia)."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_tryb_post(self, tryb, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig tryb: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_skille(self):
+        """GET /api/czat-konfig/skille — rozszerzona lista skilli/pluginów."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_skille(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig skille: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_skille_wgraj(self, body_raw: bytes):
+        """POST /api/czat-konfig/skille/wgraj — instalacja skilla z uploadu."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_skille_wgraj(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig skille wgraj: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_skille_usun(self, body_raw: bytes):
+        """POST /api/czat-konfig/skille/usun — własny skill do kosza."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_skille_usun(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig skille usun: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_zapisy(self):
+        """GET /api/czat-konfig/zapisy — wpisy dziennika wymian Harveya."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_zapisy(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig zapisy: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_pamiec_drzewo(self):
+        """GET /api/czat-konfig/pamiec-drzewo — listing korzeni pamięci."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_pamiec_drzewo(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig pamiec-drzewo: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_pamiec_usun(self, body_raw: bytes):
+        """POST /api/czat-konfig/pamiec-usun — plik pamięci do kosza."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_pamiec_usun(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig pamiec-usun: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_sesje(self):
+        """GET /api/czat-konfig/sesje — sesje CLI Harveya (projects)."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_sesje(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig sesje: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_transkrypt(self, sid: str):
+        """GET /api/czat-konfig/transkrypt/<sid> — sparsowany transkrypt."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_transkrypt(self, sid)
+        except Exception as e:
+            self._error(500, f'czat-konfig transkrypt: {type(e).__name__}: {e}')
+
+    def _handle_czat_konfig_sesje_usun(self, body_raw: bytes):
+        """POST /api/czat-konfig/sesje-usun — transkrypt sesji do kosza."""
+        try:
+            import hub_czat_konfig
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_konfig.obsluz_sesje_usun(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-konfig sesje-usun: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_eksport(self, sid: str):
+        """GET /api/czat-konfig/eksport/<sid> — transkrypt jako plik .md."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_eksport(self, sid)
+        except (ConnectionAbortedError, ConnectionResetError,
+                BrokenPipeError):
+            pass
+        except Exception as e:
+            self._error(500, f'czat-konfig eksport: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_audyt(self):
+        """GET /api/czat-konfig/audyt — ogon _audit.log (parsowany)."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_audyt(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig audyt: {type(e).__name__}: {e}')
+
+    def _serve_czat_konfig_dziennik_obs(self):
+        """GET /api/czat-konfig/dziennik-obserwatora — log obserwatora."""
+        try:
+            import hub_czat_konfig
+            hub_czat_konfig.obsluz_dziennik_obserwatora(self)
+        except Exception as e:
+            self._error(500, f'czat-konfig dziennik-obs: {type(e).__name__}: {e}')
 
     # ─── FAZA A — OKNA DECYZYJNE SENIOR PARTNERA (Harvey) — adaptery ───────
     # Most skrzynka↔czat: obserwator rejestruje okno OCZEKUJE-NA-OPERATORA,
@@ -5553,14 +6243,76 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             self._error(500, f'okno-decyzyjne odpowiedz: {type(e).__name__}: {e}')
 
-    # ─── e-ADMINISTRATOR DANACO GROUP — cienkie adaptery → hub_eadmin ──────
+    # ─── TERMINAL (PTY) Danaco Pilota — cienkie adaptery → hub_terminal ─
+    def _serve_terminal_html(self):
+        """GET /terminal — pełnoekranowy terminal PTY (tylko po zalogowaniu)."""
+        try:
+            self._serve_file(BASE / 'terminal.html')
+        except Exception as e:
+            self._error(500, f'terminal html: {type(e).__name__}: {e}')
+
+    def _serve_vendor_xterm(self, nazwa: str):
+        """GET /vendor/xterm/<plik> — lokalne xterm.js/xterm.css/addon-fit.js."""
+        try:
+            if nazwa not in ('xterm.js', 'xterm.css', 'addon-fit.js'):
+                self._error(404, f'Nie znaleziono: {nazwa}')
+                return
+            self._serve_file(BASE / 'vendor' / 'xterm' / nazwa)
+        except Exception as e:
+            self._error(500, f'vendor xterm: {type(e).__name__}: {e}')
+
+    def _handle_terminal_start(self, body_raw: bytes):
+        """POST /api/terminal/start {kolumny,wiersze} → {ok,id}."""
+        try:
+            import hub_terminal
+            dane = json.loads(body_raw or b'{}')
+            hub_terminal.obsluz_start(self, dane)
+        except Exception as e:
+            self._error(500, f'terminal start: {type(e).__name__}: {e}')
+
+    def _handle_terminal_wejscie(self, body_raw: bytes):
+        """POST /api/terminal/wejscie {id,dane_b64} → {ok}."""
+        try:
+            import hub_terminal
+            dane = json.loads(body_raw or b'{}')
+            hub_terminal.obsluz_wejscie(self, dane)
+        except Exception as e:
+            self._error(500, f'terminal wejscie: {type(e).__name__}: {e}')
+
+    def _handle_terminal_rozmiar(self, body_raw: bytes):
+        """POST /api/terminal/rozmiar {id,kolumny,wiersze} → {ok}."""
+        try:
+            import hub_terminal
+            dane = json.loads(body_raw or b'{}')
+            hub_terminal.obsluz_rozmiar(self, dane)
+        except Exception as e:
+            self._error(500, f'terminal rozmiar: {type(e).__name__}: {e}')
+
+    def _serve_terminal_strumien(self, id_sesji: str):
+        """GET /api/terminal/strumien/<id> — SSE wyjścia PTY NA ŻYWO."""
+        try:
+            import hub_terminal
+            hub_terminal.obsluz_strumien(self, id_sesji)
+        except Exception as e:
+            self._error(500, f'terminal strumien: {type(e).__name__}: {e}')
+
+    def _handle_terminal_zamknij(self, body_raw: bytes):
+        """POST /api/terminal/zamknij {id} → {ok}."""
+        try:
+            import hub_terminal
+            dane = json.loads(body_raw or b'{}')
+            hub_terminal.obsluz_zamknij(self, dane)
+        except Exception as e:
+            self._error(500, f'terminal zamknij: {type(e).__name__}: {e}')
+
+    # ─── DANACO PILOT DANACO GROUP — cienkie adaptery → hub_eadmin ──────
     def _serve_eadmin_html(self):
-        """GET /eadmin — osobne pełne okno aplikacji e-Administrator."""
+        """GET /eadmin — osobne pełne okno aplikacji Danaco Pilot."""
         try:
             import hub_eadmin
             self._serve_file(hub_eadmin.PLIK_HTML)
         except Exception as e:
-            self._error(500, f'eadmin html: {type(e).__name__}: {e}')
+            self._blad_adaptera('eadmin html', e)
 
     def _handle_eadmin_czat(self, body_raw: bytes):
         """POST /api/eadmin/czat — start biegu (claude stream-json → SSE)."""
@@ -5569,7 +6321,7 @@ class Handler(BaseHTTPRequestHandler):
             dane = json.loads(body_raw or b'{}')
             hub_eadmin.obsluz_czat(self, dane)
         except Exception as e:
-            self._error(500, f'eadmin czat: {type(e).__name__}: {e}')
+            self._blad_adaptera('eadmin czat', e)
 
     def _serve_eadmin_strumien(self, id_biegu: str):
         """GET /api/eadmin/strumien/<id_biegu> — SSE zdarzeń biegu na żywo."""
@@ -5577,7 +6329,110 @@ class Handler(BaseHTTPRequestHandler):
             import hub_eadmin
             hub_eadmin.obsluz_strumien(self, id_biegu)
         except Exception as e:
-            self._error(500, f'eadmin strumien: {type(e).__name__}: {e}')
+            self._blad_adaptera('eadmin strumien', e)
+
+    def _serve_eadmin_transkrypt(self, session_id: str):
+        """GET /api/eadmin/transkrypt/<session_id> — pełny transkrypt sesji (E-1)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_transkrypt(self, session_id)
+        except Exception as e:
+            self._blad_adaptera('eadmin transkrypt', e)
+
+    def _serve_eadmin_zadania(self):
+        """GET /api/eadmin/zadania — lista biegów (aktywne + historia, E-3)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_zadania(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin zadania', e)
+
+    def _serve_eadmin_pliki(self):
+        """GET /api/eadmin/pliki?sesja=id1,id2 — pliki zmienione w sesji (E-4)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_pliki_sesji(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin pliki', e)
+
+    def _serve_eadmin_snapshot_plik(self):
+        """GET /api/eadmin/snapshot/plik?id_biegu=&rel= — treść przed/po (E-4)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_snapshot_plik(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin snapshot plik', e)
+
+    def _serve_eadmin_sesje(self):
+        """GET /api/eadmin/sesje — lista sesji z historia (E-2)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_sesje(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin sesje', e)
+
+    # ─── KOKPIT — tablice zadan (adaptery → hub_eadmin.obsluz_tablice*) ───────
+    def _serve_eadmin_tablice(self):
+        """GET /api/eadmin/tablice — lista tablic/zadan kokpitu."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_tablice(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice', e)
+
+    def _handle_eadmin_tablice_nowe(self, body_raw: bytes):
+        """POST /api/eadmin/tablice/zadanie — utworzenie nowego zadania."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_tablice_zadanie_nowe(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice nowe', e)
+
+    def _handle_eadmin_tablice_aktualizuj(self, zid: str, body_raw: bytes):
+        """POST /api/eadmin/tablice/zadanie/<zid>/aktualizuj — edycja zadania."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_tablice_zadanie_aktualizuj(self, zid, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice aktualizuj', e)
+
+    def _handle_eadmin_tablice_zalacznik(self, zid: str, body_raw: bytes):
+        """POST /api/eadmin/tablice/zadanie/<zid>/zalacznik — dodanie załącznika."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_tablice_zadanie_zalacznik(self, zid, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice zalacznik', e)
+
+    def _handle_eadmin_tablice_pytanie(self, zid: str, body_raw: bytes):
+        """POST /api/eadmin/tablice/zadanie/<zid>/pytanie — dodanie pytania."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_tablice_zadanie_pytanie(self, zid, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice pytanie', e)
+
+    def _handle_eadmin_tablice_odpowiedz(self, zid: str, body_raw: bytes):
+        """POST /api/eadmin/tablice/zadanie/<zid>/odpowiedz — dodanie odpowiedzi."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_tablice_zadanie_odpowiedz(self, zid, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice odpowiedz', e)
+
+    def _handle_eadmin_tablice_usun(self, zid: str, body_raw: bytes):
+        """POST /api/eadmin/tablice/zadanie/<zid>/usun — usunięcie zadania."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_tablice_zadanie_usun(self, zid, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin tablice usun', e)
 
     def _handle_eadmin_stop(self, body_raw: bytes):
         """POST /api/eadmin/stop — przerwanie biegu {id_biegu}."""
@@ -5586,7 +6441,7 @@ class Handler(BaseHTTPRequestHandler):
             dane = json.loads(body_raw or b'{}')
             hub_eadmin.obsluz_stop(self, dane)
         except Exception as e:
-            self._error(500, f'eadmin stop: {type(e).__name__}: {e}')
+            self._blad_adaptera('eadmin stop', e)
 
     def _serve_eadmin_drzewo(self):
         """GET /api/eadmin/drzewo?sciezka=… — listing do wyboru środowiska."""
@@ -5594,7 +6449,7 @@ class Handler(BaseHTTPRequestHandler):
             import hub_eadmin
             hub_eadmin.obsluz_drzewo(self)
         except Exception as e:
-            self._error(500, f'eadmin drzewo: {type(e).__name__}: {e}')
+            self._blad_adaptera('eadmin drzewo', e)
 
     def _serve_eadmin_status(self):
         """GET /api/eadmin/status — łączność claude + hosty (SSH test)."""
@@ -5602,7 +6457,246 @@ class Handler(BaseHTTPRequestHandler):
             import hub_eadmin
             hub_eadmin.obsluz_status(self)
         except Exception as e:
-            self._error(500, f'eadmin status: {type(e).__name__}: {e}')
+            self._blad_adaptera('eadmin status', e)
+
+    def _handle_eadmin_plik(self, body_raw: bytes):
+        """POST /api/eadmin/plik — wgranie pliku do katalogu roboczego (base64)."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_plik(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin plik', e)
+
+    def _serve_eadmin_pobierz(self):
+        """GET /api/eadmin/pobierz?p=<sciezka> — pobranie pliku ze środowiska
+        Danaco Pilota. Walidacja przez WSPÓLNĄ hub_eadmin._sciezka_dozwolona()
+        (realpath, biała lista korzeni, katalogi wykluczone) oraz bariera na
+        pliki sekretne, bo leżą luzem pod dozwolonymi korzeniami.
+        13-decyzje-serwer-hub.md §Pobieranie plików Danaco Pilota."""
+        try:
+            import hub_eadmin
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            surowa = (q.get('p') or [''])[0]
+            if not surowa:
+                self._error(400, 'Brak parametru p (ścieżka pliku).'); return
+            rzecz = hub_eadmin._sciezka_dozwolona(urllib.parse.unquote(surowa))
+            if not rzecz or hub_eadmin._plik_sekretny(rzecz):
+                # Jeden komunikat dla obu przypadków — nie zdradzamy, że pod
+                # ścieżką leży plik z sekretem. Treści sekretu NIE logujemy.
+                self._error(403, 'Ścieżka poza dozwolonymi korzeniami środowiska.')
+                return
+            fp = Path(rzecz)
+            if not fp.is_file():
+                self._error(404, f'Plik nie znaleziony: {fp.name}'); return
+            ctype = CONTENT_TYPES.get(fp.suffix.lower(), 'application/octet-stream')
+            data = fp.read_bytes()
+            self._set_headers(200, ctype, {
+                'Content-Disposition': _safe_content_disposition(fp.name, 'attachment'),
+                'Content-Length': str(len(data)),
+            })
+            self.wfile.write(data)
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            pass
+        except PermissionError:
+            self._error(403, 'Brak uprawnień procesu do odczytu pliku.')
+        except Exception as e:
+            self._blad_adaptera('eadmin pobierz', e)
+
+    def _serve_eadmin_ustawienia(self):
+        """GET /api/eadmin/ustawienia — konfiguracja platformy Danaco Pilota."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_ustawienia_get(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin ustawienia', e)
+
+    def _handle_eadmin_ustawienia(self, body_raw: bytes):
+        """POST /api/eadmin/ustawienia — zapis konfiguracji platformy."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_ustawienia_zapis(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin ustawienia zapis', e)
+
+    def _serve_eadmin_konektory_wykaz(self):
+        """GET /api/eadmin/konektory-wykaz — serwery MCP do wyboru per sesja."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_konektory_wykaz(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin konektory-wykaz', e)
+
+    def _serve_eadmin_skille_wykaz(self):
+        """GET /api/eadmin/skille-wykaz — skille do wyboru per sesja."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_skille_wykaz(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin skille-wykaz', e)
+
+    def _serve_eadmin_konfiguracja(self):
+        """GET /api/eadmin/konfiguracja — pliki promptu/harnessu do edycji."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_konfiguracja_get(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin konfiguracja', e)
+
+    def _handle_eadmin_konfiguracja(self, body_raw: bytes):
+        """POST /api/eadmin/konfiguracja {plik, tresc} — zapis z kopią."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_konfiguracja_zapis(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin konfiguracja zapis', e)
+
+    def _serve_eadmin_srodowiska(self):
+        """GET /api/eadmin/srodowiska[?odswiez=1] — środowiska pracy modelu."""
+        try:
+            import hub_eadmin
+            from urllib.parse import urlparse, parse_qs
+            zapytanie = parse_qs(urlparse(self.path).query)
+            odswiez = (zapytanie.get('odswiez') or ['0'])[0] in ('1', 'tak', 'true')
+            hub_eadmin.obsluz_srodowiska(self, odswiez=odswiez)
+        except Exception as e:
+            self._blad_adaptera('eadmin srodowiska', e)
+
+    def _serve_eadmin_subskrypcje(self):
+        """GET /api/eadmin/subskrypcje — profile + aktywne per kanał (bez sekretów)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_subskrypcje_get(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin subskrypcje', e)
+
+    def _handle_eadmin_subskrypcje(self, body_raw: bytes):
+        """POST /api/eadmin/subskrypcje — {kanal, id_profilu} → przełącz profil."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_subskrypcje_ustaw(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin subskrypcje zapis', e)
+
+    def _serve_eadmin_dziennik(self):
+        """GET /api/eadmin/dziennik — rejestr czynności Danaco Pilota."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_dziennik(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin dziennik', e)
+
+    def _serve_eadmin_zuzycie(self):
+        """GET /api/eadmin/zuzycie — licznik zużycia (lokalnie z dziennika)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_zuzycie(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin zuzycie', e)
+
+    # ─── FAZA C2 fala 2 — panel pamięci (G5) + cofanie zmian biegu RW (G6) ──
+    def _serve_eadmin_pamiec(self):
+        """GET /api/eadmin/pamiec — lista notatek pamięci (albo ?plik= treść)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_pamiec_get(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin pamiec', e)
+
+    def _handle_eadmin_pamiec(self, body_raw: bytes):
+        """POST /api/eadmin/pamiec — zapis/edycja treści notatki .md."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_pamiec_zapis(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin pamiec zapis', e)
+
+    def _handle_eadmin_pamiec_kosz(self, body_raw: bytes):
+        """POST /api/eadmin/pamiec/kosz — przeniesienie notatki do kosza."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_pamiec_kosz(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin pamiec kosz', e)
+
+    def _handle_eadmin_cofnij(self, body_raw: bytes):
+        """POST /api/eadmin/cofnij — przywróć pliki katalogu roboczego ze
+        snapshotu biegu {id_biegu} (rollback zmian RW)."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_cofnij(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin cofnij', e)
+
+    # ─── FUNKCJA 1: biblioteka skryptów Danaco Pilota ─────────────────────
+    def _serve_eadmin_biblioteka(self):
+        """GET /api/eadmin/biblioteka — lista skryptów (albo ?plik= treść)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_biblioteka_get(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin biblioteka', e)
+
+    def _handle_eadmin_biblioteka(self, body_raw: bytes):
+        """POST /api/eadmin/biblioteka — zapis skryptu {nazwa, tresc}."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_biblioteka_zapis(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin biblioteka zapis', e)
+
+    def _handle_eadmin_biblioteka_usun(self, body_raw: bytes):
+        """POST /api/eadmin/biblioteka/usun — przeniesienie skryptu do kosza."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_biblioteka_usun(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin biblioteka usun', e)
+
+    def _handle_eadmin_biblioteka_uruchom(self, body_raw: bytes):
+        """POST /api/eadmin/biblioteka/uruchom — uruchomienie skryptu biblioteki
+        (wymaga włączonej „Powłoki (Bash)" w oknie Danaco Pilota)."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_biblioteka_uruchom(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin biblioteka uruchom', e)
+
+    # ─── FUNKCJA 2: upload skilli (katalog przejściowy) ──────────────────────
+    def _serve_eadmin_skille(self):
+        """GET /api/eadmin/skille — lista wgranych skilli (staging)."""
+        try:
+            import hub_eadmin
+            hub_eadmin.obsluz_skille_get(self)
+        except Exception as e:
+            self._blad_adaptera('eadmin skille', e)
+
+    def _handle_eadmin_skille_upload(self, body_raw: bytes):
+        """POST /api/eadmin/skille — wgranie skilla (ZIP z SKILL.md, base64)."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_skille_upload(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin skille upload', e)
+
+    def _handle_eadmin_skille_usun(self, body_raw: bytes):
+        """POST /api/eadmin/skille/usun — przeniesienie skilla do kosza."""
+        try:
+            import hub_eadmin
+            dane = json.loads(body_raw or b'{}')
+            hub_eadmin.obsluz_skille_usun(self, dane)
+        except Exception as e:
+            self._blad_adaptera('eadmin skille usun', e)
 
     def _serve_czat_stream(self, user_id: str):
         """GET /czat/stream/<user_id> → text/event-stream (Dok.2 §7.1/§7.2).
@@ -5652,8 +6746,7 @@ class Handler(BaseHTTPRequestHandler):
         """POST /api/czat — wiadomość operatora typ A–D → preset mostu (_mcp_inbox).
         Jeden kanał silnika (K6): czat NIE woła engine_client; zapisuje zlecenie do
         skrzynki plikowej jak /api/inbox i echo'uje wiadomość do strumienia SSE.
-        Stany inbox CZEKA_NA_DANE/WZNOWIONE są obsługiwane przez most/sync (R-1:
-        stary klient mapuje CZEKA_NA_DANE→PRZETWARZANE) — tu tylko inicjujemy zlecenie."""
+        13-decyzje-serwer-hub.md §Czat — wiadomość Operatora."""
         try:
             p = json.loads(body_raw or b'{}')
             user_id = (p.get('user_id') or 'operator').strip() or 'operator'
@@ -5694,15 +6787,12 @@ class Handler(BaseHTTPRequestHandler):
 
     # ─── N8 TYP E — REANALIZA ZAKRESOWA (C-3) ─────────────────────────
     def _handle_czat_reanalizuj(self, body_raw: bytes):
-        """POST /api/czat/reanalizuj — zgłoszenie zastrzeżeń (Typ E) → reanaliza
-        wąskiego zakresu BEZ restartu sprawy (MASTER §3.6/§6.4, kontrakt C-3).
+        """POST /api/czat/reanalizuj — zastrzeżenia (Typ E) → reanaliza wąskiego
+        zakresu BEZ restartu sprawy (kontrakt C-3).
         body: {user_id?, case_folder, sygnatura?, scope|zakres, komponenty?[],
                sekcje_pisalne?[], tresc?, punkt_kontrolny?}.
-        - Router pomija Start/Akta (preset 'czat_reanalizuj'); GUARD_SEKCJI: sekcje
-          chronione (terminy/ewidencja/akta/meta) nie są pisalne — jawna próba
-          wskazania chronionej jako pisalnej → 400.
-        - Osobny licznik ZAWRÓĆ (per sprawa) — NIE współdzielony z pipeline.
-        - Jeden kanał silnika (K6): zapis zlecenia do _mcp_inbox, echo do SSE.
+        GUARD_SEKCJI i osobny licznik ZAWRÓĆ:
+        13-decyzje-serwer-hub.md §Reanaliza zakresowa — typ E.
         """
         try:
             p = json.loads(body_raw or b'{}')
@@ -5786,13 +6876,10 @@ class Handler(BaseHTTPRequestHandler):
 
     # ─── N5 DANACO WOKANDA — projekcja portfelowa ─────────────────────
     def _serve_wokanda(self):
-        """GET /api/wokanda?horyzont=&filtr=&sort= → projekcja portfelowa (N5,
-        MASTER §5 N5 / Dok.2 §6.4). Lista spraw z dni_pozostalo/swiatlo/stagnacja,
-        sortowana po dni_pozostalo (najpilniejsze na górze). Czysty ODCZYT vaulta
-        pod VAULT_LOCK (spójny snapshot, bez mutacji → R-4 OK). VaultLockTimeout→503.
-        - horyzont (dni): pokaż tylko sprawy z najbliższym terminem ≤ horyzont
-          (oraz sprawy w stagnacji — bez terminu, ale wymagają uwagi). 0/brak = wszystkie.
-        - filtr: 'aktywne' (domyślnie wszystkie) — sprawy nie-zakończone."""
+        """GET /api/wokanda?horyzont=&filtr=&sort= → projekcja portfelowa (N5).
+        Lista spraw z dni_pozostalo/swiatlo/stagnacja, sortowana po dni_pozostalo.
+        Czysty ODCZYT vaulta pod VAULT_LOCK (R-4 OK). VaultLockTimeout→503.
+        Parametry: 13-decyzje-serwer-hub.md §Wokanda — projekcja portfelowa."""
         try:
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             horyzont_raw = (q.get('horyzont', [''])[0] or '').strip()
@@ -6788,11 +7875,10 @@ class Handler(BaseHTTPRequestHandler):
             self._error(400, 'Patch must be a JSON object')
             return
         # ── STRAŻNIK EWIDENCJI ─────────────────────────────────────
-        # Pola ewidencyjne sprawy (etap, status) opisują rzeczywisty stan
-        # proceduralny i są wypełniane precyzyjnie po polsku. Silnik/agent
-        # NIE może ich nadpisywać statusem technicznym obiegu zlecenia
-        # (ANALIZA_GOTOWA, GOTOWE, PRZETWARZANE itp. — ALL_CAPS z podkreśleniami).
-        # Taki zapis jest odrzucany z wpisem do audit logu; reszta patcha przechodzi.
+        # Pola ewidencyjne (etap, status) opisują stan proceduralny po polsku.
+        # Silnik NIE może ich nadpisywać statusem technicznym obiegu (ALL_CAPS
+        # z podkreśleniami); taki zapis jest odrzucany z wpisem do audit logu,
+        # reszta patcha przechodzi. 13-decyzje-serwer-hub.md §Strażnik ewidencji.
         for _pole in ('etap', 'status'):
             _w = patch.get(_pole)
             if isinstance(_w, str) and re.fullmatch(r'[A-Z0-9_]{3,}', _w.strip()):
@@ -7124,16 +8210,11 @@ class Handler(BaseHTTPRequestHandler):
                     if k in fresh:
                         merged[k] = fresh[k]
 
-                # SPECJALNA OBSŁUGA 'dokumenty': merge per-doc.
-                # Świeży scan dostarcza aktualną listę plików z dysku (nazwy, rozmiary, daty);
-                # zachowujemy CRM-metadane (streszczenie, kluczowy, uwaga, ocr_text...) z poprzedniego vault
-                # mapując po sciezka_wzgledna (jedyny stabilny klucz fizyczny).
-                #
-                # FIX kolizji ID: poprzednio był fallback `prev_by_id.get(fd['id'])`, który łączył
-                # świeże D-NN (sequential po reindexie) z prev D-NN INNEGO pliku, gdy ten sam numer
-                # przypadkiem trafił na nowy plik. Skutek: dwa różne pliki dostawały to samo D-NN
-                # → kliknięcie podglądu otwierało nie ten plik. Teraz match TYLKO po sciezka_wzgledna;
-                # nowe pliki dostają świeże ID = max(prev_id)+1 z gwarancją unikalności.
+                # SPECJALNA OBSŁUGA 'dokumenty': merge per-doc. Świeży scan daje
+                # aktualną listę plików, a CRM-metadane przenosimy z poprzedniego
+                # vaulta po sciezka_wzgledna — jedynym stabilnym kluczu. Match po
+                # ID usunięty: łączył D-NN różnych plików (podgląd otwierał zły
+                # dokument). 13-decyzje-serwer-hub.md §Reindex — merge dokumentów.
                 fresh_docs = fresh.get('dokumenty', []) or []
                 prev_docs = prev_case.get('dokumenty', []) or []
                 prev_by_path = {pd['sciezka_wzgledna']: pd for pd in prev_docs if pd.get('sciezka_wzgledna')}
@@ -7268,15 +8349,10 @@ class Handler(BaseHTTPRequestHandler):
 
     # ═════════════════════════════════════════════════════════════
     #  SZABLONY — pliki markdown w katalogu szablony/
-    #  Każdy plik to <nazwa>.md z opcjonalnym YAML front-matter:
-    #    ---
-    #    nazwa: "Mapa sprawy"
-    #    kategoria: mapa
-    #    opis: "Standardowy szablon mapy sprawy"
-    #    instrukcja_claude: "Generuj zawsze według poniższej struktury..."
-    #    ---
-    #    # Treść szablonu markdown
     # ═════════════════════════════════════════════════════════════
+    #  Każdy plik to <nazwa>.md z opcjonalnym YAML front-matter
+    #  (nazwa, kategoria, opis, instrukcja_claude).
+    #  Przykład: 13-decyzje-serwer-hub.md §Szablony markdown.
     def _list_szablony(self):
         items = []
         for fp in sorted(SZABLONY_DIR.glob('*.md')):
@@ -7324,20 +8400,9 @@ class Handler(BaseHTTPRequestHandler):
             self._error(500, f'Błąd odczytu szablonu: {e}')
 
     def _render_szablon(self, nazwa: str, case_id: str):
-        """Wczytuje szablon .md, podstawia placeholdery {{X}} z metadanych sprawy z vault.json.
-           Placeholdery obsługiwane:
-             {{SYGNATURA}}, {{SYGNATURA_SAFE}}  (safe = bez znaków niedozwolonych w nazwie pliku)
-             {{REZIM}}                          (KPC | KPK | KPA | PPSA | OP | KP)
-             {{SAD_ORGAN}}                      (sąd właściwy)
-             {{STRONY}}                         (klient + przeciw)
-             {{ROLA_OPERATORA}}                 (powód | pozwany | obrońca | pełnomocnik)
-             {{ETAP}}                           (etap procesowy)
-             {{RYGOR}}                          (standard | rygor | sciezka_sn — wg settings.crs lub vc)
-             {{TERMIN_ROZPRAWY}}, {{CEL_NA_ROZPRAWIE}}
-             {{KONTEKST_POPRZEDNIEJ_WERSJI}}    (treść MD z poprzedniej wersji artefaktu)
-             {{POPRZEDNIA_WERSJA}}, {{WERSJA_NASTEPNA}}
-             {{RODZAJ_PISMA}}, {{RODZAJ_SAFE}}, {{AUTO_BRIEF}}, {{INSTRUKCJA_OPERATORA}}
-               — podstawiane z query stringa (?rodzaj_pisma=Apelacja itd.)
+        """Wczytuje szablon .md, podstawia placeholdery {{X}} z metadanych sprawy
+           z vault.json oraz z query stringa (rodzaj_pisma, auto_brief i inne).
+           Wykaz placeholderów: 13-decyzje-serwer-hub.md §Szablony markdown.
         """
         safe = re.sub(r'[^a-zA-Z0-9_\-]', '_', nazwa)[:64]
         fp = SZABLONY_DIR / (safe if safe.endswith('.md') else safe + '.md')
@@ -7859,27 +8924,17 @@ class Handler(BaseHTTPRequestHandler):
 
     # ═════════════════════════════════════════════════════════════
     #  GET /api/case/{id}/akta-tekst.md — pełna treść akt jako markdown
-    #
-    #  KLUCZOWE dla wywołań Claude.ai z silnikiem danaco-core-crs.
-    #  Bez tego endpointu Claude widzi tylko METADANE dokumentów (nazwa, data, kategoria)
-    #  i odmawia ekstrakcji faktów z pinpointami → "FAKT_NIEUDOWODNIONY = blokada KRYTYCZNA".
-    #
-    #  Endpoint ekstraktuje plain text z każdego DOCX (paragraphs) i PDF (extract_text)
-    #  w folderze sprawy i serwuje jako jeden plik markdown z sekcjami:
-    #    ### D-XX · nazwa.ext (rozmiar)
-    #    ```
-    #    <treść dokumentu>
-    #    ```
     # ═════════════════════════════════════════════════════════════
+    #  KLUCZOWE dla Claude.ai: bez tego widzi tylko METADANE dokumentów
+    #  i odmawia ekstrakcji faktów z pinpointami.
+    #  13-decyzje-serwer-hub.md §Akta sprawy jako tekst.
     def _serve_akta_tekst(self, case_id: str, max_chars: int = 200000):
         """
-        Serwuje pełną zekstraktowaną treść akt sprawy jako markdown.
-        Używa wyspecjalizowanego modułu `akta_ekstraktor.py` z:
-          - DOCX: zachowanie kolejności paragraphs+tables, nagłówki H2/H3, tabele jako MD, page breaks → k.N
-          - PDF: per strona z markerem `--- k. N ---`, layout=True (zachowanie struktury), fallback pypdf
-          - Wykrywanie skanów (brak warstwy tekstowej) z komunikatem dla operatora
+        Serwuje pełną zekstraktowaną treść akt sprawy jako markdown przez
+        moduł akta_ekstraktor.py (DOCX, PDF, wykrywanie skanów).
+        13-decyzje-serwer-hub.md §Akta sprawy jako tekst.
         """
-        # audyt v2 #48: czysty GET (ekstrakcja treści akt, sam odczyt) → blokada read-only.
+        # audyt v2 #48: czysty GET (sam odczyt) → blokada read-only.
         with VAULT_LOCK_RO:
             _, case = self._find_case(case_id)
         if not case:
@@ -8023,13 +9078,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     # ═════════════════════════════════════════════════════════════
-    #  DELETE /api/case/{case_id}/document/{doc_id}
-    #  Usuwa dokument ze sprawy:
-    #  - przenosi plik fizyczny do _backups/deleted_<ts>_<nazwa> (bezpieczna kopia, nie kasujemy trwale)
-    #  - usuwa wpis z vault.cases[].dokumenty
-    #  - aktualizuje liczba_dokumentow
-    #  - vault.json jest backupowany przed zmianą
+    #  DELETE /api/case/{case_id}/document/{doc_id} — usunięcie dokumentu
     # ═════════════════════════════════════════════════════════════
+    #  Plik fizyczny idzie do _backups/deleted_<ts>_<nazwa> — nie kasujemy
+    #  trwale. 13-decyzje-serwer-hub.md §Kasowanie dokumentu sprawy.
     def _delete_case_document(self, case_id: str, doc_id: str):
         with VAULT_LOCK:
             if not VAULT.exists():
@@ -8091,13 +9143,10 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     # ═════════════════════════════════════════════════════════════
-    #  POST /api/case/{case_id}/document/{doc_id}/ocr — OCR dokumentu z akt sprawy
-    #  Body JSON (opcjonalny): {lang?: 'pol+eng', save_sidecar?: true}
-    #  Wynik:
-    #  - vault.cases[].dokumenty[].ocr_text = wynik OCR
-    #  - vault.cases[].dokumenty[].ocr_method = pdfplumber | tesseract (lang)
-    #  - opcjonalnie: zapis pliku <nazwa>.ocr.txt obok oryginału (sidecar)
+    #  POST /api/case/{case_id}/document/{doc_id}/ocr — OCR dokumentu z akt
     # ═════════════════════════════════════════════════════════════
+    #  Body: {lang?: 'pol+eng', save_sidecar?: true}; wynik w ocr_text
+    #  i ocr_method. 13-decyzje-serwer-hub.md §OCR dokumentu sprawy.
     def _case_doc_ocr(self, case_id: str, doc_id: str, body: bytes):
         if not skaner_mod:
             self._error(500, 'Moduł skaner (z funkcją OCR) niezaładowany'); return

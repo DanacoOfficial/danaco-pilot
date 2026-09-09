@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminal · Danaco Pilot</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="stylesheet" href="/vendor/xterm/xterm.css">
+<style>
+/* ════════════════════════════════════════════════════════════
+   TERMINAL (PTY) — Danaco Pilot Danaco Group
+   Ciemny motyw spójny z paletą DANACO HUB v3 Platinum Premium.
+   ════════════════════════════════════════════════════════════ */
+:root{
+  --t-bg:#0C1210; --t-panel:#0F1815; --t-header:#0C1F14;
+  --t-border:#20302A; --t-border-2:#2A3D34;
+  --gold:#B5A17C; --gold-light:#E0D0A8; --gold-dark:#8A7A58;
+  --text:#E8E4DA; --text-2:#B8B4A8; --text-3:#8A8A80;
+  --green:#4A9A6A; --red:#C05A50; --amber:#C79A40;
+  --ff:'Inter',system-ui,-apple-system,sans-serif;
+  --ff-s:'Cormorant Garamond',Georgia,serif;
+  --ff-m:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',monospace;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--ff);background:var(--t-bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+.t-app{display:flex;flex-direction:column;height:100vh}
+
+/* ── NAGŁÓWEK ── */
+.t-header{display:flex;align-items:center;gap:16px;padding:10px 18px;
+  background:var(--t-header);border-bottom:1px solid var(--t-border-2);flex-shrink:0}
+.t-logo{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.t-logo .marka{font-family:var(--ff-s);font-size:21px;font-weight:600;
+  color:var(--gold-light);letter-spacing:0.02em}
+.t-logo .marka b{color:var(--gold);font-weight:600}
+.t-logo .dopisek{font-size:9.5px;font-weight:700;letter-spacing:2.4px;
+  text-transform:uppercase;color:var(--text-3)}
+.t-tytul{font-family:var(--ff-s);font-size:16px;color:var(--text-2);
+  font-weight:500;letter-spacing:.3px;margin-left:2px}
+.t-prawa{margin-left:auto;display:flex;align-items:center;gap:12px}
+.t-stan{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;
+  color:var(--text-2)}
+.t-kropka{width:9px;height:9px;border-radius:50%;background:var(--text-3);
+  box-shadow:0 0 0 2px rgba(255,255,255,0.05);transition:background .25s var(--ease)}
+.t-kropka.ok{background:var(--green);box-shadow:0 0 0 2px rgba(74,154,106,0.22)}
+.t-kropka.blad{background:var(--red);box-shadow:0 0 0 2px rgba(192,90,80,0.22)}
+.t-kropka.laczenie{background:var(--amber);box-shadow:0 0 0 2px rgba(199,154,64,0.22);
+  animation:tpuls 1.1s var(--ease) infinite}
+@keyframes tpuls{0%,100%{opacity:1}50%{opacity:.4}}
+.t-btn{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
+  color:var(--gold-light);background:rgba(181,161,124,0.10);
+  border:1px solid rgba(181,161,124,0.30);border-radius:8px;padding:7px 13px;
+  transition:all .18s var(--ease)}
+.t-btn:hover{background:rgba(181,161,124,0.20);border-color:var(--gold)}
+.t-btn svg{width:14px;height:14px}
+
+/* ── OBSZAR TERMINALA ── */
+.t-scena{flex:1;min-height:0;position:relative;background:var(--t-bg)}
+#t-term{position:absolute;inset:0;padding:8px 6px 6px 10px}
+.xterm{height:100%}
+.xterm-viewport::-webkit-scrollbar{width:10px}
+.xterm-viewport::-webkit-scrollbar-thumb{background:rgba(181,161,124,0.28);border-radius:99px}
+.xterm-viewport::-webkit-scrollbar-track{background:transparent}
+
+/* ── NAKŁADKA ZERWANIA / KOŃCA ── */
+.t-nakladka{position:absolute;inset:0;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;z-index:20;
+  background:rgba(9,14,12,0.86);backdrop-filter:blur(3px)}
+.t-nakladka.pokaz{display:flex}
+.t-nakladka-ikona{width:54px;height:54px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(192,90,80,0.14);border:1px solid rgba(192,90,80,0.4)}
+.t-nakladka-ikona svg{width:26px;height:26px;stroke:var(--red)}
+.t-nakladka.koniec .t-nakladka-ikona{background:rgba(181,161,124,0.14);
+  border-color:rgba(181,161,124,0.4)}
+.t-nakladka.koniec .t-nakladka-ikona svg{stroke:var(--gold-light)}
+.t-nakladka-tytul{font-family:var(--ff-s);font-size:22px;font-weight:600;color:var(--text)}
+.t-nakladka-opis{font-size:13px;color:var(--text-2);max-width:420px;text-align:center;
+  line-height:1.55}
+.t-nakladka .t-btn{font-size:13px;padding:9px 18px}
+
+/* ── STOPKA ── */
+.t-stopka{flex-shrink:0;display:flex;align-items:center;gap:14px;
+  padding:6px 18px;background:var(--t-header);border-top:1px solid var(--t-border);
+  font-size:10.5px;color:var(--text-3)}
+.t-stopka .sep{opacity:.4}
+.t-stopka .wymiar{font-family:var(--ff-m);color:var(--text-2)}
+.t-stopka .prawa{margin-left:auto;font-family:var(--ff-s);font-size:12px;letter-spacing:.3px}
+</style>
+</head>
+<body>
+<div class="t-app">
+  <header class="t-header">
+    <span class="t-logo">
+      <span class="marka">Danaco<b>·</b>Group</span>
+      <span class="dopisek">Danaco Pilot</span>
+    </span>
+    <span class="t-tytul">Terminal</span>
+    <span class="t-prawa">
+      <span class="t-stan">
+        <span class="t-kropka laczenie" id="t-kropka"></span>
+        <span id="t-stan-tekst">Łączenie…</span>
+      </span>
+      <button type="button" class="t-btn" id="t-nowa" title="Nowa sesja powłoki (zamyka bieżącą)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Nowa sesja
+      </button>
+    </span>
+  </header>
+
+  <div class="t-scena">
+    <div id="t-term"></div>
+    <div class="t-nakladka" id="t-nakladka">
+      <div class="t-nakladka-ikona">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/></svg>
+      </div>
+      <div class="t-nakladka-tytul" id="t-nakladka-tytul">Połączenie zerwane</div>
+      <div class="t-nakladka-opis" id="t-nakladka-opis">Strumień terminala został przerwany. Możesz spróbować połączyć się ponownie z bieżącą sesją.</div>
+      <button type="button" class="t-btn" id="t-polacz-ponownie">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Połącz ponownie
+      </button>
+    </div>
+  </div>
+
+  <footer class="t-stopka">
+    <span>Powłoka <b style="color:var(--text-2)">bash</b> · konto <b style="color:var(--text-2)">ubuntu</b></span>
+    <span class="sep">·</span>
+    <span class="wymiar" id="t-wymiar">80×24</span>
+    <span class="prawa">Danaco Core CRS · © Danaco Holding Group</span>
+  </footer>
+</div>
+
+<script src="/vendor/xterm/xterm.js"></script>
+<script src="/vendor/xterm/addon-fit.js"></script>
+<script src="/terminal.js?v=1"></script>
+</body>
+</html>

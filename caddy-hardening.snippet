@@ -32,7 +32,7 @@ header {
     # Wyłączamy nieużywane API przeglądarki. UWAGA: WebAuthn/passkey MUSI zostać
     # dozwolony dla self (logowanie Windows Hello), dlatego publickey-credentials-*
     # są ustawione na (self), a NIE wyłączone.
-    Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+    Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self), payment=(), usb=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
 
     # HSTS jest już ustawiony (max-age 1 rok) — NIE duplikować, zostawić istniejący.
 }

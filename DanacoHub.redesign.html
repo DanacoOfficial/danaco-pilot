@@ -13,7 +13,7 @@
   hub-silnik.js (K6 — UI woła wyłącznie /api/inbox).
   ════════════════════════════════════════════════════════════════════════
 -->
-<html lang="pl">
+<html lang="pl" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
@@ -29,6 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/tokens.css"><!-- tokeny systemu projektowego Danaco (przed arkuszem aplikacji) -->
 <style>
 /* ════════════════════════════════════════════════════════════
    DANACO HUB v3 — Platinum Premium
@@ -1456,6 +1457,7 @@ textarea:focus, select:focus,
 }
 
 </style>
+<link rel="stylesheet" href="/assets/mostek-tokeny.css?v=1"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
 </head>
 <body>
 <div class="app">
@@ -1570,6 +1572,14 @@ textarea:focus, select:focus,
           <button class="sb-link" onclick="window.open('/poczta', 'danaco_poczta', 'noopener')">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
             <span>Danaco Mail</span><span style="margin-left:auto;font-size:9px;background:#aa8748;color:#fff;padding:1px 6px;border-radius:99px">NOWE</span>
+          </button>
+          <!-- Danaco Pilot: statycznie, zeby malowal sie razem z menu;
+               obsluga nakladki w eadmin-link.js (window.__eadminOtworz) -->
+          <button class="sb-link" type="button" id="sb-link-eadmin"
+                  title="Danaco Pilot · Danaco Group — pełna aplikacja wewnątrz Huba"
+                  onclick="window.__eadminOtworz&&window.__eadminOtworz()">
+            <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="6 8 9 11 6 14"/><line x1="11" y1="14" x2="15" y2="14"/></svg></span>
+            <span>Danaco Pilot</span>
           </button>
         </div>
       </div>
@@ -2262,7 +2272,7 @@ textarea:focus, select:focus,
   </div>
   <div id="orzecznictwo-dynamic-container"><div class="crm-empty" style="padding:32px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px;color:var(--text-2)">Brak orzecznictwa dla tej sprawy</div><div>Uruchom <strong>Agent-3 (Nawigator LEX)</strong> — silnik wywoła <code>pokaz_artykul / wzmocnij / znajdz_linie_orzecznicze / pokaz_komentarz</code> z progami zależnymi od rygoru sprawy.</div></div></div>
 
-  <h3 style="font-family:var(--ff-s);font-size:20px;color:var(--text);margin:24px 0 14px">Orzeczenia dodane przez operatora</h3>
+  <h3 style="font-family:var(--ff-s);font-size:20px;color:var(--text);margin:24px 0 14px">Orzeczenia dodane przez właściciela</h3>
   <div class="section-toolbar"><button class="btn gold sm" onclick="addOrz()">+ Dodaj orzeczenie</button></div>
   <div id="orz-user-list"></div>
 </section>
@@ -2710,13 +2720,13 @@ textarea:focus, select:focus,
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Ustawienia / Ogólne</div>
     <h1 class="sec-title">Ustawienia ogólne</h1>
-    <p class="sec-desc">Dane operatora (do nagłówków pism), ścieżki dyskowe i wygląd aplikacji. Wszystkie zmiany zapisują się <strong>trwale po stronie serwera</strong> (settings.json) — nie tracą się przy zmianie przeglądarki ani czyszczeniu cache.</p>
+    <p class="sec-desc">Dane właściciela (do nagłówków pism), ścieżki dyskowe i wygląd aplikacji. Wszystkie zmiany zapisują się <strong>trwale po stronie serwera</strong> (settings.json) — nie tracą się przy zmianie przeglądarki ani czyszczeniu cache.</p>
   </div></div>
 
   <div class="grid-2" style="gap:20px">
     <!-- LEWA KOLUMNA: Operator -->
     <div class="card"><div class="card-body" style="padding:24px 28px">
-      <div class="card-label">Dane operatora (do nagłówków pism / komparycji)</div>
+      <div class="card-label">Dane właściciela (do nagłówków pism / komparycji)</div>
       <div class="field"><label class="fld-label">Imię</label><input id="set-imie" class="fld-input" placeholder="Dariusz"></div>
       <div class="field"><label class="fld-label">Nazwisko</label><input id="set-nazwisko" class="fld-input" placeholder="Naharnowicz"></div>
       <div class="field"><label class="fld-label">Tytuł zawodowy</label><input id="set-tytul" class="fld-input" placeholder="adwokat / radca prawny / —"></div>
@@ -2730,7 +2740,7 @@ textarea:focus, select:focus,
       <div class="field"><label class="fld-label">Telefon</label><input id="set-tel" class="fld-input" placeholder="+48 ..."></div>
       <div class="field"><label class="fld-label">Email</label><input id="set-email" class="fld-input" placeholder="kancelaria@..."></div>
       <div class="field"><label class="fld-label">Adres e-Doręczeń (ADE)</label><input id="set-edor" class="fld-input" placeholder="AE:PL-..."></div>
-      <button class="btn gold" onclick="settingsZapisz()">Zapisz dane operatora</button>
+      <button class="btn gold" onclick="settingsZapisz()">Zapisz dane właściciela</button>
     </div></div>
 
     <!-- PRAWA KOLUMNA: Ścieżki + Wygląd -->
@@ -4657,7 +4667,7 @@ window.openSzablonModal = async function(slug){
         <label class="crm-field"><span>Rodzaj pisma (Pozew / Apelacja / Zażalenie / Wniosek / Skarga / Pismo przygotowawcze)</span>
           <input id="sz-rodzaj-pisma" type="text" placeholder="np. Apelacja od wyroku z dnia X">
         </label>
-        <label class="crm-field"><span>Instrukcja operatora — co uwzględnić w piśmie (kluczowe zarzuty, żądania, kontekst)</span>
+        <label class="crm-field"><span>Instrukcja Właściciela — co uwzględnić w piśmie (kluczowe zarzuty, żądania, kontekst)</span>
           <textarea id="sz-instr" rows="4" placeholder="Wpisz konkretne wytyczne dla Claude — kluczowe argumenty, dowody na które należy się powołać, żądania petitum…"></textarea>
         </label>
         <label style="display:flex;gap:8px;align-items:center;font:400 13px system-ui;margin-top:8px;cursor:pointer">
@@ -5018,7 +5028,7 @@ function renderPulpitSprawy(){
         html += '<div style="padding:16px 20px;background:linear-gradient(90deg, rgba(160,64,64,0.12), rgba(160,64,64,0.05));border:1px solid var(--red,#a04040);border-left:4px solid var(--red,#a04040);border-radius:8px;display:flex;gap:16px;align-items:center">'+
           '<div style="font-size:32px;line-height:1">⚠</div>'+
           '<div style="flex:1">'+
-            '<div style="font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--red,#a04040);margin-bottom:4px">Punkt kontrolny operatora</div>'+
+            '<div style="font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--red,#a04040);margin-bottom:4px">Punkt kontrolny właściciela</div>'+
             '<div style="font:600 14px/1.4 system-ui;margin-bottom:2px">Brief pisma (Agent-7) oczekuje akceptacji</div>'+
             '<div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Bez akceptacji Agent-8 (Redaktor) nie wystartuje. Przejdź do <em>Pisma procesowe</em> i zaakceptuj lub odeślij do poprawki.</div>'+
           '</div>'+
@@ -5304,7 +5314,7 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-crm.js?v=20260626b"></script>
 <script src="/hub-skaner.js"></script>
 <script src="/hub-skaner-lokalny.js"></script>
-<script src="/hub-edytor.js"></script>
+<script src="/hub-edytor.js?v=harveycap2"></script>
 <script src="/hub-topbar.js"></script>
 <script src="/hub-watki.js"></script>
 <script src="/hub-protokol.js?v=20260626b"></script>
@@ -5339,11 +5349,25 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-autorefresh.js"></script>
 <script src="/hub-route-persist.js?v=2"></script>
 <script src="/hub-ux.js"></script>
+<!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
+     MUSI być załadowany PRZED hub-czat.js — hak montażowy kompozytora. -->
+<script src="/czat-udostepnienia.js?v=2" defer></script>
+<!-- Pełny panel konfiguracji czatu Harveya (overlay + API aktywnych skilli);
+     ładowany PRZED hub-czat.js — menu zębatki i wysyłka sprawdzają
+     window.__DANACO_CZAT_USTAWIENIA__. -->
+<script src="/hub-czat-ustawienia.js?v=2" defer></script>
+<!-- STUDIO: parser bloków sterujących [STUDIO-*] — czysta
+     funkcja (UMD, window.DanacoStudioParser), ładowany PRZED hub-czat.js;
+     testy node: test_studio_parser.js -->
+<script src="/hub-studio-parser.js?v=1" defer></script>
 <!-- Czat na żywo (N9): belka boczna + awatar z dymkiem szybkiego pytania -->
-<script src="/hub-czat.js?v=4" defer></script>
+<script src="/hub-czat.js?v=16" defer></script>
+<!-- FAZA B: KONSOLA OPERACYJNA — górny pasek kart (Harvey + Danaco Pilot),
+     szerokość przeciągalna ≥1/3, kontekst widoku Hub. Warstwa nad hub-czat.js. -->
+<script src="/hub-konsola.js?v=8" defer></script>
 <!-- Panel administracyjny (ETAP 8): Ustawienia -> blok "Administracja Danaco"
      (instrukcje systemowe, parametry agentowe, pamiec modeli, dziennik zapisow) -->
 <script src="/hub-admin.js?v=1" defer></script>
-<script src="/eadmin-link.js?v=1" defer></script>
+<script src="/eadmin-link.js?v=6" defer></script>
 </body>
 </html>

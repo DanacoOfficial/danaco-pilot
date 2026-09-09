@@ -34,7 +34,7 @@ _BASE = Path(__file__).resolve().parent
 _KANDYDACI = [
     os.environ.get('DANACO_SZABLONY_DOCX', ''),
     os.environ.get('DANACO_SERWER_SZABLONY',
-                   '/opt/danaco/mcp-server/serwer/generatory/szablony/pisma'),
+                   '/srv/danaco/danaco-mcp/serwer/generatory/szablony/pisma'),
     str(_BASE / 'szablony_docx'),
     str(_BASE / 'szablony'),
 ]

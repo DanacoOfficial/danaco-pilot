@@ -1582,7 +1582,7 @@ window.openSzablonModal = async function(slug){
         <label class="crm-field"><span>Rodzaj pisma (Pozew / Apelacja / Zażalenie / Wniosek / Skarga / Pismo przygotowawcze)</span>
           <input id="sz-rodzaj-pisma" type="text" placeholder="np. Apelacja od wyroku z dnia X">
         </label>
-        <label class="crm-field"><span>Instrukcja operatora — co uwzględnić w piśmie (kluczowe zarzuty, żądania, kontekst)</span>
+        <label class="crm-field"><span>Instrukcja Właściciela — co uwzględnić w piśmie (kluczowe zarzuty, żądania, kontekst)</span>
           <textarea id="sz-instr" rows="4" placeholder="Wpisz konkretne wytyczne dla Claude — kluczowe argumenty, dowody na które należy się powołać, żądania petitum…"></textarea>
         </label>
         <label style="display:flex;gap:8px;align-items:center;font:400 13px system-ui;margin-top:8px;cursor:pointer">
@@ -1943,7 +1943,7 @@ function renderPulpitSprawy(){
         html += '<div style="padding:16px 20px;background:linear-gradient(90deg, rgba(160,64,64,0.12), rgba(160,64,64,0.05));border:1px solid var(--red,#a04040);border-left:4px solid var(--red,#a04040);border-radius:8px;display:flex;gap:16px;align-items:center">'+
           '<div style="font-size:32px;line-height:1">⚠</div>'+
           '<div style="flex:1">'+
-            '<div style="font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--red,#a04040);margin-bottom:4px">Punkt kontrolny operatora</div>'+
+            '<div style="font:700 12px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--red,#a04040);margin-bottom:4px">Punkt kontrolny właściciela</div>'+
             '<div style="font:600 14px/1.4 system-ui;margin-bottom:2px">Brief pisma (Agent-7) oczekuje akceptacji</div>'+
             '<div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Bez akceptacji Agent-8 (Redaktor) nie wystartuje. Przejdź do <em>Pisma procesowe</em> i zaakceptuj lub odeślij do poprawki.</div>'+
           '</div>'+

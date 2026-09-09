@@ -319,5 +319,16 @@ window.__pocztaToggleSec = function(name){
 </script>
 
 <script src="/poczta_client.js"></script>
+
+<!-- WSZEDZIE (pkt 5): czat Harveya także w oknie Mail (osobne okno
+     window.open — ten sam origin, więc cookie danaco_sess, endpointy
+     /api/czat-live/* i localStorage rozmów działają spod /poczta).
+     Kolejność: udostępnienia i ustawienia PRZED hub-czat.js. Montaż
+     w trybie gościnnym (fixed do body); gdyby strona trafiła do iframe
+     w Hubie, guard rodzica zapobiega drugiemu panelowi. -->
+<script src="/czat-udostepnienia.js?v=1"></script>
+<script src="/hub-czat-ustawienia.js?v=2"></script>
+<script src="/hub-studio-parser.js?v=1"></script>
+<script src="/hub-czat.js?v=13"></script>
 </body>
 </html>

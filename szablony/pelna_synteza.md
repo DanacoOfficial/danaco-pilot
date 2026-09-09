@@ -90,7 +90,7 @@ Po wykonaniu sekcji 0 i 1 wygeneruj komplet artefaktów operatora (branding Dana
 - `Analiza_prawna_{{SYGNATURA_SAFE}}_v{{WERSJA_NASTEPNA}}.pdf` — 7 sekcji (dekonstrukcja, ślad LEX, subsumpcja+PVP, argumentacja nieoczywista, macierz kontrargumentów, synteza międzydokumentowa, rekomendacja).
 - `Dossier_{{SYGNATURA_SAFE}}_v{{WERSJA_NASTEPNA}}.pdf` — 10 sekcji, memorandum operacyjne.
 
-Składaj wyłącznie właściwymi narzędziami: `zloz_odpis_mapy_sprawy`, `zloz_odpis_karty_sprawy`, `zloz_analize_prawna`, `zloz_memorandum_sprawy` (zakaz fallbacku Markdown i ad hoc). Gotowe pliki zapisz do skrzynki wyników Hub (`/opt/danaco/hub/wyniki/`).
+Składaj wyłącznie właściwymi narzędziami: `zloz_odpis_mapy_sprawy`, `zloz_odpis_karty_sprawy`, `zloz_analize_prawna`, `zloz_memorandum_sprawy` (zakaz fallbacku Markdown i ad hoc). Gotowe pliki zapisz do skrzynki wyników Hub (`/srv/danaco/danaco-hub/aplikacja/wyniki/`).
 
 Proza (Analiza, Dossier, brief) na poziomie **eksperckim/elitarnym** wg instrukcji językowej Danaco (Legal Style Supreme) (most: teza → fakt → dowód → norma → wykładnia → subsumpcja → konsekwencja). Wersjonowanie rosnące; przy `{{KONTEKST_POPRZEDNIEJ_WERSJI}}` aktualizuj, nie buduj od zera.
 
@@ -112,5 +112,5 @@ Jeśli **TAK** — przedstaw brief jako sekcję (11 elementów): rodzaj pisma, c
 2. Wygeneruj i przedstaw 4 pliki PDF.
 3. Jeśli wymagana reakcja pisemna — dołącz **brief pisma**; w przeciwnym razie zaznacz: „Sytuacja procesowa nie wymaga obecnie reakcji pisemnej".
 4. **Podsumowanie strategiczne**: oś sporu, armata główna/zapasowa, **3 najmocniejsze powiązania międzydokumentowe**, **2 najmocniejsze argumenty nieoczywiste**, wynik bramki N/13, wynik audytu Gate 0–6, rekomendacja dalszych kroków.
-5. **Publikacja do HUB:** zapisz artefakty do skrzynki wyników Hub (`/opt/danaco/hub/wyniki/`) — dla każdego wynik JSON z typem (mapa_sprawy / karta_kontrolna / analiza_prawna / dossier); magazyn spraw aplikacji Danaco HUB odświeża się z tej skrzynki (most: skill most-hub).
+5. **Publikacja do HUB:** zapisz artefakty do skrzynki wyników Hub (`/srv/danaco/danaco-hub/aplikacja/wyniki/`) — dla każdego wynik JSON z typem (mapa_sprawy / karta_kontrolna / analiza_prawna / dossier); magazyn spraw aplikacji Danaco HUB odświeża się z tej skrzynki (most: skill most-hub).
 6. Zwróć skonsolidowany `ctx` w bloku ```json``` (snapshot artefaktów do zapisu wersji w Danaco HUB).

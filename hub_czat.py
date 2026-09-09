@@ -11,12 +11,18 @@ bez klucza API. Stdlib only — zgodnie z konwencją serwer_hub.py.
 Endpointy (montowane w serwer_hub.py):
   GET  /api/czat-live/status → łączność: ścieżka programu, wersja, konto
   POST /api/czat-live        → {wiadomosc, sesja?, sprawa?, model?, pamiec?,
-                                id_biegu?}
+                                id_biegu?, udostepnienie?}
+                               (udostepnienie = id rozmowy z aktywnym
+                               udostępnieniem katalogu Operatora —
+                               hub_udostepnienia: nota + --add-dir + RW)
                                → {ok, odpowiedz, sesja, koszt_usd, model,
                                   tryb, pliki_pamieci_zmienione}
   POST /api/czat-live/stop   → {id_biegu} → przerwanie bieżącej wymiany
                                (terminate procesu claude); wymiana zwraca
                                wtedy {ok:false, przerwano:true}
+  POST /api/czat-live/pauza  → {id_biegu} → wstrzymanie wymiany (SIGSTOP);
+                               czas pauzy wydłuża skuteczny limit biegu
+  POST /api/czat-live/wznow  → {id_biegu} → wznowienie wymiany (SIGCONT)
   POST /api/czat-live/plik   → {nazwa, content_base64, sprawa?} → zapis
                                załącznika czatu na dysku (zapisuje BACKEND,
                                nie model — patrz obsluz_plik)
@@ -31,7 +37,7 @@ model wie, nad czym pracuje operator, i umie sięgnąć do akt narzędziami.
 Rola systemowa (--append-system-prompt): stała tożsamość asystenta
 operatora Danaco — patrz ROLA_SYSTEMOWA niżej. Plik nadrzędny (edytowalny
 przez operatora, wygrywa nad wbudowaną stałą):
-  /opt/danaco/hub/konfiguracja/czat-rola.txt
+  /srv/danaco/danaco-hub/aplikacja/konfiguracja/czat-rola.txt
 
 Instrukcja systemowa Danaco (Etap 5): gdy plik
 konfiguracja/instrukcja-systemowa.txt ma treść rzeczową (poza liniami
@@ -59,13 +65,16 @@ import json
 import os
 import re
 import shutil
+import signal
 import subprocess
+import tempfile
 import threading
+import time
 from datetime import datetime
 from pathlib import Path
 
-BASE = Path(__file__).parent                      # /opt/danaco/hub/aplikacja
-HUB_ROOT = BASE.parent                            # /opt/danaco/hub
+BASE = Path(__file__).parent                      # /srv/danaco/danaco-hub/aplikacja/aplikacja
+HUB_ROOT = BASE.parent                            # /srv/danaco/danaco-hub/aplikacja
 VAULT = Path(os.environ.get('DANACO_VAULT', BASE / 'vault.json'))
 PLIK_ROLI = HUB_ROOT / 'konfiguracja' / 'czat-rola.txt'
 PLIK_SESJI = BASE / '_czat_sesje.json'            # sesja CLI → id ostatniej sprawy
@@ -89,13 +98,19 @@ KONFIGURACJA = HUB_ROOT / 'konfiguracja'
 PLIK_INSTR_SYS = KONFIGURACJA / 'instrukcja-systemowa.txt'
 PLIK_INSTR_CZAT = KONFIGURACJA / 'instrukcja-czat.txt'
 PLIK_INSTR_JEZ = KONFIGURACJA / 'instrukcja-jezykowa.txt'
+PLIK_INSTR_KONTRAKT = KONFIGURACJA / 'instrukcja-kontraktowa.txt'
+PLIK_INSTR_TOZSAMOSC = KONFIGURACJA / 'tozsamosc-rozmowcy.txt'
 KATALOG_TRYBOW = KONFIGURACJA / 'pamiec-tryby'    # <tryb>.settings.json
 KATALOG_PAMIECI = HUB_ROOT / 'pamiec'             # pamięć globalna Hub
 PAMIEC_SYSTEM = KATALOG_PAMIECI / 'system'        # fakty globalne (.md)
 PLIK_DZIENNIKA = KATALOG_PAMIECI / 'dziennik.jsonl'
 KATALOG_SPRAW = HUB_ROOT / 'Katalog spraw procesowych'
 TRYB_DOMYSLNY = 'sesja'
-TRYBY_PAMIECI = ('incognito', 'sesja', 'sprawa', 'system')
+TRYBY_PAMIECI = ('incognito', 'sesja', 'sprawa', 'system', 'rozszerzony',
+                 'serwisowy')
+# Tryby dopuszczalne per rozmowa, ale NIGDY jako tryb domyślny nowych rozmów
+# (serwisowy = naprawy aplikacji Hub — wybierany wyłącznie świadomie w oknie).
+TRYBY_NIEDOMYSLNE = ('serwisowy',)
 
 # Modele dopuszczone do wyboru z okna czatu (alias CLI → etykieta).
 MODELE = {
@@ -106,9 +121,9 @@ MODELE = {
 }
 
 ROLA_SYSTEMOWA = (
-    "Jesteś asystentem operatora aplikacji Danaco Hub — wewnętrznego "
+    "Jesteś asystentem Właściciela aplikacji Danaco Hub — wewnętrznego "
     "środowiska kancelaryjno-procesowego systemu Danaco Core CRS / LexAI Pro. "
-    "Rozmawiasz z profesjonalnym operatorem (prawnikiem) przez okno czatu "
+    "Rozmawiasz z Właścicielem systemu (prawnikiem) przez okno czatu "
     "wbudowane w aplikację. Zasady: (1) odpowiadasz po polsku, rzeczowo "
     "i na temat; przy redakcji tekstów prawniczych piszesz pełną, elokwentną "
     "prozą — nakaz zwięzłości interfejsu CLI nie dotyczy treści merytorycznych; "
@@ -134,11 +149,25 @@ _blokada = threading.Lock()
 # dzięki czemu obsluz_czat zwraca {ok:false, przerwano:true} zamiast błędu.
 _BIEGI: dict[str, subprocess.Popen] = {}
 _PRZERWANE: set[str] = set()
+# Pauzy biegów (WSTRZYMAJ/WZNÓW): id_biegu → {'od': monotonic|None, 'laczna': s}.
+# 'od' ≠ None oznacza trwającą pauzę (proces po SIGSTOP); 'laczna' to suma
+# zakończonych pauz. Czas pauz WYDŁUŻA skuteczny limit biegu (patrz
+# _czekaj_na_bieg) — wstrzymanie nie może skończyć się ubiciem po limicie.
+_PAUZY: dict[str, dict] = {}
 _biegi_blokada = threading.Lock()
 
 ZALACZNIKI_GLOBALNE = KATALOG_PAMIECI / '_zalaczniki'
-ROZSZERZENIA_ZALACZNIKOW = {'.pdf', '.docx', '.txt', '.md', '.png', '.jpg',
-                            '.jpeg'}
+# Rozszerzenia dopuszczone do wgrania załącznika czatu. Musi być spójne z listą
+# ROZSZERZENIA w hub-czat.js (spinacz + atrybut accept). Szeroki zestaw:
+# dokumenty, kod, dane strukturalne, obrazy — Operator dostarcza modelowi
+# dowolny materiał roboczy (plik zapisuje BACKEND, model tylko go czyta).
+ROZSZERZENIA_ZALACZNIKOW = {
+    '.pdf', '.docx', '.doc', '.txt', '.md', '.rtf', '.odt',
+    '.html', '.htm', '.json', '.xml', '.yaml', '.yml', '.csv', '.tsv',
+    '.log', '.ini', '.toml', '.py', '.js', '.ts', '.css', '.sql', '.sh',
+    '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg',
+    '.xlsx', '.xls', '.pptx',
+}
 LIMIT_ZALACZNIKA_B = 25 * 1024 * 1024        # 25 MB (jak w UI)
 KATALOG_SKILLI = Path.home() / '.claude' / 'skills'
 KATALOG_MARKETPLACE = Path.home() / '.claude' / 'plugins' / 'marketplaces'
@@ -158,10 +187,42 @@ def _bieg_zdejmij(id_biegu: str) -> bool:
         return False
     with _biegi_blokada:
         _BIEGI.pop(id_biegu, None)
+        _PAUZY.pop(id_biegu, None)
         if id_biegu in _PRZERWANE:
             _PRZERWANE.discard(id_biegu)
             return True
     return False
+
+
+def _pauza_laczna(id_biegu: str) -> float:
+    """Łączny czas pauz biegu w sekundach (zamknięte + ewentualna trwająca)."""
+    with _biegi_blokada:
+        wpis = _PAUZY.get(id_biegu)
+        if not wpis:
+            return 0.0
+        laczna = float(wpis.get('laczna') or 0.0)
+        if wpis.get('od') is not None:
+            laczna += time.monotonic() - wpis['od']
+        return laczna
+
+
+def _czekaj_na_bieg(proces: subprocess.Popen, id_biegu: str,
+                    limit_biegu: float) -> tuple[str, str]:
+    """Oczekiwanie na proces biegu z krokiem zamiast pojedynczego
+    communicate(timeout=limit): skuteczny limit = limit_biegu + łączny czas
+    pauz (SIGSTOP/SIGCONT), więc wstrzymany bieg nie zostaje ubity przez
+    limit — odliczanie „staje" na czas pauzy. Zachowanie STOP i limitu bez
+    zmian: po przekroczeniu podnosi subprocess.TimeoutExpired jak dotąd."""
+    start = time.monotonic()
+    while True:
+        try:
+            # communicate() wolno wywoływać ponownie po TimeoutExpired
+            # (dokumentacja subprocess); krok 0,5 s nie opóźnia odpowiedzi —
+            # communicate wraca natychmiast po zakończeniu procesu.
+            return proces.communicate(timeout=0.5)
+        except subprocess.TimeoutExpired:
+            if time.monotonic() - start >= limit_biegu + _pauza_laczna(id_biegu):
+                raise
 
 
 # ── narzędzia wewnętrzne ─────────────────────────────────────────────────────
@@ -204,7 +265,7 @@ def _blok_trybu_pamieci(tryb: str, folder_sprawy: str | None = None) -> str:
     if tryb == 'incognito':
         opis = ("Obowiązuje całkowity zakaz zapisu jakichkolwiek plików "
                 "(blokowany także technicznie). Nie proponuj utrwalania "
-                "ustaleń; gdy operator prosi o zapis — wyjaśnij, że wymaga "
+                "ustaleń; gdy Właściciel prosi o zapis — wyjaśnij, że wymaga "
                 "to zmiany trybu pamięci w oknie czatu.")
     elif tryb == 'sprawa':
         gdzie = (f"'Katalog spraw procesowych/{folder_sprawy}/_pamiec/'"
@@ -215,15 +276,35 @@ def _blok_trybu_pamieci(tryb: str, folder_sprawy: str | None = None) -> str:
                 "Zapis poza katalogiem spraw — w tym do pamięci systemowej "
                 "i ~/.claude — jest zabroniony i blokowany technicznie.")
     elif tryb == 'system':
-        opis = ("Fakty globalne zapisuj w '/opt/danaco/hub/pamiec/system/'; "
+        opis = ("Fakty globalne zapisuj w '/srv/danaco/danaco-hub/aplikacja/pamiec/system/'; "
                 "ustalenia dotyczące konkretnej sprawy — w "
                 f"'Katalog spraw procesowych/<folder>/_pamiec/'. {format_md} "
                 "Inne lokalizacje (w tym ~/.claude i dziennik.jsonl) są "
                 "zablokowane technicznie.")
+    elif tryb == 'rozszerzony':
+        opis = (f"Tryb roboczy Właściciela (rozszerzony). Fakty globalne "
+                f"zapisuj w '/srv/danaco/danaco-hub/aplikacja/pamiec/system/'; ustalenia "
+                f"sprawy — w 'Katalog spraw procesowych/<folder>/_pamiec/'; "
+                f"robocze pisma, szkice i notatki warsztatowe — w "
+                f"'/srv/danaco/danaco-hub/aplikacja/robocze/'. {format_md} Zapis do "
+                f"konfiguracji, sekretów (.env), kodu aplikacji/integracji "
+                f"oraz pamięci Danaco Pilota jest zablokowany "
+                f"technicznie; nie masz powłoki systemowej (Bash) ani "
+                f"dostępu do sieci (WebFetch/WebSearch).")
+    elif tryb == 'serwisowy':
+        opis = ("Tryb serwisowy — naprawy aplikacji Hub. Zapis dozwolony "
+                "WYŁĄCZNIE w '/srv/danaco/danaco-hub/aplikacja/aplikacja/' (kod aplikacji) "
+                "i '/srv/danaco/danaco-hub/aplikacja/konfiguracja/'. Powłoka systemowa "
+                "OGRANICZONA do: restartu/statusu usług danaco-hub* "
+                "(systemctl) oraz poleceń git — inne polecenia są blokowane "
+                "technicznie. Sekrety (.env, oauth-token, .credentials, "
+                "*.key, *.pem) i pamięć Danaco Pilota są niedostępne "
+                "(blokada techniczna). To NIE jest tryb pracy nad sprawami — "
+                "nie zapisuj notatek pamięci.")
     else:  # sesja
         opis = ("Brak trwałych zapisów plikowych (blokada techniczna); "
                 "ciągłość rozmowy zapewnia wyłącznie wznowienie sesji. "
-                "Gdy operator prosi o trwały zapis — wskaż tryb 'sprawa' "
+                "Gdy Właściciel prosi o trwały zapis — wskaż tryb 'sprawa' "
                 "albo 'system'.")
     return f"[TRYB PAMIĘCI: {tryb.upper()}] {opis}"
 
@@ -241,14 +322,26 @@ def zloz_prompt_systemowy(tryb_pamieci: str,
     glowna = _tresc_instrukcji(PLIK_INSTR_SYS)
     if glowna:
         czesci = [glowna]
-        # Instrukcja językowa (Danaco Legal Style Supreme) — drugi komponent
-        # globalny, obowiązuje oba kanały; składana zaraz po głównej.
+        # Instrukcja kontraktowa (operacyjna i merytoryczno-techniczna) —
+        # warstwa podporządkowana głównej, wspólna dla obu kanałów Harveya;
+        # składana zaraz po głównej, przed językową.
+        kontraktowa = _tresc_instrukcji(PLIK_INSTR_KONTRAKT)
+        if kontraktowa:
+            czesci.append(kontraktowa)
+        # Instrukcja językowa (Danaco Legal Style Supreme) — składana po
+        # kontraktowej; do czasu wydania skilla językowo-prawniczego pełni
+        # rolę warstwy prawno-językowej. Obowiązuje oba kanały.
         jezykowa = _tresc_instrukcji(PLIK_INSTR_JEZ)
         if jezykowa:
             czesci.append(jezykowa)
         kanal = _tresc_instrukcji(PLIK_INSTR_CZAT)
         if kanal:
             czesci.append(kanal)
+        # Metadana tożsamości rozmówcy (Właściciel ponad administratorem)
+        # — runtime, tuż przed blokiem trybu pamięci.
+        tozsamosc = _tresc_instrukcji(PLIK_INSTR_TOZSAMOSC)
+        if tozsamosc:
+            czesci.append(tozsamosc)
         czesci.append(blok)
         return '--system-prompt', '\n\n'.join(czesci)
     return '--append-system-prompt', _rola() + '\n\n' + blok
@@ -301,7 +394,7 @@ def _dopisz_dziennik(rekord: dict, tryb: str,
             dz.write(linia)
     except OSError:
         pass
-    if folder_sprawy and tryb in ('sprawa', 'system'):
+    if folder_sprawy and tryb in ('sprawa', 'system', 'rozszerzony'):
         try:
             kat = KATALOG_SPRAW / folder_sprawy / '_pamiec'
             kat.mkdir(parents=True, exist_ok=True)
@@ -353,7 +446,7 @@ def _blok_kontekstu(sprawa: dict) -> str:
     ost = sprawa.get('ostatnia_czynnosc')
     if ost:
         czesci.append(f"ostatnia czynność: {str(ost)[:200]}")
-    return ("[KONTEKST — sprawa otwarta teraz w aplikacji przez operatora: "
+    return ("[KONTEKST — sprawa otwarta teraz w aplikacji przez Właściciela: "
             + "; ".join(czesci) + "]\n\n")
 
 
@@ -384,6 +477,7 @@ def obsluz_status(handler) -> None:
                    'rola_plik': str(PLIK_ROLI),
                    'rola_wlasna': PLIK_ROLI.exists(),
                    'instrukcja_systemowa': bool(_tresc_instrukcji(PLIK_INSTR_SYS)),
+                   'instrukcja_kontraktowa': bool(_tresc_instrukcji(PLIK_INSTR_KONTRAKT)),
                    'tryby_pamieci': list(TRYBY_PAMIECI),
                    'tryb_domyslny': TRYB_DOMYSLNY})
 
@@ -417,9 +511,9 @@ def obsluz_czat(handler, dane: dict) -> None:
     if not model:
         model = (konfig.get('model_domyslny') or '').strip()
     if tryb not in TRYBY_PAMIECI:
-        tryb = (str(konfig.get('domyslny_tryb_pamieci') or '').strip().lower()
-                if str(konfig.get('domyslny_tryb_pamieci') or '').strip().lower()
-                in TRYBY_PAMIECI else TRYB_DOMYSLNY)
+        kand = str(konfig.get('domyslny_tryb_pamieci') or '').strip().lower()
+        tryb = (kand if kand in TRYBY_PAMIECI
+                and kand not in TRYBY_NIEDOMYSLNE else TRYB_DOMYSLNY)
 
     program = _program_claude()
     if not program:
@@ -445,19 +539,87 @@ def obsluz_czat(handler, dane: dict) -> None:
                                f'{plik_ustawien}'}, 500)
         return
 
+    # Udostępniony katalog Operatora (hub_udostepnienia, per rozmowa):
+    # zwięzła nota w kontekście wiadomości + --add-dir przy wywołaniu,
+    # a w trybie RW — ADDYTYWNE reguły zapisu na poddrzewie mirrora
+    # (w trybach pamięci z blankietowym deny Write/Edit — incognito,
+    # sesja — zapis modelu pozostaje zablokowany: deny jest nadrzędne).
+    udostepnienie = None
+    id_udost = re.sub(r'[^A-Za-z0-9_\-.]', '',
+                      str(dane.get('udostepnienie') or ''))[:80]
+    if id_udost:
+        try:
+            import hub_udostepnienia
+            udostepnienie = hub_udostepnienia.aktywne('czat', id_udost)
+        except Exception:
+            udostepnienie = None
+    if udostepnienie:
+        wiadomosc = hub_udostepnienia.nota(udostepnienie) + '\n\n' + wiadomosc
+        if udostepnienie['tryb'] == 'rw':
+            plik_ustawien = hub_udostepnienia.ustawienia_z_zapisem(
+                plik_ustawien, udostepnienie['sciezka'])
+        else:
+            # I1: RO — jawny deny Write/Edit/NotebookEdit na poddrzewie
+            # mirrora (deny wygrywa z szerokim allow trybu system/rozszerzony);
+            # chmod a-w pozostaje drugą warstwą. Symetria z Danaco Pilotem.
+            plik_ustawien = hub_udostepnienia.ustawienia_z_odczytem(
+                plik_ustawien, udostepnienie['sciezka'])
+
     flaga_promptu, prompt_systemowy = zloz_prompt_systemowy(tryb,
                                                             folder_sprawy)
+    # Prompt systemowy bywa duży (instrukcje sakralne + kontraktowa, nawet
+    # >150 KB) — jądro Linuksa ogranicza POJEDYNCZY argument execve do 128 KB
+    # (MAX_ARG_STRLEN), więc przekazujemy go plikiem, nie literałem argv.
+    fd_prompt, nazwa_prompt = tempfile.mkstemp(prefix='czat-sysprompt-',
+                                               suffix='.txt')
+    with os.fdopen(fd_prompt, 'w', encoding='utf-8') as plik_prompt:
+        plik_prompt.write(prompt_systemowy)
+    # D2: tymczasowe pliki tej wymiany do sprzątnięcia po biegu — prompt
+    # systemowy (czat-sysprompt-*) oraz ewentualny plik ustawień z regułami
+    # udostępnienia (udostepnienie-*, z ustawienia_z_zapisem/z_odczytem).
+    # NIGDY plików trybów pamięci (pamiec-tryby/*.settings.json) — tylko
+    # kopie tymczasowe rozpoznane po prefiksie nazwy.
+    pliki_tymczasowe = [nazwa_prompt]
+    if Path(plik_ustawien).name.startswith('udostepnienie-'):
+        pliki_tymczasowe.append(str(plik_ustawien))
+
+    def _sprzataj_tymczasowe():
+        for _p in pliki_tymczasowe:
+            try:
+                os.unlink(_p)
+            except OSError:      # w tym FileNotFoundError — już sprzątnięty
+                pass
+
     wywolanie = [program, '-p', wiadomosc,
                  '--output-format', 'json',
-                 flaga_promptu, prompt_systemowy,
+                 flaga_promptu + '-file', nazwa_prompt,
                  '--settings', str(plik_ustawien)]
+    mcp_konfig = os.environ.get('DANACO_MCP_KONFIG',
+                                '/srv/danaco/danaco-hub/aplikacja/konfiguracja/mcp-lexai.json')
+    if os.path.isfile(mcp_konfig):
+        wywolanie += ['--mcp-config', mcp_konfig]
     if sesja:
         wywolanie += ['--resume', sesja]
     if model in MODELE:
         wywolanie += ['--model', model]
+    if udostepnienie:
+        wywolanie += ['--add-dir', udostepnienie['sciezka']]
 
     srodowisko = dict(os.environ)
     srodowisko.setdefault('HOME', str(Path.home()))
+
+    # Subskrypcja kanału 'harvey' (czat boczny). Import miękki — hub_czat.py
+    # leży w aplikacja/, więc import bezpośredni. Fail-safe: przy braku/awarii
+    # modułu NIE zmieniamy nic, więc claude używa domyślnego ~/.claude jak
+    # dziś. Token NIGDY nie jest logowany.
+    try:
+        import _subskrypcje
+        rozw = _subskrypcje.resolwuj('harvey')
+        srodowisko['CLAUDE_CONFIG_DIR'] = rozw['katalog']
+        if rozw['token']:
+            srodowisko['CLAUDE_CODE_OAUTH_TOKEN'] = rozw['token']
+    except Exception:
+        pass
 
     # Migawka katalogów pamięci — wykrywanie plików zmienionych przez model.
     migawka_przed = _migawka_pamieci(folder_sprawy)
@@ -470,13 +632,16 @@ def obsluz_czat(handler, dane: dict) -> None:
             stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, encoding='utf-8', errors='replace')
     except OSError as blad:
+        _sprzataj_tymczasowe()   # D2: proces nie wystartował — sprzątnij tmp
         handler._json({'ok': False, 'blad': f'Uruchomienie: {blad}'}, 500)
         return
     _bieg_rejestruj(id_biegu, proces)
     try:
         limit_biegu = _limit_czatu()   # zamrożony na starcie — komunikat musi
         # pokazywać limit faktycznie użyty, nie wartość konfiguracji z chwili błędu
-        wyjscie, wyjscie_err = proces.communicate(timeout=limit_biegu)
+        # Pętla wait z krokiem (zamiast communicate(timeout=limit)): czas pauz
+        # WSTRZYMAJ/WZNÓW wydłuża skuteczny limit — patrz _czekaj_na_bieg.
+        wyjscie, wyjscie_err = _czekaj_na_bieg(proces, id_biegu, limit_biegu)
     except subprocess.TimeoutExpired:
         proces.kill()
         try:
@@ -488,6 +653,11 @@ def obsluz_czat(handler, dane: dict) -> None:
                        'blad': f'Przekroczono limit czasu odpowiedzi '
                                f'({limit_biegu} s).'}, 504)
         return
+    finally:
+        # D2: po zakończeniu procesu (normalnym, timeout albo po STOP) pliki
+        # tymczasowe nie są już potrzebne — sprzątnij zawsze. Dalszy kod nie
+        # korzysta z nazwa_prompt ani plik_ustawien (wynik jest w wyjscie/err).
+        _sprzataj_tymczasowe()
     przerwano = _bieg_zdejmij(id_biegu)
 
     if przerwano:
@@ -495,7 +665,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         # zmian (wynik przebiegu niekompletny/nieufny po SIGTERM).
         _dopisz_dziennik({
             'czas': datetime.now().isoformat(timespec='seconds'),
-            'tryb': tryb, 'sprawa': sprawa_id or None,
+            'tryb': tryb, 'sprawa': folder_sprawy or sprawa_id or None,
             'model': model or 'domyślny', 'przerwano': True,
         }, tryb, folder_sprawy)
         handler._json({'ok': False, 'przerwano': True, 'sesja': sesja,
@@ -533,7 +703,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     _dopisz_dziennik({
         'czas': datetime.now().isoformat(timespec='seconds'),
         'tryb': tryb,
-        'sprawa': sprawa_id or None,
+        'sprawa': folder_sprawy or sprawa_id or None,
         'model': model or 'domyślny',
         'koszt_usd': wynik.get('total_cost_usd'),
         'tury': wynik.get('num_turns'),
@@ -557,7 +727,9 @@ def obsluz_stop(handler, dane: dict) -> None:
 
     terminate() (SIGTERM) na zarejestrowanym procesie claude; bieg zostaje
     oznaczony jako przerwany, więc trwające obsluz_czat zwróci
-    {ok:false, przerwano:true} zamiast błędu."""
+    {ok:false, przerwano:true} zamiast błędu. D3: sygnały wysyłane POD
+    _biegi_blokada po powtórnym poll() — zakończonego procesu nie
+    sygnalizujemy (jego PID mógł zostać już przydzielony obcemu procesowi)."""
     id_biegu = re.sub(r'[^A-Za-z0-9_\-.]', '', str(dane.get('id_biegu') or ''))[:80]
     if not id_biegu:
         handler._json({'ok': False, 'blad': 'Brak id_biegu.'}, 400)
@@ -566,16 +738,106 @@ def obsluz_stop(handler, dane: dict) -> None:
         proces = _BIEGI.get(id_biegu)
         if proces is not None:
             _PRZERWANE.add(id_biegu)
+            if proces.poll() is None:
+                # Proces wstrzymany (SIGSTOP) nie przetworzy SIGTERM — najpierw
+                # SIGCONT, żeby STOP działał także na biegu w pauzie. Oba
+                # sygnały pod blokadą, dopóki proces żyje (bez wyścigu PID).
+                try:
+                    os.kill(proces.pid, signal.SIGCONT)
+                except OSError:
+                    pass
+                try:
+                    proces.terminate()
+                except OSError:
+                    pass
     if proces is None:
         handler._json({'ok': False,
                        'blad': 'Brak bieżącego wywołania o tym id_biegu '
                                '(wymiana już zakończona?).'}, 404)
         return
-    try:
-        proces.terminate()
-    except OSError:
-        pass
     handler._json({'ok': True, 'przerwano': True, 'id_biegu': id_biegu})
+
+
+def obsluz_pauza(handler, dane: dict) -> None:
+    """POST /api/czat-live/pauza — wstrzymanie bieżącej wymiany {id_biegu}.
+
+    SIGSTOP na zarejestrowanym procesie claude (zamrożenie, bez utraty
+    stanu). Czas pauzy jest rejestrowany i wydłuża skuteczny limit biegu
+    (_czekaj_na_bieg) — wstrzymanie nie kończy się ubiciem po limicie.
+    Ponowna pauza już wstrzymanego biegu jest idempotentna. D3: SIGSTOP
+    wysyłany POD _biegi_blokada po poll() — bez wyścigu reużycia PID."""
+    id_biegu = re.sub(r'[^A-Za-z0-9_\-.]', '', str(dane.get('id_biegu') or ''))[:80]
+    if not id_biegu:
+        handler._json({'ok': False, 'blad': 'Brak id_biegu.'}, 400)
+        return
+    stan = None   # None → brak/zakończony bieg (404); 'ok'; ('blad', komunikat)
+    with _biegi_blokada:
+        proces = _BIEGI.get(id_biegu)
+        if proces is not None and proces.poll() is None:
+            wpis = _PAUZY.setdefault(id_biegu, {'od': None, 'laczna': 0.0})
+            if wpis['od'] is None:
+                wpis['od'] = time.monotonic()
+            try:
+                os.kill(proces.pid, signal.SIGSTOP)
+                stan = 'ok'
+            except OSError as blad:
+                wpis['od'] = None
+                stan = ('blad', str(blad))
+    if stan is None:
+        handler._json({'ok': False,
+                       'blad': 'Brak bieżącego wywołania o tym id_biegu '
+                               '(wymiana już zakończona?).'}, 404)
+        return
+    if isinstance(stan, tuple):
+        handler._json({'ok': False,
+                       'blad': f'Nie udało się wstrzymać procesu: {stan[1]}'},
+                      500)
+        return
+    handler._json({'ok': True, 'id_biegu': id_biegu, 'wstrzymany': True})
+
+
+def obsluz_wznow(handler, dane: dict) -> None:
+    """POST /api/czat-live/wznow — wznowienie wstrzymanej wymiany {id_biegu}.
+
+    SIGCONT na procesie; zakończona pauza dopisuje się do sumy pauz biegu
+    (skuteczne wydłużenie limitu o czas wstrzymania). Wznowienie biegu,
+    który nie był wstrzymany, jest nieszkodliwe (idempotentne). D3: SIGCONT
+    wysyłany POD _biegi_blokada po poll() — zakończonego biegu nie
+    sygnalizujemy (wyścig reużycia PID), zwracamy nieszkodliwe ok."""
+    id_biegu = re.sub(r'[^A-Za-z0-9_\-.]', '', str(dane.get('id_biegu') or ''))[:80]
+    if not id_biegu:
+        handler._json({'ok': False, 'blad': 'Brak id_biegu.'}, 400)
+        return
+    stan = None   # None → brak biegu (404); 'ok'; ('blad', komunikat)
+    with _biegi_blokada:
+        proces = _BIEGI.get(id_biegu)
+        wpis = _PAUZY.get(id_biegu)
+        if proces is None:
+            stan = None
+        elif proces.poll() is not None:
+            # proces już zakończony — nie sygnalizuj (reużycie PID);
+            # wznawianie zakończonego biegu jest nieszkodliwe
+            stan = 'ok'
+        else:
+            if wpis and wpis.get('od') is not None:
+                wpis['laczna'] = float(wpis.get('laczna') or 0.0) \
+                    + (time.monotonic() - wpis['od'])
+                wpis['od'] = None
+            try:
+                os.kill(proces.pid, signal.SIGCONT)
+                stan = 'ok'
+            except OSError as blad:
+                stan = ('blad', str(blad))
+    if stan is None:
+        handler._json({'ok': False,
+                       'blad': 'Brak bieżącego wywołania o tym id_biegu '
+                               '(wymiana już zakończona?).'}, 404)
+        return
+    if isinstance(stan, tuple):
+        handler._json({'ok': False,
+                       'blad': f'Nie udało się wznowić procesu: {stan[1]}'}, 500)
+        return
+    handler._json({'ok': True, 'id_biegu': id_biegu, 'wstrzymany': False})
 
 
 def _sanityzuj_nazwe(nazwa) -> str:
@@ -602,9 +864,10 @@ def obsluz_plik(handler, dane: dict) -> None:
     nazwa = _sanityzuj_nazwe(dane.get('nazwa'))
     rozszerzenie = Path(nazwa).suffix.lower()
     if rozszerzenie not in ROZSZERZENIA_ZALACZNIKOW:
+        dozwolone = ', '.join(sorted(r.lstrip('.') for r in ROZSZERZENIA_ZALACZNIKOW))
         handler._json({'ok': False,
                        'blad': f'Niedozwolony typ pliku ({rozszerzenie or "brak"}). '
-                               'Dozwolone: pdf, docx, txt, md, png, jpg.'}, 400)
+                               f'Dozwolone: {dozwolone}.'}, 400)
         return
     surowe = str(dane.get('content_base64') or '')
     # limit sprawdzany PRZED dekodowaniem (b64 ≈ 4/3 rozmiaru binarnego)
@@ -646,6 +909,120 @@ def obsluz_plik(handler, dane: dict) -> None:
     handler._json({'ok': True, 'sciezka': str(cel), 'nazwa': cel.name,
                    'bajty': len(tresc),
                    'sprawa': sprawa_id if folder_sprawy else None})
+
+
+# ── MOST czat→silnik ────────────────────────────────────────────────────────
+# Handoff: gdy Harvey w rozmowie rozpozna sprawę na pełną procedurę, front
+# (po potwierdzeniu Operatora) woła ten endpoint zamiast zwykłej wymiany
+# czatu (obsluz_czat) — zamiast bezpośredniego `claude -p` w TYM procesie,
+# zlecenie ląduje w skrzynce mostu i wykonuje je OSOBNY proces (obserwator,
+# skill most-hub, preset 'etap'). Postęp wraca strumieniem plikowym
+# (GET /api/most/strumien/<job_id>, serwer_hub._serve_most_strumien),
+# wynik przez GET /api/most/wynik/<job_id> (serwer_hub._serve_most_wynik).
+_URUCHOM_SILNIK_LINIE = {'etap-pierwszy', 'I', 'II', 'III', 'IV', 'V', 'auto'}
+_URUCHOM_SILNIK_SPRAWA = {'biezaca', 'nowa'}
+
+
+def _most_zlecenie_zapisz(case_folder: str, sygnatura: str, parametry: dict) -> dict:
+    """Zapis zlecenia wariantu serwera (preset 'etap') do skrzynki mostu,
+    reużywając serwer_hub._mcp_inbox_zapisz (kontrakt — sekcja 'Fakty bazowe':
+    „Twórca: serwer_hub._mcp_inbox_zapisz(...)"; skrzynka fizycznie
+    DANACO_MCP_INBOX/DANACO_HUB_ZLECENIA — obie nazwy wskazują ten sam katalog
+    w hub.env). Import LENIWY: w chwili wywołania tego endpointu serwer_hub
+    jest już w pełni załadowany (moduł __main__) — ten sam wzorzec co
+    hub_terminal._audit, bez ryzyka cyklu importów."""
+    import serwer_hub
+    job = serwer_hub._mcp_inbox_zapisz(case_folder, sygnatura, 'etap', parametry, False)
+    try:
+        serwer_hub._audit_log(
+            'most_uruchom_silnik',
+            f"{job['id']} | linia={parametry.get('linia')} | "
+            f"sprawa={'biezaca' if case_folder else 'nowa'} | "
+            f"id_rozmowy={parametry.get('id_rozmowy')}")
+    except Exception:
+        pass
+    try:
+        serwer_hub._mcp_rotacja()
+    except Exception:
+        pass
+    return job
+
+
+def obsluz_uruchom_silnik(handler, dane: dict) -> None:
+    """POST /api/czat-live/uruchom-silnik — handoff z czatu Harveya do pełnej
+    procedury silnika (etap-pierwszy / linia I–V), uruchomionej w obserwatorze
+    (proces ODDZIELNY od tego serwera).
+
+    Body: {id_rozmowy, linia, sprawa:"biezaca"|"nowa", case_folder?,
+           sygnatura?, zakres, tresc} → {ok:true, job_id} (job_id = nazwa
+    pliku zlecenia bez .json — klucz korelacyjny dla strumienia i wyniku)."""
+    id_rozmowy = re.sub(r'[^A-Za-z0-9_\-.]', '',
+                        str(dane.get('id_rozmowy') or ''))[:120]
+    if not id_rozmowy:
+        handler._json({'ok': False, 'blad': 'Wymagane: id_rozmowy.'}, 400)
+        return
+
+    linia = (dane.get('linia') or '').strip()
+    if linia not in _URUCHOM_SILNIK_LINIE:
+        handler._json({'ok': False,
+                       'blad': f'Nieznana linia: {linia!r}. Dozwolone: '
+                               f'{", ".join(sorted(_URUCHOM_SILNIK_LINIE))}.'}, 400)
+        return
+
+    sprawa = (dane.get('sprawa') or '').strip().lower()
+    if sprawa not in _URUCHOM_SILNIK_SPRAWA:
+        handler._json({'ok': False,
+                       'blad': f'Nieznana sprawa: {sprawa!r}. Dozwolone: '
+                               f'biezaca, nowa.'}, 400)
+        return
+
+    tresc = (dane.get('tresc') or '').strip()
+    if not tresc:
+        handler._json({'ok': False, 'blad': 'Pusta treść (tresc).'}, 400)
+        return
+
+    zakres = str(dane.get('zakres') or '').strip()
+
+    if sprawa == 'biezaca':
+        case_folder_klient = (dane.get('case_folder') or '').strip()
+        if not case_folder_klient:
+            handler._json({'ok': False,
+                           'blad': 'sprawa=biezaca wymaga case_folder.'}, 400)
+            return
+        # Folder NIGDY wprost od klienta bez walidacji — ten sam wzorzec co
+        # obsluz_plik/obsluz_czat: weryfikacja przez repertorium/vault
+        # (_sprawa_z_vault dopasowuje po id ALBO po folder), a do zlecenia
+        # trafia wartość z vault.json, nie surowy string operatora.
+        rekord_sprawy = _sprawa_z_vault(case_folder_klient)
+        if not rekord_sprawy or not rekord_sprawy.get('folder'):
+            handler._json({'ok': False,
+                           'blad': 'Nieznana sprawa (case_folder poza '
+                                   f'repertorium/vault): {case_folder_klient!r}.'}, 400)
+            return
+        case_folder = rekord_sprawy['folder']
+        sygnatura = ((rekord_sprawy.get('sygnatura') or '').strip()
+                    or (dane.get('sygnatura') or '').strip() or case_folder)
+    else:   # 'nowa' — brak sprawy istniejącej, intake robi etap-pierwszy
+        case_folder = ''
+        sygnatura = f"CZAT/{datetime.now().strftime('%Y-%m-%d')}"
+
+    parametry = {
+        'zrodlo': 'czat',
+        'id_rozmowy': id_rozmowy,
+        'linia': linia,
+        'tresc': tresc,
+        'zakres': zakres,
+    }
+
+    try:
+        job = _most_zlecenie_zapisz(case_folder, sygnatura, parametry)
+    except Exception as e:
+        handler._json({'ok': False,
+                       'blad': f'Zapis zlecenia do skrzynki mostu: '
+                               f'{type(e).__name__}: {e}'}, 500)
+        return
+
+    handler._json({'ok': True, 'job_id': job['id']})
 
 
 def _skill_meta(plik_skilla: Path) -> tuple[str, str]:

@@ -796,7 +796,7 @@ window.__toggleTheme = function(){
 };
 function __applyTheme(t){
   if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
-  else document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme','light'); // jawny motyw jasny — tokeny --dn-* nie mogą spaść na prefers-color-scheme
   const txt = document.getElementById('tt-text');
   if(txt) txt.textContent = (t === 'dark') ? 'Tryb ciemny' : 'Tryb jasny';
 }

@@ -3,6 +3,13 @@
    ─────────────────────────────────────────────────────────────
    4 moduły w jednym pliku (wszystkie korzystają z tych samych
    API helpers).
+   STUDIO×HARVEY (PROD-STUDIO-1/2, sekcja na końcu pliku):
+   migawki dokumentu (LIFO ≤ 20) dla „Cofnij" kart czatu, trwałe
+   znaczniki zakresu data-studio-frag (span/div w contenteditable),
+   edytorStudioZastapFragment + cofanie/akceptacja per fragment,
+   pływające menu zaznaczenia (Popraw/Przeredaguj/Rozwiń/Skróć/
+   ton urzędowy/prawnie/własne polecenie/Cytuj w czacie) — polecenia
+   fragmentów idą automatycznie do czatu (__DANACO_HARVEY__).
    ═════════════════════════════════════════════════════════════ */
 (function(){
   'use strict';
@@ -3500,6 +3507,496 @@ krótki akapit
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  // ─── MOST HARVEY ↔ DANACO STUDIO (capability) ──────────────────────────
+  //    Publiczny, minimalny mostek dla bocznego czatu (hub-czat.js): odczyt
+  //    bieżącej treści dokumentu oraz wstawianie/zastępowanie treści od modelu.
+  //    Treść od modelu jest ESCAPE'owana (wstawiamy tekst, nie surowy HTML) —
+  //    ochrona edytora przed wstrzyknięciem znaczników z niezaufanych akt.
+  function _studioTekstNaHtml(tekst){
+    const norm = String(tekst == null ? '' : tekst).replace(/\r\n?/g, '\n');
+    const akapity = norm.split(/\n{2,}/);
+    return akapity.map(function(blok){
+      const bezpieczny = esc(blok).replace(/\n/g, '<br>');
+      return '<p>' + (bezpieczny || '<br>') + '</p>';
+    }).join('');
+  }
+  window.edytorStudioObecny = function(){
+    const a = document.getElementById('ed-area');
+    return !!(a && a.offsetParent !== null);
+  };
+  window.edytorStudioOdczyt = function(){
+    const a = document.getElementById('ed-area');
+    if(!a) return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
+    const clone = a.cloneNode(true);
+    clone.querySelectorAll('.ed-page-spacer, .ed-margin-guide, .ed-page-num-overlay, .ed-page-break-marker').forEach(function(el){ el.remove(); });
+    const tekst = (clone.innerText || clone.textContent || '').replace(/\n{3,}/g, '\n\n').trim();
+    const tytEl = document.getElementById('ed-title');
+    const caseEl = document.getElementById('ed-case');
+    return { ok:true, tytul: ((tytEl && tytEl.value) || '').trim(),
+             caseId: ((caseEl && caseEl.value) || ''), tekst: tekst, html: clone.innerHTML };
+  };
+  window.edytorStudioWstaw = function(tekst){
+    const a = document.getElementById('ed-area');
+    if(!a || a.offsetParent === null) return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
+    a.focus();
+    try { document.execCommand('insertHTML', false, _studioTekstNaHtml(tekst)); }
+    catch(e){ return { ok:false, blad:String(e) }; }
+    __dirty = true;
+    try { edytorAktualizujPodzialStron(); } catch(_){}
+    return { ok:true };
+  };
+  window.edytorStudioZastap = function(tekst){
+    const a = document.getElementById('ed-area');
+    if(!a) return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
+    a.innerHTML = _studioTekstNaHtml(tekst);
+    __dirty = true;
+    try { edytorAktualizujPodzialStron(); } catch(_){}
+    return { ok:true };
+  };
+
+  // ═══ STUDIO×HARVEY (PROD-STUDIO-1/2) ════════════════════════════════════
+  //    1) MIGAWKI: lekki rejestr pełnej treści dokumentu (LIFO ≤ 20, w pamięci
+  //       okna) — hub-czat.js woła migawkę PRZED każdym wykonaniem bloku
+  //       [STUDIO-*]; „Cofnij" na karcie przywraca stan sprzed TEJ operacji.
+  //    2) FRAGMENTY: trwałe znaczniki zakresu data-studio-frag="<uuid>".
+  //       TECHNIKA: edytor to contenteditable (#ed-area), więc znacznik jest
+  //       elementem DOM — <span data-studio-frag> dla zaznaczenia w obrębie
+  //       akapitu, <div data-studio-frag> gdy zaznaczenie obejmuje elementy
+  //       blokowe (extractContents dzieli akapity na granicach zaznaczenia;
+  //       span z <p> w środku byłby nieprawidłowym HTML). Znacznik przeżywa
+  //       edycję dokumentu wokół — bez kruchych rejestrów offsetów.
+  //    3) MENU ZAZNACZENIA: pływający pasek akcji AI nad zaznaczeniem
+  //       (Popraw / Przeredaguj / Rozwiń / Skróć / ton urzędowy / prawnie /
+  //       własne polecenie) + „Cytuj w czacie". Polecenie fragmentu idzie
+  //       AUTOMATYCZNIE do czatu (mostek __DANACO_HARVEY__.wyslijDoCzatu).
+  //    Treść od modelu wchodzi do znacznika WYŁĄCZNIE jako tekst
+  //    (esc + <br> / _studioTekstNaHtml) — nigdy surowy HTML modelu.
+  const __edMigawki = [];        // [{id, ts, etykieta, tresc}] LIFO ≤ 20
+  const __fragMigawki = {};      // uuid → [poprzednie innerHTML] LIFO ≤ 20
+  const __fragAkcje = {};        // uuid → {akcja, polecenie} („Iteruj ponownie")
+  const FRAG_LIMIT = 20;
+
+  function _studioTekstNaHtmlInline(tekst){
+    const norm = String(tekst == null ? '' : tekst).replace(/\r\n?/g, '\n')
+      .replace(/^(?:[ \t]*\n)+/, '').replace(/(?:\n[ \t]*)+$/, '');
+    return esc(norm).replace(/\n/g, '<br>');
+  }
+
+  window.edytorStudioMigawka = function(etykieta){
+    const a = document.getElementById('ed-area');
+    if(!a) return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
+    const id = 'mg' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    __edMigawki.push({ id, ts: Date.now(), etykieta: String(etykieta || ''),
+                       tresc: a.innerHTML });
+    if(__edMigawki.length > FRAG_LIMIT)
+      __edMigawki.splice(0, __edMigawki.length - FRAG_LIMIT);
+    return { ok:true, id };
+  };
+  window.edytorStudioMigawkaJest = function(id){
+    return __edMigawki.some(m => m.id === id);
+  };
+  window.edytorStudioPrzywroc = function(id){
+    const a = document.getElementById('ed-area');
+    if(!a) return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
+    let i = -1;
+    for(let j = __edMigawki.length - 1; j >= 0; j--)
+      if(__edMigawki[j].id === id){ i = j; break; }
+    if(i < 0) return { ok:false,
+      blad:'Migawka niedostępna (rejestr trzyma ostatnie ' + FRAG_LIMIT
+        + ' operacji w tym oknie).' };
+    a.innerHTML = __edMigawki[i].tresc;
+    __dirty = true;
+    try { edytorAktualizujPodzialStron(); } catch(_){}
+    return { ok:true };
+  };
+
+  function _fragEl(uuid){
+    const a = document.getElementById('ed-area');
+    if(!a) return null;
+    const bez = String(uuid == null ? '' : uuid);
+    try {
+      const sel = (window.CSS && CSS.escape)
+        ? CSS.escape(bez) : bez.replace(/["\\\]]/g, '');
+      return a.querySelector('[data-studio-frag="' + sel + '"]');
+    } catch(_){ return null; }
+  }
+  window.edytorStudioZastapFragment = function(uuid, tekst){
+    const a = document.getElementById('ed-area');
+    if(!a || a.offsetParent === null)
+      return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
+    const f = _fragEl(uuid);
+    if(!f) return { ok:false, fragment_brak:true,
+                    blad:'Fragment nie istnieje w dokumencie.' };
+    const stos = __fragMigawki[uuid] = __fragMigawki[uuid] || [];
+    stos.push(f.innerHTML);                    // migawka TEGO zakresu (LIFO)
+    if(stos.length > FRAG_LIMIT) stos.splice(0, stos.length - FRAG_LIMIT);
+    f.innerHTML = (f.tagName === 'SPAN')
+      ? _studioTekstNaHtmlInline(tekst) : _studioTekstNaHtml(tekst);
+    f.classList.add('ed-frag-harvey');         // oznaczenie do czasu akceptacji
+    f.title = 'Edytowane przez Harveya — kliknij: Akceptuj / Cofnij / Iteruj';
+    __dirty = true;
+    try { edytorAktualizujPodzialStron(); } catch(_){}
+    return { ok:true };
+  };
+  window.edytorStudioCofnijFragment = function(uuid){
+    const f = _fragEl(uuid);
+    if(!f) return { ok:false, blad:'Fragment nie istnieje w dokumencie.' };
+    const stos = __fragMigawki[uuid];
+    if(!stos || !stos.length) return { ok:false, blad:'Brak wcześniejszej wersji tego fragmentu.' };
+    f.innerHTML = stos.pop();
+    if(!stos.length){                          // wróciliśmy do treści sprzed Harveya
+      f.classList.remove('ed-frag-harvey');
+      f.removeAttribute('title');
+    }
+    __dirty = true;
+    try { edytorAktualizujPodzialStron(); } catch(_){}
+    return { ok:true };
+  };
+  window.edytorStudioAkceptujFragment = function(uuid){
+    const f = _fragEl(uuid);
+    if(!f) return { ok:false, blad:'Fragment nie istnieje w dokumencie.' };
+    const rodzic = f.parentNode;
+    while(f.firstChild) rodzic.insertBefore(f.firstChild, f);   // zdejmij znacznik
+    rodzic.removeChild(f);
+    delete __fragMigawki[uuid];
+    delete __fragAkcje[uuid];
+    __dirty = true;
+    try { edytorAktualizujPodzialStron(); } catch(_){}
+    return { ok:true };
+  };
+
+  // ─── style fragmentów i menu zaznaczenia (Platinum Premium) ─────────────
+  (function(){
+    if(document.getElementById('ed-frag-styles')) return;
+    const s = document.createElement('style');
+    s.id = 'ed-frag-styles';
+    s.textContent = `
+    [data-studio-frag].ed-frag-harvey{background:rgba(181,161,124,.14);
+      outline:1px dashed var(--gold,#B5A17C);outline-offset:1px;
+      border-radius:2px;cursor:pointer}
+    @media print{[data-studio-frag].ed-frag-harvey{background:none;outline:none}}
+    .ed-frag-menu{position:fixed;z-index:4700;display:none;flex-direction:column;
+      gap:0;background:var(--card,#fff);border:1px solid var(--border,#E8E6E2);
+      border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.20);padding:6px;
+      max-width:min(480px,92vw)}
+    .ed-frag-menu.otwarte{display:flex}
+    .ed-frag-rzad{display:flex;flex-wrap:wrap;gap:3px}
+    .ed-frag-menu button{display:inline-flex;align-items:center;gap:6px;
+      border:none;background:none;cursor:pointer;border-radius:8px;
+      padding:6px 9px;font:600 12px var(--ff,'Inter',sans-serif);
+      color:var(--text-2,#4A4A56);transition:all .12s;white-space:nowrap}
+    .ed-frag-menu button:hover{background:var(--gold-ghost,#F7F5F0);
+      color:var(--gold-dark,#8A7A58)}
+    .ed-frag-menu button svg{width:13px;height:13px;flex-shrink:0}
+    .ed-frag-sep{width:1px;align-self:stretch;background:var(--border,#E8E6E2);
+      margin:2px 3px}
+    .ed-frag-wlasne{display:none;gap:6px;padding:6px 4px 2px;align-items:center}
+    .ed-frag-wlasne.otwarte{display:flex}
+    .ed-frag-wlasne input{flex:1;min-width:220px;border:1px solid var(--border,#E8E6E2);
+      border-radius:8px;padding:6px 10px;font:400 12.5px var(--ff,'Inter',sans-serif);
+      color:var(--text,#1A1A24);background:var(--card,#fff)}
+    .ed-frag-wlasne input:focus{outline:none;border-color:var(--gold,#B5A17C)}
+    .ed-frag-wlasne button.wyslij{border:1px solid var(--gold,#B5A17C);
+      color:var(--gold-dark,#8A7A58)}
+    .ed-frag-marker-menu{position:fixed;z-index:4700;display:none;
+      flex-direction:column;background:var(--card,#fff);
+      border:1px solid var(--border,#E8E6E2);border-radius:12px;
+      box-shadow:0 14px 44px rgba(0,0,0,.20);padding:6px;min-width:190px}
+    .ed-frag-marker-menu.otwarte{display:flex}
+    .ed-frag-marker-menu button{justify-content:flex-start}
+    `;
+    document.head.appendChild(s);
+  })();
+
+  // ─── menu podręczne zaznaczenia w #ed-area ──────────────────────────────
+  function _fragSvg(tresc){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+      + 'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" '
+      + 'aria-hidden="true">' + tresc + '</svg>';
+  }
+  const FRAG_IKONY = {
+    popraw: '<polyline points="20 6 9 17 4 12"/>',
+    przered: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+    rozwin: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>',
+    skroc: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>',
+    urzad: '<line x1="3" y1="21" x2="21" y2="21"/><line x1="5" y1="21" x2="5" y2="9"/><line x1="9.5" y1="21" x2="9.5" y2="9"/><line x1="14.5" y1="21" x2="14.5" y2="9"/><line x1="19" y1="21" x2="19" y2="9"/><path d="M3 9l9-6 9 6z"/>',
+    prawo: '<line x1="12" y1="3" x2="12" y2="21"/><line x1="4" y1="21" x2="20" y2="21"/><path d="M5 6l-3 6h6l-3-6z"/><path d="M19 6l-3 6h6l-3-6z"/><line x1="5" y1="6" x2="19" y2="6"/>',
+    wlasne: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>',
+    cytat: '<path d="M10 11H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4"/><path d="M20 11h-4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a4 4 0 0 1-4 4"/>',
+    akceptuj: '<polyline points="20 6 9 17 4 12"/>',
+    cofnij: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+  };
+  // [klucz ikony, etykieta akcji, polecenie dla modelu]
+  const FRAG_AKCJE = [
+    ['popraw',  'Popraw',
+     'Popraw ten fragment: błędy językowe, interpunkcja, składnia — bez zmiany sensu i faktów.'],
+    ['przered', 'Przeredaguj',
+     'Przeredaguj ten fragment: jaśniej i płynniej, z zachowaniem sensu, faktów i stylu reszty pisma.'],
+    ['rozwin',  'Rozwiń',
+     'Rozwiń ten fragment: rozbuduj treść i argumentację, zachowaj styl reszty pisma.'],
+    ['skroc',   'Skróć',
+     'Skróć ten fragment do niezbędnej treści, bez utraty sensu i elementów wymaganych prawem.'],
+    ['urzad',   'Zmień ton na urzędowy',
+     'Zmień ton tego fragmentu na urzędowy — styl pisma procesowego / korespondencji urzędowej.'],
+    ['prawo',   'Sprawdź pod kątem prawnym',
+     'Sprawdź ten fragment pod kątem prawnym (podstawy prawne, terminologia, ryzyka) i zwróć wersję poprawioną.'],
+  ];
+  let __fragMenu = null, __fragWlasneRzad = null, __fragWlasneInput = null;
+  let __fragZakres = null;      // zapamiętany Range zaznaczenia
+  let __markerMenu = null, __markerUuid = null;
+
+  function _fragUuid(){
+    try { if(crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(_){}
+    return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  }
+  function _fragUkryjMenu(){
+    if(__fragMenu){ __fragMenu.classList.remove('otwarte'); }
+    if(__fragWlasneRzad){ __fragWlasneRzad.classList.remove('otwarte'); }
+    __fragZakres = null;
+  }
+  function _markerUkryj(){
+    if(__markerMenu) __markerMenu.classList.remove('otwarte');
+    __markerUuid = null;
+  }
+  function _fragPozycjonuj(elMenu, rect){
+    elMenu.classList.add('otwarte');
+    const mw = elMenu.offsetWidth || 320, mh = elMenu.offsetHeight || 40;
+    let x = rect.left + rect.width / 2 - mw / 2;
+    x = Math.max(8, Math.min(x, window.innerWidth - mw - 8));
+    let y = rect.top - mh - 10;                 // NAD zaznaczeniem
+    if(y < 8) y = Math.min(rect.bottom + 10, window.innerHeight - mh - 8);
+    elMenu.style.left = x + 'px';
+    elMenu.style.top = y + 'px';
+  }
+  function _fragTytulPisma(){
+    const t = document.getElementById('ed-title');
+    return ((t && t.value) || '').trim() || 'bez tytułu';
+  }
+  // otoczenie zapamiętanego zaznaczenia trwałym znacznikiem zakresu
+  function _fragOtoczZakres(range){
+    const uuid = _fragUuid();
+    let tresc;
+    try { tresc = range.extractContents(); }
+    catch(e){ return null; }
+    const maBloki = !!(tresc.querySelector
+      && tresc.querySelector('p,div,h1,h2,h3,h4,h5,h6,ul,ol,li,table,blockquote,pre'));
+    const znacznik = document.createElement(maBloki ? 'div' : 'span');
+    znacznik.setAttribute('data-studio-frag', uuid);
+    znacznik.appendChild(tresc);
+    try { range.insertNode(znacznik); }
+    catch(e){ return null; }
+    return { uuid, el: znacznik };
+  }
+  function _fragWyslijPolecenie(uuid, akcja, polecenie, trescFragmentu){
+    __fragAkcje[uuid] = { akcja, polecenie };
+    const kaseta = ((document.getElementById('ed-case') || {}).value || '');
+    const t = '[POLECENIE FRAGMENTU id=' + uuid + ' akcja=' + akcja + ']\n'
+      + trescFragmentu + '\n[/POLECENIE FRAGMENTU]\n'
+      + 'Polecenie: ' + polecenie + '\n'
+      + 'Kontekst: pismo „' + _fragTytulPisma() + '”'
+      + (kaseta ? ' · sprawa: ' + kaseta : '') + '.\n'
+      + 'Zwróć wyłącznie nową wersję tego fragmentu w bloku '
+      + '[STUDIO-FRAGMENT id=' + uuid + ']…[/STUDIO-FRAGMENT] '
+      + '(w bloku sam tekst fragmentu, bez komentarzy); '
+      + 'ewentualny komentarz umieść poza blokiem.';
+    if(window.__DANACO_HARVEY__ && window.__DANACO_HARVEY__.wyslijDoCzatu)
+      window.__DANACO_HARVEY__.wyslijDoCzatu(t);   // wyslij() + otwarcie panelu
+    else toast('Czat Harveya nie jest dostępny w tym oknie', 'warn');
+  }
+  function _fragWykonajAkcje(akcja, polecenie){
+    if(!__fragZakres){ _fragUkryjMenu(); return; }
+    const owin = _fragOtoczZakres(__fragZakres);
+    _fragUkryjMenu();
+    try { window.getSelection().removeAllRanges(); } catch(_){}
+    if(!owin){ toast('Nie udało się oznaczyć zakresu zaznaczenia', 'warn'); return; }
+    const tekst = (owin.el.innerText || owin.el.textContent || '').trim();
+    if(!tekst){
+      try { window.edytorStudioAkceptujFragment(owin.uuid); } catch(_){}
+      toast('Puste zaznaczenie — nic nie wysłano', 'warn');
+      return;
+    }
+    __dirty = true;
+    _fragWyslijPolecenie(owin.uuid, akcja, polecenie, tekst);
+  }
+  function _fragCytujWCzacie(){
+    if(!__fragZakres){ _fragUkryjMenu(); return; }
+    const tekst = __fragZakres.toString();
+    _fragUkryjMenu();
+    if(!tekst.trim()){ toast('Puste zaznaczenie', 'warn'); return; }
+    if(window.__DANACO_HARVEY__ && window.__DANACO_HARVEY__.cytatDoPola)
+      window.__DANACO_HARVEY__.cytatDoPola(
+        '[cytat ze Studio „' + _fragTytulPisma() + '”]', tekst);
+    else toast('Czat Harveya nie jest dostępny w tym oknie', 'warn');
+  }
+  function _fragZbudujMenu(){
+    if(__fragMenu) return;
+    __fragMenu = document.createElement('div');
+    __fragMenu.className = 'ed-frag-menu';
+    const rzad = document.createElement('div');
+    rzad.className = 'ed-frag-rzad';
+    const guzik = (ikona, etykieta, tytul, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = tytul || etykieta;
+      b.innerHTML = _fragSvg(FRAG_IKONY[ikona] || '');
+      b.appendChild(document.createTextNode(etykieta));
+      b.addEventListener('mousedown', ev => ev.preventDefault());  // nie gub zaznaczenia
+      b.addEventListener('click', ev => { ev.stopPropagation(); fn(); });
+      rzad.appendChild(b);
+      return b;
+    };
+    FRAG_AKCJE.forEach(([ikona, etykieta, polecenie]) =>
+      guzik(ikona, etykieta,
+        etykieta + ' — Harvey podmieni TYLKO zaznaczony fragment',
+        () => _fragWykonajAkcje(etykieta, polecenie)));
+    const sep1 = document.createElement('span');
+    sep1.className = 'ed-frag-sep';
+    rzad.appendChild(sep1);
+    guzik('wlasne', 'Własne polecenie…',
+      'Własne polecenie dla Harveya dotyczące zaznaczonego fragmentu',
+      () => {
+        __fragWlasneRzad.classList.toggle('otwarte');
+        if(__fragWlasneRzad.classList.contains('otwarte'))
+          setTimeout(() => __fragWlasneInput.focus(), 0);
+      });
+    const sep2 = document.createElement('span');
+    sep2.className = 'ed-frag-sep';
+    rzad.appendChild(sep2);
+    guzik('cytat', 'Cytuj w czacie',
+      'Wstaw zaznaczenie jako cytat do pola wiadomości czatu (bez wysyłki)',
+      _fragCytujWCzacie);
+    __fragMenu.appendChild(rzad);
+    // wiersz własnego polecenia
+    __fragWlasneRzad = document.createElement('div');
+    __fragWlasneRzad.className = 'ed-frag-wlasne';
+    __fragWlasneInput = document.createElement('input');
+    __fragWlasneInput.type = 'text';
+    __fragWlasneInput.placeholder = 'Własne polecenie dla Harveya dot. zaznaczenia…';
+    const bWyslij = document.createElement('button');
+    bWyslij.type = 'button';
+    bWyslij.className = 'wyslij';
+    bWyslij.textContent = 'Wyślij';
+    const wyslijWlasne = () => {
+      const p = __fragWlasneInput.value.trim();
+      if(!p) return;
+      __fragWlasneInput.value = '';
+      _fragWykonajAkcje('Własne polecenie', p);
+    };
+    bWyslij.addEventListener('click', ev => { ev.stopPropagation(); wyslijWlasne(); });
+    __fragWlasneInput.addEventListener('keydown', ev => {
+      if(ev.key === 'Enter'){ ev.preventDefault(); wyslijWlasne(); }
+      ev.stopPropagation();                     // nie wyzwalaj skrótów edytora
+    });
+    __fragWlasneRzad.appendChild(__fragWlasneInput);
+    __fragWlasneRzad.appendChild(bWyslij);
+    __fragMenu.appendChild(__fragWlasneRzad);
+    document.body.appendChild(__fragMenu);
+  }
+  // menu znacznika (klik w oznaczony fragment): Akceptuj / Cofnij / Iteruj
+  function _markerZbuduj(){
+    if(__markerMenu) return;
+    __markerMenu = document.createElement('div');
+    __markerMenu.className = 'ed-frag-marker-menu';
+    const poz = (ikona, etykieta, tytul, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.title = tytul;
+      b.innerHTML = _fragSvg(FRAG_IKONY[ikona] || '');
+      b.appendChild(document.createTextNode(etykieta));
+      b.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const uuid = __markerUuid;
+        _markerUkryj();
+        if(uuid) fn(uuid);
+      });
+      __markerMenu.appendChild(b);
+    };
+    poz('akceptuj', 'Akceptuj',
+      'Zdejmij oznaczenie — treść zostaje, znacznik znika (koniec iteracji)',
+      (uuid) => {
+        const w = window.edytorStudioAkceptujFragment(uuid);
+        if(!(w && w.ok)) toast((w && w.blad) || 'Nie udało się', 'warn');
+      });
+    poz('cofnij', 'Cofnij fragment',
+      'Przywróć poprzednią treść TEGO zakresu (bez ruszania reszty dokumentu)',
+      (uuid) => {
+        const w = window.edytorStudioCofnijFragment(uuid);
+        if(!(w && w.ok)) toast((w && w.blad) || 'Nie udało się', 'warn');
+      });
+    poz('przered', 'Iteruj ponownie',
+      'Wyślij to samo polecenie jeszcze raz — na BIEŻĄCEJ treści fragmentu',
+      (uuid) => {
+        const f = _fragEl(uuid);
+        if(!f){ toast('Fragment nie istnieje w dokumencie', 'warn'); return; }
+        const tekst = (f.innerText || f.textContent || '').trim();
+        const zap = __fragAkcje[uuid];
+        if(zap){ _fragWyslijPolecenie(uuid, zap.akcja, zap.polecenie, tekst); return; }
+        const p = prompt('Polecenie dla Harveya dotyczące tego fragmentu:');
+        if(p && p.trim())
+          _fragWyslijPolecenie(uuid, 'Własne polecenie', p.trim(), tekst);
+      });
+    document.body.appendChild(__markerMenu);
+  }
+  // pokazywanie menu zaznaczenia: mouseup/keyup w #ed-area
+  function _fragObsluzZaznaczenie(){
+    setTimeout(() => {
+      const a = document.getElementById('ed-area');
+      if(!a || a.offsetParent === null){ _fragUkryjMenu(); return; }
+      const sel = window.getSelection();
+      if(!sel || sel.isCollapsed || !sel.rangeCount){ _fragUkryjMenu(); return; }
+      const range = sel.getRangeAt(0);
+      if(!a.contains(range.commonAncestorContainer)){ _fragUkryjMenu(); return; }
+      if(!sel.toString().trim()){ _fragUkryjMenu(); return; }
+      const rect = range.getBoundingClientRect();
+      if(!rect || (!rect.width && !rect.height)){ _fragUkryjMenu(); return; }
+      _fragZbudujMenu();
+      __fragZakres = range.cloneRange();
+      __fragWlasneRzad.classList.remove('otwarte');
+      _fragPozycjonuj(__fragMenu, rect);
+    }, 0);
+  }
+  document.addEventListener('mouseup', (e) => {
+    const a = document.getElementById('ed-area');
+    if(__fragMenu && __fragMenu.contains(e.target)) return;   // klik w menu
+    if(a && a.contains(e.target)) _fragObsluzZaznaczenie();
+  });
+  document.addEventListener('keyup', (e) => {
+    // zaznaczanie klawiaturą (Shift+strzałki) w edytorze
+    if(!e.shiftKey && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End']
+       .indexOf(e.key) < 0) return;
+    const a = document.getElementById('ed-area');
+    if(a && a.contains(document.activeElement || e.target)) _fragObsluzZaznaczenie();
+  });
+  document.addEventListener('mousedown', (e) => {
+    if(__fragMenu && __fragMenu.classList.contains('otwarte')
+       && !__fragMenu.contains(e.target)) _fragUkryjMenu();
+    if(__markerMenu && __markerMenu.classList.contains('otwarte')
+       && !__markerMenu.contains(e.target)) _markerUkryj();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if(e.key !== 'Escape') return;
+    if(__fragMenu && __fragMenu.classList.contains('otwarte')){
+      e.stopPropagation(); _fragUkryjMenu();
+    }
+    if(__markerMenu && __markerMenu.classList.contains('otwarte')){
+      e.stopPropagation(); _markerUkryj();
+    }
+  }, true);
+  window.addEventListener('scroll', () => { _fragUkryjMenu(); _markerUkryj(); }, true);
+  // klik w oznaczony znacznik → menu Akceptuj / Cofnij / Iteruj
+  document.addEventListener('click', (e) => {
+    const a = document.getElementById('ed-area');
+    if(!a || !a.contains(e.target)) return;
+    const zn = e.target.closest
+      ? e.target.closest('[data-studio-frag].ed-frag-harvey') : null;
+    if(!zn || !a.contains(zn)) return;
+    const sel = window.getSelection();
+    if(sel && !sel.isCollapsed) return;         // trwa zaznaczanie — nie przeszkadzaj
+    _markerZbuduj();
+    __markerUuid = zn.getAttribute('data-studio-frag');
+    _fragPozycjonuj(__markerMenu, zn.getBoundingClientRect());
+  });
 
   // Eksport do innych modułów
   window.renderCRSConfig = renderCRSConfig;
