@@ -56,6 +56,10 @@ i kodem wyjścia.
   wszystkich narzędzi (`serwer_podgladu.WIDOKI_GLOBALNE`, osiemnaście pozycji —
   tyle samo co `GLOBAL_TABS` w powłoce). Zawężenie go do ośmiu dawało w tej sesji
   „zero naruszeń", które było prawdą o tych ośmiu i nieprawdą o aplikacji.
+- **Plama półprzezroczysta nie ma jednego tła.** Kontrast na niej liczy się na
+  ZŁOŻENIU, a nie na tokenie: ta sama plama błędu nad panelem i nad jaśniejszym
+  wierszem listy daje dwa różne tła. `kontrola-kontrastu.py` podaje barwę faktyczną
+  zmierzoną w przeglądarce — i dlatego wykrywa to, czego rachunek na tokenach nie widzi.
 - **Jeden przebieg naraz.** Dwa Chromium liczące axe na drzewie ośmiu tysięcy
   węzłów wchodzą sobie w drogę i kończą się przekroczeniem czasu.
 - **Jednostka `ch` to nie znak.** Szerokość cyfry „0" w Inter to 0,64 em,
