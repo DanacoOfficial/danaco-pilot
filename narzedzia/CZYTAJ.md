@@ -35,6 +35,7 @@ serwer oddaje pliki wprost z katalogu roboczego.
 | `kontrola-budowy.py` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` (suma SHA-256) | zgodne |
 | `kontrola-pamieci.py` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `kontrola-modulow.py` | postęp paczki FUND-02: udział modułów ES, znaczniki `<script>`, odwołania do warstwy zgodności | liczby mają maleć (poza udziałem modułów) |
+| `kandydaci-modulow.py` | funkcje w sześciu dużych plikach bez zależności od drzewa dokumentu — wykaz miejsc do wyjęcia | rozpoznanie, nie bramka |
 
 ## Zmiana
 

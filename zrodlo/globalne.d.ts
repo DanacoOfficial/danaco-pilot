@@ -104,6 +104,10 @@ interface Window {
   /** Markdown odpowiedzi silnika do HTML. Wejściem jest tekst od modelu —
       zamiana na encje w module jest granicą bezpieczeństwa (D-09). */
   __crsMdMiniHtml?(md: unknown): string;
+  /** Czyszczenie HTML wklejanego do edytora pism — ze strony i z Worda.
+      Wejściem jest schowek operatora, czyli treść z dowolnego źródła. */
+  __danacoWklejkaZeStrony?(html: unknown): string;
+  __danacoWklejkaZWorda?(html: unknown): string;
 
   /* ── Czego moduły jeszcze POTRZEBUJĄ od warstwy klasycznej ──────
      Ta sekcja jest właściwym długiem paczki FUND-02: każdy wpis to

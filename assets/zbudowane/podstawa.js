@@ -803,6 +803,34 @@
     }
     return out.join("");
   }
+  const ZDARZENIA = /\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+  const ADRES_WYKONYWALNY = /\s+(href|src)\s*=\s*(?:"\s*javascript:[^"]*"|'\s*javascript:[^']*'|javascript:[^\s>]*)/gi;
+  const STYL_DOZWOLONY = /(text-align|font-size|font-weight|font-style|font-family|color|background-color|text-decoration|line-height|margin-bottom)\s*:\s*[^;]+/gi;
+  function bezSkryptow(html) {
+    return String(html == null ? "" : html).replace(/<(script|style|meta|link|xml)\b[^>]*>[\s\S]*?<\/\1>/gi, "").replace(/<\/?(script|style|meta|link|xml)\b[^>]*>/gi, "").replace(/<!--[\s\S]*?-->/g, "");
+  }
+  function bezWykonywalnych(html) {
+    return html.replace(ZDARZENIA, "").replace(ADRES_WYKONYWALNY, "");
+  }
+  function zeStrony(html) {
+    let t = bezWykonywalnych(bezSkryptow(html));
+    t = t.replace(/\s(class|id)="[^"]*"/gi, "");
+    t = t.replace(/style="[^"]*"/gi, (s) => {
+      const wlasciwosci = (s.match(STYL_DOZWOLONY) || []).join(";");
+      return wlasciwosci ? `style="${wlasciwosci}"` : "";
+    });
+    return t;
+  }
+  function zWorda(html) {
+    let t = bezSkryptow(html);
+    t = t.replace(/<o:p\b[^>]*>[\s\S]*?<\/o:p>/gi, "");
+    t = t.replace(/<\/?(o|w|m|v):[^>]+>/gi, "");
+    t = t.replace(/<\/?(span|font)\b[^>]*>/gi, "");
+    t = bezWykonywalnych(t);
+    t = t.replace(/\s(class|id|lang|dir|style)="[^"]*"/gi, "");
+    t = t.replace(/<p\b[^>]*>\s*<\/p>/gi, "");
+    return t;
+  }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
@@ -814,6 +842,8 @@
     window.__skanAgentStatus = stanAgenta;
     window.__skanLokalny = skanuj;
     window.__crsMdMiniHtml = naHtml;
+    window.__danacoWklejkaZeStrony = zeStrony;
+    window.__danacoWklejkaZWorda = zWorda;
     window.__danacoModuly = {
       podstawa: [
         "usterki",
@@ -822,7 +852,8 @@
         "trasa",
         "skaner-lokalny",
         "drag",
-        "markdown-mini"
+        "markdown-mini",
+        "wklejony-html"
       ],
       wspolne: ["daty", "studio-parser", "most-parser"],
       globalneZeZgodnosci: [
@@ -831,7 +862,9 @@
         "__danacoDane",
         "__skanAgentStatus",
         "__skanLokalny",
-        "__crsMdMiniHtml"
+        "__crsMdMiniHtml",
+        "__danacoWklejkaZeStrony",
+        "__danacoWklejkaZWorda"
       ]
     };
   }

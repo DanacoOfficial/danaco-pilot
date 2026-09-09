@@ -798,28 +798,17 @@
       document.execCommand('insertHTML', false, html2);
     }
   }
-  function edytorOczyscHTML(html){
-    html = html.replace(/<(script|style|meta|link)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-    html = html.replace(/<!--[\s\S]*?-->/g, '');
-    html = html.replace(/\s(on\w+|class|id)="[^"]*"/gi, '');
-    html = html.replace(/style="[^"]*"/gi, s => {
-      // Zostaw tylko text-align, font-size, font-weight, font-style, color, background-color, text-decoration, line-height, margin-bottom
-      const allowed = /(text-align|font-size|font-weight|font-style|font-family|color|background-color|text-decoration|line-height|margin-bottom)\s*:\s*[^;]+/gi;
-      const props = (s.match(allowed) || []).join(';');
-      return props ? `style="${props}"` : '';
-    });
-    return html;
-  }
-  function edytorOczyscWordHTML(html){
-    html = html.replace(/<!--[\s\S]*?-->/g, '');
-    html = html.replace(/<o:p\b[^>]*>.*?<\/o:p>/gi, '');
-    html = html.replace(/<\/?(o|w|m|v):[^>]+>/gi, '');
-    html = html.replace(/<(script|style|meta|link|xml)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
-    html = html.replace(/<\/?(span|font)\b[^>]*>/gi, '');
-    html = html.replace(/\s(class|id|lang|dir|style)="[^"]*"/gi, '');
-    html = html.replace(/<p\b[^>]*>\s*<\/p>/gi, '');
-    return html;
-  }
+  /* Czyszczenie wklejki wyprowadzone do modułu: zrodlo/wklejony-html.js,
+     testy w testy/wklejony-html.test.js. Atrybuty zdarzeń były tam usuwane
+     wyłącznie w zapisie z cudzysłowem podwójnym — zapis z apostrofem
+     i bez cudzysłowu przechodził nietknięty; moduł usuwa wszystkie trzy
+     postaci oraz adresy javascript: w href i src. */
+  const edytorOczyscHTML = (html) =>
+    (typeof window.__danacoWklejkaZeStrony === 'function')
+      ? window.__danacoWklejkaZeStrony(html) : String(html == null ? '' : html);
+  const edytorOczyscWordHTML = (html) =>
+    (typeof window.__danacoWklejkaZWorda === 'function')
+      ? window.__danacoWklejkaZWorda(html) : String(html == null ? '' : html);
 
   // ─── PRZYPIS ────────────────────────────────────────────────
   function edytorWstawPrzypis(){

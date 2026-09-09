@@ -65,6 +65,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run budowa` | czy wynik budowy odpowiada źródłom w `zrodlo/` | zgodne |
 | `npm test` | testy jednostkowe modułów podstawy, bez przeglądarki | 0 niepowodzeń |
 | `npm run moduly` | postęp `FUND-02`: udział modułów, znaczniki `<script>`, odwołania do zgodności | liczby mają maleć |
+| `npm run kandydaci` | funkcje w sześciu dużych plikach, które da się wyjąć do `zrodlo/` bez dotykania drzewa dokumentu | wykaz do przeczytania |
 | `npm run kontrola` | budowa + testy + tokeny + stylelint + eslint razem — sekundy | wszystko powyżej |
 | `npm run sprawozdanie` | dokument Markdown do czytania w przeglądarce, jeden samodzielny plik | HTML obok źródła |
 | `npm run bateria` | cała bateria po kolei, nigdy równolegle — kilkanaście minut | „WSZYSTKO NA MIEJSCU" |
@@ -147,6 +148,14 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   `**<img onerror=…>**` do dokumentu jako znacznik. Ustalenie `D-09`;
   siedem przypadków testowych na ładunkach wrogich pilnuje, żeby przy
   najbliższej poprawce ta kolejność nie odwróciła się przez nieuwagę.
+- `zrodlo/wklejony-html.js` — czyszczenie HTML wklejanego do edytora pism
+  (ze strony internetowej i z Worda). **Druga, osobna od modelu droga wejścia
+  treści z zewnątrz:** wejściem jest schowek operatora. Atrybuty zdarzeń były
+  tu usuwane wyłącznie w zapisie z cudzysłowem podwójnym — `onerror='…'`
+  i `onerror=alert(1)` przechodziły nietknięte do `insertHTML`; moduł usuwa
+  wszystkie trzy postaci oraz adresy `javascript:`. Filtr na łańcuchu nigdy
+  nie będzie kompletny (ładunek pisany encjami przejdzie) — domknięciem jest
+  wstawianie przez `DOMParser` zamiast `insertHTML`, zapisane jako osobna praca.
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem

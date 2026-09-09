@@ -10,6 +10,7 @@
     "buduj": "vite build && vite build --config vite.wspolne.config.js && python3 narzedzia/kontrola-budowy.py --zapisz",
     "budowa": "python3 narzedzia/kontrola-budowy.py",
     "moduly": "python3 narzedzia/kontrola-modulow.py",
+    "kandydaci": "python3 narzedzia/kandydaci-modulow.py",
     "test": "node --test testy/*.test.js",
     "stylelint": "stylelint \"assets/**/*.css\" \"zrodlo/**/*.css\" \"*.html\"",
     "tokeny": "python3 narzedzia/kontrola-tokenow.py",
