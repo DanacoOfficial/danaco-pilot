@@ -14,6 +14,7 @@ pomiar ładunku kłamie o rząd wielkości:
   · odpowiedzi tekstowe idą spakowane gzipem, tak jak w produkcji.
 """
 import gzip
+import time
 import http.server
 import json
 import socketserver
@@ -100,12 +101,27 @@ def uruchom(katalog: Path, port: int, dom: Path | None = None) -> socketserver.T
             plik = Path(self.translate_path(self.path))
             if plik.is_file() and plik.suffix.lower() in PAKOWANE:
                 self._wyslij(plik.read_bytes(),
-                             self.TYPY.get(plik.suffix.lower(), 'text/plain; charset=utf-8'))
+                             self.TYPY.get(plik.suffix.lower(), 'text/plain; charset=utf-8'),
+                             plik.stat().st_mtime)
                 return
             super().do_GET()
 
-        def _wyslij(self, dane: bytes, typ: str):
+        def _wyslij(self, dane: bytes, typ: str, mtime: float = 0.0):
+            # `Last-Modified` + `304` — tak samo jak serwer_hub.py dla plików
+            # statycznych. Bez tego rig mierzy własne zachowanie pamięci
+            # podręcznej, nie produkcyjne: kopia przeglądarki nigdy nie jest
+            # rewalidowana, więc każdy wniosek o znacznikach `?v=` byłby fałszywy.
             naglowki = {'Content-Type': typ, 'Cache-Control': 'no-cache'}
+            if mtime:
+                znacznik = time.strftime('%a, %d %b %Y %H:%M:%S GMT',
+                                         time.gmtime(mtime))
+                if (self.headers.get('If-Modified-Since') or '').strip() == znacznik:
+                    self.send_response(304)
+                    self.send_header('Last-Modified', znacznik)
+                    self.send_header('Cache-Control', 'no-cache')
+                    self.end_headers()
+                    return
+                naglowki['Last-Modified'] = znacznik
             if 'gzip' in (self.headers.get('Accept-Encoding') or ''):
                 dane = gzip.compress(dane, 6)
                 naglowki['Content-Encoding'] = 'gzip'

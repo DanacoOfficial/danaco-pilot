@@ -48,6 +48,7 @@ krok "dostępność"      python3 narzedzia/kontrola-dostepnosci.py bateria "$(n
 krok "struktura"       python3 narzedzia/kontrola-struktury.py "$(nastepny_port)"
 krok "miara wiersza"   python3 narzedzia/kontrola-miary.py "$(nastepny_port)"
 krok "ładunek"         python3 narzedzia/kontrola-ladunku.py "$(nastepny_port)"
+krok "pamięć"          python3 narzedzia/kontrola-pamieci.py "$(nastepny_port)"
 krok "responsywność"   python3 narzedzia/kontrola-responsywnosci.py bateria "$(nastepny_port)"
 
 # Pomiar postępu paczki FUND-02 — nie bramka, więc na końcu i bez wpływu

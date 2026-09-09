@@ -79,7 +79,7 @@
   } catch (e) {}
 })();
 </script>
-<link rel="icon" type="image/svg+xml" href="/assets/pilot/marka/logo/sygnet.svg?v=1">
+<link rel="icon" type="image/svg+xml" href="/assets/pilot/marka/logo/sygnet.svg">
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <style>
 /* Kroje ładowane z dysku (/assets/fonts), bez ruchu do fonts.googleapis.com. Pliki Cormorant
@@ -101,10 +101,10 @@
    komponenty; blok stoi przed arkuszem modułu, żeby reguła modułu wygrywała remis kaskadowy.
    Motyw ustawia skrypt w nagłówku dokumentu, nie ten blok. Parametr ?v= podbijać przy każdej
    zmianie pliku w /assets/pilot/. Szczegóły: 10-decyzje-eadmin-html.md §4. -->
-<link rel="stylesheet" href="/assets/pilot/zetony/zetony.css?v=2">
-<link rel="stylesheet" href="/assets/pilot/css/podstawa.css?v=2">
-<link rel="stylesheet" href="/assets/pilot/css/uklad.css?v=2">
-<link rel="stylesheet" href="/assets/pilot/css/komponenty.css?v=2">
+<link rel="stylesheet" href="/assets/pilot/zetony/zetony.css">
+<link rel="stylesheet" href="/assets/pilot/css/podstawa.css">
+<link rel="stylesheet" href="/assets/pilot/css/uklad.css">
+<link rel="stylesheet" href="/assets/pilot/css/komponenty.css">
 <link rel="stylesheet" href="/assets/tokens.css"><!-- tokeny systemu projektowego Danaco (przed arkuszem aplikacji) -->
 <style>
 /* Blok :root modułu jest wyłącznie ścieżką awaryjną: nie niesie wartości własnych, wskazuje na
@@ -1040,7 +1040,7 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
   border-radius:var(--dp-r-pigulka);background:var(--dp-akcent);color:var(--dp-tekst-na-akcencie);
   display:inline-flex;align-items:center;justify-content:center;line-height:1}
 </style>
-<link rel="stylesheet" href="/assets/mostek-tokeny.css?v=3"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
+<link rel="stylesheet" href="/assets/mostek-tokeny.css"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
 <style>
 /* FALA 1 — warstwa naprawcza design (P1-27, P1-28).
    Wpięta PO mostku, więc wygrywa kaskadą nad arkuszem aplikacji.
@@ -1557,32 +1557,32 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 
 <!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
      MUSI być załadowany PRZED eadmin.js — hak montażowy kompozytora. -->
-<script src="/czat-udostepnienia.js?v=3"></script>
-<script src="/eadmin.js?v=116"></script>
-<script src="/eadmin-panele.js?v=7"></script>
-<script src="/eadmin-mowa.js?v=13"></script>
-<script src="/eadmin-pamiec.js?v=5"></script>
-<script src="/eadmin-schowek.js?v=3"></script>
-<script src="/eadmin-biblioteka.js?v=4"></script>
-<script src="/eadmin-skille.js?v=3"></script>
-<script src="/eadmin-most.js?v=4"></script>
-<script src="/eadmin-transkrypt-tryb.js?v=4"></script>
-<script src="/eadmin-sesje.js?v=2"></script>
-<script src="/eadmin-zadania.js?v=3"></script>
-<script src="/eadmin-pliki.js?v=5"></script>
-<script src="/eadmin-czynnosci.js?v=5"></script>
-<script src="/eadmin-tablice.js?v=105"></script>
+<script src="/czat-udostepnienia.js"></script>
+<script src="/eadmin.js"></script>
+<script src="/eadmin-panele.js"></script>
+<script src="/eadmin-mowa.js"></script>
+<script src="/eadmin-pamiec.js"></script>
+<script src="/eadmin-schowek.js"></script>
+<script src="/eadmin-biblioteka.js"></script>
+<script src="/eadmin-skille.js"></script>
+<script src="/eadmin-most.js"></script>
+<script src="/eadmin-transkrypt-tryb.js"></script>
+<script src="/eadmin-sesje.js"></script>
+<script src="/eadmin-zadania.js"></script>
+<script src="/eadmin-pliki.js"></script>
+<script src="/eadmin-czynnosci.js"></script>
+<script src="/eadmin-tablice.js"></script>
 <!-- Hak kompozytora Danaco Pilota (dryf produkcyjny 17:18 — zachowany). -->
-<script src="/eadmin-do-kompozytora.js?v=2"></script>
-<script src="/eadmin-kompozytor.js?v=45"></script>
-<script src="/eadmin-konfiguracja.js?v=11"></script>
-<script src="/eadmin-duo.js?v=17"></script>
-<script src="/eadmin-terminal-link.js?v=7"></script>
+<script src="/eadmin-do-kompozytora.js"></script>
+<script src="/eadmin-kompozytor.js"></script>
+<script src="/eadmin-konfiguracja.js"></script>
+<script src="/eadmin-duo.js"></script>
+<script src="/eadmin-terminal-link.js"></script>
 
 <!-- Komplet czatu ładowany PO skryptach Danaco Pilota; hub-czat-ustawienia.js musi poprzedzać hub-
    czat.js. hub-czat.js sam rozpoznaje tryb: montaż panelu do body w oknie samodzielnym, brak
    drugiego panelu w nakładce Huba. Szczegóły: 10-decyzje-eadmin-html.md §46. -->
-<script src="/hub-czat-ustawienia.js?v=3"></script>
+<script src="/hub-czat-ustawienia.js"></script>
 <!-- Część wspólna z Hubem (zrodlo/wejscie-wspolne.js): parsery bloków
      sterujących [STUDIO-*] i [URUCHOM-SILNIK] oraz formatowanie dat, które
      hub-czat.js woła NIESTRZEŻENIE przy każdej wiadomości. Podstawy Huba
@@ -1590,6 +1590,6 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
      powłoki nikt nie mierzył — audyt rozstrzygnął, że E-Admin jest wzorcem,
      nie przedmiotem naprawy (I-22). -->
 <script src="/assets/zbudowane/wspolne.js"></script>
-<script src="/hub-czat.js?v=16"></script>
+<script src="/hub-czat.js"></script>
 </body>
 </html>

@@ -4,6 +4,13 @@ Każde narzędzie mierzy jedną rzecz i podaje liczbę, którą da się porówna
 z poprzednim przebiegiem. Wszystkie serwują katalog roboczy na wolnym porcie
 przez `serwer_podgladu.py` i **nie dotykają instancji produkcyjnej**.
 
+`serwer_podgladu.py` emuluje te zachowania `serwer_hub.py`, które zmieniają
+wynik pomiaru: odchudzanie `vault.json` (bez `ocr_text`), gzip oraz rewalidację
+plików statycznych (`Last-Modified`, `304` przy niezmienionym pliku). Każde
+z nich zostało dołożone po tym, jak pomiar bez niego wyszedł fałszywie —
+ładunek zawyżony o rząd wielkości, a zachowanie pamięci podręcznej odwrotne
+niż w produkcji. Rig, który nie emuluje produkcji, mierzy sam siebie.
+
 Zależności: `npm install` (Vite, TypeScript, stylelint, eslint, axe-core) oraz
 Playwright po stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 
@@ -26,6 +33,7 @@ serwer oddaje pliki wprost z katalogu roboczego.
 | `test-wstrzykniecia.py` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku i czy nazwy z granicy modułów stanęły na `window` | trzy powłoki bez braków |
 | `kontrola-budowy.py` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` (suma SHA-256) | zgodne |
+| `kontrola-pamieci.py` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `kontrola-modulow.py` | postęp paczki FUND-02: udział modułów ES, znaczniki `<script>`, odwołania do warstwy zgodności | liczby mają maleć (poza udziałem modułów) |
 
 ## Zmiana

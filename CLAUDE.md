@@ -56,6 +56,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run miara` | długość wiersza tekstu ciągłego oraz liczba bloków obejrzanych w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
+| `npm run pamiec` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run warstwy` | czy każda z trzech powłok wstaje i czym renderuje | trzy powłoki bez braków |
@@ -237,6 +238,12 @@ przywracania. Migawki kodu sprzed wprowadzenia repozytorium wyprowadzono do
 - Adres endpointów bierze się z pochodzenia dokumentu (`location.origin`).
   Zaszyty numer portu kierował instancję uruchomioną na innym porcie do
   instancji produkcyjnej (ustalenie `I-15`).
+- **Bez ręcznych znaczników wersji (`?v=…`) w powłokach.** Serwer wysyła dla
+  plików statycznych `Last-Modified` i `Cache-Control: no-cache`, a przy
+  niezmienionym pliku odpowiada `304` — zmiana pliku na dysku unieważnia kopię
+  przeglądarki sama. Ręczny znacznik nic nie dodawał, a psuł klucz w warstwie
+  dostępu do danych (`vault.json` i `vault.json?v=…` to dwa różne klucze).
+  Pilnują tego `npm run pamiec` i `npm run moduly`.
 - Bliźniaki `*.inline.js` (zrzuty bloku skryptowego powłoki) usunięto —
   nie były ładowane przez nic.
 

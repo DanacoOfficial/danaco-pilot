@@ -85,13 +85,24 @@ def odwolania(nazwa: str, pliki):
 
 
 def znaczniki_powlok():
+    """Znaczniki <script src> oraz ręczne znaczniki wersji (`?v=…`).
+
+    Te drugie mają być zerem: serwer wysyła dla plików statycznych
+    `Last-Modified` i `Cache-Control: no-cache`, więc zmiana pliku na dysku
+    unieważnia kopię przeglądarki sama. Ręczny znacznik nic nie dodaje,
+    a psuje klucz w warstwie dostępu do danych (ustalenie I-01).
+    """
     wynik = []
     for nazwa in POWLOKI:
         plik = KORZEN / nazwa
         if not plik.exists():
             continue
         tresc = plik.read_text(encoding="utf-8", errors="replace")
-        wynik.append((nazwa, len(re.findall(r"<script\b[^>]*\bsrc=", tresc))))
+        wynik.append((
+            nazwa,
+            len(re.findall(r"<script\b[^>]*\bsrc=", tresc)),
+            len(re.findall(r'(?:src|href)="[^"]*\?[^"]*"', tresc)),
+        ))
     return wynik
 
 
@@ -109,9 +120,15 @@ def main():
         print(f"  udział modułów        {100 * wm / razem:5.1f}% wierszy warstwy frontowej")
 
     print()
-    print("═══ ZNACZNIKI <script src> W POWŁOKACH ═══")
-    for nazwa, ile in znaczniki_powlok():
-        print(f"  {nazwa:28s} {ile:3d}")
+    print("═══ POWŁOKI ═══")
+    print(f"  {'plik':28s} {'<script src>':>12s} {'ręczne ?v=':>11s}")
+    suma_wersji = 0
+    for nazwa, ile, wersje in znaczniki_powlok():
+        suma_wersji += wersje
+        print(f"  {nazwa:28s} {ile:12d} {wersje:11d}")
+    if suma_wersji:
+        print(f"  ✗ {suma_wersji} ręcznych znaczników wersji — serwer i tak "
+              f"rewaliduje po Last-Modified (I-01)")
 
     globalne = nazwy_globalne()
     print()

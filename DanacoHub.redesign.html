@@ -1531,7 +1531,7 @@ span.tekst-ciagly, .note-card .nc-case { display: inline-block; max-width: var(-
 }
 
 </style>
-<link rel="stylesheet" href="/assets/mostek-tokeny.css?v=3"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
+<link rel="stylesheet" href="/assets/mostek-tokeny.css"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
 </head>
 <body>
 <a class="lacze-pomijajace" href="#tresc-glowna">Przejdź do treści</a>
@@ -5412,14 +5412,14 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
   document.addEventListener('keydown',function(e){if(e.key==='Escape')document.body.classList.remove('nav-open');});
 })();
 </script>
-<script src="/hub-nav.js?v=20260626b"></script>
-<script src="/hub-crm.js?v=20260626b"></script>
+<script src="/hub-nav.js"></script>
+<script src="/hub-crm.js"></script>
 <script src="/hub-skaner.js"></script>
-<script src="/hub-edytor.js?v=harveycap2"></script>
+<script src="/hub-edytor.js"></script>
 <script src="/hub-topbar.js"></script>
 <script src="/hub-watki.js"></script>
-<script src="/hub-protokol.js?v=20260626b"></script>
-<script src="/hub-pulpit.redesign.js?v=20260715"></script>
+<script src="/hub-protokol.js"></script>
+<script src="/hub-pulpit.redesign.js"></script>
 <!-- Sekcja #zadania (CRS / Zadania) — agregat zadań+terminów+pism+zarządzeń — REDESIGN -->
 <script src="/hub-zadania.redesign.js"></script>
 <!-- Globalne repozytorium dokumentów (sekcja #akta) — REDESIGN -->
@@ -5428,20 +5428,20 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-terminarz.redesign.js"></script>
 <!-- Zakładka „Pulpit sprawy" w widoku sprawy — pełny sprawa-grid na żywo — REDESIGN -->
 <!-- ?v= wymusza odświeżenie po naprawie renderu pulpitu (cache-bust 26.06) -->
-<script src="/hub-casebody.redesign.js?v=20260715"></script>
+<script src="/hub-casebody.redesign.js"></script>
 <!-- Resize kolumn + reorder kart (drag & drop) -->
 <!-- Biblioteka materiałów LEX (sekcja #biblioteka) -->
 <script src="/hub-lex.js"></script>
 <!-- Bezpieczeństwo, backupy, integralność, Windows Hello (sekcja #pozostale) -->
 <script src="/hub-pozostale.js"></script>
 <!-- Biblioteka (wzory + materiały) — storage serwerowy + pełne zarządzanie plikami -->
-<script src="/hub-biblioteka.js?v=2"></script>
+<script src="/hub-biblioteka.js"></script>
 <!-- Lock screen — full-screen overlay z autentykacją WebAuthn (Windows Hello) + PIN fallback -->
 <script src="/hub-lockscreen.js"></script>
 <!-- Silnik danaco-core-crs — modal sterowania + pipeline'y agentów 0-9 -->
 <script src="/hub-silnik.js"></script>
 <!-- Sekcje widoku sprawy (11 zakładek z przyciskami Claude) -->
-<script src="/hub-case-sections.js?v=20260626b"></script>
+<script src="/hub-case-sections.js"></script>
 <!-- TRYB MINIMALNY — ładowany OSTATNI, nadpisuje wszystkie poprzednie moduły -->
 <script src="/hub-minimal.js"></script>
 <!-- Akcje spraw: Portal Informacyjny, priorytet ★, usuwanie, monitor zleceń Claude -->
@@ -5450,19 +5450,19 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-ux.js"></script>
 <!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
      MUSI być załadowany PRZED hub-czat.js — hak montażowy kompozytora. -->
-<script src="/czat-udostepnienia.js?v=2" defer></script>
+<script src="/czat-udostepnienia.js" defer></script>
 <!-- Pełny panel konfiguracji czatu Harveya (overlay + API aktywnych skilli);
      ładowany PRZED hub-czat.js — menu zębatki i wysyłka sprawdzają
      window.__DANACO_CZAT_USTAWIENIA__. -->
-<script src="/hub-czat-ustawienia.js?v=2" defer></script>
+<script src="/hub-czat-ustawienia.js" defer></script>
 <!-- Czat na żywo (N9): belka boczna + awatar z dymkiem szybkiego pytania -->
-<script src="/hub-czat.js?v=16" defer></script>
+<script src="/hub-czat.js" defer></script>
 <!-- FAZA B: KONSOLA OPERACYJNA — górny pasek kart (Harvey + Danaco Pilot),
      szerokość przeciągalna ≥1/3, kontekst widoku Hub. Warstwa nad hub-czat.js. -->
-<script src="/hub-konsola.js?v=8" defer></script>
+<script src="/hub-konsola.js" defer></script>
 <!-- Panel administracyjny (ETAP 8): Ustawienia -> blok "Administracja Danaco"
      (instrukcje systemowe, parametry agentowe, pamiec modeli, dziennik zapisow) -->
-<script src="/hub-admin.js?v=1" defer></script>
-<script src="/eadmin-link.js?v=6" defer></script>
+<script src="/hub-admin.js" defer></script>
+<script src="/eadmin-link.js" defer></script>
 </body>
 </html>
