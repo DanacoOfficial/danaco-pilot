@@ -27,7 +27,12 @@ POMIAR = r"""() => {
       .filter(n => n.nodeType === 3)
       .map(n => n.textContent.trim())
       .join(' ');
-    if (wlasny.replace(/\s+/g, ' ').trim().length < 60) return;
+    const dlugosc = wlasny.replace(/\s+/g, ' ').trim().length;
+    if (dlugosc < 60) return;
+    // Reguła 45–75 znaków dotyczy tekstu ciągłego, nie danych w tabeli:
+    // komórka niesie wartość, a nie akapit do przeczytania. Komórkę bierzemy
+    // pod uwagę dopiero wtedy, gdy naprawdę mieści akapit.
+    if (/^(TD|TH)$/.test(el.tagName) && dlugosc < 200) return;
     const st = getComputedStyle(el);
     kanwa.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
     // Szerokość „0" jest większa od przeciętnej litery, więc dzielenie przez
