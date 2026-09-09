@@ -80,7 +80,7 @@
         PISMO_TYPY_CACHE = data.typy || [];
         return PISMO_TYPY_CACHE;
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-watki.js:83'); }
     // Fallback statyczny (gdy serwer niedostępny)
     PISMO_TYPY_CACHE = [
       {k:'pozew', lab:'Pozew', role:'inicjujący'},
@@ -693,7 +693,7 @@
       const _g = window.goTab;
       window.goTab = function(t){
         const r = _g.apply(this, arguments);
-        try { if(t==='watki') crmRenderWatki(); } catch(e){}
+        try { if(t==='watki') crmRenderWatki(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-watki.js:696'); }
         return r;
       };
       window.goTab.__watkiHooked = true;

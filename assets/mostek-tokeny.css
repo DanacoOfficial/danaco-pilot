@@ -137,6 +137,19 @@ html:not([data-modul="pilot"]){
   --dp-r-lg:        var(--dn-r-lg, 14px);
   --dp-r-okno:      var(--dn-r-xl, 20px);
   --dp-r-kolo:      var(--dn-r-pill, 999px);
+
+  /* Skala warstw modułu — pliki wspólne dla obu powłok (eadmin-link.js)
+     sięgają po nazwy --dp-warstwa-*, których poza dokumentem Pilota nie
+     definiuje nic. Obie skale mają te same osiem poziomów i te same
+     wartości, więc mapowanie jest jeden do jednego. */
+  --dp-warstwa-tlo:            var(--dn-warstwa-tlo, 0);
+  --dp-warstwa-tresc:          var(--dn-warstwa-tresc, 10);
+  --dp-warstwa-przyklejone:    var(--dn-warstwa-przyklejone, 100);
+  --dp-warstwa-nawigacja:      var(--dn-warstwa-panel, 200);
+  --dp-warstwa-nakladka:       var(--dn-warstwa-nakladka, 300);
+  --dp-warstwa-modal:          var(--dn-warstwa-okno, 400);
+  --dp-warstwa-dymek:          var(--dn-warstwa-dymek, 500);
+  --dp-warstwa-powiadomienie:  var(--dn-warstwa-powiadomienie, 600);
 }
 
 /* ────────────────────────────────────────────────────────────

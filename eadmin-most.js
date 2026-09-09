@@ -95,7 +95,7 @@
     catch (_) { return {}; }
   }
   function zapiszStanPaneli(stan) {
-    try { localStorage.setItem(KLUCZ_PANELE, JSON.stringify(stan)); } catch (_) {}
+    try { localStorage.setItem(KLUCZ_PANELE, JSON.stringify(stan)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin-most.js:98'); }
   }
   function ustawKlase(elId, klasa, wl) {
     var el = document.getElementById(elId);
@@ -130,7 +130,7 @@
       ustawKlase('ea-rail-tab-' + z, 'aktywna', aktywna);
       ustawKlase('ea-rail-tresc-' + z, 'aktywna', aktywna);
     });
-    if (otwarty) sluchaczeZmianyRail.forEach(function (fn) { try { fn(stan.rail); } catch (_) {} });
+    if (otwarty) sluchaczeZmianyRail.forEach(function (fn) { try { fn(stan.rail); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin-most.js:133'); } });
   }
 
   function przelaczSesje() {

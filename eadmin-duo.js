@@ -98,7 +98,7 @@
     // Kompozytor B ma własne nasłuchy i zegar — musi je zdjąć SAM, i to zanim
     // panel zniknie z DOM. Samo `panel.remove()` zostawiłoby żywy interwał
     // odpytujący kartę, której panel już nie widać.
-    if (kompozytorB && kompozytorB.zniszcz) { try { kompozytorB.zniszcz(); } catch (e) {} }
+    if (kompozytorB && kompozytorB.zniszcz) { try { kompozytorB.zniszcz(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-duo.js:101'); } }
     kompozytorB = null;
     if (panel) { panel.remove(); panel = null; }
     document.body.classList.remove('ea-duo-otwarty');
@@ -410,7 +410,7 @@
       h.listaRozmow().forEach(function (x) { if (x.id === stan.karta) istnieje = true; });
       // Karta mogła zostać zamknięta w poprzedniej sesji strony — wtedy nie ma
       // czego odtwarzać i zapis idzie do kosza.
-      if (!istnieje || stan.karta === h.aktywnaId()) { try { localStorage.removeItem(KL_STAN); } catch (e2) {} return; }
+      if (!istnieje || stan.karta === h.aktywnaId()) { try { localStorage.removeItem(KL_STAN); } catch(e2){ window.__danacoUsterka && window.__danacoUsterka(e2, 'eadmin-duo.js:413'); } return; }
       otworzPanel(stan.karta);
       if (['glowny', 'oba', 'drugi'].indexOf(stan.adresat) >= 0) { adresat = stan.adresat; }
       if (window.EAKompozytor && window.EAKompozytor.odswiezGlowny) { window.EAKompozytor.odswiezGlowny(); }

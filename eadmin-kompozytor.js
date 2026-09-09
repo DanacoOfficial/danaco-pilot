@@ -33,7 +33,7 @@
   var pobranoUstawienia = false;
 
   function wczytaj(kl) { try { return localStorage.getItem(kl) || ''; } catch (e) { return ''; } }
-  function zapisz(kl, v) { try { localStorage.setItem(kl, v || ''); } catch (e) {} }
+  function zapisz(kl, v) { try { localStorage.setItem(kl, v || ''); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-kompozytor.js:36'); } }
 
   function wybraneSrodowiska() {
     try {
@@ -379,7 +379,7 @@
     // wypaść z dokumentu — inaczej chip odbudowany w tym samym miejscu (panel
     // duo) zostałby z podświetleniem menu, którego już nie ma.
     if (kotwicaMenu) {
-      try { kotwicaMenu.setAttribute('aria-expanded', 'false'); } catch (e) {}
+      try { kotwicaMenu.setAttribute('aria-expanded', 'false'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-kompozytor.js:382'); }
     }
     if (wracamy && document.contains(kotwicaMenu)) {
       try { kotwicaMenu.focus(); } catch (e) { /* chip zniknął z DOM */ }
@@ -451,7 +451,7 @@
     // MIEJSCE 2: chip ma się ZACHOWYWAĆ jak kontrolka, nie tylko tak wyglądać.
     // aria-expanded jest jednocześnie zaczepem dla stylu (podświetlenie chipu
     // i obrót strzałki) i informacją dla czytnika ekranu.
-    try { kotwica.setAttribute('aria-expanded', 'true'); } catch (e) {}
+    try { kotwica.setAttribute('aria-expanded', 'true'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-kompozytor.js:454'); }
     // Fokus na pierwszej pozycji. Menu z własnym polem wyszukiwania samo ustawia
     // fokus na tym polu (setTimeout w budowie menu skilli) i wygrywa — to jest
     // zachowanie pożądane, bo w takim menu pierwszą czynnością jest pisanie.
@@ -663,7 +663,7 @@
       // P1-23 krok (4): zwolnienie pułapki fokusu MUSI iść przed usunięciem okna —
       // zwalniacz oddaje fokus na chip, a robi to tylko wtedy, gdy fokus jest
       // jeszcze w oknie (po `remove()` byłby już na <body> i warunek by nie zadziałał).
-      if (eksploratorZwolnij) { try { eksploratorZwolnij(); } catch (e) { } eksploratorZwolnij = null; }
+      if (eksploratorZwolnij) { try { eksploratorZwolnij(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-kompozytor.js:666'); } eksploratorZwolnij = null; }
       // P2-30: zdjecie nasluchu Escape nalezy do ZAMKNIECIA, nie do jednej z jego
       // przyczyn. Dawniej removeEventListener stal wewnatrz samego handlera Escape,
       // wiec zamkniecie przyciskiem albo klikiem w tlo zostawialo nasluch na stale.
@@ -1534,7 +1534,7 @@
       }
       pasGorny.addEventListener('scroll', odswiezZanikanie, { passive: true });
       if (window.ResizeObserver) {
-        try { new ResizeObserver(odswiezZanikanie).observe(pasGorny); } catch (e) {}
+        try { new ResizeObserver(odswiezZanikanie).observe(pasGorny); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-kompozytor.js:1537'); }
       }
       setTimeout(odswiezZanikanie, 0);
       pasGorny._odswiezZanikanie = odswiezZanikanie;
@@ -1866,7 +1866,7 @@
           document.removeEventListener('ea:stan-zmieniony', nasluchStanu);
           if (korzen && korzen.parentNode) korzen.parentNode.removeChild(korzen);
         },
-        fokus: function () { try { pole.focus(); } catch (e) {} }
+        fokus: function () { try { pole.focus(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-kompozytor.js:1869'); } }
       };
     }
 

@@ -318,7 +318,7 @@
   function ustZapisz(zmiany){
     const u = ustWczytaj();
     Object.keys(zmiany).forEach(k => { u[k] = zmiany[k]; });
-    try { localStorage.setItem(KEY_UST, JSON.stringify(u)); } catch(_){}
+    try { localStorage.setItem(KEY_UST, JSON.stringify(u)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat-ustawienia.js:321'); }
   }
 
   // ── aktywne skille per rozmowa ───────────────────────────────────────────
@@ -339,12 +339,12 @@
     const l = new Set(Array.isArray(m[idRozmowy]) ? m[idRozmowy] : []);
     if(wlacz) l.add(nazwa); else l.delete(nazwa);
     if(l.size) m[idRozmowy] = Array.from(l); else delete m[idRozmowy];
-    try { localStorage.setItem(KEY_SKILLE, JSON.stringify(m)); } catch(_){}
+    try { localStorage.setItem(KEY_SKILLE, JSON.stringify(m)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat-ustawienia.js:342'); }
   }
   function aktywnaRozmowa(){
     try {
       if(window.__DANACO_HARVEY__) return window.__DANACO_HARVEY__.aktywnaId();
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat-ustawienia.js:347'); }
     return null;
   }
 
@@ -444,7 +444,7 @@
     // szerokość panelu — klucz konsoli (danaco_konsola_szer_v1)
     let szer = 460;
     try { szer = parseInt(localStorage.getItem(KEY_SZER) || '460', 10) || 460; }
-    catch(_){}
+    catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat-ustawienia.js:447'); }
     const szerBox = el('div');
     szerBox.style.display = 'flex';
     szerBox.style.gap = '8px';
@@ -459,7 +459,7 @@
       let w = parseInt(szerIn.value, 10) || 460;
       w = Math.min(Math.max(w, 390), 900);
       szerIn.value = String(w);
-      try { localStorage.setItem(KEY_SZER, String(w)); } catch(_){}
+      try { localStorage.setItem(KEY_SZER, String(w)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat-ustawienia.js:462'); }
       const panel = document.getElementById('dcz-panel');
       if(panel && panel.classList.contains('open')) panel.style.width = w + 'px';
     }));

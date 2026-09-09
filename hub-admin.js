@@ -22,7 +22,7 @@
   'use strict';
   const API = window.__DANACO_API_BASE__ || location.origin;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const toast = (msg, typ) => { try { if (window.toast) return window.toast(msg, typ || 'ok'); } catch (e) {} console.log('[admin]', msg); };
+  const toast = (msg, typ) => { try { if (window.toast) return window.toast(msg, typ || 'ok'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-admin.js:25'); } console.log('[admin]', msg); };
 
   /* ─── pomocnicze ─── */
   function wzgledny(iso, epoch) {
@@ -150,7 +150,7 @@
             <button class="btn ghost sm" id="adm-pam-odswiez" style="margin-bottom:2px">↻ Odśwież</button>
           </div>
           <div class="adm-scroll"><table class="adm-tab"><thead>
-            <tr><th>Plik</th><th>Tytuł</th><th>Zmieniono</th><th>Rozmiar</th><th></th></tr>
+            <tr><th>Plik</th><th>Tytuł</th><th>Zmieniono</th><th>Rozmiar</th><th><span class="wizualnie-ukryty">Działania</span></th></tr>
           </thead><tbody id="adm-pam-tbody"><tr><td colspan="5"><div class="adm-pusty">Ładowanie…</div></td></tr></tbody></table></div>
           <div class="adm-nota">Plik pamięci <strong>nie jest kasowany</strong> — trafia do <code>pamiec/_kosz/&lt;znacznik czasu&gt;-&lt;plik&gt;</code>, skąd można go ręcznie przywrócić.</div>
         </div></div>

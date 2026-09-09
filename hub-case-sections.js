@@ -143,7 +143,7 @@
       const m = {};
       (v.cases||[]).forEach(vc => { m[vc.folder] = vc; });
       window.__VAULT_BY_FOLDER = m;
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-case-sections.js:146'); }
   }
 
   // ─── Helper: przycisk wywołujący Claude przez modal eksportu ─
@@ -226,7 +226,7 @@
         try { renderStanSprawy(sec, c); } catch(e){ console.warn('[stan-sprawy]', e); }
       } else {
         // Flaga włączona: warstwa 2.2 zastępuje legacy — ukryj kontener sekcji legacy.
-        try { const z = sec.querySelector('.stan-sprawy-zone'); if(z) z.remove(); } catch(e){}
+        try { const z = sec.querySelector('.stan-sprawy-zone'); if(z) z.remove(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-case-sections.js:229'); }
       }
       // Dwa twarde punkty kontrolne sterowane z telefonu (most-hub §8): akceptacja
       // briefu pisma ORAZ decyzje próbnego sądu (WIODACA_LINIA / WERDYKT_SEDZIEGO).
@@ -1316,7 +1316,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
       const r = await fetch(API + '/api/case/' + cid + '/artefakty', {cache:'no-store'});
       const data = r.ok ? await r.json() : {artefakty:[]};
       odKiedy = ((data.artefakty || [])[0] || {}).data_utworzenia || '';
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-case-sections.js:1319'); }
     const dokumenty = (vc && vc.dokumenty) || [];
     const nowe = odKiedy ? dokumenty.filter(d => {
       const dd = String(d.dodano || d.data_dodania || d.data || '');
@@ -1772,7 +1772,7 @@ Prowadź terminarz wg kalendarza: kiedy pojawią się nowe pisma lub protokoły 
                 const tab = CASE_TABS.find(t => t.id === tabId);
                 if(tab && tab.sec) targetId = tab.sec;
               }
-            } catch(_){}
+            } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-case-sections.js:1775'); }
             const target = document.getElementById(targetId);
             if(target && !target.classList.contains('active')){
               // Usuń .active z innych sekcji (CASE_VIEW)
@@ -1808,7 +1808,7 @@ Prowadź terminarz wg kalendarza: kiedy pojawią się nowe pisma lub protokoły 
             if(fn) fn();
           }
         }, 100);
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-case-sections.js:1811'); }
       return r;
     };
     window.setActiveCase.__caseSecHooked = true;
@@ -1837,7 +1837,7 @@ Prowadź terminarz wg kalendarza: kiedy pojawią się nowe pisma lub protokoły 
     const _orig = window.setActiveCase;
     window.setActiveCase = function(){
       const r = _orig.apply(this, arguments);
-      try { setTimeout(refreshCondButtons, 150); } catch(_){}
+      try { setTimeout(refreshCondButtons, 150); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-case-sections.js:1840'); }
       return r;
     };
     window.setActiveCase.__condHooked = true;

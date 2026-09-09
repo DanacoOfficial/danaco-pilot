@@ -25,24 +25,20 @@ BLOK_PILOTA = re.compile(r'html\[data-modul="pilot"\]\s*\{.*?\n\}', re.S)
 WARSTWY = {
     'Hub': {
         'powloka': 'DanacoHub.redesign.html',
-        'arkusze': ['assets/tokens.css', 'assets/mostek-tokeny.css'],
         'skrypty': 'z powloki',
     },
     'E-Admin': {
         'powloka': 'eadmin.html',
-        'arkusze': ['assets/pilot/zetony/zetony.css', 'assets/pilot/css/podstawa.css',
-                    'assets/pilot/css/uklad.css', 'assets/pilot/css/komponenty.css',
-                    'assets/tokens.css', 'assets/mostek-tokeny.css'],
         'skrypty': 'z powloki',
     },
     'Terminal': {
         'powloka': 'terminal.html',
-        'arkusze': ['vendor/xterm/xterm.css'],
         'skrypty': 'z powloki',
     },
 }
 
 WZOR_SKRYPT = re.compile(r'<script[^>]+src="/([^"?]+)')
+WZOR_ARKUSZ = re.compile(r'<link[^>]+rel="stylesheet"[^>]+href="/([^"?]+)')
 
 
 def czytaj(sciezka: Path, warstwa: str = '') -> str:
@@ -61,7 +57,9 @@ def zbadaj(nazwa: str, opis: dict) -> tuple:
     powloka = BAZA / opis['powloka']
     tresc_powloki = czytaj(powloka, nazwa)
     skrypty = [BAZA / s for s in WZOR_SKRYPT.findall(tresc_powloki)]
-    arkusze = [BAZA / a for a in opis['arkusze']]
+    # Arkusze bierzemy z samej powłoki — wykaz wpisany w narzędzie rozjeżdżał
+    # się z rzeczywistością przy każdej zmianie zestawu arkuszy.
+    arkusze = [BAZA / a for a in WZOR_ARKUSZ.findall(tresc_powloki)]
 
     zdefiniowane, uzyte = set(), {}
 

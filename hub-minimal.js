@@ -64,14 +64,14 @@
       ust.insertBefore(card, ust.firstChild);
       const enableBtn = document.getElementById('danaco-minimal-enable');
       if(enableBtn) enableBtn.onclick = () => {
-        try { localStorage.setItem('danaco_minimal', 'true'); } catch(_){}
+        try { localStorage.setItem('danaco_minimal', 'true'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:67'); }
         if(confirm('Włączyć tryb Claude-Only?\n\nUkryje sekcje narzędzi manualnych (zarządzenia, kalendarz, biblioteka, skaner itd.).\nStrona się przeładuje.')){
           location.reload();
         }
       };
       const disableBtn = document.getElementById('danaco-minimal-disable');
       if(disableBtn) disableBtn.onclick = () => {
-        try { localStorage.setItem('danaco_minimal', 'false'); } catch(_){}
+        try { localStorage.setItem('danaco_minimal', 'false'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:74'); }
         if(confirm('Przywrócić pełen tryb z wszystkimi sekcjami?\n\nStrona się przeładuje.')){
           location.reload();
         }
@@ -219,7 +219,7 @@
         if(typeof window.renderCaseViewTabs === 'function' && window.IN_CASE_VIEW){
           window.renderCaseViewTabs('pulpit-sprawy');
         }
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-minimal.js:222'); }
     } catch(e){ console.warn('[DANACO claude-only] applyCaseTabs', e); }
   }
   applyCaseTabs();
@@ -306,7 +306,7 @@
               .sort((a,b) => (a.data||'').localeCompare(b.data||''));
             if(przyszle.length) realnyTermin = przyszle[0];
           }
-        } catch(_){}
+        } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:309'); }
 
         const kpiTerm = document.getElementById('ps-term');
         const kpiTermSub = document.getElementById('ps-term-sub');
@@ -491,7 +491,7 @@
               .sort((a,b) => (a.data||'').localeCompare(b.data||''));
             if(przyszle.length) realny = przyszle[0];
           }
-        } catch(_){}
+        } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:494'); }
 
         // Znajdź <dd> dla "Najbliższy termin" w cv-meta.
         // Hierarchia źródeł terminu:
@@ -509,7 +509,7 @@
             if(realny){
               const dni = Math.ceil((window.__locD(realny.data) - today0)/86400000);
               const opis = (realny.opis || realny.rodzaj || 'termin').toString().slice(0,60);
-              const dataPL = new Date(realny.data).toLocaleDateString('pl-PL');
+              const dataPL = window.__danacoData.sformatuj(realny.data);
               dd.innerHTML = '<span class="bold">' + opis + ' · ' + dni + ' dni (' + dataPL + ')</span>';
               dd.style.color = dni<=7 ? 'var(--red,#a04040)' : dni<=30 ? 'var(--amber,#8a6820)' : 'var(--text)';
             } else if(c && c.termin && c.termin !== '2099-12-31' && /^\d{4}-\d{2}-\d{2}$/.test(c.termin)){
@@ -567,7 +567,7 @@
       `;
       ust.insertBefore(card, ust.firstChild);
       document.getElementById('danaco-claude-only-disable').onclick = () => {
-        try { localStorage.setItem('danaco_minimal', 'false'); } catch(_){}
+        try { localStorage.setItem('danaco_minimal', 'false'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:570'); }
         if(confirm('Przywrócić pełen tryb z wszystkimi sekcjami? Strona się przeładuje.')){
           location.reload();
         }
@@ -581,18 +581,18 @@
   // 6. Banner informacyjny
   // ═════════════════════════════════════════════════════════════
   function showBanner(){
-    try { if(sessionStorage.getItem('danaco_claude_only_banner')) return; } catch(_){}
+    try { if(sessionStorage.getItem('danaco_claude_only_banner')) return; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:584'); }
     const b = document.createElement('div');
     b.style.cssText = 'position:fixed;bottom:20px;right:20px;background:var(--card,#fff);border:1px solid var(--gold,#aa8748);border-left:4px solid var(--gold-dark,#8a6a30);border-radius:var(--dn-r-sm);padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,0.12);max-width:380px;z-index:calc(var(--dn-warstwa-powiadomienie) + 3);font:400 var(--dn-fs-base)/1.5 system-ui';
     b.innerHTML = `
       <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:4px">Tryb CLAUDE-ONLY aktywny</div>
       <div style="color:var(--text-2);margin-bottom:10px">Widoczne tylko sekcje współpracujące z Claude.ai (most + zakładki zasilane parserem).</div>
       <div style="display:flex;gap:8px">
-        <button class="btn ghost sm" onclick="this.closest('div[style*=fixed]').remove();try{sessionStorage.setItem('danaco_claude_only_banner','1')}catch(_){}">Rozumiem</button>
+        <button class="btn ghost sm" onclick="this.closest('div[style*=fixed]').remove();try{sessionStorage.setItem('danaco_claude_only_banner','1')}catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:591'); }">Rozumiem</button>
         <button class="btn ghost sm" onclick="if(typeof goTab==='function')goTab('ustawienia')">Ustawienia</button>
       </div>`;
     document.body.appendChild(b);
-    try { sessionStorage.setItem('danaco_claude_only_banner','1'); } catch(_){}
+    try { sessionStorage.setItem('danaco_claude_only_banner','1'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:595'); }
     setTimeout(()=>{ if(b.parentNode) b.remove(); }, 18000);
   }
   if(document.readyState === 'loading'){
@@ -618,7 +618,7 @@
         if(typeof window.CURRENT_FILTER !== 'undefined'){
           window.CURRENT_FILTER = 'all';
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:621'); }
 
       // Override renderAkta — zawsze pokazuje wszystkie dokumenty
       if(typeof window.renderAkta !== 'function'){
@@ -631,7 +631,7 @@
         try {
           if(typeof CURRENT_FILTER !== 'undefined') CURRENT_FILTER = 'all';
           if(typeof window.CURRENT_FILTER !== 'undefined') window.CURRENT_FILTER = 'all';
-        } catch(_){}
+        } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:634'); }
         const r = _orig.apply(this, arguments);
         // Po renderze — usuń ze stylowania kolorowe tagi które oryginalny
         // renderAkta umieszcza w innerHTML każdego .doc-item
@@ -642,12 +642,12 @@
             // Usuń pseudo-streszczenia i mock-uwagi
             item.querySelectorAll('.doc-summary, .doc-note').forEach(s => s.remove());
           });
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-minimal.js:645'); }
         return r;
       };
       window.renderAkta.__claudeOnlyAkta = true;
       // Wymuś re-render natychmiast jeśli już jesteśmy w aktach
-      try { _orig(); } catch(_){}
+      try { _orig(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:650'); }
     }
     setup();
   }
@@ -678,14 +678,14 @@
             try { delete DOC_PELNE[k]; } catch(_){ DOC_PELNE[k] = ''; }
           }
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:681'); }
       try {
         if(typeof window.DOC_PELNE !== 'undefined' && window.DOC_PELNE){
           for(const k of Object.keys(window.DOC_PELNE)){
             try { delete window.DOC_PELNE[k]; } catch(_){ window.DOC_PELNE[k] = ''; }
           }
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:688'); }
     }
     clearMock();
     // Powtórzenie po krótkim opóźnieniu — gdyby skrypt inline jeszcze
@@ -933,7 +933,7 @@
       };
       window.renderPulpitDashboard.__claudeOnlyPatched = true;
       // Wymuś natychmiastowy re-render
-      try { window.renderPulpitDashboard(); } catch(_){}
+      try { window.renderPulpitDashboard(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:936'); }
     }
     hook();
   }
@@ -999,7 +999,7 @@
     try {
       const obs = new MutationObserver(() => { setTimeout(scan, 50); });
       setTimeout(() => obs.observe(document.body, {childList:true, subtree:true}), 400);
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:1002'); }
   }
   nukeEmptyBoxesGeometric();
 
@@ -1100,11 +1100,11 @@
   // 11. API
   // ═════════════════════════════════════════════════════════════
   window.danacoMinimalDisable = function(){
-    try { localStorage.setItem('danaco_minimal', 'false'); } catch(_){}
+    try { localStorage.setItem('danaco_minimal', 'false'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:1103'); }
     return 'Przeładuj F5';
   };
   window.danacoMinimalEnable = function(){
-    try { localStorage.setItem('danaco_minimal', 'true'); } catch(_){}
+    try { localStorage.setItem('danaco_minimal', 'true'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-minimal.js:1107'); }
     return 'Przeładuj F5';
   };
 })();

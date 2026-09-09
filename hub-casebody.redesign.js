@@ -198,7 +198,7 @@
     return '<div class="etap-step ' + st + '">' + node + '<div class="etap-info"><div class="etap-nm">' + esc(nm) + '</div><div class="etap-dt">' + esc(dt) + '</div></div></div>';
   }
 
-  function fmtDate(d) { if (!d) return ''; try { return new Date(d).toLocaleDateString('pl-PL'); } catch (e) { return String(d); } }
+  function fmtDate(d) { return d ? window.__danacoData.sformatuj(d) : ''; }
 
   function _rozprawaStatus(t) {
     const s = String(t.status || t.stan || '').toLowerCase();
@@ -1105,7 +1105,7 @@ ZASADY: daty YYYY-MM-DD; tylko dane z akt — nie zmyślaj; zachowaj DOKŁADNIE 
   'use strict';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
   function dniOf(d) { if (!d) return null; if (!window.__locD) return null; const t = window.__locD(d); if (isNaN(t)) return null; const now = new Date(); now.setHours(0, 0, 0, 0); t.setHours(0, 0, 0, 0); return Math.round((t - now) / 86400000); }
-  function fmtDate(d) { if (!d) return ''; try { return new Date(d).toLocaleDateString('pl-PL'); } catch (e) { return String(d); } }
+  function fmtDate(d) { return d ? window.__danacoData.sformatuj(d) : ''; }
 
   /* ── Czy wartość niesie REALNĄ treść (rekurencyjnie; lustro _ma_tresc
         z index_sprawy.py). Pusty scaffold {tytul:'',norma:''}, [], {} = brak.
@@ -1438,14 +1438,14 @@ ZASADY: daty YYYY-MM-DD; tylko dane z akt — nie zmyślaj; zachowaj DOKŁADNIE 
       window.renderCaseBody = function () {
         let r; try { r = _orig.apply(this, arguments); } catch (e) { console.warn('[v22] orig', e); }
         try { renderVault22(); } catch (e) { console.warn('[v22] render', e); }
-        try { if (window.CURRENT_CASE) odswiezPending(window.CURRENT_CASE); } catch (e) {}
+        try { if (window.CURRENT_CASE) odswiezPending(window.CURRENT_CASE); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-casebody.redesign.js:1441'); }
         return r;
       };
       window.renderCaseBody.__v22Wrapped = true;
     }
     wrap();
     // Odśwież „w toku" gdy kolejka się zmienia (lekki poller, tylko przy otwartej sprawie).
-    setInterval(() => { try { const s = document.getElementById('pulpit-sprawy'); if (s && s.classList.contains('active') && window.CURRENT_CASE) odswiezPending(window.CURRENT_CASE); } catch (e) {} }, 20000);
+    setInterval(() => { try { const s = document.getElementById('pulpit-sprawy'); if (s && s.classList.contains('active') && window.CURRENT_CASE) odswiezPending(window.CURRENT_CASE); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-casebody.redesign.js:1448'); } }, 20000);
     console.log('[DANACO Pulpit sprawy · 17 sekcji vault 2.2 (N7)] gotowy');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -1510,7 +1510,7 @@ ZASADY: daty YYYY-MM-DD; tylko dane z akt — nie zmyślaj; zachowaj DOKŁADNIE 
     const folder = c && c.folder;
     if (!folder) { if (cnt) cnt.textContent = '0'; body.innerHTML = '<div class="pams-pusty">Brak kontekstu sprawy</div>'; return; }
     let dane = null;
-    try { const r = await fetch(API + '/api/pamiec/sprawa/' + encodeURIComponent(folder), { cache: 'no-store' }); if (r.ok) dane = await r.json(); } catch (e) {}
+    try { const r = await fetch(API + '/api/pamiec/sprawa/' + encodeURIComponent(folder), { cache: 'no-store' }); if (r.ok) dane = await r.json(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-casebody.redesign.js:1513'); }
     const wpisy = (dane && dane.wpisy) || [];
     const dziennik = (dane && dane.dziennik) || [];
     if (cnt) cnt.textContent = wpisy.length;

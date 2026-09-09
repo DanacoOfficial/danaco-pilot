@@ -25,6 +25,8 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="256x256" href="/assets/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">
+<script src="/hub-usterki.js"></script>
+<script src="/hub-daty.js"></script>
 <script src="/hub-core.js"></script>
 <style>
 /* Kroje z dysku (/assets/fonts), bez ruchu do fonts.googleapis.com — te same pliki
@@ -1500,7 +1502,7 @@ textarea:focus, select:focus,
 <div class="app">
 
   <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
-  <aside class="sidebar">
+  <aside class="sidebar" aria-label="Pasek boczny kancelarii">
     <div class="sb-brand" onclick="try{window.goTab&&goTab('pulpit')}catch(e){}" title="Pulpit kancelarii" style="cursor:pointer">
       <div class="sb-logo">
         <svg class="sb-mark" width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1529,7 +1531,7 @@ textarea:focus, select:focus,
       </button>
     </div>
 
-    <nav class="sb-nav">
+    <nav class="sb-nav" aria-label="Nawigacja aplikacji">
       <!-- ═══ PRACA ═══ -->
       <div class="sb-sec" data-sec="praca">
         <button class="sb-sec-head" type="button" onclick="__toggleSec('praca')">
@@ -1926,7 +1928,7 @@ textarea:focus, select:focus,
       <div class="cases-count"><span class="num">3</span> aktywne sprawy</div>
       <div class="sort-group">
         <span>Sortuj wg:</span>
-        <select id="sort-select">
+        <select id="sort-select" aria-label="Porządek listy spraw">
           <option value="termin">najpilniejszego terminu</option>
           <option value="czynnosc">ostatniej czynności</option>
           <option value="utworzenie">daty utworzenia</option>
@@ -2361,7 +2363,7 @@ textarea:focus, select:focus,
   <div id="editor-view">
 
   <div class="editor-wrap">
-    <aside class="editor-side">
+    <aside class="editor-side" aria-label="Panel boczny edytora pism">
       <div class="card"><div class="card-head"><div class="card-title">Wersje pisma</div><button class="card-action" onclick="addPismoVersion()" title="Nowa pusta wersja">+ Nowa</button></div><div class="card-body" style="padding:14px 24px 24px">
         <div id="pismo-versions-list"></div>
         <div style="display:flex;gap:6px;margin-top:14px">
@@ -2802,7 +2804,7 @@ textarea:focus, select:focus,
       <div class="card"><div class="card-body" style="padding:24px 28px">
         <div class="card-label">Wygląd aplikacji</div>
         <div class="row between" style="margin-bottom:12px"><span class="text-2 f-sm">Tryb</span>
-          <select id="set-motyw" class="fld-select" style="width:auto;min-width:120px" onchange="settingsUstawMotyw(this.value)">
+          <select id="set-motyw" class="fld-select" aria-label="Motyw interfejsu" style="width:auto;min-width:120px" onchange="settingsUstawMotyw(this.value)">
             <option value="light">jasny</option><option value="dark">ciemny</option>
           </select>
         </div>
@@ -2917,7 +2919,7 @@ textarea:focus, select:focus,
           <div id="ed-pagenum-band" class="ed-pagenum-band" onclick="edytorUstStronyPokaz()" title="Kliknij — edytuj format i ustawienia numeracji stron"></div>
         </div>
       </div>
-      <aside id="ed-sidepanel" class="ed-sidepanel" style="display:none">
+      <aside id="ed-sidepanel" class="ed-sidepanel" aria-label="Narzędzia edytora" style="display:none">
         <div class="ed-sidepanel-head">
           <span>Załączniki sprawy</span>
           <button class="ed-x" onclick="edytorUkryjZalaczniki()" title="Zamknij">✕</button>
@@ -3108,7 +3110,7 @@ textarea:focus, select:focus,
 
 <!-- ═══════════════════ MODAL ═══════════════════ -->
 <div class="modal-backdrop" id="modal-bg" onclick="closeModal()"></div>
-<aside class="modal" id="modal">
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Okno dialogowe">
   <div class="modal-head">
     <div class="modal-title" id="modal-title">—</div>
     <button class="modal-close" onclick="closeModal()">✕</button>
@@ -3118,14 +3120,14 @@ textarea:focus, select:focus,
     <button class="btn ghost sm" onclick="closeModal()">Anuluj</button>
     <button class="btn gold sm" onclick="submitModal()" id="modal-submit">Zapisz</button>
   </div>
-</aside>
+</div>
 
 <!-- ═══════════════════ TOAST ═══════════════════ -->
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ═══════════════════ VIEWER ═══════════════════ -->
 <div class="viewer-backdrop" id="viewer-bg" onclick="closeViewer()"></div>
-<aside class="viewer" id="viewer">
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Podgląd dokumentu">
   <div class="viewer-head">
     <div style="flex:1">
       <div class="viewer-h-title" id="viewer-title">—</div>
@@ -3138,7 +3140,7 @@ textarea:focus, select:focus,
     <button class="btn ghost sm">Otwórz w Word</button>
     <button class="btn gold sm">Dodaj do pisma</button>
   </div>
-</aside>
+</div>
 
 <script>
 // ═══════════════════════ HELPERY ═══════════════════════
@@ -3220,10 +3222,10 @@ function setActiveCase(id){
   const tag=banner.querySelector('.banner-tag');
   if(c.termin_kategoria==='soon'){
     banner.className='banner crit';tag.textContent='Krytyczny';
-    bannerTxt.innerHTML=`Sprawa <strong>${c.sygnatura}</strong> — termin <strong>${c.termin_label}</strong> upływa za <strong>${c.termin_dni} dni</strong> (${new Date(c.termin).toLocaleDateString('pl-PL')}). Wymaga natychmiastowej pracy.`;
+    bannerTxt.innerHTML=`Sprawa <strong>${c.sygnatura}</strong> — termin <strong>${c.termin_label}</strong> upływa za <strong>${c.termin_dni} dni</strong> (${window.__danacoData.sformatuj(c.termin)}). Wymaga natychmiastowej pracy.`;
   } else if(c.termin_kategoria==='med'){
     banner.className='banner';tag.textContent='Uwaga';
-    bannerTxt.innerHTML=`Sprawa <strong>${c.sygnatura}</strong> — najbliższy termin <strong>${c.termin_label}</strong> za <strong>${c.termin_dni} dni</strong> (${new Date(c.termin).toLocaleDateString('pl-PL')}).`;
+    bannerTxt.innerHTML=`Sprawa <strong>${c.sygnatura}</strong> — najbliższy termin <strong>${c.termin_label}</strong> za <strong>${c.termin_dni} dni</strong> (${window.__danacoData.sformatuj(c.termin)}).`;
   } else {
     banner.className='banner';tag.textContent='W toku';
     bannerTxt.innerHTML=`Sprawa <strong>${c.sygnatura}</strong> — postępowanie w fazie <strong>${c.etap}</strong>. Najbliższy termin: ${c.termin_label} za ${c.termin_dni} dni.`;
@@ -3707,7 +3709,7 @@ function insertPetitum(){document.execCommand('insertHTML',false,'<div class="pe
 function insertCytat(){const s=prompt('Sygnatura:');if(!s)return;const t=prompt('Teza:');if(!t)return;document.execCommand('insertHTML',false,'<p><em>"'+t+'"</em> ('+s+')</p>')}
 if(editor){editor.addEventListener('input',updateWordCount);setInterval(savePismo,30000)}
 const ntx=document.getElementById('notatki-textarea'),nsv=document.getElementById('notatki-saved');
-function loadNotatki(){if(!ntx)return;const k='danaco_notatki_'+CURRENT_CASE.id;ntx.value=localStorage.getItem(k)||'';const t=localStorage.getItem(k+'_t');nsv.textContent=t?'Ostatni zapis: '+new Date(t).toLocaleString('pl-PL'):'Nie zapisano'}
+function loadNotatki(){if(!ntx)return;const k='danaco_notatki_'+CURRENT_CASE.id;ntx.value=localStorage.getItem(k)||'';const t=localStorage.getItem(k+'_t');nsv.textContent=t?'Ostatni zapis: '+window.__danacoData.sformatujZCzasem(t):'Nie zapisano'}
 if(ntx)ntx.addEventListener('input',()=>{const k='danaco_notatki_'+CURRENT_CASE.id;localStorage.setItem(k,ntx.value);localStorage.setItem(k+'_t',new Date().toISOString());nsv.textContent='Zapisano: '+new Date().toLocaleTimeString('pl-PL');try{if(typeof window.__odswiezCounters==='function')window.__odswiezCounters()}catch(e){}});
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='s'){e.preventDefault();savePismo()}});
 
@@ -4191,9 +4193,9 @@ function renderCaseViewHeader(){
   if(_isSentinel){
     termTxt = esc(c.termin_label || '—');
   } else if(c.termin_dni != null && c.termin_label){
-    termTxt = esc(c.termin_label) + ' · ' + esc(String(c.termin_dni)) + ' dni (' + new Date(c.termin).toLocaleDateString('pl-PL') + ')';
+    termTxt = esc(c.termin_label) + ' · ' + esc(String(c.termin_dni)) + ' dni (' + window.__danacoData.sformatuj(c.termin) + ')';
   } else if(c.termin_label){
-    termTxt = esc(c.termin_label) + ' (' + new Date(c.termin).toLocaleDateString('pl-PL') + ')';
+    termTxt = esc(c.termin_label) + ' (' + window.__danacoData.sformatuj(c.termin) + ')';
   } else {
     termTxt = '—';
   }
@@ -4236,7 +4238,7 @@ function renderCaseViewHeader(){
     ? '<div class="cb-term-hl '+_hlCls+'"><div class="lbl">Termin procesowy</div>'
       + '<div class="row1"><span class="dt">'+_hlTxt+'</span></div>'
       + '<div class="opis">'+esc(c.termin_label||'Najbliższy termin')+'</div>'
-      + '<div class="sub">'+esc(c.sygnatura||'')+(c.termin?' · '+new Date(c.termin).toLocaleDateString('pl-PL'):'')+'</div></div>'
+      + '<div class="sub">'+esc(c.sygnatura||'')+(c.termin?' · '+window.__danacoData.sformatuj(c.termin):'')+'</div></div>'
     : '';
   var _metaHtml = (typeof window.renderEwidencjaMeta === 'function')
     ? window.renderEwidencjaMeta(c, {termCol: termCol, termTxt: termTxt})
@@ -4990,7 +4992,7 @@ async function renderKorespondencja(){
             <tr style="border-bottom:1px solid #f0e8db">
               <td style="padding:8px"><strong>${(f.msg.from||'').replace(/[<>]/g,c=>c==='<'?'&lt;':'&gt;')}</strong></td>
               <td style="padding:8px">${(f.msg.subject||'').replace(/[<>]/g,c=>c==='<'?'&lt;':'&gt;')||'<i>(brak tematu)</i>'}</td>
-              <td style="padding:8px;font-size:var(--dn-fs-sm);color:var(--dn-szary-600)">${f.msg.date ? new Date(f.msg.date).toLocaleString('pl-PL') : ''}</td>
+              <td style="padding:8px;font-size:var(--dn-fs-sm);color:var(--dn-szary-600)">${f.msg.date ? window.__danacoData.sformatujZCzasem(f.msg.date) : ''}</td>
               <td style="padding:8px;font-size:var(--dn-fs-sm);color:var(--dn-zloto-600)">${f.link.folder}</td>
               <td style="padding:8px;text-align:center">
                 <button class="btn ghost xs" onclick="window.open('/poczta?openMsg=${encodeURIComponent(f.link.acct_id)}::${encodeURIComponent(f.link.folder)}::${encodeURIComponent(f.link.uid)}','_blank')">↗ Otwórz</button>
@@ -5094,7 +5096,7 @@ function renderPulpitSprawy(){
     }
   } catch(e){ console.warn('operator banner:', e); }
   __setTxt('ps-term',c.termin_dni+'d');
-  __setTxt('ps-term-sub',c.termin_label+' · '+new Date(c.termin).toLocaleDateString('pl-PL'));
+  __setTxt('ps-term-sub',c.termin_label+' · '+window.__danacoData.sformatuj(c.termin));
   __setCls('ps-term-sub','kpi-sub '+(c.termin_kategoria==='soon'?'red':c.termin_kategoria==='med'?'amber':'green'));
   __setTxt('ps-docs',DOCS.length);
   const kl=DOCS.filter(d=>d.kluczowy).length;
@@ -5148,7 +5150,7 @@ function renderPulpitSprawy(){
   }
   const etapyAgg = PIPE_ETAPY.map(p => ({p, ...(_aggEtap(p.keys))}));
   const pipeRows = etapyAgg.map(({p, st, done, total, last})=>{
-    const lastRun = last ? new Date(last).toLocaleString('pl-PL') : '';
+    const lastRun = last ? window.__danacoData.sformatujZCzasem(last) : '';
     const lic = total ? (done+'/'+total) : '—';
     return '<div class="row between" style="padding:10px 0;border-bottom:1px solid var(--border-subtle)">'+
              '<div style="flex:1;min-width:0">'+

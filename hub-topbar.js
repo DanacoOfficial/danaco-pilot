@@ -641,7 +641,7 @@
         }
       }
       if(typeof window.__renderSidebarCases === 'function') window.__renderSidebarCases();
-      try { if(typeof window.renderPulpitDashboard === 'function') window.renderPulpitDashboard(); } catch(e){}
+      try { if(typeof window.renderPulpitDashboard === 'function') window.renderPulpitDashboard(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:644'); }
       if(data && data.case_id && typeof openCase === 'function'){
         setTimeout(()=>openCase(data.case_id), 250);
       }
@@ -942,7 +942,7 @@
   function ensureCaseViewVisible(tabId){
     // 1. Sprawdź dostępność CURRENT_CASE — sięgamy też do __VAULT_BY_FOLDER jako fallback
     let cur = null;
-    try { if(typeof CURRENT_CASE !== 'undefined' && CURRENT_CASE) cur = CURRENT_CASE; } catch(e){}
+    try { if(typeof CURRENT_CASE !== 'undefined' && CURRENT_CASE) cur = CURRENT_CASE; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:945'); }
     if(!cur && window.__VAULT_BY_FOLDER){
       const vals = Object.values(window.__VAULT_BY_FOLDER);
       // Bez CURRENT_CASE — nie wymuszamy. Renderujemy nagłówek tylko gdy jest aktywna sprawa.
@@ -961,7 +961,7 @@
     }
 
     // 3. Flaga wewnętrzna hub-topbar (osobna od HTML local let IN_CASE_VIEW)
-    try { window.__IN_CASE_VIEW__ = true; } catch(e){}
+    try { window.__IN_CASE_VIEW__ = true; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:964'); }
     // NIE ustawiamy window.IN_CASE_VIEW — to lokalna let w HTML scope; pisanie na window
     // zaśmieca globalny stan, którego nigdy nie czyścimy po exitCaseView.
 
@@ -1015,7 +1015,7 @@
       const _orig = window.exitCaseView;
       window.exitCaseView = function(){
         const r = _orig.apply(this, arguments);
-        try { window.__IN_CASE_VIEW__ = false; } catch(e){}
+        try { window.__IN_CASE_VIEW__ = false; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1018'); }
         return r;
       };
       window.exitCaseView.__titleHooked = true;
@@ -1037,7 +1037,7 @@
           // PO switchCaseTab: jeszcze raz weryfikacja (na wypadek że oryginał coś popsuł)
           ensureCaseViewVisible(tabId);
           updateTitleFromCase(tabId);
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1040'); }
         return r;
       };
       window.switchCaseTab.__titleHooked = true;
@@ -1052,7 +1052,7 @@
           if(window.__IN_CASE_VIEW__){
             updateTitleFromCase((typeof CURRENT_TAB !== 'undefined' ? CURRENT_TAB : null) || 'pulpit-sprawy');
           }
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1055'); }
         return r;
       };
       window.setActiveCase.__titleHooked = true;
@@ -1067,7 +1067,7 @@
             window.__IN_CASE_VIEW__ = false;
             // titleMap[t] obsłuży tytuł — nie nadpisujemy
           }
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1070'); }
         return r;
       };
       window.goTab.__titleHooked = true;
@@ -1151,15 +1151,15 @@
           if(typeof CURRENT_CASE !== 'undefined' && CURRENT_CASE){
             const cvHdr = document.getElementById('cv-hdr');
             if(cvHdr && !cvHdr.innerHTML.trim() && typeof renderCaseViewHeader === 'function'){
-              try { renderCaseViewHeader(); } catch(e){}
+              try { renderCaseViewHeader(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1154'); }
             }
             const cvTabs = document.getElementById('cv-tabs');
             if(cvTabs && !cvTabs.innerHTML.trim() && typeof renderCaseViewTabs === 'function'){
-              try { renderCaseViewTabs(activeSec.id); } catch(e){}
+              try { renderCaseViewTabs(activeSec.id); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1158'); }
             }
           }
         }
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-topbar.js:1162'); }
     }
     // Częsta kontrola przez pierwszą minutę
     let watchdogCount = 0;

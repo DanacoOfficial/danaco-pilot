@@ -9,7 +9,7 @@
   'use strict';
   var AGENT = 'http://127.0.0.1:7755';
 
-  function toast(msg, kind){ try{ (window.toast||window.__pulToast||function(){})(msg, kind||'info'); }catch(e){} }
+  function toast(msg, kind){ try{ (window.toast||window.__pulToast||function(){})(msg, kind||'info'); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner-lokalny.js:12'); } }
 
   function b64ToBytes(b64){
     var bin = atob(b64); var len = bin.length; var u8 = new Uint8Array(len);
@@ -77,6 +77,6 @@
     }
     toast('Zeskanowano ' + data.files.length + ' dok. · wgrano ' + ok + (fail?(' · '+fail+' błędów'):'') + '. Plik(i) w „Dokumenty" (nieprzypisane).', fail?'warn':'ok');
     // 4) odśwież widok Dokumenty (nieprzypisane)
-    try { if(typeof window.docsRepoSetScope === 'function') window.docsRepoSetScope('unassigned'); } catch(e){}
+    try { if(typeof window.docsRepoSetScope === 'function') window.docsRepoSetScope('unassigned'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner-lokalny.js:80'); }
   };
 })();

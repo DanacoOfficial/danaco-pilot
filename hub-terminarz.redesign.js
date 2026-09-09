@@ -42,7 +42,7 @@
 
   function caseMap() {
     const m = {};
-    try { (window.__caseList ? window.__caseList() : []).forEach(c => { if (c.id) m[c.id] = c; if (c.folder) m[c.folder] = c; }); } catch (e) {}
+    try { (window.__caseList ? window.__caseList() : []).forEach(c => { if (c.id) m[c.id] = c; if (c.folder) m[c.folder] = c; }); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-terminarz.redesign.js:45'); }
     return m;
   }
 
@@ -204,7 +204,7 @@
     sec.querySelectorAll('.cal-filter').forEach(b => b.addEventListener('click', () => {
       sec.querySelectorAll('.cal-filter').forEach(x => x.classList.remove('active'));
       b.classList.add('active');
-      try { window.CAL_FILTER = b.dataset.cf; } catch (e) {}
+      try { window.CAL_FILTER = b.dataset.cf; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-terminarz.redesign.js:207'); }
       if (typeof window.renderCalendar === 'function') window.renderCalendar();
     }));
     // re-bind: przełącznik widoku listy
@@ -214,7 +214,7 @@
       renderList();
     }));
     // wypełnij dropdown spraw (jak natywny renderTerminyLive)
-    try { if (typeof window.__fillSelect === 'function') window.__fillSelect('term-case', 'case'); } catch (e) {}
+    try { if (typeof window.__fillSelect === 'function') window.__fillSelect('term-case', 'case'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-terminarz.redesign.js:217'); }
     return true;
   }
 
@@ -350,7 +350,7 @@
   function renderTerminarz() {
     const built = buildSection();
     renderList();
-    if (built && typeof window.renderKalendarzLive === 'function') { try { window.renderKalendarzLive(); if (typeof window.calToday === 'function') window.calToday(); } catch (e) {} }
+    if (built && typeof window.renderKalendarzLive === 'function') { try { window.renderKalendarzLive(); if (typeof window.calToday === 'function') window.calToday(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-terminarz.redesign.js:353'); } }
   }
 
   function boot() {
@@ -359,7 +359,7 @@
     window.renderTerminarz = renderTerminarz;
     // jeśli sekcja już aktywna (powrót) — zbuduj od razu
     if (document.getElementById('terminy') && document.getElementById('terminy').classList.contains('active')) {
-      try { renderTerminarz(); } catch (e) {}
+      try { renderTerminarz(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-terminarz.redesign.js:362'); }
     }
     console.log('[DANACO Terminarz · REDESIGN] gotowy');
   }

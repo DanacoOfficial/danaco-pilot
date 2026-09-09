@@ -214,7 +214,7 @@
         let merged = 0;
         for(const d of STATE.docs){ const hit = map[d._uid]; if(hit){ d.ocr_text = hit.t; if(hit.m) d.ocr_method = hit.m; if(hit.p) d.ocr_pages = hit.p; merged++; } }
         _ocrLazyLoaded = true;
-        if(merged){ try { renderMain(); } catch(e){} }
+        if(merged){ try { renderMain(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:217'); } }
       }
     } catch(e){ console.warn('[docs] lazy OCR', e); }
     finally { _ocrLazyBusy = false; }
@@ -841,7 +841,7 @@
           termBadge = '<span class="docs-row-term-badge" title="'+esc(tt+more)+'\n\nKliknij — Terminarz" onclick="event.stopPropagation();goTab&&goTab(\'terminy\')">'+terms.length+' '+lbl+'</span>';
         }
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:844'); }
 
     // BLOK 2: badge'y status / deadline / pinpoint (karty)
     const statusLabels = {
@@ -1564,7 +1564,7 @@
       modal.close();
       if(window.toast) toast('Anulowano OCR — zatrzymuję zadanie w tle…', 'info');
       apiPost('/api/ocr/bulk-cancel', {}).catch(() => {});
-      setTimeout(() => { try { refresh(false); } catch(e){} }, 1500);
+      setTimeout(() => { try { refresh(false); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:1567'); } }, 1500);
     };
   }
 
@@ -1600,7 +1600,7 @@
         _wireBulkCancel(modal);
         _bulkPollLoop(modal);
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:1603'); }
   }
   window.__reattachBulkOcr = _reattachBulkOcrIfRunning;
 
@@ -2395,7 +2395,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
   // żeby renderMain trafił do globalnego widoku (a nie do per-case).
   async function refresh(doReindex){
     if(doReindex){
-      try { await apiPost('/api/reindex', {}); } catch(e){}
+      try { await apiPost('/api/reindex', {}); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2398'); }
     }
     _ocrLazyLoaded = false; // świeże STATE.docs (bez treści OCR) — pozwól doczytać ją ponownie
     const data = await loadAll();
@@ -2405,8 +2405,8 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     renderNav();
     renderMain();
     // Odśwież badge'y w sidebarze
-    try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
-    try { updateSidebarDocCounts(); } catch(e){}
+    try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2408'); }
+    try { updateSidebarDocCounts(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2409'); }
     // Lista już widoczna — treść OCR doczytaj w tle (nie blokuje otwarcia widoku).
     _loadOcrTextLazy();
   }
@@ -2585,7 +2585,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     if(catbar) catbar.querySelectorAll('.spr-chip[data-cat]').forEach(b => b.addEventListener('click', () => { STATE.selectedCat = b.dataset.cat; _docLimit = 50; renderMain(); }));
     target.querySelectorAll('.doc-row[data-uid]').forEach(el => {
       el.addEventListener('click', () => { STATE.previewDocId = el.dataset.uid; renderMain(); });
-      el.addEventListener('dragstart', ev => { try { ev.dataTransfer.setData('text/danaco-doc', el.dataset.uid); ev.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); } catch(e){} });
+      el.addEventListener('dragstart', ev => { try { ev.dataTransfer.setData('text/danaco-doc', el.dataset.uid); ev.dataTransfer.effectAllowed = 'move'; el.classList.add('dragging'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2588'); } });
       el.addEventListener('dragend', () => el.classList.remove('dragging'));
     });
     target.querySelectorAll('.doc-act[data-action]').forEach(b => b.addEventListener('click', ev => {
@@ -2608,7 +2608,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
           ? `Wykonaj OCR dla ${missingN} ${missingN === 1 ? 'dokumentu' : 'dokumentów'} bez OCR (w tym widoku)`
           : 'Wszystkie dokumenty w tym widoku mają OCR';
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2611'); }
   }
   function injectRefCSS(){
     if(document.getElementById('docs-redesign-css')) return;
@@ -2860,13 +2860,13 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     // OCR dla wszystkich bez OCR W TEJ SPRAWIE (scope = caseFolder, więc _ocrMissing zwraca dok. tej sprawy)
     const __caseOcrBtn = document.getElementById('__docs-case-ocr-all');
     if(__caseOcrBtn){
-      let __miss = []; try { __miss = _ocrMissing(); } catch(e){}
+      let __miss = []; try { __miss = _ocrMissing(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2863'); }
       const __cnt = __caseOcrBtn.querySelector('.cnt');
       if(__cnt) __cnt.textContent = __miss.length ? '(' + __miss.length + ')' : '';
       __caseOcrBtn.classList.toggle('has-missing', __miss.length > 0);
       __caseOcrBtn.disabled = __miss.length === 0;
       __caseOcrBtn.addEventListener('click', async () => {
-        let missing = []; try { missing = _ocrMissing(); } catch(e){}
+        let missing = []; try { missing = _ocrMissing(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2869'); }
         if(!missing.length){ if(window.toast) toast('Wszystkie dokumenty tej sprawy mają już OCR (lub brak kandydatów PDF/JPG/PNG/TIFF).', 'ok'); return; }
         if(!confirm('Wykonać OCR dla ' + missing.length + ' ' + (missing.length === 1 ? 'dokumentu' : 'dokumentów') + ' tej sprawy bez OCR?\n\nZadanie wykona się W TLE na serwerze. Możesz zamknąć okno lub przeładować — OCR działa dalej.')) return;
         _runBulkOcr(missing);
@@ -2943,7 +2943,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     try { if(typeof window.__loadVaultFromServer === 'function'){
       const v = await window.__loadVaultFromServer();
       if(v){ const M={}; (v.cases||[]).forEach(vc=>{M[vc.folder]=vc;}); window.__VAULT_BY_FOLDER=M; }
-    }} catch(e){}
+    }} catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:2946'); }
     const data = await loadAll();
     STATE.docs = data.docs;
     STATE.cases = data.cases;
@@ -3443,8 +3443,8 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       if(window.__odswiezCounters.__docsCountPatched) return;
       const _oc = window.__odswiezCounters;
       window.__odswiezCounters = async function(){
-        let r; try { r = await _oc.apply(this, arguments); } catch(e){}
-        try { updateSidebarDocCounts(); } catch(e){}
+        let r; try { r = await _oc.apply(this, arguments); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:3446'); }
+        try { updateSidebarDocCounts(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:3447'); }
         return r;
       };
       window.__odswiezCounters.__docsCountPatched = true;
@@ -3483,14 +3483,14 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     STATE.targetMainId  = 'docs-main';   // globalny widok (mountForCase używa 'docs-main-case')
     // Nawigacja do sekcji #akta (goTab czyści active na wszystkich sb-link wg data-tab;
     // nasze przyciski nie mają data-tab, więc po goTab ŻADEN nie jest aktywny)...
-    try { if(typeof window.goTab === 'function') window.goTab('akta'); } catch(e){}
+    try { if(typeof window.goTab === 'function') window.goTab('akta'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:3486'); }
     // ...więc aktywność ustawiamy ręcznie: podświetl TYLKO przycisk zgodny ze scope
     // (Akta spraw = all, Dokumenty = unassigned) — koniec mylącego dublowania.
     try {
       document.querySelectorAll('.sb-link[data-scope]').forEach(function(b){
         b.classList.toggle('active', (b.dataset.scope || 'all') === scope);
       });
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-docs.redesign.js:3493'); }
     refresh(false);
   };
 

@@ -524,7 +524,7 @@
           dodatkowe_instrukcje: document.getElementById('exp-extra').value || '',
           prompt_hash: hashStr(document.getElementById('exp-preview').value),
         });
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:527'); }
     }
     document.getElementById('exp-copy').onclick = async ()=>{
       const txt = document.getElementById('exp-preview').value;
@@ -690,7 +690,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const stripped = sz.replace(/^---[\s\S]*?---\s*/m, '').trim();
         szablonBlok = `\n\n---\n\n## SZABLON STRUKTURY ODPOWIEDZI (OBLIGATORYJNY)\n\nGenerując odpowiedź, **trzymaj się tej struktury 1:1** — sekcje, nazwy nagłówków, formaty wewnątrz sekcji muszą być identyczne. Aplikacja parsuje tę strukturę automatycznie.\n\n\`\`\`markdown\n${stripped}\n\`\`\`\n`;
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:693'); }
 
     return naglowek + wstep + klient_blok + dokumenty_blok + sf_blok + zar_blok + dow_blok + dod + cel + protokol + szablonBlok;
   }
@@ -747,7 +747,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
             document.getElementById('imp-parse').click();
           }
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:750'); }
     }, 200);
 
     // Auto-parse po wklejeniu w textarea
@@ -799,7 +799,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         await reloadVault();
         renderKartaSprawy();
         // Odśwież także zakładki w widoku sprawy
-        try { if(typeof window.__replaceCaseSections === 'function') window.__replaceCaseSections(c); } catch(e){}
+        try { if(typeof window.__replaceCaseSections === 'function') window.__replaceCaseSections(c); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:802'); }
       }
     };
   };
@@ -1126,7 +1126,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
   }
 
   // Eksport do drag&drop i innych miejsc
-  try { window.parseClaudeResponse = parseClaudeResponse; } catch(_){}
+  try { window.parseClaudeResponse = parseClaudeResponse; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:1129'); }
 
   // ─── Zastosowanie sparsowanych sekcji do sprawy ─────────────
   // Trzeci argument rawMd (opcjonalny) — surowa odpowiedź Claude, używana do auto-zapisu artefaktu (FAZA 17).
@@ -1670,7 +1670,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     return { applied };
   }
   // Ekspozycja dla hub-protokol.js (upload artefaktu DOCX → import sekcji do vault)
-  try { window.__crsApplyParsedToCase = applyParsedToCase; } catch(_){}
+  try { window.__crsApplyParsedToCase = applyParsedToCase; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:1673'); }
 
   function parseList(text){
     return (text||'').split('\n')
@@ -1773,7 +1773,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const old = hdr.querySelector('.claude-bridge');
         if(old) old.remove();
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:1776'); }
   }
 
   // ═════════════════════════════════════════════════════════════
@@ -1833,7 +1833,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const _orig = window.setActiveCase;
         window.setActiveCase = function(id){
           const r = _orig.apply(this, arguments);
-          try { setTimeout(()=>{ ensureClaudeBridge(); renderKartaSprawy(); }, 80); } catch(e){}
+          try { setTimeout(()=>{ ensureClaudeBridge(); renderKartaSprawy(); }, 80); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:1836'); }
           return r;
         };
         window.setActiveCase.__crmHooked = true;
@@ -2014,7 +2014,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         });
         const dj = await rj.json();
         if(dj && dj.ok) toast('Zlecenie „akcept_brief" w skrzynce — powiedz Claude: „obsłuż skrzynkę HUB"','ok');
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:2017'); }
       await reloadVault(); crmRenderPisma();
     }
   };
@@ -2709,7 +2709,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(!hdr) return;
     // Usuń ewentualne pozostałe paski z bundle cache (kompatybilność wsteczna)
     hdr.querySelectorAll('.tools-bar-extra, .term-kalk-btn').forEach(el => {
-      try { el.remove(); } catch(_){}
+      try { el.remove(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:2712'); }
     });
     // No-op — nie dodajemy nowego paska. Nagłówek sprawy ma już 5 przycisków szablonów (renderCaseViewHeader).
   };
@@ -2731,9 +2731,9 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           const d = DOCS.find(x=>x.id===docId);
           if(d) d.kluczowy = !d.kluczowy;
         }
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:2734'); }
       await reloadVault();
-      try { if(typeof renderAkta === 'function') renderAkta(); } catch(e){}
+      try { if(typeof renderAkta === 'function') renderAkta(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:2736'); }
       toast('Oznaczenie zapisane','ok');
     }
   };
@@ -2771,7 +2771,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       const _orig = window.renderAkta;
       window.renderAkta = function(){
         const r = _orig.apply(this, arguments);
-        try { setTimeout(inject, 40); } catch(e){}
+        try { setTimeout(inject, 40); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:2774'); }
         return r;
       };
       window.renderAkta.__crmStarHooked = true;
@@ -2782,7 +2782,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
 
   // Eksport na window — pozwala hub-protokol.js / hub-watki.js wywołać ensureClaudeBridge
   // po każdym renderCaseViewHeader (który nadpisuje cv-hdr.innerHTML kasując pasek).
-  try { window.ensureClaudeBridge = ensureClaudeBridge; } catch(e){}
+  try { window.ensureClaudeBridge = ensureClaudeBridge; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:2785'); }
 
   // ═════════════════════════════════════════════════════════════
   //  OUTBOX — auto-detekcja artefaktów Claude w folderze Pobrane
@@ -2798,7 +2798,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     try { return Number(localStorage.getItem('danaco_outbox_seen')) || 0; } catch(_){ return 0; }
   }
   function setOutboxSeen(epoch){
-    try { localStorage.setItem('danaco_outbox_seen', String(epoch)); } catch(_){}
+    try { localStorage.setItem('danaco_outbox_seen', String(epoch)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:2801'); }
   }
 
   async function fetchOutboxList(){
@@ -3014,7 +3014,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
   try {
     window.openOutboxModal = openOutboxModal;
     window.refreshOutboxBadge = refreshOutboxBadge;
-  } catch(_){}
+  } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-crm.js:3017'); }
 
   // ═════════════════════════════════════════════════════════════
   //  DRAG & DROP — import pliku .md z odpowiedzią Claude.ai
@@ -3198,7 +3198,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     const last = localStorage.getItem(lastKey);
     if(last !== todayISO()){
       toast(`Aktywnych przypomnień: ${aktywne.length} — kliknij dymek w prawym dolnym rogu`, 'warn');
-      try { localStorage.setItem(lastKey, todayISO()); } catch(e){}
+      try { localStorage.setItem(lastKey, todayISO()); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:3201'); }
     }
   };
 
@@ -3282,17 +3282,8 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
   let _sortKier = 1;           // 1 rosnąco po dni_pozostalo (Dok.2 §6.4)
 
   /* ── dni między dziś (lokalna północ) a datą ISO ── */
-  function dniDo(iso){
-    if(!iso) return null;
-    let t = null;
-    if(typeof window.__locD === 'function'){ t = window.__locD(iso); }
-    else { const p = String(iso).split('-'); if(p.length===3) t = new Date(+p[0], (+p[1])-1, +p[2]); }
-    if(!t || isNaN(t.getTime())) return null;
-    const now = new Date(); now.setHours(0,0,0,0);
-    const td = new Date(t.getTime()); td.setHours(0,0,0,0);
-    return Math.round((td - now) / 86400000);
-  }
-  function fmtDate(iso){ if(!iso) return '—'; try { return new Date(iso.length>10?iso:iso+'T00:00:00').toLocaleDateString('pl-PL'); } catch(e){ return String(iso); } }
+  function dniDo(iso){ return window.__danacoData.dniDo(iso); }
+  function fmtDate(iso){ return window.__danacoData.sformatuj(iso); }
 
   /* ── światło wg dni (Dok.2 §6.1) ── */
   function swiatlo(dni){
@@ -3304,7 +3295,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
 
   /* ── Czy sprawa archiwalna / nieaktywna (filtr „aktywne") ── */
   function archiwalna(c){
-    try { if(typeof window.__isArchivedCase === 'function') return window.__isArchivedCase(c); } catch(e){}
+    try { if(typeof window.__isArchivedCase === 'function') return window.__isArchivedCase(c); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:3307'); }
     const st = ((c && c._vault_raw && c._vault_raw.sprawa_dane && c._vault_raw.sprawa_dane.status_sprawy) || '').toLowerCase();
     return /archiw|zakon|zakoń/.test(st);
   }
@@ -3319,7 +3310,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     const osie = [].concat(Array.isArray(vc.chronologia)?vc.chronologia:[], Array.isArray(vc.kalendarium)?vc.kalendarium:[]);
     osie.forEach(z => push(z && (z.data || z.date)));
     // data ostatniego syncu (meta) — czynność systemowa
-    try { if(vc.meta && vc.meta.data_ostatniego_syncu) push(String(vc.meta.data_ostatniego_syncu).slice(0,10)); } catch(e){}
+    try { if(vc.meta && vc.meta.data_ostatniego_syncu) push(String(vc.meta.data_ostatniego_syncu).slice(0,10)); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:3322'); }
     if(!kandydaci.length) return null;
     kandydaci.sort();                 // ISO sort → ostatni = najświeższy
     return kandydaci[kandydaci.length-1];
@@ -3349,7 +3340,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
   /* ── Zbuduj wiersze portfela z realnego vault (fallback gdy brak /api/wokanda) ── */
   function zbierzZVault(){
     let lista = [];
-    try { if(typeof CASES !== 'undefined' && CASES.length) lista = CASES.slice(); } catch(e){}
+    try { if(typeof CASES !== 'undefined' && CASES.length) lista = CASES.slice(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:3352'); }
     if(!lista.length && window.__VAULT_BY_FOLDER){
       lista = Object.values(window.__VAULT_BY_FOLDER).map(vc => ({
         id: vc.id || vc.folder, folder: vc.folder, sygnatura: vc.sygnatura,
@@ -3470,7 +3461,9 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     const arrow = _sortKier === 1 ? '▲' : '▼';
     const wiersze = widoczne.map(r => {
       const sg = swiatlo(r.dni_pozostalo);
-      const dniTxt = (r.dni_pozostalo != null) ? (r.dni_pozostalo === 0 ? 'dziś' : (r.dni_pozostalo + ' dni')) : '';
+      // Sama liczba w kolumnie „najbliższy termin" nie mówi, czy termin jest
+      // przed nami, czy minął — „-177" czytało się jako usterkę (K-09).
+      const dniTxt = (r.dni_pozostalo != null) ? window.__danacoData.opisDni(r.dni_pozostalo) : '';
       const termTxt = r.termin_iso ? (fmtDate(r.termin_iso) + (dniTxt ? '<span class="wk-term-dni">(' + esc(dniTxt) + ')</span>' : '')) : '—';
       const stag = (r.stagnacja_dni === true) ? '<span class="wk-stag">⏳ stagnacja</span>'
                  : (r.stagnacja_dni != null) ? '<span class="wk-stag" title="Brak terminu i brak czynności (NP-1, próg ' + STAGNACJA_PROG + ' dni)">⏳ ' + esc(String(r.stagnacja_dni)) + ' dni</span>'
@@ -3518,7 +3511,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
             const byFolder = CASES.find(c => c.folder === ref);
             if(byFolder) ref = byFolder.id;
           }
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-crm.js:3521'); }
         if(typeof window.openCase === 'function') window.openCase(ref);
         else if(typeof window.goTab === 'function') window.goTab('pulpit-sprawy');
       });

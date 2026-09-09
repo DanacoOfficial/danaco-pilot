@@ -149,7 +149,7 @@ async function loadPrefs(){
       if(cw.maillist) document.getElementById('maillist').style.width = cw.maillist + 'px';
     }
     if(STATE.prefs.page_size) STATE.pageSize = STATE.prefs.page_size;
-  }catch(e){}
+  }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'poczta_client.js:152'); }
 }
 
 async function savePrefs(patch){
@@ -605,7 +605,7 @@ function renderPreviewMsg(m){
       pre{white-space:pre-wrap;font:13px/1.5 monospace;background:#f4f4f1;padding:10px;border-radius:6px}
     </style></head><body>${bodyContent}</body></html>`);
     doc.close();
-    setTimeout(()=>{try{fr.style.height = (doc.body.scrollHeight + 30) + 'px'}catch(e){}}, 200);
+    setTimeout(()=>{try{fr.style.height = (doc.body.scrollHeight + 30) + 'px'}catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'poczta_client.js:608'); }}, 200);
   }, 50);
   STATE.openMsg = m;
 }
@@ -907,7 +907,7 @@ function bindAddressAutocomplete(input){
       try{
         const r = await api('GET', '/api/poczta/kontakty/autocomplete?q=' + encodeURIComponent(partial));
         list = r.wyniki || []; idx = 0; render();
-      }catch(e){}
+      }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'poczta_client.js:910'); }
     }, 180);
   });
   input.addEventListener('keydown', (e)=>{
@@ -1347,7 +1347,7 @@ async function openAcctModal(acctId){
   const editing = !!acctId;
   let acct = {}; if(editing) acct = STATE.konta.find(k=>k.id===acctId) || {};
   let presets = {};
-  try{const r = await api('GET','/api/poczta/presets'); presets = r.presets||{}}catch(e){}
+  try{const r = await api('GET','/api/poczta/presets'); presets = r.presets||{}}catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'poczta_client.js:1350'); }
   const provCards = Object.entries(presets).map(([k,p])=>`<div class="prov-card" data-provider="${esc(k)}"><div class="prov-name">${esc(p.nazwa)}</div></div>`).join('');
   const html = `
     <div class="modal-back" onclick="if(event.target===this)window.__poczta.closeModal()">
@@ -1470,7 +1470,7 @@ async function testAcct(id){
 async function openSignatureModal(){
   if(!STATE.selectedAcct){toast('Wybierz konto','warn');return}
   let sig = '';
-  try{const r = await api('GET','/api/poczta/signature?acct='+encodeURIComponent(STATE.selectedAcct)); sig = r.html||''}catch(e){}
+  try{const r = await api('GET','/api/poczta/signature?acct='+encodeURIComponent(STATE.selectedAcct)); sig = r.html||''}catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'poczta_client.js:1473'); }
   const acct = STATE.konta.find(k=>k.id===STATE.selectedAcct)||{};
   const html = `
     <div class="modal-back" onclick="if(event.target===this)window.__poczta.closeModal()">
@@ -2311,7 +2311,7 @@ async function linkToSprawa(uid, temat, tresc){
   try{
     const r = await api('POST', '/api/poczta/auto-link', {temat, tresc});
     suggested = r.sprawa_id;
-  }catch(e){}
+  }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'poczta_client.js:2314'); }
   // Pokaż listę spraw
   const v = await fetch('/vault.json').then(r=>r.json()).catch(()=>({cases:[]}));
   const cases = v.cases || [];

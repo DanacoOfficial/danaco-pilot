@@ -59,7 +59,7 @@
       const vault = await r.json();
       const V={}; (vault.cases||[]).forEach(vc=>{ V[vc.folder]=vc; });
       window.__VAULT_BY_FOLDER = V;
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:62'); }
   }
   async function apiAppend(caseId, field, entry){
     if(!LIVE) return false;
@@ -1240,7 +1240,7 @@
           const sekcjeKeys = res.sekcje_klucze || [];
           toast(`✓ Wynik zapisany — wykryto ${sekcjeKeys.length} sekcji (agent: ${res.agent_key_used || agentKey2})`, 'ok');
           if(typeof window.__crsApplyParsedToCase === 'function'){
-            try { await window.__crsApplyParsedToCase(c.id, {sections: res.sekcje || {}}, res.md_extracted || ''); } catch(_){}
+            try { await window.__crsApplyParsedToCase(c.id, {sections: res.sekcje || {}}, res.md_extracted || ''); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-protokol.js:1243'); }
           }
           await __zapiszSekcjeMdDoVault(c.id, sectionId2, res.sekcje || {});
           await reloadVault();
@@ -1251,8 +1251,8 @@
             if(sub && typeof window.switchAnalizaTab === 'function') window.switchAnalizaTab(sub);
             else window.crmRenderAnaliza();
           }
-          try { renderArtefaktyList(sectionId2); } catch(_){}
-          try { refreshArtCount(sectionId2); } catch(_){}
+          try { renderArtefaktyList(sectionId2); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-protokol.js:1254'); }
+          try { refreshArtCount(sectionId2); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-protokol.js:1255'); }
           document.getElementById('protokol-export-modal').remove();
         }
       } catch(e){ toast('Błąd zapisu: ' + e.message, 'warn'); }
@@ -2557,7 +2557,7 @@
     const _orig = window.switchCaseTab;
     window.switchCaseTab = function(tabId){
       const r = _orig.apply(this, arguments);
-      try { if(tabId === 'karta') setTimeout(() => window.crmRenderKarta && window.crmRenderKarta(), 100); } catch(e){}
+      try { if(tabId === 'karta') setTimeout(() => window.crmRenderKarta && window.crmRenderKarta(), 100); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:2560'); }
       return r;
     };
     window.switchCaseTab.__crsKartaHooked = true;
@@ -3286,7 +3286,7 @@
         'skipped':     '<span class="ps-pl-st ps-pl-skip">⊘ SKIPPED</span>',
         'pending':     '<span class="ps-pl-st ps-pl-pend">○ PENDING</span>',
       }[status] || '<span class="ps-pl-st ps-pl-pend">○ PENDING</span>';
-      const last = st.last_run ? new Date(st.last_run).toLocaleDateString('pl-PL', {day:'numeric',month:'short'}) : '—';
+      const last = st.last_run ? window.__danacoData.sformatuj(st.last_run, {day:'numeric',month:'short'}) : '—';
       const aktywny = isAgentAktywny(a.key);
       const depsOK = depsSpełnione(vc, a.key);
       const blokada = !aktywny || !depsOK;
@@ -3478,7 +3478,7 @@
     const _orig = window.switchCaseTab;
     window.switchCaseTab = function(tabId){
       const r = _orig.apply(this, arguments);
-      try { if(tabId === 'pulpit-sprawy') setTimeout(() => window.crmRenderPipelineMatrix && window.crmRenderPipelineMatrix(), 100); } catch(e){}
+      try { if(tabId === 'pulpit-sprawy') setTimeout(() => window.crmRenderPipelineMatrix && window.crmRenderPipelineMatrix(), 100); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:3481'); }
       return r;
     };
     window.switchCaseTab.__crsPipelineHooked = true;
@@ -3551,7 +3551,7 @@
         } catch(e){ console.warn('[protokol] hook', e); }
         try {
           if(typeof window.ensureClaudeBridge === 'function') window.ensureClaudeBridge();
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:3554'); }
         return r;
       };
       window.switchCaseTab.__protokolHooked = true;
@@ -3638,7 +3638,7 @@
         if(agentKey){
           setTimeout(() => injectMissingDataBanner(tabId, agentKey), 200);
         }
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:3641'); }
       return r;
     };
     window.switchCaseTab.__crsMissingHooked = true;
@@ -3692,7 +3692,7 @@
         ${step(1, 'Danaco Studio · Redactor brevis — Brief pisma (11 elementów)',
           briefKompletny ? 'ok' : ((briefWyp > 0 || stA7.status === 'in_progress') ? 'prog' : 'pend'),
           briefKompletny
-            ? `<span class="crs-pismo-ok">✓ Brief gotowy (11/11) · ${stA7.last_run ? new Date(stA7.last_run).toLocaleDateString('pl-PL') : ''}</span>
+            ? `<span class="crs-pismo-ok">✓ Brief gotowy (11/11) · ${stA7.last_run ? window.__danacoData.sformatuj(stA7.last_run) : ''}</span>
                <button class="btn ghost sm" onclick="openProtokolExport('agent-7-brief')">↻ Regeneruj brief</button>`
             : (briefWyp > 0
                 ? `<span class="crs-pismo-warn">Brief częściowy (${briefWyp}/11) — uzupełnij</span>
@@ -3712,7 +3712,7 @@
         ${step(3, 'Danaco Styl · Redactor plenus — Pełne pismo procesowe (szablon A–J)',
           pismoGotowe ? 'ok' : (stA8.status === 'completed' ? 'prog' : (stA8.status === 'in_progress' ? 'prog' : (briefAccepted ? 'ready' : 'blocked'))),
           pismoGotowe
-            ? `<span class="crs-pismo-ok">✓ Pismo gotowe · ${stA8.last_run ? new Date(stA8.last_run).toLocaleDateString('pl-PL') : ''}</span>
+            ? `<span class="crs-pismo-ok">✓ Pismo gotowe · ${stA8.last_run ? window.__danacoData.sformatuj(stA8.last_run) : ''}</span>
                <button class="btn ghost sm" onclick="openProtokolExport('agent-8-redaktor')">↻ Regeneruj</button>
                <button class="btn gold sm" onclick="switchCaseTab('audyt')">→ Przejdź do audytu</button>`
             : (stA8.status === 'completed'
@@ -3750,7 +3750,7 @@
     const _orig = window.switchCaseTab;
     window.switchCaseTab = function(tabId){
       const r = _orig.apply(this, arguments);
-      try { if(tabId === 'pismo') setTimeout(injectPismoWorkflow, 200); } catch(e){}
+      try { if(tabId === 'pismo') setTimeout(injectPismoWorkflow, 200); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:3753'); }
       return r;
     };
     window.switchCaseTab.__crsPismoHooked = true;
@@ -3871,7 +3871,7 @@
     const _orig = window.switchCaseTab;
     window.switchCaseTab = function(tabId){
       const r = _orig.apply(this, arguments);
-      try { if(tabId === 'audyt') setTimeout(injectAuditGates, 200); } catch(e){}
+      try { if(tabId === 'audyt') setTimeout(injectAuditGates, 200); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:3874'); }
       return r;
     };
     window.switchCaseTab.__crsAuditHooked = true;
@@ -3924,12 +3924,12 @@
           za_godzin: godz,
           termin: najpilniejszy.nazwa || najpilniejszy.label || '—',
           sygnatura: najpilniejszy.sygnatura || '',
-          data: new Date(najpilniejszy.date).toLocaleString('pl-PL'),
+          data: window.__danacoData.sformatujZCzasem(najpilniejszy.date),
           kontekst: 'Tryb EMERGENCY: fast-path pipeline (Brief → Proc → Compas → Ratio → Draft → Audyt Bramki 0-4), Bramki 5-6 opcjonalne.'
         },
         awaryjny: 'Termin za ' + godz + 'h: ' + (najpilniejszy.nazwa || najpilniejszy.label || '—')
           + (najpilniejszy.sygnatura ? ' · ' + najpilniejszy.sygnatura : '')
-          + ' · ' + new Date(najpilniejszy.date).toLocaleString('pl-PL')
+          + ' · ' + window.__danacoData.sformatujZCzasem(najpilniejszy.date)
           + '. Rozważ tryb EMERGENCY (SKILL.md §10).',
         akcje: [{ etykieta: 'Przełącz w EMERGENCY', polecenie: 'emergency' }]
       });
@@ -3944,7 +3944,7 @@
       <div class="crs-emerg-body">
         <div class="crs-emerg-h">Termin za ${godz}h — rekomendowany tryb EMERGENCY (SKILL.md §10)</div>
         <div class="crs-emerg-txt">
-          Najpilniejszy termin: <strong>${esc(najpilniejszy.nazwa || najpilniejszy.label || '—')}</strong> · ${esc(najpilniejszy.sygnatura || '')} · ${new Date(najpilniejszy.date).toLocaleString('pl-PL')}
+          Najpilniejszy termin: <strong>${esc(najpilniejszy.nazwa || najpilniejszy.label || '—')}</strong> · ${esc(najpilniejszy.sygnatura || '')} · ${window.__danacoData.sformatujZCzasem(najpilniejszy.date)}
         </div>
         <div class="crs-emerg-txt">Tryb EMERGENCY: fast-path pipeline (Brief → Proc → Compas → Ratio → Draft → Audyt Bramki 0-4), Bramki 5-6 opcjonalne.</div>
       </div>
@@ -4264,7 +4264,7 @@
         method:'POST', headers:{'Content-Type':'application/json'},
         body: JSON.stringify(patch),
       });
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-protokol.js:4267'); }
   }
   function artefakt_file_url(caseId, plikRel){
     return API + '/api/case/' + encodeURIComponent(caseId) + '/artefakt-file?p=' + encodeURIComponent(plikRel);
@@ -4300,7 +4300,7 @@
         const listView = sec.querySelector('.crs-art-list-view');
         if(listView) listView.remove();
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-protokol.js:4303'); }
     return;
   }
   function __legacyInjectArtefaktyTabs(sectionId){
@@ -4446,7 +4446,7 @@
   }
 
   function renderArtRow(caseId, a){
-    const d = a.data_utworzenia ? new Date(a.data_utworzenia).toLocaleString('pl-PL') : '—';
+    const d = a.data_utworzenia ? window.__danacoData.sformatujZCzasem(a.data_utworzenia) : '—';
     const sekcjeBadge = (a.sekcje_klucze || []).slice(0,4).map(s => `<span class="crs-art-sek">${esc(s)}</span>`).join('');
     const sekcjeMore = (a.sekcje_klucze || []).length > 4 ? ` <span class="crs-art-sek-more">+${a.sekcje_klucze.length - 4}</span>` : '';
     return `
@@ -4505,7 +4505,7 @@
                 <h3>${esc(art.title || art.preset_label)}</h3>
                 <button class="docs-modal-x" onclick="document.getElementById('crs-art-preview-modal').parentElement.remove()">✕</button>
               </div>
-              <div class="docs-modal-sub">${esc(art.preset_label || art.agent)} · wersja ${art.wersja} · ${esc(new Date(art.data_utworzenia).toLocaleString('pl-PL'))}</div>
+              <div class="docs-modal-sub">${esc(art.preset_label || art.agent)} · wersja ${art.wersja} · ${esc(window.__danacoData.sformatujZCzasem(art.data_utworzenia))}</div>
               <div class="docs-modal-body" style="max-height:60vh;overflow-y:auto">
                 <pre class="crs-art-md">${esc(text)}</pre>
               </div>
@@ -4537,7 +4537,7 @@
   function doPrint(sec, title){
     // Wykorzystuje istniejącą funkcję printSection (z DanacoHub.html)
     if(typeof window.printSection === 'function' && sec.id){
-      try { window.printSection(sec.id); return; } catch(e){}
+      try { window.printSection(sec.id); return; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:4540'); }
     }
     // Fallback: window.print() z scope CSS
     document.body.classList.add('printing-section');
@@ -4896,7 +4896,7 @@
     // (echo lokalne; właściwy stan dośle SSE `reanaliza`). Bez ruszania logiki wysyłki.
     if(!dock.__reanalizaTypEBound){
       const btnE = dock.querySelector('.dc-typ-btn[data-typ="E"]');
-      if(btnE){ btnE.addEventListener('click', () => { try { window.__danacoReanalizaTypE && window.__danacoReanalizaTypE(); } catch(e){} }); dock.__reanalizaTypEBound = true; }
+      if(btnE){ btnE.addEventListener('click', () => { try { window.__danacoReanalizaTypE && window.__danacoReanalizaTypE(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:4899'); } }); dock.__reanalizaTypEBound = true; }
     }
     return strip;
   }
@@ -4999,7 +4999,7 @@
           } else {
             rozlaczSSE();
           }
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:5002'); }
         return r;
       };
       window.goTab.__reanalizaHooked = true;
@@ -5009,7 +5009,7 @@
     (function hookCase(){
       if(typeof window.setActiveCase === 'function' && !window.setActiveCase.__reanalizaHooked){
         const _s = window.setActiveCase;
-        window.setActiveCase = function(){ const r = _s.apply(this, arguments); try { resetDlaSprawy(); } catch(e){} return r; };
+        window.setActiveCase = function(){ const r = _s.apply(this, arguments); try { resetDlaSprawy(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-protokol.js:5012'); } return r; };
         window.setActiveCase.__reanalizaHooked = true;
       } else if(typeof window.setActiveCase !== 'function'){ setTimeout(hookCase, 400); }
     })();

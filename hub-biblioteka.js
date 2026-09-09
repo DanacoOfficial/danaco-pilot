@@ -45,7 +45,7 @@
 
   const API = window.__DANACO_API_BASE__ || location.origin;
   const esc = s => String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  function toast(m,t){ try{ if(typeof window.toast==='function') window.toast(m,t); }catch(_){} }
+  function toast(m,t){ try{ if(typeof window.toast==='function') window.toast(m,t); }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:48'); } }
 
   const EDITABLE = new Set(['.docx','.html','.htm','.txt','.md']);
   const INLINE_PREVIEW = new Set(['.pdf','.png','.jpg','.jpeg','.gif','.webp','.svg','.txt','.html','.htm']);
@@ -87,7 +87,7 @@
     try {
       if(window.__VAULT_BY_FOLDER) return Object.values(window.__VAULT_BY_FOLDER).map(vc=>({id:vc.id||vc.folder,folder:vc.folder,sygnatura:vc.sygnatura,klient:vc.klient}));
       if(Array.isArray(window.CASES)) return window.CASES.map(c=>({id:c.id,folder:c.folder,sygnatura:c.sygnatura,klient:c.klient}));
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:90'); }
     return [];
   }
   function caseLabel(folder){
@@ -96,7 +96,7 @@
     return (c.sygnatura && c.sygnatura.indexOf('uzupe')<0) ? c.sygnatura : (c.klient||folder).slice(0,40);
   }
   function sizeLabel(kb){ if(!kb) return ''; return kb>1024 ? (kb/1024).toFixed(1)+' MB' : Math.round(kb)+' KB'; }
-  function dateLabel(iso){ if(!iso) return ''; try{ return new Date(iso).toLocaleDateString('pl-PL',{day:'numeric',month:'short',year:'numeric'}); }catch(_){ return (iso||'').slice(0,10); } }
+  function dateLabel(iso){ if(!iso) return ''; try{ return window.__danacoData.sformatuj(iso, {day:'numeric',month:'short',year:'numeric'}); }catch(_){ return (iso||'').slice(0,10); } }
 
   function activeItems(kind){
     const st = ST[kind];
@@ -137,7 +137,7 @@
       else window.__BIB_MATERIALY_COUNT = st.items.length;
       const el = document.getElementById(kind==='wzory'?'sb-cnt-wzory':'sb-cnt-materialy');
       if(el) el.textContent = st.items.length;
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:140'); }
 
     const items = activeItems(kind);
     const counts = { all: st.items.length };
@@ -416,7 +416,7 @@
       try {
         const r = await apiAttach(it.id, caseId, asPdf);
         back.remove(); toast('✓ Dołączono jako '+(r.dokument_id||'dokument'),'ok'); render(kind);
-        try { if(typeof window.__danacoReload==='function') window.__danacoReload('biblioteka-attach'); } catch(_){}
+        try { if(typeof window.__danacoReload==='function') window.__danacoReload('biblioteka-attach'); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:419'); }
       } catch(e){ toast('Błąd dołączania: '+(e.message||e),'warn'); }
     };
   }
@@ -424,14 +424,14 @@
   async function printItem(it){
     if(it.ext==='.docx'){
       let html='';
-      try { const r=await fetch(API+'/api/biblioteka/file/'+encodeURIComponent(it.id)+'/html',{cache:'no-store'}); if(r.ok) html=(await r.json()).html||''; }catch(_){}
+      try { const r=await fetch(API+'/api/biblioteka/file/'+encodeURIComponent(it.id)+'/html',{cache:'no-store'}); if(r.ok) html=(await r.json()).html||''; }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:427'); }
       const w=window.open('','_blank'); if(!w){ toast('Pozwól na popupy aby drukować','warn'); return; }
       w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(it.nazwa||'Druk')}</title><style>body{font-family:'Cambria',Georgia,serif;font-size:12pt;line-height:1.6;color:#000;max-width:18cm;margin:1.5cm auto;padding:0 1cm}@media print{body{margin:0}}</style>${html||'<p>(brak treści)</p>'}`);
-      w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(_){} },400); return;
+      w.document.close(); setTimeout(()=>{ try{ w.focus(); w.print(); }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:430'); } },400); return;
     }
     const w=window.open(API+'/api/biblioteka/file/'+encodeURIComponent(it.id),'_blank');
     if(!w){ toast('Pozwól na popupy aby drukować','warn'); return; }
-    try{ w.addEventListener('load',()=>setTimeout(()=>{try{w.print();}catch(_){}}, 600)); }catch(_){}
+    try{ w.addEventListener('load',()=>setTimeout(()=>{try{w.print();}catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:434'); }}, 600)); }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:434'); }
   }
 
   // ── OVERRIDE starych funkcji z hub-nav.js ──
@@ -448,7 +448,7 @@
     if(typeof window.goTab!=='function'){ setTimeout(hook,200); return; }
     if(window.goTab.__bibHooked) return;
     const _g = window.goTab;
-    window.goTab = function(t){ const r=_g.apply(this,arguments); try{ if(t==='wzory-pism') render('wzory'); if(t==='materialy-pom') render('materialy'); }catch(_){} return r; };
+    window.goTab = function(t){ const r=_g.apply(this,arguments); try{ if(t==='wzory-pism') render('wzory'); if(t==='materialy-pom') render('materialy'); }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-biblioteka.js:451'); } return r; };
     window.goTab.__bibHooked = true;
   })();
 

@@ -50,10 +50,10 @@
     try { return localStorage.getItem(TOKEN_KEY) || ''; } catch(e){ return ''; }
   }
   function setToken(t){
-    try { localStorage.setItem(TOKEN_KEY, t); } catch(e){}
+    try { localStorage.setItem(TOKEN_KEY, t); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lockscreen.js:53'); }
   }
   function clearToken(){
-    try { localStorage.removeItem(TOKEN_KEY); } catch(e){}
+    try { localStorage.removeItem(TOKEN_KEY); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lockscreen.js:56'); }
   }
 
   // ─── OVERLAY HTML ────────────────────────────────────────────────
@@ -283,7 +283,7 @@
         // nową sesję (PIN/WebAuthn).
         const token = getToken();
         try { fetch(API + '/api/auth/lock', {method:'POST', body:'{}',
-              headers: token ? {'X-Auth-Token': token} : {}}); } catch(e){}
+              headers: token ? {'X-Auth-Token': token} : {}}); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lockscreen.js:286'); }
         clearToken();
         showOverlay();
       }, STATE.ttlMin * 60 * 1000);
@@ -324,12 +324,12 @@
     // audyt v2 #24: unieważnij sesję serwerowo przy ręcznej blokadzie.
     const token = getToken();
     try { fetch(API + '/api/auth/lock', {method:'POST', body:'{}',
-          headers: token ? {'X-Auth-Token': token} : {}}); } catch(e){}
+          headers: token ? {'X-Auth-Token': token} : {}}); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lockscreen.js:327'); }
     clearToken(); showOverlay();
   };
   window.danacoLogout = async function(){
     const token = getToken();
-    try { await api('POST', '/api/auth/logout', {token}); } catch(e){}
+    try { await api('POST', '/api/auth/logout', {token}); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lockscreen.js:332'); }
     clearToken();
     location.reload();
   };

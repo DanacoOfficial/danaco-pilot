@@ -155,7 +155,7 @@
     zbudujFormaDodania();
     // Ustaw stan przycisków Wstrzymaj/Wznów wg auto-kolejki (interfejs z eadmin.js).
     if (window.EADMIN_KOLEJKA && typeof window.EADMIN_KOLEJKA.odswiezWskaznik === 'function') {
-      try { window.EADMIN_KOLEJKA.odswiezWskaznik(); } catch (e) {}
+      try { window.EADMIN_KOLEJKA.odswiezWskaznik(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-tablice.js:158'); }
     }
   }
 
@@ -647,7 +647,7 @@
   // po następnym biegu albo ręcznym Wznów.
   function zbudzDyspozytora() {
     if (window.EADMIN_KOLEJKA && typeof window.EADMIN_KOLEJKA.sprobujPodjac === 'function') {
-      try { window.EADMIN_KOLEJKA.sprobujPodjac(); } catch (e) {}
+      try { window.EADMIN_KOLEJKA.sprobujPodjac(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-tablice.js:650'); }
     }
   }
 
@@ -866,12 +866,12 @@
   // jeszcze gotowy w chwili montazu, ponawiamy po zaladowaniu strony.
   function odswiezStanPrzyciskowKolejki() {
     if (window.EADMIN_KOLEJKA && typeof window.EADMIN_KOLEJKA.odswiezWskaznik === 'function') {
-      try { window.EADMIN_KOLEJKA.odswiezWskaznik(); } catch (e) {}
+      try { window.EADMIN_KOLEJKA.odswiezWskaznik(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-tablice.js:869'); }
       return;
     }
     window.addEventListener('load', function () {
       if (window.EADMIN_KOLEJKA && typeof window.EADMIN_KOLEJKA.odswiezWskaznik === 'function') {
-        try { window.EADMIN_KOLEJKA.odswiezWskaznik(); } catch (e) {}
+        try { window.EADMIN_KOLEJKA.odswiezWskaznik(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-tablice.js:874'); }
       }
     });
   }

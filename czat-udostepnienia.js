@@ -79,7 +79,7 @@
       try { rq = indexedDB.open('danaco_udostepnienia_v1', 1); }
       catch (e) { res(null); return; }
       rq.onupgradeneeded = () => {
-        try { rq.result.createObjectStore('udzialy'); } catch (e) {}
+        try { rq.result.createObjectStore('udzialy'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'czat-udostepnienia.js:82'); }
       };
       rq.onsuccess = () => res(rq.result);
       rq.onerror = () => res(null);

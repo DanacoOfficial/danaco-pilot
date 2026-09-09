@@ -93,7 +93,7 @@
       const modalOpen = document.querySelector(
         '.modal-back:not([style*="none"]), .docs-modal-back, .ced-modal, [id$="-modal"], .hub-modal');
       if(modalOpen && modalOpen.querySelector('input, textarea, [contenteditable="true"]')) return true;
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-autorefresh.js:96'); }
     return false;
   }
 
@@ -106,7 +106,7 @@
 
     if(editing){
       // Tylko event — heavy rerendery pomijamy żeby nie zniszczyć input/textarea
-      try { window.dispatchEvent(new CustomEvent('danaco-vault-changed', {detail:{reason, skipped:'editing'}})); } catch(_){}
+      try { window.dispatchEvent(new CustomEvent('danaco-vault-changed', {detail:{reason, skipped:'editing'}})); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-autorefresh.js:109'); }
       return;
     }
 
@@ -138,9 +138,9 @@
         const fn = tab && window.__caseSectionRenderers[tab];
         if(typeof fn === 'function') fn();
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-autorefresh.js:141'); }
     // Event dla skryptów subskrybujących
-    try { window.dispatchEvent(new CustomEvent('danaco-vault-changed', {detail:{reason}})); } catch(_){}
+    try { window.dispatchEvent(new CustomEvent('danaco-vault-changed', {detail:{reason}})); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-autorefresh.js:143'); }
   }
 
   async function _doReload(reason){
@@ -169,7 +169,7 @@
           window.CASES.length = 0;
           (v.cases||[]).forEach(vc => window.CASES.push(window.mapCase(vc)));
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-autorefresh.js:172'); }
       // Render
       _renderAll(reason);
       _lastReloadTs = Date.now();
@@ -227,7 +227,7 @@
           }
         }).catch(()=>{});
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-autorefresh.js:230'); }
     return promise;
   };
 

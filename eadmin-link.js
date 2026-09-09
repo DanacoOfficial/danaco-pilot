@@ -15,7 +15,7 @@
       if (!sb) return;
       var w = sb.getBoundingClientRect().width;
       if (w > 0) document.documentElement.style.setProperty('--eao-sidebar', Math.round(w) + 'px');
-    } catch (e) {}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin-link.js:18'); }
   }
 
   function wstawStyl() {

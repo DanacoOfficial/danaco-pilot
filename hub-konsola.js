@@ -81,7 +81,7 @@
   }
   var store = wczytaj();
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) { }
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-konsola.js:84'); }
   }
   var eaBieg = {};   // tabId → { trwa, id_biegu, zrodlo, start, tabId, wpisModelu }
 
@@ -367,7 +367,7 @@
       if (!panel.classList.contains('open')) return;
       drag = true; panel.classList.add('dck-dragowanie');
       document.body.style.userSelect = 'none';
-      try { uchwyt.setPointerCapture(e.pointerId); } catch (_) { }
+      try { uchwyt.setPointerCapture(e.pointerId); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-konsola.js:370'); }
       e.preventDefault();
     });
     window.addEventListener('pointermove', function (e) {
@@ -380,8 +380,8 @@
       if (!drag) return;
       drag = false; panel.classList.remove('dck-dragowanie');
       document.body.style.userSelect = '';
-      try { uchwyt.releasePointerCapture(e.pointerId); } catch (_) { }
-      try { localStorage.setItem(KEY_SZER, String(szer)); } catch (_) { }
+      try { uchwyt.releasePointerCapture(e.pointerId); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-konsola.js:383'); }
+      try { localStorage.setItem(KEY_SZER, String(szer)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-konsola.js:384'); }
     });
     // gdy panel się otwiera (klasa .open dokładana przez hub-czat) — zastosuj szer.
     var obs = new MutationObserver(function () {
@@ -418,7 +418,7 @@
         var tt = b.getAttribute('title') || '';
         if (tt.indexOf('Funkcje') >= 0 || tt.indexOf('Ustawienia') >= 0) b.classList.add('dck-harvey-only');
       });
-    } catch (_) { }
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-konsola.js:421'); }
   }
 
   /* render pasa kart */
@@ -914,7 +914,7 @@
     };
   }
   function eaKoniec(st, dane) {
-    if (st.zrodlo) { try { st.zrodlo.close(); } catch (_) { } st.zrodlo = null; }
+    if (st.zrodlo) { try { st.zrodlo.close(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-konsola.js:917'); } st.zrodlo = null; }
     st.trwa = false;
     var t = tabById(st.tabId);
     if (t && dane.sesja) t.sesja = dane.sesja;

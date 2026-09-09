@@ -28,9 +28,7 @@
     return await r.json();
   }
   function fmtDate(iso){
-    if(!iso) return '—';
-    try { return new Date(iso).toLocaleString('pl-PL', {dateStyle:'short', timeStyle:'short'}); }
-    catch(e){ return iso; }
+    return window.__danacoData.sformatujZCzasem(iso, {dateStyle:'short', timeStyle:'short'});
   }
   function fmtMB(mb){ return (mb||0).toFixed(1) + ' MB'; }
 
@@ -583,7 +581,7 @@
       if(r.verified){
         const uvBadge = r.user_verified ? 'UV (biometria/PIN)' : 'tylko presence';
         toast(`✓ Windows Hello zweryfikował! ${uvBadge}. Token: ${r.token.slice(0,12)}…`,'ok');
-        try { localStorage.setItem('danaco_auth_token', r.token); } catch(_){}
+        try { localStorage.setItem('danaco_auth_token', r.token); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-pozostale.js:586'); }
         loadAuth();
       } else {
         toast('Niezweryfikowano','warn');
@@ -607,7 +605,7 @@
     try {
       // Wyślij z X-Auth-Token jeśli mamy (dla zmiany — wymaga autoryzacji)
       let token = '';
-      try { token = localStorage.getItem('danaco_auth_token') || ''; } catch(e){}
+      try { token = localStorage.getItem('danaco_auth_token') || ''; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pozostale.js:610'); }
       const headers = {'Content-Type':'application/json'};
       if(token) headers['X-Auth-Token'] = token;
       const r = await fetch(API + '/api/auth/pin/set', {
@@ -633,7 +631,7 @@
     if(newPin2 !== newPin){ toast('PIN-y się różnią','warn'); return; }
     try {
       let token = '';
-      try { token = localStorage.getItem('danaco_auth_token') || ''; } catch(e){}
+      try { token = localStorage.getItem('danaco_auth_token') || ''; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pozostale.js:636'); }
       const headers = {'Content-Type':'application/json'};
       if(token) headers['X-Auth-Token'] = token;
       const body = {pin: newPin};
@@ -655,7 +653,7 @@
     if(!confirm('Usunąć PIN zapasowy?\n\nPo usunięciu nie będzie można odblokować aplikacji PIN-em — tylko przez Windows Hello.\n\nUWAGA: Jeśli Hello padnie i nie masz PIN-u, możesz utknąć z zablokowaną aplikacją (chyba że masz dostęp do settings.json na dysku).')) return;
     try {
       let token = '';
-      try { token = localStorage.getItem('danaco_auth_token') || ''; } catch(e){}
+      try { token = localStorage.getItem('danaco_auth_token') || ''; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pozostale.js:658'); }
       if(!token){ toast('Wymaga zalogowania — najpierw odblokuj przez Hello/PIN','warn'); return; }
       const r = await fetch(API + '/api/auth/pin/usun', {
         method:'POST', headers:{'Content-Type':'application/json','X-Auth-Token':token},
@@ -696,7 +694,7 @@
 
   window.pozLockNow = function(){
     // Wymuś lock przez wyczyszczenie tokenu i przekierowanie na lock screen
-    try { localStorage.removeItem('danaco_auth_token'); } catch(e){}
+    try { localStorage.removeItem('danaco_auth_token'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pozostale.js:699'); }
     location.reload();
   };
 
@@ -884,6 +882,6 @@
       if(sec && sec.classList.contains('active') && c && /Ładowanie panelu/.test(c.textContent)){
         window.renderPozostale();
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pozostale.js:887'); }
   }, 1200);
 })();

@@ -172,7 +172,7 @@
       + '</div>';
   }
   function readUserTasks() { try { return JSON.parse(localStorage.getItem('danaco_zarzadzenia') || '[]').filter(z => z && z.status !== 'archiwum'); } catch (e) { return []; } }
-  function writeUserTasks(arr) { try { localStorage.setItem('danaco_zarzadzenia', JSON.stringify(arr)); } catch (e) {} }
+  function writeUserTasks(arr) { try { localStorage.setItem('danaco_zarzadzenia', JSON.stringify(arr)); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-zadania.redesign.js:175'); } }
   function collectCaseTasks() {
     const out = [];
     const akt = z => z && !z.zakonczone && z.status !== 'archiwum' && z.status !== 'zakonczone' && z.status !== 'wykonane';
@@ -188,7 +188,7 @@
   function fillCaseSelect() {
     const sel = document.getElementById('zd-new-case'); if (!sel) return;
     let html = '<option value="">— ogólne (bez sprawy) —</option>';
-    try { (window.__caseList ? window.__caseList() : []).forEach(c => { html += '<option value="' + esc(c.id || c.folder) + '">' + esc(c.sygnatura || c.folder) + '</option>'; }); } catch (e) {}
+    try { (window.__caseList ? window.__caseList() : []).forEach(c => { html += '<option value="' + esc(c.id || c.folder) + '">' + esc(c.sygnatura || c.folder) + '</option>'; }); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-zadania.redesign.js:191'); }
     sel.innerHTML = html;
   }
   function addTask() {
@@ -198,7 +198,7 @@
     arr.push({ id: 'Z' + Date.now(), tytul: tEl.value.trim(), caseId: cEl ? cEl.value : '', deadline: dEl ? dEl.value : '', prio: pEl ? pEl.value : 'sredni', status: 'pending', data: new Date().toISOString().slice(0, 10) });
     writeUserTasks(arr);
     if (window.toast) window.toast('Zadanie dodane', 'ok');
-    try { if (window.__odswiezCounters) window.__odswiezCounters(); } catch (e) {}
+    try { if (window.__odswiezCounters) window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-zadania.redesign.js:201'); }
     render();
   }
   function delTask(id) {
@@ -223,7 +223,7 @@
     };
     window.renderZadania = render;
     // jeśli #zadania już aktywne przy starcie
-    if (window.CURRENT_TAB === 'zadania') { try { render(); } catch (e) {} }
+    if (window.CURRENT_TAB === 'zadania') { try { render(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-zadania.redesign.js:226'); } }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook);

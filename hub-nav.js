@@ -336,14 +336,14 @@ function __updateCounters(){
       if(typeof CASES!=='undefined' && typeof window.__isArchivedCase==='function'){
         aktywne = CASES.filter(c=>!window.__isArchivedCase(c)).length;
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:339'); }
     sbWok.textContent = aktywne;
   }
   const anCases=document.getElementById('an-cases'); if(anCases) anCases.textContent=n;
   // Pozostałe badge'y (Terminarz, Dokumenty, Kalendarz, Zarządzenia, Notatki, Szablony)
   // przelicza zunifikowana funkcja __odswiezCounters w hub-edytor.js — wywołujemy ją tutaj,
   // by sidebar był spójny po każdym setActiveCase / bootstrap.
-  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:346'); }
   // Licznik "X aktywnych spraw" w toolbarze Sprawy
   document.querySelectorAll('.cases-count .num').forEach(el=>{ el.textContent=n; });
   // Baner kalendarza "X spraw aktywnych"
@@ -458,7 +458,7 @@ function __updateCounters(){
   window.mapCase = mapCase; // dla hub-autorefresh.js (odświeżenie CASES bez reloadu)
 
   // Wyczyść mock treści dokumentów (DOC_PELNE — klucze D-01..D-18 kolidują z realnymi id)
-  try { if(typeof window.DOC_PELNE !== 'undefined'){ Object.keys(window.DOC_PELNE).forEach(k=>delete window.DOC_PELNE[k]); } } catch(e){}
+  try { if(typeof window.DOC_PELNE !== 'undefined'){ Object.keys(window.DOC_PELNE).forEach(k=>delete window.DOC_PELNE[k]); } } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:461'); }
 
   // Override openViewer — dodaj link do oryginalnego pliku z dysku zamiast mock treści
   if(typeof window.openViewer === 'function'){
@@ -504,7 +504,7 @@ function __updateCounters(){
     const _origPS=window.renderPulpitSprawy;
     window.renderPulpitSprawy=function(){
       const r=_origPS.apply(this,arguments);
-      try { __clearPulpitSprawy((typeof CURRENT_CASE!=='undefined')?CURRENT_CASE:null); } catch(e){}
+      try { __clearPulpitSprawy((typeof CURRENT_CASE!=='undefined')?CURRENT_CASE:null); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:507'); }
       return r;
     };
   }
@@ -537,20 +537,20 @@ function __updateCounters(){
         const asu=document.getElementById('akta-case-sub');
         if(asu){ const n=(typeof DOCS!=='undefined'?DOCS.length:0); asu.textContent=n+' dokumentów w aktach · analiza OCR niewykonana'; }
         __sanitizeGlobalMock();
-      }catch(e){} return r; };
+      }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:540'); } return r; };
   }
   if(typeof window.renderFakty==='function'){
     const _origRF=window.renderFakty;
-    window.renderFakty=function(){ const r=_origRF.apply(this,arguments); try{ __sanitizeGlobalMock(); }catch(e){} return r; };
+    window.renderFakty=function(){ const r=_origRF.apply(this,arguments); try{ __sanitizeGlobalMock(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:544'); } return r; };
   }
 
   if(typeof window.renderPulpit==='function'){
     const _origRP=window.renderPulpit;
-    window.renderPulpit=function(){ const r=_origRP.apply(this,arguments); try{ __clearPulpitKancelarii(); }catch(e){} return r; };
+    window.renderPulpit=function(){ const r=_origRP.apply(this,arguments); try{ __clearPulpitKancelarii(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:549'); } return r; };
   }
   if(typeof window.renderTerminy==='function'){
     const _origRT=window.renderTerminy;
-    window.renderTerminy=function(){ const r=_origRT.apply(this,arguments); try{ if(typeof renderTerminyLive==='function'){ renderTerminyLive(); } else { const tl=document.getElementById('terminy-list'); if(tl) tl.innerHTML='<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak zarejestrowanych terminów.</div>'; } }catch(e){} return r; };
+    window.renderTerminy=function(){ const r=_origRT.apply(this,arguments); try{ if(typeof renderTerminyLive==='function'){ renderTerminyLive(); } else { const tl=document.getElementById('terminy-list'); if(tl) tl.innerHTML='<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak zarejestrowanych terminów.</div>'; } }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:553'); } return r; };
   }
 
   if(typeof window.setActiveCase==='function'){
@@ -559,40 +559,40 @@ function __updateCounters(){
       const c=CASES.find(x=>x.id===id||x.folder===id);
       if(c) loadCaseData(c);
       const r=_orig.call(this,id);
-      try{ if(typeof renderAkta==='function') renderAkta(); }catch(e){}
-      try{ if(typeof renderFakty==='function') renderFakty(); }catch(e){}
-      try{ if(typeof renderGates==='function') renderGates(); }catch(e){}
-      try{ if(typeof renderTerminy==='function') renderTerminy(); }catch(e){}
-      try{ if(typeof renderCalendar==='function') renderCalendar(); }catch(e){}
-      try{ if(typeof renderAlertBoard==='function') renderAlertBoard(); }catch(e){}
-      try{ if(typeof renderPulpit==='function') renderPulpit(); }catch(e){}
-      try{ if(typeof renderPulpitSprawy==='function') renderPulpitSprawy(); }catch(e){}
+      try{ if(typeof renderAkta==='function') renderAkta(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:562'); }
+      try{ if(typeof renderFakty==='function') renderFakty(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:563'); }
+      try{ if(typeof renderGates==='function') renderGates(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:564'); }
+      try{ if(typeof renderTerminy==='function') renderTerminy(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:565'); }
+      try{ if(typeof renderCalendar==='function') renderCalendar(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:566'); }
+      try{ if(typeof renderAlertBoard==='function') renderAlertBoard(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:567'); }
+      try{ if(typeof renderPulpit==='function') renderPulpit(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:568'); }
+      try{ if(typeof renderPulpitSprawy==='function') renderPulpitSprawy(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:569'); }
       __updateCounters();
-      setTimeout(()=>{ try{ __clearPulpitSprawy(c); }catch(e){} }, 50);
+      setTimeout(()=>{ try{ __clearPulpitSprawy(c); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:571'); } }, 50);
       return r;
     };
   }
 
   if(CASES.length){
-    if(typeof CURRENT_CASE!=='undefined'){ try{ Object.assign(CURRENT_CASE, CASES[0]); }catch(e){} }
+    if(typeof CURRENT_CASE!=='undefined'){ try{ Object.assign(CURRENT_CASE, CASES[0]); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:577'); } }
     loadCaseData(CASES[0]);
   }
 
-  try{ if(typeof initCaseDropdown==='function') initCaseDropdown(); }catch(e){}
-  try{ if(typeof renderCases==='function') renderCases(); }catch(e){}
-  try{ if(typeof renderAlertBoard==='function') renderAlertBoard(); }catch(e){}
-  try{ if(typeof renderPulpit==='function') renderPulpit(); }catch(e){}
-  try{ if(typeof renderTerminy==='function') renderTerminy(); }catch(e){}
-  try{ if(typeof renderAkta==='function') renderAkta(); }catch(e){}
-  try{ if(typeof renderFakty==='function') renderFakty(); }catch(e){}
-  try{ if(typeof renderGates==='function') renderGates(); }catch(e){}
-  try{ if(typeof renderCalendar==='function') renderCalendar(); }catch(e){}
+  try{ if(typeof initCaseDropdown==='function') initCaseDropdown(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:581'); }
+  try{ if(typeof renderCases==='function') renderCases(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:582'); }
+  try{ if(typeof renderAlertBoard==='function') renderAlertBoard(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:583'); }
+  try{ if(typeof renderPulpit==='function') renderPulpit(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:584'); }
+  try{ if(typeof renderTerminy==='function') renderTerminy(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:585'); }
+  try{ if(typeof renderAkta==='function') renderAkta(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:586'); }
+  try{ if(typeof renderFakty==='function') renderFakty(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:587'); }
+  try{ if(typeof renderGates==='function') renderGates(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:588'); }
+  try{ if(typeof renderCalendar==='function') renderCalendar(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:589'); }
   // Start na Pulpicie kancelarii — bez wymuszania aktywnej sprawy (belka neutralna)
-  try{ const dd0=document.getElementById('case-dropdown'); if(dd0) dd0.value=''; }catch(e){}
+  try{ const dd0=document.getElementById('case-dropdown'); if(dd0) dd0.value=''; }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:591'); }
   __updateCounters();
-  try{ if(window.__renderSidebarCases) __renderSidebarCases(); }catch(e){}
-  try{ __clearPulpitKancelarii(); }catch(e){}
-  try{ __sanitizeGlobalMock(); }catch(e){}
+  try{ if(window.__renderSidebarCases) __renderSidebarCases(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:593'); }
+  try{ __clearPulpitKancelarii(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:594'); }
+  try{ __sanitizeGlobalMock(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:595'); }
 
   const totalDocs=vault.cases.reduce((s,v)=>s+(v.dokumenty||[]).length,0);
   // Zielony baner „✓ LIVE · N spraw…" usunięty na życzenie operatora (czysto
@@ -662,7 +662,7 @@ window.__renderSidebarCases = function(){
   if(!list) return;
   // Odporny dostęp do CASES (globalna z inline script)
   let arr = [];
-  try { if(typeof CASES!=='undefined' && Array.isArray(CASES)) arr = CASES; } catch(e){}
+  try { if(typeof CASES!=='undefined' && Array.isArray(CASES)) arr = CASES; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:665'); }
   if(!arr.length && window.__VAULT_BY_FOLDER){
     arr = Object.values(window.__VAULT_BY_FOLDER).map(function(vc){
       return {id:vc.id||vc.folder, sygnatura:vc.sygnatura, klient:vc.klient, strona_przeciw:vc.strona_przeciw, folder:vc.folder, rodzaj:vc.rodzaj, etap:vc.etap, status:vc.status, _archived:vc._archived, archived:vc.archived, _vault_raw:vc};
@@ -719,14 +719,14 @@ window.__renderSidebarCases = function(){
       rd.onload = function(ev){
         const ava = document.getElementById('sb-ava');
         if(ava) ava.innerHTML = '<img src="'+ev.target.result+'" alt="avatar">';
-        try { localStorage.setItem('danaco_avatar', ev.target.result); } catch(_){}
+        try { localStorage.setItem('danaco_avatar', ev.target.result); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-nav.js:722'); }
       };
       rd.readAsDataURL(f);
     });
     try {
       const saved = localStorage.getItem('danaco_avatar');
       if(saved){ const ava=document.getElementById('sb-ava'); if(ava) ava.innerHTML='<img src="'+saved+'" alt="avatar">'; }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-nav.js:729'); }
   }
   initAva();
 })();
@@ -766,7 +766,7 @@ window.__renderSidebarCases = function(){
               } else if(typeof window.__danacoReload==='function'){
                 window.__danacoReload('sprawy-tab');
               }
-            }catch(e){}
+            }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:769'); }
           }, 0);
         }
         return r;
@@ -782,7 +782,7 @@ window.__renderSidebarCases = function(){
   try {
     const list = document.getElementById('sb-cases-list');
     let n = 0;
-    try { if(typeof CASES!=='undefined' && CASES.length) n = CASES.length; } catch(e){}
+    try { if(typeof CASES!=='undefined' && CASES.length) n = CASES.length; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:785'); }
     if(!n && window.__VAULT_BY_FOLDER) n = Object.keys(window.__VAULT_BY_FOLDER).length;
     if(list && n && window.__renderSidebarCases){
       window.__renderSidebarCases();
@@ -797,7 +797,7 @@ window.__toggleTheme = function(){
   const cur = document.documentElement.getAttribute('data-theme');
   const next = cur === 'dark' ? 'light' : 'dark';
   __applyTheme(next);
-  try { localStorage.setItem('danaco_theme', next); } catch(e){}
+  try { localStorage.setItem('danaco_theme', next); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:800'); }
 };
 function __applyTheme(t){
   if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
@@ -815,13 +815,13 @@ function __applyTheme(t){
 }
 (function initTheme(){
   let saved = 'light';
-  try { saved = localStorage.getItem('danaco_theme') || 'light'; } catch(e){}
+  try { saved = localStorage.getItem('danaco_theme') || 'light'; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:818'); }
   __applyTheme(saved);
 })();
 
 /* ═══ NOTATKI + ZARZĄDZENIA (CRUD + przypisanie do sprawy) ═══ */
 function __caseList(){
-  try { if(typeof CASES!=='undefined' && CASES.length) return CASES; } catch(e){}
+  try { if(typeof CASES!=='undefined' && CASES.length) return CASES; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:824'); }
   if(window.__VAULT_BY_FOLDER) return Object.values(window.__VAULT_BY_FOLDER).map(v=>({id:v.id||v.folder,sygnatura:v.sygnatura,klient:v.klient,folder:v.folder}));
   return [];
 }
@@ -840,7 +840,7 @@ function __caseNameById(id){ if(!id) return ''; const c=__caseList().find(x=>Str
 window.__caseList = __caseList;
 window.__caseNameById = __caseNameById;
 function __lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)||'[]'); }catch(e){ return []; } }
-function __lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function __lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:843'); } }
 
 // NOTATKI
 window.addNotatka=function(){
@@ -849,10 +849,10 @@ window.addNotatka=function(){
   const arr=__lsGet('danaco_notatki');
   arr.unshift({id:'N'+Date.now(),tresc:inp.value.trim(),caseId:cs?cs.value:'',data:new Date().toISOString().slice(0,10)});
   __lsSet('danaco_notatki',arr); inp.value='';
-  renderNotatki(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  renderNotatki(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:852'); }
   if(typeof toast==='function')toast('Notatka dodana','ok');
 };
-window.delNotatka=function(id){ __lsSet('danaco_notatki',__lsGet('danaco_notatki').filter(n=>n.id!==id)); renderNotatki(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){} };
+window.delNotatka=function(id){ __lsSet('danaco_notatki',__lsGet('danaco_notatki').filter(n=>n.id!==id)); renderNotatki(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:855'); } };
 window.renderNotatki=function(){
   const list=document.getElementById('not-list'); if(!list) return;
   __fillCaseSelects();
@@ -873,10 +873,10 @@ window.addZarz=function(){
   const arr=__lsGet('danaco_zarzadzenia');
   arr.unshift({id:'Z'+Date.now(),tytul:t.value.trim(),tresc:inp?inp.value.trim():'',caseId:cs?cs.value:'',prio:pr?pr.value:'norm',data:new Date().toISOString().slice(0,10)});
   __lsSet('danaco_zarzadzenia',arr); t.value=''; if(inp)inp.value='';
-  renderZarz(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  renderZarz(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:876'); }
   if(typeof toast==='function')toast('Zarządzenie dodane','ok');
 };
-window.delZarz=function(id){ __lsSet('danaco_zarzadzenia',__lsGet('danaco_zarzadzenia').filter(z=>z.id!==id)); renderZarz(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){} };
+window.delZarz=function(id){ __lsSet('danaco_zarzadzenia',__lsGet('danaco_zarzadzenia').filter(z=>z.id!==id)); renderZarz(); try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:879'); } };
 
 // ── Akcje na zarządzeniach SPRAWY (vault) z listy globalnej — przez /api/case/{id}/merge,
 //    namierzając sprawę po caseFolder (NIE po CURRENT_CASE). Backend gotowy (deep_merge zastępuje tablice). ──
@@ -889,19 +889,19 @@ async function __zarzApiMerge(caseFolder, patch){
   } catch(e){ console.warn('[zarz] merge', e); return false; }
 }
 async function __zarzReloadVault(){
-  try { const r = await fetch('/vault.json?v='+Date.now(), {cache:'no-store'}); if(!r.ok) return; const v = await r.json(); const M={}; (v.cases||[]).forEach(vc=>{ M[vc.folder]=vc; }); window.__VAULT_BY_FOLDER = M; } catch(e){}
+  try { const r = await fetch('/vault.json?v='+Date.now(), {cache:'no-store'}); if(!r.ok) return; const v = await r.json(); const M={}; (v.cases||[]).forEach(vc=>{ M[vc.folder]=vc; }); window.__VAULT_BY_FOLDER = M; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:892'); }
 }
 window.zarzToggleVault = async function(caseFolder, arrName, id, checked){
   const vc = (window.__VAULT_BY_FOLDER||{})[caseFolder]; if(!vc) return;
   const arr = (vc[arrName]||[]).map(z => z.id===id ? Object.assign({}, z, {zakonczone: !!checked, status: checked?'wykonane':'pending', data_wykonania: checked ? new Date().toISOString().slice(0,10) : ''}) : z);
-  if(await __zarzApiMerge(caseFolder, {[arrName]: arr})){ await __zarzReloadVault(); renderZarz(); try{ window.__odswiezCounters && window.__odswiezCounters(); }catch(e){} if(typeof toast==='function') toast(checked?'Oznaczono jako wykonane':'Przywrócono','ok'); }
+  if(await __zarzApiMerge(caseFolder, {[arrName]: arr})){ await __zarzReloadVault(); renderZarz(); try{ window.__odswiezCounters && window.__odswiezCounters(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:897'); } if(typeof toast==='function') toast(checked?'Oznaczono jako wykonane':'Przywrócono','ok'); }
   else if(typeof toast==='function') toast('Błąd zapisu zarządzenia','warn');
 };
 window.zarzDelVault = async function(caseFolder, arrName, id){
   if(!confirm('Usunąć to zarządzenie ze sprawy? Tej operacji nie da się cofnąć.')) return;
   const vc = (window.__VAULT_BY_FOLDER||{})[caseFolder]; if(!vc) return;
   const arr = (vc[arrName]||[]).filter(z => z.id!==id);
-  if(await __zarzApiMerge(caseFolder, {[arrName]: arr})){ await __zarzReloadVault(); renderZarz(); try{ window.__odswiezCounters && window.__odswiezCounters(); }catch(e){} if(typeof toast==='function') toast('Usunięto zarządzenie','ok'); }
+  if(await __zarzApiMerge(caseFolder, {[arrName]: arr})){ await __zarzReloadVault(); renderZarz(); try{ window.__odswiezCounters && window.__odswiezCounters(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:904'); } if(typeof toast==='function') toast('Usunięto zarządzenie','ok'); }
   else if(typeof toast==='function') toast('Błąd zapisu zarządzenia','warn');
 };
 window.zarzEditVault = async function(caseFolder, arrName, id){
@@ -967,7 +967,7 @@ window.renderZarz=function(){
         data: z.data || '', deadline: z.deadline || ''
       });
     });
-  } catch(e){}
+  } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:970'); }
 
   // Filtr po sprawie (caseId)
   let arr = filter ? items.filter(z => String(z.caseId)===String(filter)) : items;
@@ -1029,14 +1029,14 @@ window.renderZarz=function(){
         // N5 Wokanda — defensywny hook renderu (właściwy render w hub-crm.js; tu
         // zapasowo gdy hub-crm załadował się przed routerem). Idempotentne.
         if(t==='wokanda' && typeof window.renderWokanda==='function') window.renderWokanda();
-      }catch(e){}
+      }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1032'); }
       return r;
     };
     window.goTab.__navTabHooked = true;
   }
   patchNav();
   // Render startowy gdy dane gotowe
-  (function ready(){ if(__caseList().length){ try{renderNotatki();renderZarz();}catch(e){} } else setTimeout(ready,500); })();
+  (function ready(){ if(__caseList().length){ try{renderNotatki();renderZarz();}catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1039'); } } else setTimeout(ready,500); })();
 })();
 
 /* ═══ PISMA ROBOCZE (CRUD + edytor) ═══ */
@@ -1192,12 +1192,12 @@ window.exportLocalData=function(){
         if(t==='pisma-robocze') renderPisma();
         if(t==='wzory-pism') renderWzory();
         if(t==='ustawienia' || t==='konfiguracja-prompt' || t==='pozostale') loadSettings();
-      }catch(e){}
+      }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1195'); }
       return r;
     };
   }
   patch2();
-  (function ready2(){ if(__caseList().length){ try{ if(window.loadSettings)loadSettings(); }catch(e){} } else setTimeout(ready2,600); })();
+  (function ready2(){ if(__caseList().length){ try{ if(window.loadSettings)loadSettings(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1200'); } } else setTimeout(ready2,600); })();
 })();
 
 /* ═══ TERMINARZ (CRUD + przypisanie do sprawy + powiązanie z dokumentami) ═══ */
@@ -1278,7 +1278,7 @@ window.addTermin=function(){
   document.querySelectorAll('#term-docs-picker-list input.term-doc-cb').forEach(cb => cb.checked=false);
   const wrap = document.getElementById('term-docs-picker'); if(wrap) wrap.style.display='none';
   renderTerminyLive(); if(typeof renderKalendarzLive==='function')renderKalendarzLive();
-  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1281'); }
   if(typeof toast==='function')toast(dokumenty.length ? `Termin dodany (powiązany z ${dokumenty.length} dok.)` : 'Termin dodany', 'ok');
 };
 /* ── Local-storage Sets dla terminów vault (poza danaco_terminy[]) ──
@@ -1290,12 +1290,12 @@ window.__termDoneSet = function(){
   try { return new Set(JSON.parse(localStorage.getItem('danaco_term_done')||'[]')); }
   catch(_) { return new Set(); }
 };
-window.__termDoneSave = function(s){ try { localStorage.setItem('danaco_term_done', JSON.stringify([...s])); } catch(_){} };
+window.__termDoneSave = function(s){ try { localStorage.setItem('danaco_term_done', JSON.stringify([...s])); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-nav.js:1293'); } };
 window.__termHiddenSet = function(){
   try { return new Set(JSON.parse(localStorage.getItem('danaco_term_hidden')||'[]')); }
   catch(_) { return new Set(); }
 };
-window.__termHiddenSave = function(s){ try { localStorage.setItem('danaco_term_hidden', JSON.stringify([...s])); } catch(_){} };
+window.__termHiddenSave = function(s){ try { localStorage.setItem('danaco_term_hidden', JSON.stringify([...s])); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-nav.js:1298'); } };
 
 /* Usuwanie terminu — local: hard delete z danaco_terminy; vault: soft hide. */
 window.delTermin = function(id){
@@ -1316,7 +1316,7 @@ window.delTermin = function(id){
   }
   renderTerminyLive();
   if(typeof renderKalendarzLive==='function') renderKalendarzLive();
-  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1319'); }
 };
 
 /* Przywróć ukryty termin vault */
@@ -1349,7 +1349,7 @@ window.toggleTerminDone = function(id){
   }
   renderTerminyLive();
   if(typeof renderKalendarzLive==='function') renderKalendarzLive();
-  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1352'); }
 };
 
 /* Pełna edycja terminu lokalnego: nazwa / data / typ / sprawa / dokumenty.
@@ -1457,7 +1457,7 @@ window.__saveTermEdit = function(id){
   m.remove();
   renderTerminyLive();
   if(typeof renderKalendarzLive==='function') renderKalendarzLive();
-  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+  try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1460'); }
   if(typeof toast==='function') toast('Termin zaktualizowany','ok');
 };
 
@@ -1525,7 +1525,7 @@ window.__zbierzWszystkieTerminy=function(){
         _src:'local'
       });
     });
-  } catch(e){}
+  } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1528'); }
   // (2) vault.cases[].terminy — zaindeksowane z akt
   // (2b) vault.cases[].todo[]  — deadline + przypomnienie (zarządzenia wewnętrzne z silnika)
   // (2c) vault.cases[].zarzadzenia[] — deadline + przypomnienie (zarządzenia ręczne operatora)
@@ -1840,9 +1840,9 @@ window.renderTerminyLive=function(){
 };
 (function(){
   function patch3(){ if(typeof window.goTab!=='function'){ setTimeout(patch3,200); return; }
-    const _g=window.goTab; window.goTab=function(t){ const r=_g.apply(this,arguments); try{ if(t==='terminy') renderTerminyLive(); }catch(e){} return r; }; }
+    const _g=window.goTab; window.goTab=function(t){ const r=_g.apply(this,arguments); try{ if(t==='terminy') renderTerminyLive(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1843'); } return r; }; }
   patch3();
-  (function r(){ if(__caseList().length){ try{ renderTerminyLive(); if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); }catch(e){} } else setTimeout(r,600); })();
+  (function r(){ if(__caseList().length){ try{ renderTerminyLive(); if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1845'); } } else setTimeout(r,600); })();
 })();
 
 /* ═══ MATERIAŁY POMOCNICZE ═══ */
@@ -1875,7 +1875,7 @@ window.renderMat=function(){
   if(!arr.length){list.innerHTML='<div class="note-empty">Brak materiałów. Wgraj plik lub utwórz notatkę.</div>';return;}
   list.innerHTML=arr.map(o=>{const fb=o.fileName?'<span class="nc-date">'+o.fileName+(o.rozmiar?' · '+o.rozmiar+' KB':'')+'</span>':'';const ed=o.tresc?'<button class="btn ghost sm" onclick="editMat(\''+o.id+'\')">✎ Edytuj</button>':'';return '<div class="note-card"><div class="nc-head"><div class="row" style="gap:8px;align-items:center"><span class="nc-case">'+o.kat+'</span>'+fb+'</div><button class="nc-del" onclick="delMat(\''+o.id+'\')">×</button></div><div class="nc-title">'+o.nazwa.replace(/</g,'&lt;')+'</div><div class="row" style="margin-top:8px">'+ed+'</div></div>';}).join('');
 };
-(function(){function pm(){if(typeof window.goTab!=='function'){setTimeout(pm,200);return;}const _g=window.goTab;window.goTab=function(t){const r=_g.apply(this,arguments);try{if(t==='materialy-pom')renderMat();}catch(e){}return r;};}pm();})();
+(function(){function pm(){if(typeof window.goTab!=='function'){setTimeout(pm,200);return;}const _g=window.goTab;window.goTab=function(t){const r=_g.apply(this,arguments);try{if(t==='materialy-pom')renderMat();}catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1878'); }return r;};}pm();})();
 
 /* ═══════════ ANALITYKA KANCELARII — render z realnych danych ═══════════ */
 (function(){
@@ -1951,9 +1951,9 @@ window.renderMat=function(){
   };
 
   function hook(){ if(typeof window.goTab!=='function'){setTimeout(hook,200);return;}
-    var _g=window.goTab; window.goTab=function(t){var r=_g.apply(this,arguments);try{if(t==='analityka')renderAnalityka();}catch(e){}return r;}; }
+    var _g=window.goTab; window.goTab=function(t){var r=_g.apply(this,arguments);try{if(t==='analityka')renderAnalityka();}catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1954'); }return r;}; }
   hook();
-  (function r(){ try{ if((typeof __caseList==='function')&&__caseList().length){ renderAnalityka(); return; } }catch(e){} setTimeout(r,600); })();
+  (function r(){ try{ if((typeof __caseList==='function')&&__caseList().length){ renderAnalityka(); return; } }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1956'); } setTimeout(r,600); })();
 })();
 
 
@@ -1983,7 +1983,7 @@ window.renderKalendarzLive = function(){
 };
 (function(){
   function pk(){ if(typeof window.goTab!=='function'){ setTimeout(pk,200); return; }
-    var _g=window.goTab; window.goTab=function(t){ var r=_g.apply(this,arguments); try{ if(t==='terminy') renderKalendarzLive(); }catch(e){} return r; }; }
+    var _g=window.goTab; window.goTab=function(t){ var r=_g.apply(this,arguments); try{ if(t==='terminy') renderKalendarzLive(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1986'); } return r; }; }
   pk();
-  (function r(){ if(__caseList().length){ try{ renderKalendarzLive(); }catch(e){} } else setTimeout(r,700); })();
+  (function r(){ if(__caseList().length){ try{ renderKalendarzLive(); }catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-nav.js:1988'); } } else setTimeout(r,700); })();
 })();

@@ -17,7 +17,7 @@
     } catch (_) { return 'normal'; }
   }
   function zapiszTryb(t) {
-    try { localStorage.setItem(KLUCZ_TRYB, t); } catch (_) {}
+    try { localStorage.setItem(KLUCZ_TRYB, t); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin-transkrypt-tryb.js:20'); }
   }
 
   var trybAktywny = wczytajTryb();

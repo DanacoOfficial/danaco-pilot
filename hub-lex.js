@@ -76,9 +76,7 @@
   }
 
   function fmtDate(iso){
-    if(!iso) return '—';
-    try { return new Date(iso).toLocaleDateString('pl-PL', {day:'numeric',month:'short',year:'numeric'}); }
-    catch(e){ return iso; }
+    return window.__danacoData.sformatuj(iso, {day:'numeric', month:'short', year:'numeric'});
   }
   function fmtSize(kb){
     if(!kb) return '—';
@@ -146,7 +144,7 @@
 
   function getCases(){
     if(window.__VAULT_BY_FOLDER) return Object.values(window.__VAULT_BY_FOLDER);
-    try { if(typeof CASES !== 'undefined') return CASES; } catch(e){}
+    try { if(typeof CASES !== 'undefined') return CASES; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lex.js:149'); }
     return [];
   }
   function caseLabel(folder){
@@ -164,7 +162,7 @@
       if(r.kategorie) STATE.kategorie = r.kategorie;
     }
     render();
-    try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
+    try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lex.js:167'); }
   }
 
   // ─── filtrowanie ────────────────────────────────────────────
@@ -257,7 +255,7 @@
       </div>
 
       <div class="lex-layout">
-        <aside class="lex-nav" id="lex-nav">
+        <aside class="lex-nav" id="lex-nav" aria-label="Nawigacja materiałów LEX">
           <div class="lex-nav-section">
             ${navRow('all', 'Wszystkie materiały', cnt.all, _ico('book'))}
             ${navRow('unassigned', 'Nieprzypisane', cnt.unassigned, _ico('import'))}
@@ -1408,7 +1406,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
           console.warn('[lex-case] upload', f.name, errText);
         } else {
           ok++;
-          try { const j = await r.json(); if(j && j.item && j.item.id) createdIds.push(j.item.id); } catch(e){}
+          try { const j = await r.json(); if(j && j.item && j.item.id) createdIds.push(j.item.id); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-lex.js:1411'); }
         }
       } catch(e){ fail++; console.warn('[lex-case] upload', f.name, e); }
     }

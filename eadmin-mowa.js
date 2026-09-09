@@ -118,7 +118,7 @@
         var opis = OPISY_BLEDOW.hasOwnProperty(kod) ? OPISY_BLEDOW[kod]
           : ('B\u0142\u0105d rozpoznawania mowy: ' + kod);
         if (opis) pokazBlad(opis);
-        try { rec.stop(); } catch (_) { }
+        try { rec.stop(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin-mowa.js:121'); }
       };
       rec.onend = function () {
         rec = null;
@@ -141,7 +141,7 @@
     }
 
     btn.addEventListener('click', function () {
-      if (rec) { try { rec.stop(); } catch (_) { } return; }
+      if (rec) { try { rec.stop(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin-mowa.js:144'); } return; }
       startuj();
     });
   }

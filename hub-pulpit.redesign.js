@@ -51,7 +51,7 @@
   /* ═══════════ DANE (realny vault) ═══════════ */
   function getCases() {
     if (window.__VAULT_BY_FOLDER) return Object.values(window.__VAULT_BY_FOLDER);
-    try { if (typeof CASES !== 'undefined') return CASES; } catch (e) {}
+    try { if (typeof CASES !== 'undefined') return CASES; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:54'); }
     return [];
   }
   function getSettings() { try { return window.__DANACO_SETTINGS || {}; } catch (e) { return {}; } }
@@ -80,7 +80,7 @@
     return out.map(t => ({ ...t, d: dni(t.data) })).filter(t => t.d !== null);
   }
   function normTyp(t) { const s = String(t || '').toLowerCase(); if (/rozpraw/.test(s)) return 'rozprawa'; if (/posiedz/.test(s)) return 'posiedzenie'; if (/doręcz|dorecz/.test(s)) return 'doreczenie'; return 'termin'; }
-  function parseGodz(date, godzina) { if (godzina) return String(godzina).slice(0, 5); try { const d = new Date(date); if (d.getHours() || d.getMinutes()) return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch (e) {} return ''; }
+  function parseGodz(date, godzina) { if (godzina) return String(godzina).slice(0, 5); try { const d = new Date(date); if (d.getHours() || d.getMinutes()) return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:83'); } return ''; }
 
   // zadania / zarządzenia (todo + zarzadzenia + localStorage), aktywne
   function zbierzZadania() {
@@ -90,7 +90,7 @@
       for (const t of (c.todo || [])) if (aktywne(t)) items.push({ case_id: c.id || c.folder, sygn: c.sygnatura, tytul: t.tytul || (t.tresc || '').slice(0, 90), deadline: t.deadline || t.data || '', prio: normPrio(t.priorytet) });
       for (const z of (c.zarzadzenia || [])) if (aktywne(z)) items.push({ case_id: c.id || c.folder, sygn: c.sygnatura, tytul: z.tytul || (z.tresc || '').slice(0, 90), deadline: z.deadline || z.data || '', prio: normPrio(z.priorytet) });
     }
-    try { const arr = JSON.parse(localStorage.getItem('danaco_zarzadzenia') || '[]'); for (const z of arr) if (aktywne(z)) items.push({ case_id: z.caseId || '', sygn: (typeof __caseNameById === 'function' ? __caseNameById(z.caseId) : '') || 'ogólne', tytul: z.tytul || (z.tresc || '').slice(0, 90), deadline: z.deadline || z.data || '', prio: normPrio(z.prio || z.priorytet) }); } catch (e) {}
+    try { const arr = JSON.parse(localStorage.getItem('danaco_zarzadzenia') || '[]'); for (const z of arr) if (aktywne(z)) items.push({ case_id: z.caseId || '', sygn: (typeof __caseNameById === 'function' ? __caseNameById(z.caseId) : '') || 'ogólne', tytul: z.tytul || (z.tresc || '').slice(0, 90), deadline: z.deadline || z.data || '', prio: normPrio(z.prio || z.priorytet) }); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:93'); }
     return items;
   }
   function normPrio(p) { const s = String(p || '').toLowerCase(); if (/wysok|crit|high/.test(s)) return 'wysoki'; if (/sredn|śred|med/.test(s)) return 'sredni'; return 'niski'; }
@@ -112,7 +112,7 @@
       if (Array.isArray(arr)) for (const n of arr) items.push({ sygn: c.sygnatura, tresc: n.tresc || n.text || '', data: n.data || '' });
       else if (typeof arr === 'string' && arr.trim()) items.push({ sygn: c.sygnatura, tresc: arr, data: '' });
     }
-    try { const g = JSON.parse(localStorage.getItem('danaco_notatki') || '[]'); for (const n of g) items.push({ sygn: (typeof __caseNameById === 'function' ? __caseNameById(n.caseId) : '') || 'ogólne', tresc: n.tresc || '', data: n.data || '' }); } catch (e) {}
+    try { const g = JSON.parse(localStorage.getItem('danaco_notatki') || '[]'); for (const n of g) items.push({ sygn: (typeof __caseNameById === 'function' ? __caseNameById(n.caseId) : '') || 'ogólne', tresc: n.tresc || '', data: n.data || '' }); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:115'); }
     return items.filter(n => (n.tresc || '').trim()).sort((a, b) => (b.data || '').localeCompare(a.data || ''));
   }
 
@@ -262,6 +262,8 @@
     const t7 = term.filter(x => x.d >= 0 && x.d <= 7).length;
     const tk = term.filter(x => x.d >= 0 && x.d <= 3).length;
     const t30 = term.filter(x => x.d >= 0 && x.d <= 30).length;
+    const tPo = term.filter(x => x.d < 0).length;
+    const tPrzysz = term.filter(x => x.d >= 0).length;
     const zad = zbierzZadania();
     const zadPo = zad.filter(z => z.deadline && dni(z.deadline) < 0).length;
     const zadWys = zad.filter(z => !z.done).length;
@@ -271,8 +273,18 @@
     const pismaZloz = pisma.filter(p => p.status === 'zlozone').length;
     const cards = [
       {
-        tab: 'terminy', acc: 'red', lbl: 'Terminy · 7 dni', val: t7, icon: KPI_IC.terminy, iconCol: 'var(--red)',
-        sub: tk ? `${tk} krytyczne (≤3 dni)` : `${t30} w ciągu 30 dni`, subCls: tk ? 'red' : ''
+        // Wielkością główną jest liczba, która wymaga działania. Etykieta
+        // nazywa okno tej liczby, a podpis wymienia pozostałe okna — żeby
+        // żadna z czterech liczb terminów nie stała bez zakresu (I-15b).
+        tab: 'terminy', acc: 'red',
+        lbl: tPo ? 'Terminy po terminie' : 'Terminy · 7 dni',
+        val: tPo || t7,
+        icon: KPI_IC.terminy, iconCol: 'var(--red)',
+        sub: tPo
+          ? `${t7} w ciągu 7 dni · ${tPrzysz} przyszłych`
+          : (tk ? `${tk} krytyczne (≤3 dni) · ${tPrzysz} przyszłych`
+                : `${t30} w ciągu 30 dni · ${tPrzysz} przyszłych`),
+        subCls: (tPo || tk) ? 'red' : ''
       },
       {
         tab: 'sprawy', acc: 'gold', lbl: 'Sprawy w toku', val: toku, icon: KPI_IC.sprawy, iconCol: 'var(--gold-dark)',
@@ -468,7 +480,7 @@
   function shortSygn(s) { return String(s || '').split('(')[0].trim(); }
   function relTime(iso) { if (!iso) return ''; const ms = Date.now() - new Date(iso).getTime(); if (ms < 0) return ''; const min = Math.floor(ms / 60000); if (min < 1) return 'przed chwilą'; if (min < 60) return min + ' min temu'; const hr = Math.floor(min / 60); if (hr < 24) return hr + ' godz. temu'; const d = Math.floor(hr / 24); return d === 1 ? 'wczoraj' : d + ' dni temu'; }
 
-  async function fetchJSON(url) { try { const r = await fetch(API + url, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (e) {} return null; }
+  async function fetchJSON(url) { try { const r = await fetch(API + url, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:471'); } return null; }
 
   async function renderCRS() {
     const outbox = (await fetchJSON('/api/outbox-mcp')) || { items: [] };
@@ -493,7 +505,7 @@
   async function renderEngineStatus() {
     const chip = document.getElementById('crs-status-chip'); if (!chip) return;
     let st = null;
-    try { const r = await fetch(API + '/api/engine/status', { cache: 'no-store' }); if (r.ok) st = await r.json(); } catch (e) {}
+    try { const r = await fetch(API + '/api/engine/status', { cache: 'no-store' }); if (r.ok) st = await r.json(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:496'); }
     if (st && st.available) {
       chip.style.display = '';
       setText('crs-status-state', 'połączony');
@@ -747,7 +759,7 @@
   }
 
   /* ═══════════ ORKIESTRACJA ═══════════ */
-  async function loadSettingsIfNeeded() { if (window.__DANACO_SETTINGS) return; try { const r = await fetch(API + '/api/settings', { cache: 'no-store' }); if (r.ok) window.__DANACO_SETTINGS = await r.json(); } catch (e) {} }
+  async function loadSettingsIfNeeded() { if (window.__DANACO_SETTINGS) return; try { const r = await fetch(API + '/api/settings', { cache: 'no-store' }); if (r.ok) window.__DANACO_SETTINGS = await r.json(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:750'); } }
 
   window.renderPulpitDashboard = async function () {
     await loadSettingsIfNeeded();
@@ -768,7 +780,7 @@
     injectStyles(); hookRouter();
     let n = 0;
     const tick = setInterval(() => { n++; if (n > 30) { clearInterval(tick); return; } if (window.__VAULT_BY_FOLDER && document.getElementById('pulpit')) { clearInterval(tick); renderPulpitDashboard(); } }, 500);
-    setInterval(() => { const sec = document.getElementById('pulpit'); if (sec && sec.classList.contains('active')) { try { renderPulpitDashboard(); } catch (e) {} } }, 60000);
+    setInterval(() => { const sec = document.getElementById('pulpit'); if (sec && sec.classList.contains('active')) { try { renderPulpitDashboard(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:771'); } } }, 60000);
     console.log('[DANACO Pulpit · REDESIGN v2 wg referencji] gotowy');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
@@ -937,7 +949,7 @@
       // stan pipeline z meta
       const meta = vc.meta || {};
       if (meta.stan) _stanPipeline = meta.stan;
-    } catch (e) {}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:940'); }
   }
 
   function polaczSSE() {
@@ -951,7 +963,7 @@
     _es.onerror = () => {
       // Brak endpointu / zerwane łącze — degraduj, NIE spamuj reconnectów w pętli.
       _laczeOk = false; render();
-      if (_es) { try { _es.close(); } catch (e) {} _es = null; }
+      if (_es) { try { _es.close(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:954'); } _es = null; }
     };
     // Zdarzenia nazwane (jeśli serwer je emituje) + domyślny onmessage.
     // ETAP 3 (scalenie SSE): jedno połączenie SSE na stronę. Każde zdarzenie
@@ -960,17 +972,17 @@
     // hub-protokol.js) nasłuchują busa zamiast otwierać własny EventSource.
     // Istniejąca logika renderu (obsluzZdarzenie) pozostaje bez zmian.
     function reEmituj(nazwa, raw) {
-      let d = raw; try { d = JSON.parse(raw); } catch (e) {}
-      try { window.dispatchEvent(new CustomEvent('danaco-sse:' + nazwa, { detail: d })); } catch (e) {}
+      let d = raw; try { d = JSON.parse(raw); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:963'); }
+      try { window.dispatchEvent(new CustomEvent('danaco-sse:' + nazwa, { detail: d })); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:964'); }
     }
     _es.onmessage = (ev) => { reEmituj('message', ev.data); obsluzZdarzenie('message', ev.data); };
     ['wiadomosc', 'stan', 'budzet', 'reanaliza', 'gate'].forEach(nazwa => {
-      try { _es.addEventListener(nazwa, ev => { reEmituj(nazwa, ev.data); obsluzZdarzenie(nazwa, ev.data); }); } catch (e) {}
+      try { _es.addEventListener(nazwa, ev => { reEmituj(nazwa, ev.data); obsluzZdarzenie(nazwa, ev.data); }); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:968'); }
     });
   }
 
   function obsluzZdarzenie(nazwa, raw) {
-    let d = raw; try { d = JSON.parse(raw); } catch (e) {}
+    let d = raw; try { d = JSON.parse(raw); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:973'); }
     if (nazwa === 'budzet' || (d && d.limit_ms != null)) { _budzet = d; render(); return; }
     if (nazwa === 'stan' || (d && d.stan)) { _stanPipeline = (d && (d.stan || d)) || _stanPipeline; render(); return; }
     // wiadomość czatu
@@ -1052,7 +1064,7 @@
   }
 
   // Wezwanie z sekcji „Czat" pulpitu 17 sekcji (N7 CTA) — otwórz dok i sfokusuj.
-  window.__danacoChatFocus = function () { toggle(true); try { document.getElementById('dc-input').focus(); } catch (e) {} };
+  window.__danacoChatFocus = function () { toggle(true); try { document.getElementById('dc-input').focus(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1055'); } };
   window.__danacoChatBoot = function () { ensureDock(); };
 
   function boot() {
@@ -1067,7 +1079,7 @@
           const tab = document.getElementById('danaco-chat-tab');
           if (t === 'pulpit-sprawy') { ensureDock(); if (tab && !_otwarty) tab.style.display = ''; }
           else { if (tab) tab.style.display = 'none'; if (_otwarty) toggle(false); }
-        } catch (e) {}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1070'); }
         return r;
       };
       window.goTab.__chatHooked = true;
@@ -1136,7 +1148,7 @@
       root.appendChild(host);
     }
     let dane = null;
-    try { const r = await fetch(API + '/api/pamiec/system', { cache: 'no-store' }); if (r.ok) dane = await r.json(); } catch (e) {}
+    try { const r = await fetch(API + '/api/pamiec/system', { cache: 'no-store' }); if (r.ok) dane = await r.json(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1139'); }
     const body = document.getElementById('pam-sys-body');
     if (!body) return;
     const wpisy = (dane && dane.wpisy) || [];
@@ -1161,7 +1173,7 @@
       return r;
     };
     window.renderPulpitDashboard.__pamiecHooked = true;
-    try { if (document.getElementById('pul-redesign-root')) renderPamiecSystem(); } catch (e) {}
+    try { if (document.getElementById('pul-redesign-root')) renderPamiecSystem(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1164'); }
   })();
   console.log('[DANACO Pamięć systemu · ETAP 7] gotowy');
 })();
@@ -1259,11 +1271,11 @@
       return r;
     };
     window.renderPulpitDashboard.__decyzjeHooked = true;
-    try { if (document.getElementById('pul-redesign-root')) renderDecyzje(); } catch (e) {}
+    try { if (document.getElementById('pul-redesign-root')) renderDecyzje(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1262'); }
   })();
   // Niezależny odpyt (decyzje mogą wpaść bez przerysowania pulpitu).
   setInterval(() => { const sec = document.getElementById('pulpit');
     if (document.getElementById('pul-redesign-root') && (!sec || sec.classList.contains('active'))) {
-      try { renderDecyzje(); } catch (e) {} } }, 15000);
+      try { renderDecyzje(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-pulpit.redesign.js:1267'); } } }, 15000);
   console.log('[DANACO Harvey — okna decyzyjne · pulpit] gotowy');
 })();

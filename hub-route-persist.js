@@ -43,7 +43,7 @@
       // Fallback: aktywny link w sidebarze
       const link = document.querySelector('.sb-link.active[data-tab]');
       if(link){ const t = link.getAttribute('data-tab'); if(t) return { view: 'tab', tab: t }; }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-route-persist.js:46'); }
     return null;
   }
 
@@ -52,10 +52,10 @@
     if(!st) return;
     // Nie zapisuj „pulpit" (default) — żeby nie blokować naturalnego startu
     if(st.view === 'tab' && st.tab === 'pulpit'){
-      try { sessionStorage.removeItem(KEY); } catch(_){}
+      try { sessionStorage.removeItem(KEY); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-route-persist.js:55'); }
       return;
     }
-    try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch(_){}
+    try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-route-persist.js:58'); }
   }
 
   // ── Zapis na zdarzeniach które poprzedzają reload/zamknięcie ──
@@ -75,7 +75,7 @@
       if(window.__VAULT_BY_FOLDER){
         return Object.values(window.__VAULT_BY_FOLDER).some(vc => (vc.id || vc.folder) === caseId || vc.folder === caseId);
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-route-persist.js:78'); }
     return false;
   }
 
@@ -107,6 +107,6 @@
     setTimeout(() => waitAndRestore(n + 1), 250);
   })(0);
 
-  window.__danacoClearRoute = function(){ try { sessionStorage.removeItem(KEY); } catch(_){} };
+  window.__danacoClearRoute = function(){ try { sessionStorage.removeItem(KEY); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-route-persist.js:110'); } };
   console.log('[DANACO route-persist v2] ready');
 })();

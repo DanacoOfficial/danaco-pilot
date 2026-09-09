@@ -50,7 +50,7 @@
   }
   function saveSettings(s){
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); }
-    catch(e){}
+    catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:53'); }
   }
   window.skanerSetSetting = function(key, value){
     SK_STATE.settings = SK_STATE.settings || loadSettings();
@@ -907,7 +907,7 @@
       if(Object.keys(patch).length === 0){ toast('Nie wybrano żadnej zmiany','warn'); return; }
       let ok = 0;
       for(const uid of ids){
-        try { await apiPost('/api/skaner/upload/'+encodeURIComponent(uid)+'/meta', patch); ok++; } catch(e){}
+        try { await apiPost('/api/skaner/upload/'+encodeURIComponent(uid)+'/meta', patch); ok++; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:910'); }
       }
       toast(`Zaktualizowano ${ok}/${ids.length} dokumentów`,'ok');
       m.remove();
@@ -997,7 +997,7 @@
 
   window.skanerOpenHotfolder = async function(){
     let status = {enabled:false, path:'', interval_sec:10, seen_count:0, last_imported:[], errors:[]};
-    try { status = await apiGet('/api/skaner/hotfolder/status'); } catch(e){}
+    try { status = await apiGet('/api/skaner/hotfolder/status'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1000'); }
     let m = document.getElementById('sk-hotfolder-modal');
     if(m) m.remove();
     m = document.createElement('div');
@@ -1104,7 +1104,7 @@
     try {
       const r = await apiGet('/api/audit-log');
       log = (r.log || []).filter(e => (e.action || '').startsWith('skaner_'));
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1107'); }
     let m = document.getElementById('sk-audit-modal');
     if(m) m.remove();
     m = document.createElement('div');
@@ -1195,11 +1195,11 @@
           try {
             await apiPost('/api/skaner/upload/'+encodeURIComponent(uid)+'/ocr', {lang});
             done++;
-          } catch(e){}
+          } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1198'); }
         }
         toast(`Auto-OCR: ${done}/${uploadedIds.length} plików rozpoznane`, 'ok');
         // Odśwież listę żeby zobaczyć nowy status
-        try { SK_STATE.uploads = (await apiGet('/api/skaner/uploads')).uploads || []; skanerDraw(); } catch(e){}
+        try { SK_STATE.uploads = (await apiGet('/api/skaner/uploads')).uploads || []; skanerDraw(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1202'); }
       })();
     }
   }
@@ -1334,7 +1334,7 @@
           ma_kontekst_sprawy: txt.includes('## KONTEKST SPRAWY'),
         });
         await apiPost('/api/skaner/upload/'+encodeURIComponent(u.id)+'/meta', {sesje_claude: sesje});
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1337'); }
     } catch(e){ toast('Nie udało się przygotować promptu: '+e.message,'warn'); }
   };
 
@@ -1502,7 +1502,7 @@
             const parts = line.split('|').map(s=>s.trim());
             const entry = { data: parts[0]||'', rodzaj: parts[1]||'inne', opis: parts[2]||line };
             if(entry.data && /\d{4}-\d{2}-\d{2}/.test(entry.data)){
-              try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/terminy', entry); cnt++; } catch(e){}
+              try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/terminy', entry); cnt++; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1505'); }
             }
           }
           if(cnt) applied.push(`terminy sprawy (${cnt})`);
@@ -1514,7 +1514,7 @@
           for(const line of lines){
             const parts = line.split('|').map(s=>s.trim());
             const entry = { data: parts[0]||todayISO(), typ: parts[1]||'inne', opis: parts[2]||line, dokument_id: upload.przypisanie.dokument_id || '' };
-            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/dziennik', entry); cnt++; } catch(e){}
+            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/dziennik', entry); cnt++; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1517'); }
           }
           if(cnt) applied.push(`dziennik sprawy (${cnt})`);
         }
@@ -1546,7 +1546,7 @@
               priorytet: prio,
               zakonczone: false,
             };
-            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/todo', entry); cnt++; } catch(e){}
+            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/todo', entry); cnt++; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1549'); }
           }
           if(cnt) applied.push(`zadania sprawy (${cnt})`);
         }
@@ -1557,7 +1557,7 @@
           for(const line of lines){
             const lm = /\[poziom:\s*(\w+)\]\s*(.*)/i.exec(line);
             const entry = { poziom: lm ? lm[1].toLowerCase() : 'średnie', opis: lm ? lm[2] : line };
-            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/ryzyka', entry); cnt++; } catch(e){}
+            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/ryzyka', entry); cnt++; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1560'); }
           }
           if(cnt) applied.push(`ryzyka sprawy (${cnt})`);
         }
@@ -1568,7 +1568,7 @@
           for(const line of lines){
             const parts = line.split('|').map(s=>s.trim());
             const entry = { sygnatura: parts[0]||'', sad: parts[1]||'', data: parts[2]||'', teza: parts[3]||parts[1]||'' };
-            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/orzecznictwo', entry); cnt++; } catch(e){}
+            try { await apiPost('/api/case/'+encodeURIComponent(caseId)+'/append/orzecznictwo', entry); cnt++; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1571'); }
           }
           if(cnt) applied.push(`orzecznictwo sprawy (${cnt})`);
         }
@@ -1579,7 +1579,7 @@
             zrodlo: 'skaner_upload', upload_id: upload.id,
             sekcje_zaimportowane: applied,
           });
-        } catch(e){}
+        } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1582'); }
       }
 
       // Log sesji per upload (zawsze, niezależnie od przypisania do sprawy)
@@ -1597,7 +1597,7 @@
         // Złącz z meta uploadu (sesje_claude to ścieżka w metadane?)
         // Tutaj sesje_claude jest top-level (równolegle do metadane) — używamy /meta endpoint
         await apiPost('/api/skaner/upload/'+encodeURIComponent(upload.id)+'/meta', {sesje_claude: sesje});
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1600'); }
 
       // Toast + odśwież
       toast(`Zaimportowano: ${applied.join(', ') || '(brak akcji — sprawdź sekcje)'}`,'ok');
@@ -1858,7 +1858,7 @@
         toast(`Utworzono sprawę: ${r.folder} (${r.dokument_id})`,'ok');
         modal.remove();
         // Trigger reindex w tle żeby vault się odświeżył
-        try { await fetch('/api/reindex',{method:'POST'}); } catch(e){}
+        try { await fetch('/api/reindex',{method:'POST'}); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:1861'); }
         if(typeof window.__loadVaultFromServer === 'function'){
           const v = await window.__loadVaultFromServer();
           if(v && Array.isArray(v.cases)){
@@ -2337,7 +2337,7 @@
     if(!SK_STATE.stageSession) return;
     if(!confirm('Odrzucić zeskanowane strony? Pliki tymczasowe zostaną skasowane.')) return;
     const sid = SK_STATE.stageSession.session_id;
-    try { await fetch('/api/skaner/stage/'+encodeURIComponent(sid), {method:'DELETE'}); } catch(e){}
+    try { await fetch('/api/skaner/stage/'+encodeURIComponent(sid), {method:'DELETE'}); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-skaner.js:2340'); }
     SK_STATE.stageSession = null;
     SK_STATE.stageFiles = [];
     SK_STATE.stageSelectedThumbs.clear();

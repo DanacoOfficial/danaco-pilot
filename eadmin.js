@@ -1171,7 +1171,7 @@
   // NIE dotyka pauzy kolejki wiadomości (wstrzymane) — to niezależny mechanizm.
   function ustawAutoKolejka(v) {
     autoKolejka = !!v;
-    try { localStorage.setItem(KLUCZ_AUTOKOLEJKA, autoKolejka ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem(KLUCZ_AUTOKOLEJKA, autoKolejka ? '1' : '0'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin.js:1174'); }
     odswiezWskaznikWstrzymania();
     // WZNÓW: gdy wolne i kolejka wiadomości pusta — podejmij następne zadanie z tablicy.
     if (autoKolejka && !biegAktywnej() && !aktKolejka().length) setTimeout(opuscKolejkeZadan, 0);
@@ -1179,7 +1179,7 @@
   // Niezależna miękka pauza kolejki wiadomości (bez przypisania do przycisków po zmianie).
   function ustawWstrzymane(v) {
     wstrzymane = !!v;
-    try { localStorage.setItem(KLUCZ_WSTRZYMANE, wstrzymane ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem(KLUCZ_WSTRZYMANE, wstrzymane ? '1' : '0'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin.js:1182'); }
     if (!wstrzymane && !biegAktywnej() && aktKolejka().length) setTimeout(function () { opuscKolejke(rozmowa && rozmowa.id); }, 0);
   }
 
@@ -1585,7 +1585,7 @@
   function zakonczBieg(bieg, dane) {
     var wpisModelu = bieg.wpis || {};
     var r = bieg.rozmowa;
-    if (bieg.zrodlo) { try { bieg.zrodlo.close(); } catch (_) {} bieg.zrodlo = null; }
+    if (bieg.zrodlo) { try { bieg.zrodlo.close(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin.js:1588'); } bieg.zrodlo = null; }
     if (bieg.straznik) { clearInterval(bieg.straznik); bieg.straznik = null; }   // P1-10
     if (BIEGI[r.id] === bieg) delete BIEGI[r.id];
     odswiezTrybBieguUI();
@@ -2049,7 +2049,7 @@
           if (brakNazwy) {
             var ext = (String(it.type).split('/')[1] || 'png').replace('jpeg', 'jpg');
             _wklejkaN++;
-            try { f = new File([f], 'wklejka-' + _wklejkaN + '.' + ext, { type: it.type }); } catch (e) {}
+            try { f = new File([f], 'wklejka-' + _wklejkaN + '.' + ext, { type: it.type }); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'eadmin.js:2052'); }
           }
           obrazy.push(f);
         }

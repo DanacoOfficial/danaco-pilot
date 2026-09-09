@@ -49,7 +49,7 @@
 
   function getCaseList(){
     if(window.__VAULT_BY_FOLDER) return Object.values(window.__VAULT_BY_FOLDER);
-    try { if(typeof CASES !== 'undefined') return CASES; } catch(e){}
+    try { if(typeof CASES !== 'undefined') return CASES; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:52'); }
     return [];
   }
 
@@ -74,12 +74,12 @@
       for(const vc of getCaseList()){
         n += (vc.dokumenty || []).length;
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:77'); }
     // Skaner uploads liczymy synchronicznie ze stanu cache (window.__SKANER_UPLOADS_COUNT),
     // który ustawia policzSkanerNieprzypisane (oraz nowy cache poniżej).
     try {
       if(typeof window.__SKANER_UPLOADS_TOTAL === 'number') n += window.__SKANER_UPLOADS_TOTAL;
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:82'); }
     return n;
   }
 
@@ -92,7 +92,7 @@
       if(typeof window.__zbierzWszystkieTerminy === 'function'){
         return window.__zbierzWszystkieTerminy().filter(t=>t.date >= today).length;
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:95'); }
     // Fallback gdy hub-nav.js nie zdążył załadować
     let n = 0;
     const iso = /^\d{4}-\d{2}-\d{2}$/;
@@ -102,11 +102,11 @@
           if(t && iso.test(String(t.data||'')) && t.data >= today) n++;
         }
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:105'); }
     try {
       const ls = JSON.parse(localStorage.getItem('danaco_terminy')||'[]');
       for(const t of ls){ if(t && t.date && t.date >= today) n++; }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:109'); }
     return n;
   }
 
@@ -119,11 +119,11 @@
         for(const z of (vc.zarzadzenia || [])){ if(aktywne(z)) n++; }
         for(const t of (vc.todo || [])){ if(aktywne(t)) n++; }
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:122'); }
     try {
       const arr = JSON.parse(localStorage.getItem('danaco_zarzadzenia')||'[]');
       for(const z of arr){ if(aktywne(z)) n++; }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:126'); }
     return n;
   }
 
@@ -136,11 +136,11 @@
         if(Array.isArray(arr)) n += arr.length;
         else if(typeof arr === 'string' && arr.trim()) n += 1;
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:139'); }
     try {
       const g = JSON.parse(localStorage.getItem('danaco_notatki')||'[]');
       if(Array.isArray(g)) n += g.length;
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:143'); }
     try {
       for(let i = 0; i < localStorage.length; i++){
         const k = localStorage.key(i);
@@ -149,7 +149,7 @@
           if(v && v.trim()) n += 1;
         }
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:152'); }
     return n;
   }
 
@@ -164,7 +164,7 @@
   function policzLex(){
     try {
       if(typeof window.__LEX_ITEMS_COUNT === 'number') return window.__LEX_ITEMS_COUNT;
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:167'); }
     return 0;
   }
   async function policzLexAsync(){
@@ -178,11 +178,11 @@
   // Liczniki sidebara muszą czytać z serwera (nie ze starego localStorage), żeby zgadzały się
   // z sekcjami renderowanymi przez hub-biblioteka.js. Cache w window.__BIB_*_COUNT.
   function policzMaterialy(){
-    try { if(typeof window.__BIB_MATERIALY_COUNT === 'number') return window.__BIB_MATERIALY_COUNT; } catch(e){}
+    try { if(typeof window.__BIB_MATERIALY_COUNT === 'number') return window.__BIB_MATERIALY_COUNT; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:181'); }
     return 0;
   }
   function policzWzory(){
-    try { if(typeof window.__BIB_WZORY_COUNT === 'number') return window.__BIB_WZORY_COUNT; } catch(e){}
+    try { if(typeof window.__BIB_WZORY_COUNT === 'number') return window.__BIB_WZORY_COUNT; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:185'); }
     return 0;
   }
   async function policzBibliotekaAsync(){
@@ -216,15 +216,26 @@
   }
 
   window.__odswiezCounters = async function(){
-    const set = (id, val) => { const el = document.getElementById(id); if(el) el.textContent = val; };
+    // Plakietka niesie liczbę, a jej okno czasowe idzie w nazwie dostępnej
+    // i w podpowiedzi — sama liczba przy słowie „Terminarz" nie mówiła,
+    // czego dotyczy ani że pomija pozycje po terminie (I-15b).
+    const set = (id, val, okno) => {
+      const el = document.getElementById(id);
+      if(!el) return;
+      el.textContent = val;
+      if(okno){
+        el.title = val + ' — ' + okno;
+        el.setAttribute('aria-label', val + ' ' + okno);
+      }
+    };
     // Najpierw pobierz dane wymagające serwera — równolegle.
     // policzSkanerNieprzypisane ustawia też window.__SKANER_UPLOADS_TOTAL, którego potrzebuje policzDokumenty.
     // policzLexAsync ustawia window.__LEX_ITEMS_COUNT używane przez policzLex (synchroniczne).
     const [nSz, nSk, nLx] = await Promise.all([ policzSzablony(), policzSkanerNieprzypisane(), policzLexAsync(), policzBibliotekaAsync() ]);
     // Dopiero teraz przeliczamy resztę (cache skanera jest aktualny).
-    set('sb-cnt-cases',       policzSprawy());
-    set('sb-cnt-terms',       policzTerminarz());
-    set('sb-cnt-docs',        policzDokumenty());
+    set('sb-cnt-cases',       policzSprawy(),      'spraw w toku');
+    set('sb-cnt-terms',       policzTerminarz(),   'terminów przyszłych, od dziś (pozycje po terminie w widoku Terminarza)');
+    set('sb-cnt-docs',        policzDokumenty(),   'dokumentów w repozytorium');
     set('sb-cnt-zarzadzenia', policzZarzadzenia());
     set('sb-cnt-notatki',     policzNotatki());
     set('sb-cnt-lex',         nLx);
@@ -619,7 +630,7 @@
   window.edytorExec = function(cmd, val){
     const area = document.getElementById('ed-area');
     if(area) area.focus();
-    try { document.execCommand(cmd, false, val); } catch(e){}
+    try { document.execCommand(cmd, false, val); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:622'); }
     __dirty = true;
   };
 
@@ -740,7 +751,7 @@
       return;
     }
     if(cmd === 'formatBlock'){
-      try { document.execCommand('formatBlock', false, arg); } catch(e){}
+      try { document.execCommand('formatBlock', false, arg); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:743'); }
       return;
     }
     document.execCommand(cmd, false, arg);
@@ -1160,7 +1171,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     const sel = window.getSelection();
     let savedRange = null;
     if(sel && sel.rangeCount){
-      try { savedRange = sel.getRangeAt(0).cloneRange(); } catch(_){}
+      try { savedRange = sel.getRangeAt(0).cloneRange(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1163'); }
     }
     // WYDAJNOŚĆ (P10): rozdzielenie ODCZYT → OBLICZENIA → ZAPIS.
     // Poprzednia wersja przeplatała odczyt offsetTop/offsetHeight z
@@ -1209,7 +1220,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     }
     // Przywróć selekcję
     if(savedRange){
-      try { sel.removeAllRanges(); sel.addRange(savedRange); } catch(_){}
+      try { sel.removeAllRanges(); sel.addRange(savedRange); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1212'); }
     }
 
     // Liczba stron po reflowie
@@ -1424,7 +1435,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       const el = document.getElementById('ed-autosave-info');
       if(el) el.textContent = '⤓ autozapis '+new Date().toLocaleTimeString('pl-PL');
       __dirty = false;
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:1427'); }
   }
   function edytorWczytajAutosave(){
     try {
@@ -1434,7 +1445,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       // Pytaj tylko jeśli edytor pusty
       const area = document.getElementById('ed-area');
       if(area && (area.innerHTML.trim() === '' || area.innerHTML.trim() === '<br>')){
-        if(d.tresc && confirm('Znaleziono autozapis z '+new Date(d.ts).toLocaleString('pl-PL')+'. Wczytać?')){
+        if(d.tresc && confirm('Znaleziono autozapis z '+window.__danacoData.sformatujZCzasem(d.ts)+'. Wczytać?')){
           area.innerHTML = d.tresc;
           if(d.tytul) document.getElementById('ed-title').value = d.tytul;
           if(d.case_id){ document.getElementById('ed-case').value = d.case_id; edytorOnCaseChange(); }
@@ -1444,7 +1455,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
           edytorAktualizujLinijke();
         }
       }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:1447'); }
   }
 
   // ─── ZAŁĄCZNIKI Z AKT SPRAWY ───────────────────────────────
@@ -1478,7 +1489,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     }
     if(!resp.ok){
       let detail = 'HTTP ' + resp.status;
-      try { const j = await resp.json(); if(j.error) detail += ' — ' + j.error; } catch(_){}
+      try { const j = await resp.json(); if(j.error) detail += ' — ' + j.error; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1481'); }
       if(resp.status === 404){
         list.innerHTML = `<div class="ed-empty" style="color:#b4570a">⚠ Endpoint nie znaleziony (${esc(detail)}).<br>`
           + `<small>Najczęściej: serwer uruchomiony przed dodaniem nowych endpointów.<br>`
@@ -1504,7 +1515,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     try {
       const ra = await apiGet('/api/case/'+encodeURIComponent(caseId)+'/artefakty');
       artefakty = (ra && ra.artefakty) || [];
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:1507'); }
     // Lista „Drafty Claude — sekcje" — ograniczona do artefaktów pism (brief/redaktor),
     // bo plik_md emituje KAŻDY agent (mapa/karta/analizy też) i mieszał typy w tej liście.
     const PISMA_AGENCI = ['agent-7-brief','agent-8-redaktor'];
@@ -1809,14 +1820,14 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
         });
         if(resp.ok){
           let rw = null;
-          try { rw = await resp.json(); } catch(_){}
+          try { rw = await resp.json(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1812'); }
           if(rw && rw.html){
             await edytorWstawZImportu(rw.html, rw.tytul || (fileRef && fileRef.name.replace(/\.[^.]+$/, '')), body.nazwa, rw.tryb);
             return;
           }
         } else if(resp.status !== 404 && resp.status !== 503){
           let det = 'HTTP ' + resp.status;
-          try { const j = await resp.json(); if(j.error) det += ' — ' + j.error; } catch(_){}
+          try { const j = await resp.json(); if(j.error) det += ' — ' + j.error; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1819'); }
           console.warn('[edytor] import-docx (wierny) odrzucony, fallback:', det);
         }
       } catch(e){ console.warn('[edytor] import-docx (wierny) błąd sieci, fallback:', e); }
@@ -1836,7 +1847,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       try {
         const errJson = await resp.json();
         if(errJson && errJson.error) detail += ' — ' + errJson.error;
-      } catch(_){ try { detail += ' — ' + (await resp.text()).slice(0, 200); } catch(__){} }
+      } catch(_){ try { detail += ' — ' + (await resp.text()).slice(0, 200); } catch(__){ window.__danacoUsterka && window.__danacoUsterka(__, 'hub-edytor.js:1839'); } }
       toast('Serwer odrzucił import: '+detail, 'warn');
       console.error('[edytor] import error', detail);
       return;
@@ -1866,7 +1877,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
         const btn = document.querySelector('.ed-btn[data-cmd="'+btnCmd+'"]');
         if(!btn) continue;
         let on = false;
-        try { on = document.queryCommandState(qCmd); } catch(_){}
+        try { on = document.queryCommandState(qCmd); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1869'); }
         btn.classList.toggle('active', !!on);
       }
 
@@ -1951,8 +1962,8 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
             if(best != null) sSel.value = best;
           }
         }
-      } catch(_){}
-    } catch(e){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:1954'); }
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:1955'); }
   }
 
   // ─── GETTERY ───────────────────────────────────────────────
@@ -1976,7 +1987,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     delete __areaClr.dataset.tryb;
     __currentEditedPismo = null;
     __dirty = false;
-    try { localStorage.removeItem('danaco_edytor_autosave'); } catch(e){}
+    try { localStorage.removeItem('danaco_edytor_autosave'); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:1979'); }
     document.getElementById('ed-status-info').textContent = '— wyczyszczono';
     document.getElementById('ed-autosave-info').textContent = '';
     edytorAktualizujPodzialStron();
@@ -2034,7 +2045,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       try {
         const dl = (__areaEl.textContent||'').length;
         if(dl < 2200) wariant = 'krotki';
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:2037'); }
       wariant = prompt('Wariant szablonu pisma:\n  pelny  = obszerne pismo (struktura A–J)\n  krotki = pismo krótkie\n', wariant);
       if(wariant === null) return;
       wariant = (wariant||'pelny').trim().toLowerCase();
@@ -2050,7 +2061,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     } catch(e){ toast('Błąd sieci: '+(e.message||e),'warn'); return; }
     if(!resp.ok){
       let det = 'HTTP '+resp.status;
-      try { const j = await resp.json(); if(j.error) det += ' — '+j.error; } catch(_){}
+      try { const j = await resp.json(); if(j.error) det += ' — '+j.error; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:2053'); }
       toast('Eksport nieudany: '+det,'warn'); return;
     }
     const blob = await resp.blob();
@@ -2463,7 +2474,7 @@ krótki akapit
       if(names.indexOf(want) < 0) return; // brak → nie pytamy (zero 404 w konsoli)
       const r = await fetch('/api/szablony/' + encodeURIComponent(want), {cache:'no-store'});
       if(r.ok){ const sz = await r.json(); if(sz) __szablonDomyslnyTresc = sz.tresc; }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:2466'); }
   }
   // Eksponujemy do wykorzystania w hub-crm.js (przez globalny obiekt)
   window.__getSzablonDolaczany = function(){
@@ -3477,7 +3488,7 @@ krótki akapit
     const _occ = window.edytorOnCaseChange;
     window.edytorOnCaseChange = function(){
       const r = _occ ? _occ.apply(this, arguments) : undefined;
-      try { edytorKomentarzeWczytaj(); } catch(e){}
+      try { edytorKomentarzeWczytaj(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:3480'); }
       return r;
     };
   })();
@@ -3501,7 +3512,7 @@ krótki akapit
       window.__odswiezCounters();
     }, 600);
     // Cyklicznie odświeżaj counters (gdy user dodaje notatki/zarządzenia)
-    setInterval(()=>{ try { window.__odswiezCounters(); } catch(e){} }, 5000);
+    setInterval(()=>{ try { window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-edytor.js:3504'); } }, 5000);
     console.log('[DANACO Edytor+Ustawienia+Szablony+Analityka+CRS] gotowy');
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot);
@@ -3542,7 +3553,7 @@ krótki akapit
     try { document.execCommand('insertHTML', false, _studioTekstNaHtml(tekst)); }
     catch(e){ return { ok:false, blad:String(e) }; }
     __dirty = true;
-    try { edytorAktualizujPodzialStron(); } catch(_){}
+    try { edytorAktualizujPodzialStron(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3545'); }
     return { ok:true };
   };
   window.edytorStudioZastap = function(tekst){
@@ -3550,7 +3561,7 @@ krótki akapit
     if(!a) return { ok:false, blad:'Danaco Studio nie jest otwarte.' };
     a.innerHTML = _studioTekstNaHtml(tekst);
     __dirty = true;
-    try { edytorAktualizujPodzialStron(); } catch(_){}
+    try { edytorAktualizujPodzialStron(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3553'); }
     return { ok:true };
   };
 
@@ -3606,7 +3617,7 @@ krótki akapit
         + ' operacji w tym oknie).' };
     a.innerHTML = __edMigawki[i].tresc;
     __dirty = true;
-    try { edytorAktualizujPodzialStron(); } catch(_){}
+    try { edytorAktualizujPodzialStron(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3609'); }
     return { ok:true };
   };
 
@@ -3635,7 +3646,7 @@ krótki akapit
     f.classList.add('ed-frag-harvey');         // oznaczenie do czasu akceptacji
     f.title = 'Edytowane przez Harveya — kliknij: Akceptuj / Cofnij / Iteruj';
     __dirty = true;
-    try { edytorAktualizujPodzialStron(); } catch(_){}
+    try { edytorAktualizujPodzialStron(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3638'); }
     return { ok:true };
   };
   window.edytorStudioCofnijFragment = function(uuid){
@@ -3649,7 +3660,7 @@ krótki akapit
       f.removeAttribute('title');
     }
     __dirty = true;
-    try { edytorAktualizujPodzialStron(); } catch(_){}
+    try { edytorAktualizujPodzialStron(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3652'); }
     return { ok:true };
   };
   window.edytorStudioAkceptujFragment = function(uuid){
@@ -3661,7 +3672,7 @@ krótki akapit
     delete __fragMigawki[uuid];
     delete __fragAkcje[uuid];
     __dirty = true;
-    try { edytorAktualizujPodzialStron(); } catch(_){}
+    try { edytorAktualizujPodzialStron(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3664'); }
     return { ok:true };
   };
 
@@ -3746,7 +3757,7 @@ krótki akapit
   let __markerMenu = null, __markerUuid = null;
 
   function _fragUuid(){
-    try { if(crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(_){}
+    try { if(crypto && crypto.randomUUID) return crypto.randomUUID(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3749'); }
     return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   }
   function _fragUkryjMenu(){
@@ -3807,11 +3818,11 @@ krótki akapit
     if(!__fragZakres){ _fragUkryjMenu(); return; }
     const owin = _fragOtoczZakres(__fragZakres);
     _fragUkryjMenu();
-    try { window.getSelection().removeAllRanges(); } catch(_){}
+    try { window.getSelection().removeAllRanges(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3810'); }
     if(!owin){ toast('Nie udało się oznaczyć zakresu zaznaczenia', 'warn'); return; }
     const tekst = (owin.el.innerText || owin.el.textContent || '').trim();
     if(!tekst){
-      try { window.edytorStudioAkceptujFragment(owin.uuid); } catch(_){}
+      try { window.edytorStudioAkceptujFragment(owin.uuid); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-edytor.js:3814'); }
       toast('Puste zaznaczenie — nic nie wysłano', 'warn');
       return;
     }

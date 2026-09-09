@@ -86,7 +86,7 @@
     fit = FitAddon ? new FitAddon() : null;
     if (fit) term.loadAddon(fit);
     term.open(document.getElementById('t-term'));
-    if (fit) { try { fit.fit(); } catch (e) {} }
+    if (fit) { try { fit.fit(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:89'); } }
 
     // Wejście z klawiatury → POST wejscie (base64 UTF-8).
     term.onData(function (dane) {
@@ -120,7 +120,7 @@
 
   function dopasuj() {
     if (!fit || !term) return;
-    try { fit.fit(); } catch (e) {}
+    try { fit.fit(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:123'); }
     clearTimeout(licznikRozmiaru);
     licznikRozmiaru = setTimeout(wyslijRozmiar, 120);
   }
@@ -131,7 +131,7 @@
     recznieZamkniete = false;
     ukryjNakladke();
     stan('laczenie', 'Uruchamianie powłoki…');
-    if (fit) { try { fit.fit(); } catch (e) {} }
+    if (fit) { try { fit.fit(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:134'); } }
     var kol = term ? term.cols : 80;
     var wier = term ? term.rows : 24;
     fetch('/api/terminal/start', {
@@ -158,7 +158,7 @@
   }
 
   function podlaczStrumien() {
-    if (es) { try { es.close(); } catch (e) {} es = null; }
+    if (es) { try { es.close(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:161'); } es = null; }
     stan('laczenie', 'Łączenie ze strumieniem…');
     es = new EventSource('/api/terminal/strumien/' + encodeURIComponent(idSesji));
 
@@ -166,12 +166,12 @@
       try {
         var u8 = bajtyZb64(ev.data);
         term.write(dekoder.decode(u8, { stream: true }));
-      } catch (e) {}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:169'); }
     });
 
     es.addEventListener('koniec', function (ev) {
       zamkniete = true;
-      if (es) { try { es.close(); } catch (e) {} es = null; }
+      if (es) { try { es.close(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:174'); } es = null; }
       stan('blad', 'Powłoka zakończona');
       var kod = (ev.data || '').trim();
       pokazNakladke('koniec', 'Sesja zakończona',
@@ -209,7 +209,7 @@
   }
 
   function zamknijStrumien() {
-    if (es) { try { es.close(); } catch (e) {} es = null; }
+    if (es) { try { es.close(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:212'); } es = null; }
   }
 
   function nowaSesja() {
@@ -240,7 +240,7 @@
         navigator.sendBeacon('/api/terminal/zamknij',
           new Blob([JSON.stringify({ id: idSesji })],
             { type: 'application/json' }));
-      } catch (e) {}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'terminal.js:243'); }
     }
   });
 

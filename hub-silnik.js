@@ -157,7 +157,7 @@
     try {
       const r = await fetch(API + '/api/engine/status', {cache:'no-store'});
       if(r.ok) st = await r.json();
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:160'); }
 
     const meta = document.getElementById('em-meta');
     meta.innerHTML = `
@@ -345,7 +345,7 @@
         btn.onclick = () => runEngineTool(t.tool, cf);
         toolsEl.appendChild(btn);
       });
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:348'); }
   };
 
   // ─── RUN PIPELINE ───────────────────────────────────────────────────
@@ -532,7 +532,7 @@
     try {
       const r = await fetch(API + '/api/settings', {cache:'no-store'});
       if(r.ok){ MOST_KONFIG = ((await r.json()) || {}).most_konfiguracja || {}; }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:535'); }
   })();
   const MOST_JEZYK_WZBOGACENIA_DOMYSLNE = [
     {id:'orzecznictwo_lex',   label:'dodaj orzecznictwo / poglądy judykatury (baza LEX)', domyslnie:true},
@@ -696,7 +696,7 @@
         navigator.clipboard.writeText(txt).then(fin, () => { _fallbackCopy(txt); fin(); });
       } else { _fallbackCopy(txt); fin(); }
     };
-    function _fallbackCopy(t){ try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch(_){} }
+    function _fallbackCopy(t){ try { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:699'); } }
     document.getElementById('most-uwagi-wyslij').onclick = () => {
       const par = Object.assign({}, parametry || {});
       const uw = (document.getElementById('most-uwagi-tresc').value || '').trim();
@@ -724,7 +724,7 @@
       zamknij();
       enqueueMostJob(case_folder, preset, par, punkt_kontrolny);
     };
-    setTimeout(() => { try { document.getElementById('most-uwagi-tresc').focus(); } catch(_){} }, 50);
+    setTimeout(() => { try { document.getElementById('most-uwagi-tresc').focus(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:727'); } }, 50);
   }
   window.enqueueMostJobZUwagami = enqueueMostJobZUwagami;
 
@@ -744,7 +744,7 @@
         // kolejka właśnie się opróżniła — pokaż wyniki i odbij vault w UI
         _mostStatus('<span style="color:#34d399">✓</span> Wszystkie zlecenia wykonane.');
         loadMostOutbox();
-        try { if(typeof window.reloadVault === 'function') window.reloadVault(); } catch(_){}
+        try { if(typeof window.reloadVault === 'function') window.reloadVault(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:747'); }
       }
       _mostPollPrev = n;
       if(n === 0 && _mostPollTimer){ clearInterval(_mostPollTimer); _mostPollTimer = null; }
@@ -1095,7 +1095,7 @@
     el.id = 'danaco-most-progress';
     el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:calc(var(--dn-warstwa-powiadomienie) + 2);display:none;align-items:center;gap:9px;padding:10px 17px;border-radius:var(--dn-r-xl);background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);font:600 var(--dn-fs-base) system-ui;box-shadow:0 6px 20px rgba(0,0,0,.24);cursor:pointer;max-width:92vw';
     el.title = 'Zobacz zlecenia Claude';
-    el.addEventListener('click', function(){ try{ if(typeof window.openZleceniaModal==='function') window.openZleceniaModal(); }catch(_){ } });
+    el.addEventListener('click', function(){ try{ if(typeof window.openZleceniaModal==='function') window.openZleceniaModal(); }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:1098'); } });
     document.body.appendChild(el);
     return el;
   }
@@ -1116,13 +1116,13 @@
       } else if(e){
         e.style.display = 'none';
       }
-    }catch(_){ }
+    }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:1119'); }
   }
   try{
     const st = document.createElement('style');
     st.textContent = '@keyframes danacoSpin{to{transform:rotate(360deg)}}';
     document.head.appendChild(st);
-  }catch(_){ }
+  }catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-silnik.js:1125'); }
   setInterval(tick, 12000);
   setTimeout(tick, 1800);
 })();

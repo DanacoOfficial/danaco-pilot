@@ -26,10 +26,10 @@
             if(isData && location.pathname.indexOf('/login') < 0){
               _redirecting = true;
               console.warn('[DANACO] 401 — sesja wygasła, przekierowanie do logowania');
-              setTimeout(function(){ try { location.href = '/login'; } catch(_){ } }, 50);
+              setTimeout(function(){ try { location.href = '/login'; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:29'); } }, 50);
             }
           }
-        } catch(_){}
+        } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:32'); }
         return r;
       });
     };
@@ -152,7 +152,7 @@
     function urlKey(u){
       // ścieżka względna + normalizacja bustingu v=<cyfry>
       let s = String(u || '');
-      try { if(/^https?:/i.test(s)) s = new URL(s).pathname + new URL(s).search; } catch(_){}
+      try { if(/^https?:/i.test(s)) s = new URL(s).pathname + new URL(s).search; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:155'); }
       s = s.replace(/([?&])v=\d+(&|$)/, (m, a, b) => (b === '&' ? a : '')).replace(/[?&]$/, '');
       return s;
     }
@@ -165,7 +165,7 @@
       try {
         url = typeof input === 'string' ? input : (input && input.url) || '';
         method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:168'); }
 
       // Mutacje: przepuść + wyczyść cache GET (przed i po), żeby kolejne odczyty były świeże.
       if(method !== 'GET'){

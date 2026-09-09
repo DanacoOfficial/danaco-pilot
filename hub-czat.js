@@ -248,7 +248,7 @@
   }
   let ustawienia = wczytajUstawienia();
   function zapiszUstawienia(){
-    try { localStorage.setItem(KEY_UST, JSON.stringify(ustawienia)); } catch(_){}
+    try { localStorage.setItem(KEY_UST, JSON.stringify(ustawienia)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:251'); }
   }
 
   // ── stan wielorozmowy (v2 + migracja v1) ──
@@ -283,7 +283,7 @@
           ? v2.aktywna_id : rozmowy[0].id;
         return { rozmowy: rozmowy, aktywna_id: akt };
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:286'); }
     // migracja v1 → pierwsza rozmowa „Rozmowa 1"
     const r1 = czystaRozmowa('Rozmowa 1');
     try {
@@ -297,7 +297,7 @@
           ustawienia.kontekst = s.kontekst; zapiszUstawienia();
         }
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:300'); }
     return { rozmowy: [r1], aktywna_id: r1.id };
   }
   let stan = wczytajStan();
@@ -307,7 +307,7 @@
         if(r.watek.length > LIMIT_WATKU) r.watek = r.watek.slice(-LIMIT_WATKU);
       });
       localStorage.setItem(KEY_V2, JSON.stringify(stan));
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:310'); }
   }
   function aktywna(){
     let r = stan.rozmowy.filter(x => x.id === stan.aktywna_id)[0];
@@ -341,7 +341,7 @@
   function ustawMostBezPytania(idRozmowy, wartosc){
     const mapa = mostBezPytaniaMapa();
     if(wartosc) mapa[idRozmowy] = true; else delete mapa[idRozmowy];
-    try { localStorage.setItem(KEY_MOST_BEZ_PYT, JSON.stringify(mapa)); } catch(_){}
+    try { localStorage.setItem(KEY_MOST_BEZ_PYT, JSON.stringify(mapa)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:344'); }
   }
 
   // SESJE: nieprzeczytane odpowiedzi — bieg zakończył się w NIEaktywnej
@@ -352,7 +352,7 @@
   // rodzaj ∈ aktywna | nowa | wspolna | rename | usun | bieg
   const sluchaczeZmian = [];
   function powiadom(rodzaj, id){
-    sluchaczeZmian.forEach(cb => { try { cb({ rodzaj, id }); } catch(_){} });
+    sluchaczeZmian.forEach(cb => { try { cb({ rodzaj, id }); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:355'); } });
   }
 
   // załączniki oczekujące (dokładane do najbliższej wysyłanej wiadomości)
@@ -367,7 +367,7 @@
   }
   let schowek = schowekWczytaj();
   function schowekZapisz(){
-    try { localStorage.setItem(KEY_SCHOWEK, JSON.stringify(schowek.slice(0, 200))); } catch(_){}
+    try { localStorage.setItem(KEY_SCHOWEK, JSON.stringify(schowek.slice(0, 200))); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:370'); }
   }
   function schowekDodaj(tekst, zrodlo){
     const t = String(tekst || '').trim();
@@ -390,7 +390,7 @@
       if(window.__inCaseView === true && cc && cc.id){
         return { id: cc.id, sygnatura: cc.sygnatura || cc.folder || cc.id };
       }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:393'); }
     return null;
   }
   function trybEfektywny(){
@@ -1051,7 +1051,7 @@
   }, true);
 
   // ── panel boczny (Hub: flex-dziecko .app; tryb gościnny: fixed w body) ──
-  const panel = el('aside'); panel.id = 'dcz-panel';
+  const panel = el('div'); panel.id = 'dcz-panel';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Danaco Harvey — rozmowa');
   panel.setAttribute('tabindex', '-1');
@@ -1406,7 +1406,7 @@
     let sep = '';
     if(ta.value) sep = /\n\n$/.test(ta.value) ? '' : (/\n$/.test(ta.value) ? '\n' : '\n\n');
     ta.value += sep + cytat + '\n\n';   // pusta linia, kursor pod cytatem
-    try { autoRosnij(ta, kp.kontener); } catch(_){}
+    try { autoRosnij(ta, kp.kontener); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:1409'); }
     ta.focus();
     ta.selectionStart = ta.selectionEnd = ta.value.length;
   }
@@ -1455,7 +1455,7 @@
       '[cytat z wiadomości #' + cytatZrodlo.nr + ' — ' + cytatZrodlo.kto + ']',
       cytatZrodlo.tekst));
     ukryjCytuj();
-    try { window.getSelection().removeAllRanges(); } catch(_){}
+    try { window.getSelection().removeAllRanges(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:1458'); }
   });
   [[pLista, 0], [qLista, 1]].forEach(([lista, ktoryKp]) => {
     lista.addEventListener('mouseup', () =>
@@ -1523,7 +1523,7 @@
     zrzucBufor(false);
   }
   function meta(m){
-    const kiedy = m.ts ? new Date(m.ts).toLocaleTimeString('pl-PL', {hour:'2-digit', minute:'2-digit'}) : '';
+    const kiedy = m.ts ? window.__danacoData.sformatujGodzine(m.ts, {hour:'2-digit', minute:'2-digit'}) : '';
     const kto = m.r === 'op' ? 'właściciel'
       : (m.nota ? 'nota'
       : (m.model === 'przypomnienie' ? 'przypomnienie na żywo' : 'Harvey'));
@@ -1949,7 +1949,7 @@
         if(sk && sk.length)
           wiadDoModelu += '\n\n[AKTYWNE SKILLE: ' + sk.join(', ')
             + ' — użyj gdy adekwatne]';
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:1952'); }
     }
     // STUDIO: nota o kanale zapisu — TYLKO gdy zgoda
     // Operatora włączona I Studio otwarte (model wie, że może pisać).
@@ -1958,7 +1958,7 @@
       try {
         const d0 = window.edytorStudioOdczyt();
         if(d0 && d0.ok) tytulDok = (d0.tytul || '').trim();
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:1961'); }
       wiadDoModelu += '\n\n[KANAŁ STUDIO AKTYWNY: możesz pisać do dokumentu '
         + 'blokami [STUDIO-WSTAW]…[/STUDIO-WSTAW] albo '
         + '[STUDIO-ZASTAP]…[/STUDIO-ZASTAP]; dokument otwarty: '
@@ -2133,7 +2133,7 @@
     if(!kp || !kp.ta) return;
     const sep = (kp.ta.value && !/\n$/.test(kp.ta.value)) ? '\n\n' : '';
     kp.ta.value += sep + tekst;
-    try { autoRosnij(kp.ta, kp.kontener); } catch(_){}
+    try { autoRosnij(kp.ta, kp.kontener); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2136'); }
     kp.ta.focus();
   }
   function studioObecny(){
@@ -2279,7 +2279,7 @@
       try {
         if(typeof window.edytorStudioMigawkaJest === 'function')
           migawkaJest = window.edytorStudioMigawkaJest(s.migawka);
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2282'); }
       if(migawkaJest){
         const bC = el('button');
         bC.type = 'button';
@@ -2424,7 +2424,7 @@
   }
   function zamknijStrumienSilnika(jobId){
     const zr = silnikStrumienie[jobId];
-    if(zr){ try { zr.close(); } catch(_){} delete silnikStrumienie[jobId]; }
+    if(zr){ try { zr.close(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2427'); } delete silnikStrumienie[jobId]; }
   }
   // scala kolejne zdarzenia tego samego typu (text/myslenie) w jeden akapit —
   // wzorzec eaStrumien (wpisModelu.tekst konkatenowany), zamiast osobnego
@@ -2692,7 +2692,7 @@
           if(caps.sane_available || caps.sane || caps.scanimage) met.push('SANE');
           statusTekst = met.length ? ('dostępne metody skanowania: ' + met.join(', ') + '; ') : '';
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2695'); }
       const ru = await fetch('/api/skaner/uploads');
       if(!ru.ok){ alert('Skaner: HTTP ' + ru.status); return; }
       const dane = await ru.json();
@@ -2799,7 +2799,7 @@
         body: JSON.stringify({ id_biegu: b.id_biegu }),
       });
       // dymek „przerwano" dodaje wykonajBieg po powrocie głównego żądania
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2802'); }
   }
 
   // ── WSTRZYMAJ / WZNÓW bieżącego biegu (SIGSTOP/SIGCONT po stronie serwera;
@@ -2899,7 +2899,7 @@
     return t;
   }
   function przelaczDyktowanie(kp){
-    if(rozpoznawanie){ try { rozpoznawanie.stop(); } catch(_){} return; }
+    if(rozpoznawanie){ try { rozpoznawanie.stop(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2902'); } return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if(!SR) return;
     const rec = new SR();
@@ -2926,7 +2926,7 @@
         autoRosnij(dyktowanyKp.ta, dyktowanyKp.kontener);
       }
     };
-    rec.onerror = () => { try { rec.stop(); } catch(_){} };
+    rec.onerror = () => { try { rec.stop(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2929'); } };
     rec.onend = () => {
       rozpoznawanie = null;
       const kpOstatni = dyktowanyKp;
@@ -2959,7 +2959,7 @@
       const r = await fetch('/api/czat-live/skille');
       const j = await r.json();
       if(j && j.ok && Array.isArray(j.skille)){ skilleCache = j.skille; return skilleCache; }
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2962'); }
     return null;
   }
   function wstawSkilla(nazwa){
@@ -3136,7 +3136,7 @@
       + (r.model ? ' · model: ' + etykietaModelu(r.model) : '')
       + ' · tryb pamięci: ' + r.pamiec + '_', ''];
     r.watek.forEach(m => {
-      const kiedy = m.ts ? new Date(m.ts).toLocaleString('pl-PL') : '';
+      const kiedy = m.ts ? window.__danacoData.sformatujZCzasem(m.ts) : '';
       const kto = m.r === 'op' ? 'Właściciel'
         : (m.model === 'przypomnienie' ? 'Przypomnienie na żywo'
         : ('Harvey' + (m.model ? ' · ' + m.model : '')));
@@ -3172,8 +3172,7 @@
       schowek.forEach(w => {
         const poz = el('div', 'dcz-pineska');
         const gora = el('div', 'dcz-pineska-gora');
-        const kiedy = w.ts ? new Date(w.ts).toLocaleString('pl-PL',
-          {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
+        const kiedy = w.ts ? window.__danacoData.sformatujZCzasem(w.ts, {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'}) : '';
         gora.appendChild(el('span', 'zr',
           (w.zrodlo || 'przypięte') + (kiedy ? ' · ' + kiedy : '')));
         const nrz = el('div', 'dcz-pineska-nrz');
@@ -3547,7 +3546,7 @@
           m.akcja_wykonana = true; zapisz(); renderuj();
           return;
         }
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:3550'); }
       przycisk.disabled = false;
     }
   }
@@ -3563,7 +3562,7 @@
       const kl = Object.keys(mapa);
       if(kl.length > 50) kl.sort((a, b) => mapa[a] - mapa[b]).slice(0, kl.length - 50)
         .forEach(k => delete mapa[k]);
-      try { localStorage.setItem(KEY_PRZYP, JSON.stringify(mapa)); } catch(_){}
+      try { localStorage.setItem(KEY_PRZYP, JSON.stringify(mapa)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:3566'); }
 
       let tekst = null;
       try {
@@ -3578,7 +3577,7 @@
           }) });
         const j = await r.json();
         if(j && j.ok && j.odpowiedz) tekst = j.odpowiedz;
-      } catch(_){}
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:3581'); }
       if(!tekst) tekst = dane.awaryjny || 'Przypomnienie: sprawdź najbliższe terminy w aplikacji.';
 
       aktywna().watek.push({ r: 'ai', t: tekst, ts: Date.now(), model: 'przypomnienie',

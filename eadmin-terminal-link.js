@@ -82,7 +82,7 @@
     nakladka.appendChild(ramka);
     document.body.appendChild(nakladka);
     document.addEventListener('keydown', naEscape);
-    try { ramka.focus(); } catch (_) {}
+    try { ramka.focus(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'eadmin-terminal-link.js:85'); }
   }
 
   function podepnij() {

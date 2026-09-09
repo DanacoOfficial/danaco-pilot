@@ -1,0 +1,55 @@
+import js from '@eslint/js';
+import globals from 'globals';
+
+/* Reguły dla warstwy Hub i E-Admin.
+
+   Kod jest wciąż zbiorem klasycznych skryptów: 36 znaczników <script>
+   dzieli jedną przestrzeń globalną, więc `no-undef` zgłaszałby każde
+   odwołanie międzyplikowe jako błąd. Reguła wraca razem z modułami ES
+   w paczce FUND-02; do tego czasu zestaw pilnuje rzeczy, które są
+   usterkami niezależnie od sposobu ładowania. */
+
+export default [
+  {
+    ignores: [
+      'node_modules/**', 'dist/**', 'vendor/**', 'danaco-mail/**',
+      '_backups/**', '_zrzuty-kontrolne/**', '_kopie-*/**',
+      'DanacoHub.html.inline.js', 'poczta_client.js',
+    ],
+  },
+  {
+    files: ['**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: { ...globals.browser, ...globals.es2021 },
+    },
+    rules: {
+      ...js.configs.recommended.rules,
+
+      /* Przypisanie do nazwy funkcji i powtórna deklaracja to usterki,
+         które w tej bazie realnie występują i realnie mylą. */
+      'no-func-assign': 'error',
+      'no-redeclare': 'error',
+
+      /* Odwołania międzyplikowe — patrz nagłówek. */
+      'no-undef': 'off',
+
+      /* Puste bloki catch domknięto osobnym przebiegiem (narzedzia/domknij-catch.py);
+         pozostałe puste bloki bywają celowe w kodzie zdarzeniowym. */
+      'no-empty': 'off',
+
+      /* Diagnostyka w kodzie produkcyjnym: dziennik owszem, wypisywanie nie. */
+      'no-console': ['error', { allow: ['warn', 'error', 'debug', 'info'] }],
+
+      'no-unused-vars': ['warn', {
+        args: 'none', caughtErrors: 'none',
+        varsIgnorePattern: '^_', ignoreRestSiblings: true,
+      }],
+
+      'no-useless-escape': 'warn',
+      'no-prototype-builtins': 'off',
+      'no-control-regex': 'off',
+    },
+  },
+];

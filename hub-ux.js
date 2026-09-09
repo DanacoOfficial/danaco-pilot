@@ -120,7 +120,7 @@
       pill.classList.add('zsync');
       clearTimeout(pillTimer);
       pillTimer = setTimeout(() => pill.classList.remove('zsync'), 2600);
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-ux.js:123'); }
   }
   window.addEventListener('danaco-vault-changed', ev => {
     // Nie pokazuj przy pominiętym renderze (edycja w toku) ani cyklicznym backstopie
@@ -154,7 +154,7 @@
       const method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
       const url = typeof input === 'string' ? input : (input && input.url) || '';
       mutacja = /^(POST|PUT|PATCH|DELETE)$/.test(method) && /\/api\//.test(url);
-    } catch(_){}
+    } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-ux.js:157'); }
     if(!mutacja) return _fetchPoprzedni(input, init);
     mutStart();
     const p = _fetchPoprzedni(input, init);

@@ -16,7 +16,7 @@
     try {
       if(id && typeof CASES !== 'undefined') c = CASES.find(x => x.id === id || x.folder === id) || null;
       if(!c && typeof CURRENT_CASE !== 'undefined') c = CURRENT_CASE;
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:19'); }
     return c;
   }
 
@@ -28,23 +28,23 @@
     // Serwer zwraca pełny zaktualizowany obiekt sprawy — to jest źródło prawdy.
     // Aktualizujemy nim stan lokalny zamiast zgadywać efekt merge po stronie klienta.
     let srv = null;
-    try { const j = await r.json(); srv = j && j.case; } catch(e){}
+    try { const j = await r.json(); srv = j && j.case; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:31'); }
     const src = srv || patch;
     Object.assign(c, src);
     if(c._vault_raw) Object.assign(c._vault_raw, src);
-    try { if(typeof CURRENT_CASE!=='undefined' && CURRENT_CASE && (CURRENT_CASE.id===c.id)) Object.assign(CURRENT_CASE, src); } catch(e){}
+    try { if(typeof CURRENT_CASE!=='undefined' && CURRENT_CASE && (CURRENT_CASE.id===c.id)) Object.assign(CURRENT_CASE, src); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:35'); }
     rerender();
     // Pełny cykl (vault → wszystkie renderery) dociera ~250 ms później przez
     // hook fetch w hub-autorefresh.js; rerender() wyżej daje natychmiastowy efekt.
   }
 
   function rerender(){
-    try { if(typeof renderCaseViewHeader === 'function' && document.getElementById('cv-hdr') && document.getElementById('cv-hdr').innerHTML) renderCaseViewHeader(); } catch(e){}
-    try { if(typeof renderCases === 'function') renderCases(); } catch(e){}
-    try { if(typeof window.__renderSidebarCases === 'function') window.__renderSidebarCases(); } catch(e){}
-    try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){}
-    try { if(typeof renderPulpitSprawy === 'function') renderPulpitSprawy(); } catch(e){}
-    try { if(typeof renderBanner === 'function') renderBanner(); } catch(e){}
+    try { if(typeof renderCaseViewHeader === 'function' && document.getElementById('cv-hdr') && document.getElementById('cv-hdr').innerHTML) renderCaseViewHeader(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:42'); }
+    try { if(typeof renderCases === 'function') renderCases(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:43'); }
+    try { if(typeof window.__renderSidebarCases === 'function') window.__renderSidebarCases(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:44'); }
+    try { if(typeof window.__odswiezCounters === 'function') window.__odswiezCounters(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:45'); }
+    try { if(typeof renderPulpitSprawy === 'function') renderPulpitSprawy(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:46'); }
+    try { if(typeof renderBanner === 'function') renderBanner(); } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:47'); }
   }
 
   // ── 1. Portal Informacyjny ──────────────────────────────────
@@ -179,7 +179,7 @@
       // Odśwież licznik na przycisku po chwili
       setTimeout(async ()=>{
         const b = document.getElementById('zl-pobierz');
-        if(b){ try { const x = await (await fetch(API+'/api/zalegle-info',{cache:'no-store'})).json(); b.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Pobierz zaległe wyniki ('+(x.liczba||0)+')'; } catch(e){} }
+        if(b){ try { const x = await (await fetch(API+'/api/zalegle-info',{cache:'no-store'})).json(); b.innerHTML='<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Pobierz zaległe wyniki ('+(x.liczba||0)+')'; } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:182'); } }
         odswiezBadge();
       }, 3000);
     } catch(e){ toast('Błąd: '+e.message,'warn'); }
@@ -395,7 +395,7 @@
       try {
         if(typeof renderCaseViewHeader==='function') renderCaseViewHeader();
         if(typeof window.openCase==="function") window.openCase(c.id);
-      } catch(e){}
+      } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:398'); }
       if(window.toast) window.toast('Ewidencja zapisana — baner zaktualizowany','ok');
     };
     if(typeof window.__showClaudePromptModal === 'function') window.__showClaudePromptModal('Metadane z akt — pełna ewidencja banera', prompt, onPaste);
@@ -512,7 +512,7 @@
       const aktywne = items.filter(j => ['NOWE','PRZETWARZANE','CZEKA_NA_OPERATORA'].includes((j.status||'').toUpperCase())).length;
       const b = document.getElementById('zlecenia-badge');
       if(b){ b.textContent = aktywne; b.style.display = aktywne ? 'block' : 'none'; }
-    } catch(e){}
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-sprawa-akcje.js:515'); }
   }
 
   function wstawPrzycisk(){

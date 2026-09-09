@@ -48,7 +48,12 @@
         const nazwa = nazwaZOtoczenia(el);
         el.setAttribute('aria-label', nazwa ? nazwa.slice(0, 60) : 'Obszar przewijalny');
       }
-      if(!el.getAttribute('role')) el.setAttribute('role', 'region');
+      // Rola `region` jest dozwolona dla pojemnika ogólnego; nav, aside,
+      // section, table i lista mają własną rolę wynikającą ze znacznika
+      // i nadanie im innej jest błędem, nie uzupełnieniem.
+      if(!el.getAttribute('role') && el.tagName === 'DIV'){
+        el.setAttribute('role', 'region');
+      }
     });
   }
 
