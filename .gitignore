@@ -34,7 +34,10 @@ danaco-mail/
 # ── assets/ — system projektowy wchodzi do repozytorium, dane runtime zostają poza.
 #    Bez tokenów, mostka i krojów pisma świeży klon nie odtwarza wyglądu aplikacji;
 #    bez assets/pilot/ nie renderuje się E-Admin (eadmin.html ładuje stamtąd cztery
-#    arkusze i sygnet). Reguła wyklucza katalog i wpuszcza wyliczone pozycje. ──
+#    arkusze i sygnet). Wynik budowy podstawy (assets/zbudowane/) też wchodzi:
+#    aplikacja nie ma kroku wdrożeniowego, serwer oddaje pliki wprost z katalogu
+#    roboczego, więc bez niego świeży klon nie wystartowałby — świeżości pilnuje
+#    narzedzia/kontrola-budowy.py. Reguła wyklucza katalog i wpuszcza pozycje. ──
 assets/*
 !assets/tokens.css
 !assets/mostek-tokeny.css
@@ -42,6 +45,7 @@ assets/*
 !assets/favicon.png
 !assets/fonts/
 !assets/pilot/
+!assets/zbudowane/
 assets/podglady/
 assets/cache/
 assets/_tmp/

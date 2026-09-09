@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Kontrola świeżości wyniku budowy.
+
+Wynik budowy (assets/zbudowane/podstawa.js) leży w repozytorium, bo
+aplikacja nie ma kroku wdrożeniowego — serwer oddaje pliki wprost
+z katalogu roboczego, a świeży klon ma wystartować bez `npm install`
+(ustalenie K-01). Cena tej wygody to możliwość rozjechania się wyniku
+ze źródłem: ktoś poprawia moduł w zrodlo/, zapomina zbudować i na
+ekranie dalej działa stara postać.
+
+Kontrola liczy sumę SHA-256 ze wszystkich źródeł podstawy oraz
+konfiguracji budowy i porównuje ją z sumą zapisaną obok wyniku przy
+ostatniej budowie. Rozjazd zatrzymuje rewizję.
+
+    python3 narzedzia/kontrola-budowy.py           # sprawdź
+    python3 narzedzia/kontrola-budowy.py --zapisz  # zapisz sumę po budowie
+
+Kod wyjścia: 0 — zgodne, 1 — rozjazd albo brak wyniku budowy.
+"""
+import hashlib
+import sys
+from pathlib import Path
+
+KORZEN = Path(__file__).resolve().parent.parent
+ZRODLO = KORZEN / "zrodlo"
+WYNIK = KORZEN / "assets" / "zbudowane" / "podstawa.js"
+SUMA = KORZEN / "assets" / "zbudowane" / "podstawa.suma"
+KONFIGURACJA = KORZEN / "vite.config.js"
+
+
+def zrodla():
+    """Pliki wchodzące do sumy — źródła podstawy i konfiguracja budowy."""
+    pliki = sorted(ZRODLO.rglob("*.js")) if ZRODLO.is_dir() else []
+    if KONFIGURACJA.exists():
+        pliki.append(KONFIGURACJA)
+    return pliki
+
+
+def suma_zrodel():
+    h = hashlib.sha256()
+    for plik in zrodla():
+        # Nazwa wchodzi do sumy: przeniesienie treści między plikami też
+        # jest zmianą, którą trzeba przebudować.
+        h.update(plik.relative_to(KORZEN).as_posix().encode("utf-8"))
+        h.update(b"\0")
+        h.update(plik.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def zapisz():
+    if not WYNIK.exists():
+        print(f"✗ brak wyniku budowy: {WYNIK.relative_to(KORZEN)}")
+        return 1
+    SUMA.write_text(suma_zrodel() + "\n", encoding="utf-8")
+    print(f"  suma zapisana: {SUMA.relative_to(KORZEN)}")
+    return 0
+
+
+def sprawdz():
+    pliki = zrodla()
+    if not pliki:
+        print("  brak źródeł podstawy — nie ma czego sprawdzać")
+        return 0
+    if not WYNIK.exists():
+        print(f"✗ brak wyniku budowy ({WYNIK.relative_to(KORZEN)}). Uruchom: npm run buduj")
+        return 1
+    if not SUMA.exists():
+        print(f"✗ brak sumy kontrolnej ({SUMA.relative_to(KORZEN)}). Uruchom: npm run buduj")
+        return 1
+    zapisana = SUMA.read_text(encoding="utf-8").strip()
+    biezaca = suma_zrodel()
+    if zapisana != biezaca:
+        print("✗ wynik budowy nie odpowiada źródłom w zrodlo/. Uruchom: npm run buduj")
+        print(f"  zapisana: {zapisana[:16]}…  bieżąca: {biezaca[:16]}…")
+        return 1
+    waga = WYNIK.stat().st_size / 1024
+    print(f"  budowa świeża — {len(pliki)} źródeł → podstawa.js ({waga:.0f} KiB)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(zapisz() if "--zapisz" in sys.argv[1:] else sprawdz())

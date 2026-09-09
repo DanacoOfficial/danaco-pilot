@@ -4,8 +4,12 @@ Każde narzędzie mierzy jedną rzecz i podaje liczbę, którą da się porówna
 z poprzednim przebiegiem. Wszystkie serwują katalog roboczy na wolnym porcie
 przez `serwer_podgladu.py` i **nie dotykają instancji produkcyjnej**.
 
-Zależności: `npm install` (stylelint, eslint, axe-core) oraz Playwright po
-stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
+Zależności: `npm install` (Vite, stylelint, eslint, axe-core) oraz Playwright
+po stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
+
+**Po każdej zmianie w `zrodlo/` trzeba zbudować podstawę:** `npm run buduj`.
+Wynik (`assets/zbudowane/podstawa.js`) leży w repozytorium, bo aplikacja nie ma
+kroku wdrożeniowego — serwer oddaje pliki wprost z katalogu roboczego.
 
 ## Pomiar
 
@@ -20,6 +24,8 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 | `kontrola-responsywnosci.py` | przewijanie poziome, elementy poza prawą krawędzią, cele dotykowe | po zerach |
 | `test-wstrzykniecia.py` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku | trzy powłoki bez braków |
+| `kontrola-budowy.py` | czy wynik budowy odpowiada źródłom w `zrodlo/` (suma SHA-256) | zgodne |
+| `kontrola-modulow.py` | postęp paczki FUND-02: udział modułów ES, znaczniki `<script>`, odwołania do warstwy zgodności | liczby mają maleć (poza udziałem modułów) |
 
 ## Zmiana
 
@@ -27,7 +33,7 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 |---|---|
 | `normalizuj-skale.py` | sprowadza wartości wpisane wprost do skal kanonu — przebiegi `promienie`, `pismo`, `warstwy`, `przejscia`; domyślnie sucho, zapis po `--zapisz` |
 | `domknij-catch.py` | zamienia puste bloki `catch` na zapis do dziennika usterek |
-| `domknij-daty.py` | przekierowuje formatowanie dat do `hub-daty.js` |
+| `domknij-daty.py` | przekierowuje formatowanie dat do modułu dat (`zrodlo/daty.js`) |
 | `zawez-kroje.py` | zawęża kroje do znaków, które aplikacja składa, i sprawdza pokrycie po zawężeniu; domyślnie sucho, zapis po `--zapisz` |
 
 ## Porównanie

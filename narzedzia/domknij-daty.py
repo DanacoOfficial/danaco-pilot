@@ -3,7 +3,7 @@
 
 `new Date(x).toLocaleDateString('pl-PL')` na wartości nieparsowalnej zwraca
 napis „Invalid Date" i nie rzuca wyjątku, więc żaden blok catch tego nie
-łapie. Przebieg zamienia takie wywołania na wywołania modułu hub-daty.js,
+łapie. Przebieg zamienia takie wywołania na wywołania modułu dat (zrodlo/daty.js),
 który rozróżnia brak daty od daty nieczytelnej.
 
 Pomijane: wywołania bez argumentu (bieżąca chwila) i z Date.now().
@@ -15,7 +15,9 @@ import sys
 from pathlib import Path
 
 BAZA = Path(__file__).resolve().parent.parent
-POMIJANE = {'hub-daty.js', 'poczta_client.js'}
+# Moduł dat mieszka w zrodlo/daty.js i nie jest przeglądany; poczta ma
+# własną obsługę dat i własny cykl życia.
+POMIJANE = {'poczta_client.js'}
 
 METODY = {
     'toLocaleDateString': 'sformatuj',

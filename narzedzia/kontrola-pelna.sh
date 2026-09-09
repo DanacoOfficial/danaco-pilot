@@ -26,13 +26,16 @@ krok() {
 
 nastepny_port() { PORT=$((PORT + 1)); echo "$PORT"; }
 
+krok "świeżość budowy" python3 narzedzia/kontrola-budowy.py
+krok "testy modułów"   node --test testy/*.test.js
 krok "tokeny"          python3 narzedzia/kontrola-tokenow.py
 krok "stylelint"       npx --no-install stylelint "assets/**/*.css" "*.html"
 krok "eslint"          npx --no-install eslint .
 
 echo
 echo "═══ składnia skryptów ═══"
-for plik in *.js; do
+for plik in *.js zrodlo/*.js; do
+  [ -e "$plik" ] || continue
   node --check "$plik" >/dev/null 2>&1 || { echo "  ✗ $plik"; WYNIK=1; }
 done
 echo "  (brak wierszy powyżej = wszystkie pliki parsują się)"

@@ -25,9 +25,12 @@
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
 <link rel="icon" type="image/png" sizes="256x256" href="/assets/favicon.png">
 <link rel="shortcut icon" href="/favicon.ico">
-<script src="/hub-usterki.js"></script>
-<script src="/hub-daty.js"></script>
-<script src="/hub-dane.js"></script>
+<!-- Podstawa: dziennik usterek, daty, warstwa dostępu do danych, prymitywy
+     dostępności. Cztery moduły ES z zrodlo/, złożone w jeden klasyczny skrypt
+     (npm run buduj). Klasyczny, a nie type="module", bo musi wykonać się PRZED
+     skryptami powłoki — te wołają window.__danacoUsterka i window.__danacoData
+     w trakcie własnego wykonania, a moduł jest odroczony. -->
+<script src="/assets/zbudowane/podstawa.js"></script>
 <script src="/hub-core.js"></script>
 <style>
 /* Kroje z dysku (/assets/fonts), bez ruchu do fonts.googleapis.com — te same pliki
@@ -5435,7 +5438,6 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-autorefresh.js"></script>
 <script src="/hub-route-persist.js?v=2"></script>
 <script src="/hub-ux.js"></script>
-<script src="/hub-dostepnosc.js"></script>
 <!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
      MUSI być załadowany PRZED hub-czat.js — hak montażowy kompozytora. -->
 <script src="/czat-udostepnienia.js?v=2" defer></script>

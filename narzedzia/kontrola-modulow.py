@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Miara postępu paczki FUND-02: ile bazy przeszło na moduły ES.
+
+Paczka nie ma dnia, w którym „się kończy" — ma kierunek. Klasyczne
+skrypty dzielące jedną przestrzeń globalną ustępują modułom plik po
+pliku, a warstwa zgodności (zrodlo/zgodnosc.js) ubywa razem z nimi.
+Bez liczby ten ruch jest niesprawdzalny: każda sesja twierdziłaby, że
+„sporo przeszło".
+
+Narzędzie liczy cztery rzeczy i nie ocenia żadnej — ocena należy do
+porównania z poprzednim pomiarem:
+
+  1. wiersze w modułach (zrodlo/) wobec wierszy w klasycznych skryptach;
+  2. znaczniki <script> w powłokach — ile ich zostało;
+  3. nazwy globalne wystawiane przez warstwę zgodności i liczbę odwołań
+     do każdej z nich (to jest praca, która została do wykonania);
+  4. reguła no-undef: ile plików jest nią objętych.
+
+    python3 narzedzia/kontrola-modulow.py
+
+Kod wyjścia zawsze 0 — to pomiar, nie bramka.
+"""
+import re
+import sys
+from pathlib import Path
+
+KORZEN = Path(__file__).resolve().parent.parent
+ZRODLO = KORZEN / "zrodlo"
+ZGODNOSC = ZRODLO / "zgodnosc.js"
+
+POWLOKI = ["DanacoHub.redesign.html", "eadmin.html", "terminal.html"]
+
+# Pliki spoza warstwy frontowej Hub/E-Admin — nie wchodzą do miary.
+POMIJANE = {"poczta_client.js", "test_most_parser.js", "test_studio_parser.js"}
+
+
+def wiersze(plik: Path) -> int:
+    try:
+        return len(plik.read_text(encoding="utf-8", errors="replace").splitlines())
+    except OSError:
+        return 0
+
+
+def klasyczne():
+    return sorted(p for p in KORZEN.glob("*.js") if p.name not in POMIJANE)
+
+
+def modulowe():
+    return sorted(ZRODLO.rglob("*.js")) if ZRODLO.is_dir() else []
+
+
+def nazwy_globalne():
+    """Nazwy, które warstwa zgodności wystawia na `window`."""
+    if not ZGODNOSC.exists():
+        return []
+    tresc = ZGODNOSC.read_text(encoding="utf-8")
+    return sorted(set(re.findall(r"window\.(__danaco[A-Za-z]+)\s*=", tresc)))
+
+
+def odwolania(nazwa: str, pliki):
+    """Ile plików i ile miejsc woła daną nazwę globalną."""
+    wzor = re.compile(r"\b" + re.escape(nazwa) + r"\b")
+    plikow = 0
+    miejsc = 0
+    for p in pliki:
+        try:
+            trafienia = len(wzor.findall(p.read_text(encoding="utf-8", errors="replace")))
+        except OSError:
+            continue
+        if trafienia:
+            plikow += 1
+            miejsc += trafienia
+    return plikow, miejsc
+
+
+def znaczniki_powlok():
+    wynik = []
+    for nazwa in POWLOKI:
+        plik = KORZEN / nazwa
+        if not plik.exists():
+            continue
+        tresc = plik.read_text(encoding="utf-8", errors="replace")
+        wynik.append((nazwa, len(re.findall(r"<script\b[^>]*\bsrc=", tresc))))
+    return wynik
+
+
+def main():
+    k = klasyczne()
+    m = modulowe()
+    wk = sum(wiersze(p) for p in k)
+    wm = sum(wiersze(p) for p in m)
+    razem = wk + wm
+
+    print("═══ POSTĘP FUND-02 — moduły ES wobec klasycznych skryptów ═══")
+    print(f"  moduły (zrodlo/)      {len(m):3d} plików · {wm:6d} wierszy")
+    print(f"  klasyczne skrypty     {len(k):3d} plików · {wk:6d} wierszy")
+    if razem:
+        print(f"  udział modułów        {100 * wm / razem:5.1f}% wierszy warstwy frontowej")
+
+    print()
+    print("═══ ZNACZNIKI <script src> W POWŁOKACH ═══")
+    for nazwa, ile in znaczniki_powlok():
+        print(f"  {nazwa:28s} {ile:3d}")
+
+    globalne = nazwy_globalne()
+    print()
+    print("═══ WARSTWA ZGODNOŚCI — co jeszcze jej potrzebuje ═══")
+    if not globalne:
+        print("  warstwa zgodności pusta — cała baza na modułach")
+    else:
+        # Odwołania szukamy tam, gdzie mogą być: klasyczne skrypty i powłoki.
+        pliki = k + [KORZEN / n for n in POWLOKI if (KORZEN / n).exists()]
+        suma_miejsc = 0
+        for nazwa in globalne:
+            plikow, miejsc = odwolania(nazwa, pliki)
+            suma_miejsc += miejsc
+            print(f"  window.{nazwa:20s} {plikow:3d} plików · {miejsc:4d} odwołań")
+        print(f"  ─── razem {suma_miejsc} odwołań do przepisania, zanim zgodność zniknie")
+
+    print()
+    print("═══ REGUŁA no-undef ═══")
+    print(f"  objęte:    {len(m):3d} plików (zrodlo/)")
+    print(f"  wyłączone: {len(k):3d} plików (wspólna przestrzeń globalna)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

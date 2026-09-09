@@ -9,14 +9,14 @@ decyzji Operatora o subdomenie).
 
 | Warstwa | Powłoka | Skrypty | Style |
 |---|---|---|---|
-| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 37 znaczników `<script>`, w tym 5 o nazwie `*.redesign.js` i 4 moduły wspólne | `assets/tokens.css` + `assets/mostek-tokeny.css` |
+| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 34 znaczniki `<script>`, w tym 5 o nazwie `*.redesign.js`, plus zbudowana podstawa | `assets/tokens.css` + `assets/mostek-tokeny.css` |
 | E-Admin (pełny ekran) | `eadmin.html` | 23 znaczniki `<script>`: 19 plików `eadmin-*.js`, `eadmin.js` i trzy współdzielone z Hubem | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
 | Terminal | `terminal.html` | 3 znaczniki `<script>` | `vendor/xterm/xterm.css` + `assets/tokens.css` |
 
 Nazwa `*.redesign.js` nie oznacza warstwy żywej ani wersji — pięć plików nosi ten
-przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Cztery moduły
-wspólne (`hub-usterki.js`, `hub-daty.js`, `hub-dane.js`, `hub-dostepnosc.js`) idą
-przed resztą, bo pozostałe skrypty na nich polegają.
+przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Podstawa
+(`/assets/zbudowane/podstawa.js`) idzie przed resztą, bo pozostałe skrypty na niej
+polegają; jej źródłem są moduły ES w `zrodlo/`.
 
 **Barwy, skale i kroje mają jedno źródło: `assets/tokens.css`** (przestrzeń `--dn-*`).
 Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css`,
@@ -55,21 +55,64 @@ Sprowadzenie wartości wpisanych wprost do skal: `python3 narzedzia/normalizuj-s
 Narzędzia serwują katalog roboczy na wolnym porcie i **nie dotykają instancji
 produkcyjnej** — dane spraw dociągane są z katalogu roboczego, nie z repozytorium.
 
-## Cztery moduły wspólne
+## Podstawa: cztery moduły ES i łańcuch budowy
 
-- `hub-usterki.js` — dziennik usterek. Bloki `catch`, które dotąd milczały,
+Katalog `zrodlo/` jest **jedynym** miejscem, w którym wolno je poprawiać.
+`assets/zbudowane/podstawa.js` to wynik budowy — plik wytworzony, w repozytorium
+tylko dlatego, że aplikacja nie ma kroku wdrożeniowego (serwer oddaje pliki wprost
+z katalogu roboczego, a świeży klon ma wystartować bez `npm install`). Po każdej
+zmianie w `zrodlo/`:
+
+```
+npm run buduj
+```
+
+Bramka przed rewizją (`narzedzia/kontrola-budowy.py`) porównuje sumę źródeł
+z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
+
+- `zrodlo/usterki.js` — dziennik usterek. Bloki `catch`, które dotąd milczały,
   oddają tu wyjątek wraz z miejscem w kodzie; `window.__danacoUsterki()` podaje
-  ostatnie 200 wpisów. Ładowany jako pierwszy.
-- `hub-daty.js` — jedno miejsce na daty. Rozdziela brak daty, datę nieczytelną
+  ostatnie 200 wpisów. Uruchamiany jako pierwszy.
+- `zrodlo/daty.js` — jedno miejsce na daty. Rozdziela brak daty, datę nieczytelną
   i datę poprawną; `new Date(x).toLocaleDateString()` zwracał napis
   „Invalid Date" bez rzucania wyjątku, więc żaden `catch` tego nie łapał.
-- `hub-dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
-  nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól.
-- `hub-dane.js` — warstwa dostępu do danych na `window.fetch`: jedno żądanie
+- `zrodlo/dane.js` — warstwa dostępu do danych na `window.fetch`: jedno żądanie
   w locie na klucz i krótka pamięć na GET. Znacznik unieważniający (`?v=…`)
-  nie wchodzi do klucza; `vault.json` (11,3 MB) szedł przez to po sieci dwa
-  razy przy każdym ładowaniu. Świadome odświeżenie omija pamięć znacznikiem
+  nie wchodzi do klucza; `vault.json` szedł przez to po sieci dwa razy przy
+  każdym ładowaniu. Świadome odświeżenie omija pamięć znacznikiem
   `cache: 'reload'` — tak robią odświeżanie cykliczne i `reloadVault`.
+- `zrodlo/dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
+  nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól, nawigacja
+  jako jeden przystanek Tab.
+- `zrodlo/zgodnosc.js` — **granica**. Jedyne miejsce, w którym moduł staje się
+  nazwą globalną (`window.__danacoUsterka`, `__danacoData`, `__danacoDane`).
+  Reszta aplikacji to wciąż klasyczne skrypty w jednej przestrzeni globalnej
+  i innej drogi jeszcze nie ma. Ten plik ma **ubywać**: gdy ostatni skrypt
+  przejdzie na `import`, znika cały.
+- `zrodlo/wejscie.js` — punkt wejścia. Kolejność uruchomienia jest istotna
+  i opisana w nagłówku pliku.
+
+Wynik budowy jest klasycznym skryptem (IIFE), nie modułem: `<script type="module">`
+jest odroczony i wykonałby się po wszystkich skryptach powłoki, a te wołają nazwy
+z podstawy w trakcie własnego wykonania.
+
+### Testy
+
+```
+npm test
+```
+
+`testy/` to jedyne miejsce w tej bazie, gdzie zachowanie jest sprawdzane bez
+uruchamiania aplikacji — 21 przypadków na modułach dat i dostępu do danych,
+sekundy, bez przeglądarki. Bramka przed rewizją uruchamia je przy każdej rewizji.
+Test pisze się razem z modułem: kod, który wchodzi do `zrodlo/`, ma zapis
+sprawdzalny w Node i nie ma powodu, żeby zostawał bez testu.
+
+Dwa ustalenia wzięły się właśnie z tych testów, nie z przeglądarki:
+`new Date(2026, 12, 45)` zwraca 14 lutego 2027 zamiast odmówić (data niemożliwa
+przewijała się w wiarygodną i nieprawdziwą), a pamięć odczytów podstawy nie była
+unieważniana po zapisie, bo `hub-core.js` czyścił wyłącznie własną — odczyt tuż
+po zapisie mógł wrócić ze stanu sprzed zapisu.
 
 ## Pochodzenie i zakres adaptacji
 To środowisko jest adaptacją zatwierdzonej przez Operatora aplikacji Hub

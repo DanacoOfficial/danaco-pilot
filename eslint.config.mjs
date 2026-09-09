@@ -14,6 +14,9 @@ export default [
     ignores: [
       'node_modules/**', 'dist/**', 'vendor/**', 'danaco-mail/**',
       '_backups/**', '_zrzuty-kontrolne/**', '_kopie-*/**',
+      /* Wynik budowy — sprawdzany jest jego rodowód (kontrola-budowy.py),
+         nie treść: poprawianie pliku wytworzonego nie ma sensu. */
+      'assets/zbudowane/**',
       'DanacoHub.html.inline.js', 'poczta_client.js',
     ],
   },
@@ -50,6 +53,51 @@ export default [
       'no-useless-escape': 'warn',
       'no-prototype-builtins': 'off',
       'no-control-regex': 'off',
+    },
+  },
+
+  /* ── Moduły ES: zrodlo/ ─────────────────────────────────────────────
+     Tu `no-undef` ma sens i jest włączona: moduł deklaruje wprost, czego
+     używa, więc odwołanie do nieznanej nazwy jest usterką, nie skutkiem
+     dzielenia przestrzeni globalnej. To ta różnica, dla której paczka
+     FUND-02 w ogóle powstała — im więcej plików tutaj, tym większa część
+     bazy jest sprawdzana naprawdę. */
+  {
+    files: ['zrodlo/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.browser, ...globals.es2021 },
+    },
+    rules: {
+      'no-undef': 'error',
+    },
+  },
+
+  /* ── Testy: Node, moduły, wolno im dotykać globali przeglądarki,
+     bo właśnie je podstawiają pod testowany moduł. ── */
+  {
+    files: ['testy/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node, ...globals.browser },
+    },
+    rules: {
+      'no-undef': 'error',
+    },
+  },
+
+  /* ── Konfiguracja narzędzi: uruchamiana w Node, nie w przeglądarce ── */
+  {
+    files: ['vite.config.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: { ...globals.node },
+    },
+    rules: {
+      'no-undef': 'error',
     },
   },
 ];

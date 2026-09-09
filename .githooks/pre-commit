@@ -11,6 +11,12 @@ KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$KATALOG" || exit 0
 WYNIK=0
 
+echo "── świeżość budowy ──"
+# Wynik budowy (assets/zbudowane/) leży w repozytorium, bo aplikacja nie ma
+# kroku wdrożeniowego. Rewizja z poprawionym modułem i niezbudowaną podstawą
+# oddałaby na ekran starą postać, więc bramka pilnuje zgodności.
+python3 narzedzia/kontrola-budowy.py || WYNIK=1
+
 echo "── kontrola tokenów ──"
 if ! python3 narzedzia/kontrola-tokenow.py > /tmp/danaco-tokeny.$$ 2>&1; then WYNIK=1; fi
 # Jedna linia na warstwę plus werdykt — pełny wykaz nazw bez definicji
@@ -33,8 +39,17 @@ else
   echo "── stylelint i eslint pominięte: brak node_modules (npm install) ──"
 fi
 
+echo "── testy modułów ──"
+# Sekundy, bez przeglądarki: moduły podstawy mają zapis, który da się
+# sprawdzić bez uruchamiania aplikacji, i to jest jedyne miejsce, gdzie
+# ta baza ma test regresyjny.
+node --test testy/*.test.js > /tmp/danaco-testy.$$ 2>&1 || { WYNIK=1; tail -n 25 /tmp/danaco-testy.$$ | sed 's/^/  /'; }
+grep -E "^# (pass|fail)" /tmp/danaco-testy.$$ | sed 's/^/  /'
+rm -f /tmp/danaco-testy.$$
+
 echo "── składnia skryptów ──"
-for plik in *.js; do
+for plik in *.js zrodlo/*.js; do
+  [ -e "$plik" ] || continue
   node --check "$plik" >/dev/null 2>&1 || { echo "  składnia: $plik"; WYNIK=1; }
 done
 
