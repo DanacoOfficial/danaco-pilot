@@ -16,7 +16,9 @@ porównania z poprzednim pomiarem:
      do każdej z nich (to jest praca, która została do wykonania);
   4. reguła no-undef: ile plików jest nią objętych;
   5. sześć największych plików i ich udział — bo to w nich siedzi główna
-     część paczki i to ich kurczenie się jest właściwym postępem.
+     część paczki i to ich kurczenie się jest właściwym postępem;
+  6. własne definicje `esc` poza kanonem — ile ich zostało i ile z nich
+     deleguje już do `zrodlo/wartosci-html.js`.
 
     python3 narzedzia/kontrola-modulow.py
 
@@ -174,6 +176,25 @@ def main():
     if razem:
         print(f"  ─── razem {suma_najwiekszych} wierszy, "
               f"{100 * suma_najwiekszych / razem:.0f}% warstwy frontowej")
+
+    print()
+    print("═══ WŁASNE DEFINICJE `esc` ═══")
+    definicja = re.compile(r"(?:function|const)\s+esc(?:apeHtml)?\s*[=(]")
+    wszystkie = 0
+    delegujace = 0
+    for plik in sorted(KORZEN.glob("*.js")):
+        if plik.name in POMIJANE:
+            continue
+        tresc = plik.read_text(encoding="utf-8", errors="replace")
+        ile = len(definicja.findall(tresc))
+        if not ile:
+            continue
+        wszystkie += ile
+        if "__danacoWTekscie" in tresc:
+            delegujace += ile
+    print(f"  definicji łącznie:        {wszystkie:3d}")
+    print(f"  delegujących do kanonu:   {delegujace:3d}")
+    print(f"  z własną implementacją:   {wszystkie - delegujace:3d}  ← ta liczba ma maleć")
 
     print()
     print("═══ REGUŁA no-undef ═══")
