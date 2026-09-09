@@ -35,6 +35,7 @@
   if(window.__danacoDane) return;
 
   const PAMIEC_MS = 800;
+  const POJEMNOSC = 60;   // wpisów w pamięci; starsze ustępują nowym
   const ZNACZNIKI = ['v', '_', 't', 'ts', 'cb', 'nocache'];
 
   /* Zasoby ciężkie i rzadko zmienne dostają własne okno pamięci: vault.json
@@ -110,6 +111,14 @@
     const obietnica = pierwotny(zasob, init).then(odpowiedz => {
       // Do pamięci trafia wyłącznie odpowiedź udana; błąd ma być powtórzony.
       if(odpowiedz && odpowiedz.ok){
+        // Kopia trzyma treść w pamięci karty, więc pamięć ma sufit: przy
+        // długiej sesji z wieloma różnymi adresami rosłaby bez końca.
+        // Usuwamy najstarszy wpis, nie cały zbiór — inaczej próg działałby
+        // jak cykliczne czyszczenie i psuł scalanie tuż po nim.
+        if(pamiec.size >= POJEMNOSC){
+          const najstarszy = pamiec.keys().next().value;
+          if(najstarszy !== undefined) pamiec.delete(najstarszy);
+        }
         pamiec.set(k, { czas: Date.now(), odpowiedz: odpowiedz.clone() });
       }
       wLocie.delete(k);
