@@ -25,11 +25,32 @@ BADANIE = r"""() => {
   const de = document.documentElement;
   const widok = de.clientWidth;
   const poza = [];
+
+  // Element szerszy od widoku nie rozpycha strony, jeżeli któryś z jego
+  // przodków go przycina albo przewija. Panel rozmowy jest zwinięty do zera
+  // z overflow:hidden — jego zawartość ma współrzędne daleko poza ekranem,
+  // ale na ekran nie wychodzi i nie jest usterką układu.
+  const przyciety = (el) => {
+    let rodzic = el.parentElement;
+    const wlasna = el.getBoundingClientRect();
+    while (rodzic && rodzic !== document.documentElement) {
+      const st = getComputedStyle(rodzic);
+      const chowa = /hidden|clip|auto|scroll/.test(st.overflowX)
+                 || /hidden|clip|auto|scroll/.test(st.overflow);
+      if (chowa) {
+        const p = rodzic.getBoundingClientRect();
+        if (wlasna.right > p.right + 1 || wlasna.left < p.left - 1) return true;
+      }
+      rodzic = rodzic.parentElement;
+    }
+    return false;
+  };
+
   document.querySelectorAll('*').forEach(el => {
     if (el.offsetParent === null && el !== document.body) return;
     const p = el.getBoundingClientRect();
     if (p.width === 0 || p.height === 0) return;
-    if (p.right > widok + 1 || p.left < -1) {
+    if ((p.right > widok + 1 || p.left < -1) && !przyciety(el)) {
       poza.push({
         opis: el.tagName.toLowerCase()
           + (el.id ? '#' + el.id : '')

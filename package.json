@@ -15,7 +15,8 @@
     "zrzuty": "python3 narzedzia/zrzuty-kontrolne.py biezacy",
     "kontrola": "npm run tokeny && npm run stylelint && npm run lint",
     "ladunek": "python3 narzedzia/kontrola-ladunku.py",
-    "responsywnosc": "python3 narzedzia/kontrola-responsywnosci.py biezaca"
+    "responsywnosc": "python3 narzedzia/kontrola-responsywnosci.py biezaca",
+    "test-wstrzykniecia": "python3 narzedzia/test-wstrzykniecia.py"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

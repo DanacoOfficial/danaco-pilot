@@ -40,6 +40,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run zrzuty` | zrzuty 8 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, elementy poza widokiem | bez przewijania poziomego |
+| `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run kontrola` | tokeny + stylelint + eslint razem | wszystko powyżej |
 
 Porównanie wizualne dwóch stanów: `python3 narzedzia/porownaj-zrzuty.py <przed> <po>`.
