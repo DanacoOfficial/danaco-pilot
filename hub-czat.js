@@ -2767,35 +2767,17 @@
   //    zdania, filtr wtrąceń, tryb ciągły, podgląd na żywo (interim —
   //    Web Speech API nie ma regulacji tempa; „szybkość" = responsywność
   //    podglądu), auto-wysyłka po zakończeniu.
-  const SLOWA_PYTAJACE = ['czy','kiedy','dlaczego','jak','gdzie','kto','co','ile'];
   let rozpoznawanie = null;      // aktywna instancja
   let dyktowanyKp = null;        // kompozytor docelowy
   let bazaDyktowania = '';
   let finalDyktowania = '';
-  function filtrujWtracenia(t){
-    // usuwanie po granicach słów, bez rozróżniania wielkości liter
-    const slowa = String(ustawienia.dyk_wtracenia_lista || '')
-      .split(',').map(w => w.trim()).filter(Boolean)
-      .sort((a, b) => b.length - a.length);
-    slowa.forEach(w => {
-      const wz = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      t = t.replace(new RegExp('(^|[\\s,;])' + wz + '(?=$|[\\s,;.!?…])', 'gi'), '$1');
-    });
-    return t.replace(/\s{2,}/g, ' ').replace(/\s+([,.;!?…])/g, '$1').trim();
-  }
-  function przetworzFraze(surowa){
-    let t = String(surowa).trim();
-    if(ustawienia.dyk_wtracenia) t = filtrujWtracenia(t);
-    if(!t) return '';
-    if(ustawienia.dyk_zdania || ustawienia.dyk_interpunkcja)
-      t = t.charAt(0).toUpperCase() + t.slice(1);   // nowe zdanie od wielkiej litery
-    if(ustawienia.dyk_interpunkcja && !/[.!?…:;]$/.test(t)){
-      const pierwsze = (t.split(/\s+/)[0] || '').toLowerCase()
-        .replace(/[^a-ząćęłńóśźż]/g, '');
-      t += SLOWA_PYTAJACE.indexOf(pierwsze) >= 0 ? '?' : '.';
-    }
-    return t;
-  }
+  /* Obróbka frazy z rozpoznawania mowy wyprowadzona do modułu:
+     zrodlo/dyktowanie.js, testy w testy/dyktowanie.test.js. Ustawienia
+     wchodzą tam parametrem, więc funkcja jest czysta. */
+  const przetworzFraze = (surowa) =>
+    (typeof window.__danacoPrzetworzFraze === 'function')
+      ? window.__danacoPrzetworzFraze(surowa, ustawienia)
+      : String(surowa == null ? '' : surowa).trim();
   function przelaczDyktowanie(kp){
     if(rozpoznawanie){ try { rozpoznawanie.stop(); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:2902'); } return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;

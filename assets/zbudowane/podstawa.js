@@ -940,6 +940,30 @@
     }
     return s;
   }
+  const SLOWA_PYTAJACE = ["czy", "kiedy", "dlaczego", "jak", "gdzie", "kto", "co", "ile"];
+  function filtrujWtracenia(tekst, lista) {
+    let t = String(tekst == null ? "" : tekst);
+    const slowa = String(lista || "").split(",").map((w) => w.trim()).filter(Boolean).sort((a, b) => b.length - a.length);
+    slowa.forEach((w) => {
+      const wz = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      t = t.replace(new RegExp("(^|[\\s,;])" + wz + "(?=$|[\\s,;.!?…])", "gi"), "$1");
+    });
+    return t.replace(/\s{2,}/g, " ").replace(/\s+([,.;!?…])/g, "$1").replace(/([,;])(?:\s*[,;])+/g, "$1").replace(/^[\s,;]+/, "").trim();
+  }
+  function przetworzFraze(surowa, ustawienia) {
+    const u = ustawienia || {};
+    let t = String(surowa == null ? "" : surowa).trim();
+    if (u.dyk_wtracenia) t = filtrujWtracenia(t, u.dyk_wtracenia_lista);
+    if (!t) return "";
+    if (u.dyk_zdania || u.dyk_interpunkcja) {
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    if (u.dyk_interpunkcja && !/[.!?…:;]$/.test(t)) {
+      const pierwsze = (t.split(/\s+/)[0] || "").toLowerCase().replace(/[^a-ząćęłńóśźż]/g, "");
+      t += SLOWA_PYTAJACE.indexOf(pierwsze) >= 0 ? "?" : ".";
+    }
+    return t;
+  }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
@@ -954,6 +978,7 @@
     window.__danacoWklejkaZeStrony = zeStrony;
     window.__danacoWklejkaZWorda = zWorda;
     window.__buildProtokolContext = zbuduj;
+    window.__danacoPrzetworzFraze = przetworzFraze;
     window.__danacoModuly = {
       podstawa: [
         "usterki",
@@ -964,7 +989,8 @@
         "drag",
         "markdown-mini",
         "wklejony-html",
-        "kontekst-sprawy"
+        "kontekst-sprawy",
+        "dyktowanie"
       ],
       wspolne: ["daty", "studio-parser", "most-parser", "wartosci-html"],
       globalneZeZgodnosci: [
@@ -976,7 +1002,8 @@
         "__crsMdMiniHtml",
         "__danacoWklejkaZeStrony",
         "__danacoWklejkaZWorda",
-        "__buildProtokolContext"
+        "__buildProtokolContext",
+        "__danacoPrzetworzFraze"
       ]
     };
   }

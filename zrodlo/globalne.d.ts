@@ -111,6 +111,10 @@ interface Window {
   /** Kontekst sprawy dla silnika — markdown idący do modelu. */
   __buildProtokolContext?(sprawa: Record<string, unknown>,
                           magazyn: Record<string, unknown>): string;
+  /** Fraza z rozpoznawania mowy → zdanie: wtrącenia, wielka litera,
+      znak końca wybierany po pierwszym słowie. */
+  __danacoPrzetworzFraze?(surowa: unknown,
+                          ustawienia: Record<string, unknown>): string;
   /** Wartość wstawiana jako treść albo jako wartość atrybutu. */
   __danacoWTekscie?(wartosc: unknown): string;
   /** Wartość wstawiana do łańcucha JavaScript wewnątrz atrybutu zdarzenia.
