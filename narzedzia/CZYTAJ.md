@@ -51,6 +51,10 @@ i kodem wyjścia.
 
 ## Uwagi z praktyki
 
+- **Zakres pomiaru decyduje o wartości wyniku.** Wykaz widoków jest jeden dla
+  wszystkich narzędzi (`serwer_podgladu.WIDOKI_GLOBALNE`, osiemnaście pozycji —
+  tyle samo co `GLOBAL_TABS` w powłoce). Zawężenie go do ośmiu dawało w tej sesji
+  „zero naruszeń", które było prawdą o tych ośmiu i nieprawdą o aplikacji.
 - **Jeden przebieg naraz.** Dwa Chromium liczące axe na drzewie ośmiu tysięcy
   węzłów wchodzą sobie w drogę i kończą się przekroczeniem czasu.
 - **Jednostka `ch` to nie znak.** Szerokość cyfry „0" w Inter to 0,64 em,
