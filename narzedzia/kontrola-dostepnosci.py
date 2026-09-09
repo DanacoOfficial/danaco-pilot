@@ -8,13 +8,13 @@ w pliku JSON. Instancja produkcyjna nietknięta.
 Użycie:  python3 narzedzia/kontrola-dostepnosci.py <etykieta> [port]
 """
 import collections
-import http.server
 import json
-import socketserver
 import sys
-import threading
 from pathlib import Path
 
+import serwer_podgladu
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 BAZA = Path(__file__).resolve().parent.parent
 ETYKIETA = sys.argv[1] if len(sys.argv) > 1 else 'biezacy'
 PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 18820
@@ -25,30 +25,12 @@ WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'akta', 'biblioteka',
           'skaner', 'ustawienia']
 
 
-class Obsluga(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **kw):
-        super().__init__(*a, directory=str(BAZA), **kw)
-
-    def translate_path(self, path):
-        czysty = path.split('?')[0].split('#')[0]
-        if czysty == '/':
-            return str(BAZA / 'DanacoHub.redesign.html')
-        if czysty == '/favicon.ico':
-            return str(BAZA / 'assets' / 'favicon.ico')
-        return super().translate_path(path)
-
-    def log_message(self, *a):
-        pass
-
-
 def main() -> int:
     if not AXE.exists():
         print(f'brak {AXE} — zainstaluj axe-core')
         return 2
     WYNIK.mkdir(parents=True, exist_ok=True)
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
-    serwer = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), Obsluga)
-    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    serwer_podgladu.uruchom(BAZA, PORT)
 
     from playwright.sync_api import sync_playwright
 

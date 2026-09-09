@@ -268,7 +268,7 @@
           </div>
         </aside>
 
-        <main class="lex-main" id="lex-main">
+        <div class="lex-main" id="lex-main" role="region" aria-label="Materiały LEX">
           <div class="lex-cats">${catRow}</div>
           ${(() => {
             // Inline preview w split-pane (gdy STATE.previewItemId aktywny).
@@ -294,7 +294,7 @@
               ${previewPane}
             </div>`;
           })()}
-        </main>
+        </div>
       </div>
     `;
 

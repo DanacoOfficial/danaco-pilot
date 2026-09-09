@@ -8,17 +8,17 @@ wraz z wartościami tokenów zmierzonymi w przeglądarce.
 Użycie:  python3 narzedzia/zrzuty-kontrolne.py <etykieta> [port]
 Wynik:   _zrzuty-kontrolne/<etykieta>/<widok>-<motyw>.png oraz tokeny.json
 """
-import http.server
 import json
 import os
-import socketserver
 import sys
-import threading
 from pathlib import Path
+
+import serwer_podgladu
 
 # Katalog serwowany. Zmienna DANACO_ZRZUTY_KORZEN pozwala wskazać kopię
 # roboczą Gita ze stanem sprzed zmiany — dane runtime (vault.json) dociągane
 # są wtedy z katalogu produkcyjnego, bo do repozytorium nie należą.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 DOM = Path(__file__).resolve().parent.parent
 BAZA = Path(os.environ.get('DANACO_ZRZUTY_KORZEN', DOM))
 ETYKIETA = sys.argv[1] if len(sys.argv) > 1 else 'biezacy'
@@ -47,32 +47,9 @@ TOKENY = ['--bg', '--surface', '--card', '--sidebar-bg', '--border', '--border-s
           '--dn-warstwa-okno', '--dn-warstwa-dymek']
 
 
-class Obsluga(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **kw):
-        super().__init__(*a, directory=str(BAZA), **kw)
-
-    def translate_path(self, path):
-        czysty = path.split('?')[0].split('#')[0]
-        if czysty == '/':
-            return str(BAZA / 'DanacoHub.redesign.html')
-        if czysty == '/favicon.ico':
-            return str(BAZA / 'assets' / 'favicon.ico')
-        sciezka = super().translate_path(path)
-        if not Path(sciezka).exists():
-            zapas = DOM / Path(sciezka).relative_to(BAZA.resolve())
-            if zapas.exists():
-                return str(zapas)
-        return sciezka
-
-    def log_message(self, *a):
-        pass
-
-
 def main() -> None:
     WYNIK.mkdir(parents=True, exist_ok=True)
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
-    serwer = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), Obsluga)
-    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    serwer_podgladu.uruchom(BAZA, PORT, DOM)
 
     from playwright.sync_api import sync_playwright
 

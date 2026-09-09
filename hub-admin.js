@@ -61,7 +61,7 @@
       #danaco-admin-root{margin-top:34px}
       #danaco-admin-root .adm-sep{height:1px;background:var(--border,#E5E1D8);margin:0 0 26px}
       #danaco-admin-root .adm-head{margin-bottom:18px}
-      #danaco-admin-root .adm-tytul{font:600 var(--dn-fs-2xl)/1.2 var(--ff-s,'Cormorant Garamond',serif);color:var(--forest,#0C1F14);margin:4px 0 6px}
+      #danaco-admin-root .adm-tytul{font:600 var(--dn-fs-2xl)/1.2 var(--ff-s,'Cormorant Garamond',serif);color:var(--text,#12161F);margin:4px 0 6px}
       #danaco-admin-root .adm-opis{font:400 var(--dn-fs-base)/1.6 var(--ff,Inter,system-ui);color:var(--text-3);max-width:860px;margin:0}
       #danaco-admin-root .adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
       @media (max-width:1100px){#danaco-admin-root .adm-grid{grid-template-columns:1fr}}

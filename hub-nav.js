@@ -610,11 +610,16 @@ window.__toggleCases = function(ev){
   if(ev){ ev.stopPropagation(); ev.preventDefault(); }
   const list = document.getElementById('sb-cases-list');
   if(!list) return;
+  const przelacznik = document.querySelector('.sb-haschild');
   // Lazy render — wypełnij listę przy każdym otwarciu (CASES są wtedy gotowe)
   if(!list.classList.contains('open') && window.__renderSidebarCases) window.__renderSidebarCases();
   list.classList.toggle('open');
-  const hc = document.querySelector('.sb-haschild');
-  if(hc) hc.classList.toggle('sb-active-cases', list.classList.contains('open'));
+  const otwarta = list.classList.contains('open');
+  if(przelacznik){
+    przelacznik.classList.toggle('sb-active-cases', otwarta);
+    przelacznik.setAttribute('aria-expanded', String(otwarta));
+    przelacznik.setAttribute('aria-controls', 'sb-cases-list');
+  }
 };
 // ── Helper: czy sprawa jest zakończona / w archiwum ──
 // Hierarchia:

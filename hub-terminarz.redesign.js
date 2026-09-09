@@ -130,7 +130,7 @@
       <div id="trm-redesign-root">
       <div class="sec-head"><div class="sec-head-main">
         <div class="section-label">CRS / Terminarz</div>
-        <h1 class="sec-title">Terminarz procesowy</h1>
+        <h2 class="sec-title">Terminarz procesowy</h2>
         <p class="sec-desc">Po lewej — najbliższe terminy procesowe ze wszystkich spraw (rozprawy, terminy pisemne, opłaty, przypomnienia) wraz z dodawaniem wydarzeń. Po prawej — pełny kalendarz miesięczny. Dane łączą terminy zarejestrowane ręcznie z zaindeksowanymi z akt.</p>
       </div></div>
 

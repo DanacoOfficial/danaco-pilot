@@ -2444,7 +2444,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
   const CAT_META = { wlasne:['Własne','wlasne'], przeciw:['Przeciwna','przeciw'], sad:['Sąd','sad'], zalaczniki:['Załączniki','zalaczniki'], lex:['LEX','lex'], inne:['Inne','inne'], nieprzypisany:['Nieprzypisany','inne'] };
   function secHeadRef(label, title, desc, right){
     return `<div class="sec-head"><div class="sec-head-main"><div class="section-label">${esc(label)}</div>
-      <div class="sh-row"><div><h1 class="sec-title">${esc(title)}</h1><p class="sec-desc">${esc(desc)}</p></div>${right || ''}</div></div></div>`;
+      <div class="sh-row"><div><h2 class="sec-title">${esc(title)}</h2><p class="sec-desc">${esc(desc)}</p></div>${right || ''}</div></div></div>`;
   }
   function renderNavRef(target){
     const cnt = countByScope();
@@ -2652,7 +2652,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       #akta .spr-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:var(--dn-r-sm);border:1px solid var(--border);background:var(--card);font:500 var(--dn-fs-sm)/1 var(--ff);color:var(--text-3);cursor:pointer;transition: background-color .14s, border-color .14s, color .14s, box-shadow .14s, opacity .14s, transform .14s, filter .14s}
       #akta .spr-chip:hover{border-color:var(--gold);color:var(--text)}
       #akta .spr-chip.active{background:var(--text);color:var(--text-inv);border-color:var(--text)}
-      #akta .spr-chip .c{font-weight:700;opacity:.7}
+      #akta .spr-chip .c{font-weight:700;color:inherit}
       #akta .m2-search{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:9px 14px;min-width:240px;flex:1;max-width:380px}
       #akta .m2-search svg{width:16px;height:16px;stroke:var(--text-4);flex-shrink:0}
       #akta .m2-search input{flex:1;border:none;outline:none;background:transparent;font:400 var(--dn-fs-base) var(--ff);color:var(--text);min-width:0}
@@ -2665,7 +2665,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       #akta .m2-btn:hover{border-color:var(--gold);color:var(--text);box-shadow:var(--sh-2);transform:translateY(-1px)}
       #akta .m2-btn-ocrall.has-missing{border-color:var(--amber);color:var(--amber)}
       #akta .m2-btn-ocrall:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
-      #akta .m2-ocr-badge{font:700 var(--dn-fs-xs) var(--ff);background:var(--amber);color:#fff;border-radius:var(--dn-r-xl);padding:1px 7px;margin-left:2px;font-variant-numeric:tabular-nums}
+      #akta .m2-ocr-badge{font:700 var(--dn-fs-xs) var(--ff);background:var(--dn-ostrz);color:var(--dn-tekst-na-akcencie);border-radius:var(--dn-r-xl);padding:1px 7px;margin-left:2px;font-variant-numeric:tabular-nums}
       .docs-toolbar .btn{display:inline-flex;align-items:center;gap:7px}
       .docs-toolbar .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
       .docs-toolbar .btn-ocrall.has-missing{border-color:var(--amber)!important;color:var(--amber)!important}

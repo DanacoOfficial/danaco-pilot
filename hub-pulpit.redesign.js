@@ -141,7 +141,7 @@
     <div id="pul-redesign-root">
       <div class="sec-head pulpit-banner-xl">
         <div class="sec-head-main">
-          <h1 class="sec-title" id="pulpit-greeting">Witaj na pulpicie</h1>
+          <h2 class="sec-title" id="pulpit-greeting">Witaj na pulpicie</h2>
               <p class="sec-desc" id="pulpit-subtitle">Ładowanie stanu kancelarii…</p>
               <div class="pul-hero-actions">
                 <button class="pul-qa primary" onclick="(document.getElementById('new-case-btn')||{click:()=>0}).click()">${ic('plus')}Nowa sprawa</button>

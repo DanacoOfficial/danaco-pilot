@@ -706,7 +706,7 @@ table tr:last-child td{border-bottom:none}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:var(--dn-r-md);font-size:var(--dn-fs-base);font-weight:600;background:var(--text);color:var(--text-inv);transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease), opacity 0.2s var(--ease), transform 0.2s var(--ease), filter 0.2s var(--ease);letter-spacing:0.3px;box-shadow:0 1px 3px rgba(0,0,0,0.08);cursor:pointer}
 .btn:hover{background:#000;box-shadow:0 6px 16px rgba(0,0,0,0.20);transform:translateY(-1px)}
 .btn:active{transform:translateY(0);box-shadow:0 1px 3px rgba(0,0,0,0.10)}
-.btn.gold{background:var(--gold);color:var(--text-inv);box-shadow:0 1px 3px rgba(150,118,42,0.18)}
+.btn.gold{background:var(--gold);color:var(--dn-tekst-na-akcencie);box-shadow:0 1px 3px rgba(150,118,42,0.18)}
 .btn.gold:hover{background:var(--gold-dark);box-shadow:0 6px 18px rgba(150,118,42,0.35)}
 .btn.ghost{background:var(--card);color:var(--text-2);border:1px solid var(--border);box-shadow:0 1px 2px rgba(0,0,0,0.03)}
 .btn.ghost:hover{background:var(--card);color:var(--text);border-color:var(--gold);box-shadow:0 4px 14px rgba(150,118,42,0.18);transform:translateY(-1px)}
@@ -846,12 +846,12 @@ table tr:last-child td{border-bottom:none}
 .cal-day{min-width:0;min-height:118px;border-right:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);padding:8px 10px;position:relative;transition:background 0.15s;cursor:pointer;overflow:hidden}
 .cal-day:nth-child(7n+7){border-right:none}
 .cal-day:hover{background:var(--hover)}
-.cal-day.out{background:var(--surface);opacity:0.55}
+.cal-day.out{background:var(--surface)}
 .cal-day.today{background:var(--gold-ghost)}
 .cal-day.today .cal-day-num{color:var(--gold-dark);font-weight:700}
-.cal-day.weekend{background:#FCFBF7}
+.cal-day.weekend{background:var(--surface)}
 .cal-day-num{font-size:var(--dn-fs-base);font-weight:600;color:var(--text-2);margin-bottom:6px;font-variant-numeric:tabular-nums}
-.cal-day.out .cal-day-num{color:var(--text-4)}
+.cal-day.out .cal-day-num{color:var(--text-3)}
 .cal-event{display:flex;align-items:center;gap:6px;max-width:100%;font-size:var(--dn-fs-xs);padding:3px 8px;margin-bottom:3px;border-radius:var(--dn-r-xs);line-height:1.3;cursor:pointer;border-left:2px solid var(--plat-300);background:var(--surface);color:var(--text-2);overflow:hidden;position:relative}
 .cal-event > .cal-event-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cal-event > .cal-event-del{flex-shrink:0;width:14px;height:14px;display:flex;align-items:center;justify-content:center;border-radius:var(--dn-r-xs);font-size:var(--dn-fs-base);line-height:1;color:inherit;opacity:0.35;background:transparent;border:none;cursor:pointer;padding:0;transition:opacity 0.12s,background 0.12s}
@@ -886,7 +886,7 @@ table tr:last-child td{border-bottom:none}
 .modal-backdrop.show{display:block}
 .modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.95);background:var(--card);z-index:calc(var(--dn-warstwa-panel) + 4);display:none;flex-direction:column;width:min(640px,92vw);max-height:90vh;border-radius:var(--dn-r-lg);box-shadow:0 24px 80px rgba(0,0,0,0.25);transition:transform 0.25s var(--ease-out),opacity 0.2s;opacity:0;overflow:hidden}
 .modal.show{display:flex;transform:translate(-50%,-50%) scale(1);opacity:1}
-.modal-head{padding:24px 28px 20px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#FCFBF7,var(--card))}
+.modal-head{padding:24px 28px 20px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,var(--surface),var(--card))}
 .modal-title{font-family:var(--ff-s);font-size:var(--dn-fs-xl);font-weight:500;color:var(--text);letter-spacing:-0.2px}
 .modal-close{width:36px;height:36px;border-radius:50%;background:var(--surface);font-size:var(--dn-fs-lg);color:var(--text-3);display:flex;align-items:center;justify-content:center}
 .modal-close:hover{background:var(--hover);color:var(--red)}
@@ -918,8 +918,8 @@ table tr:last-child td{border-bottom:none}
 /* Toast */
 .toast{position:fixed;bottom:30px;right:30px;background:var(--text);color:var(--text-inv);padding:14px 22px;border-radius:var(--dn-r-md);font-size:var(--dn-fs-base);font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.20);z-index:calc(var(--dn-warstwa-panel) + 5);animation:fadeIn 0.2s;display:none}
 .toast.show{display:block}
-.toast.ok{background:#2A5040}
-.toast.warn{background:#7A5A18}
+.toast.ok{background:var(--dn-sukces-txt);color:var(--dn-szary-0)}
+.toast.warn{background:var(--dn-ostrz-txt);color:var(--dn-szary-0)}
 
 /* ═══ CASE VIEW — header sprawy + horizontal tabs ═══ */
 /* Wrapper #case-view-block jest DOMYŚLNIE UKRYTY (twarda reguła z !important).
@@ -932,7 +932,7 @@ table tr:last-child td{border-bottom:none}
 .case-view-hdr:empty,
 .cv-tabs-wrap:empty{display:none !important}
 .case-view-hdr{
-  background:linear-gradient(180deg,var(--card) 0%,#FCFBF7 100%);
+  background:linear-gradient(180deg,var(--card) 0%,var(--surface) 100%);
   border:1px solid var(--border-subtle);border-left:4px solid var(--gold);
   border-radius:var(--dn-r-lg);padding:40px 48px 36px;margin-bottom:18px;
   position:relative;overflow:hidden;box-shadow:var(--sh-1);
@@ -1209,8 +1209,8 @@ input:focus,textarea:focus,select:focus,.fld-input:focus,.fld-textarea:focus,.fl
 .sb-subwrap{display:flex;flex-direction:column}
 .sb-haschild.sb-active-cases .sb-chev-sm{transform:rotate(180deg)}
 /* Lista spraw — czytelna, elegancka */
-.sb-cases-list{display:block;overflow:hidden;max-height:0;transition:max-height 0.3s var(--ease);margin:3px 0 4px 26px;padding-left:10px;border-left:1.5px solid var(--border)}
-.sb-cases-list.open{max-height:620px;overflow-y:auto;padding-right:4px}
+.sb-cases-list{display:block;overflow:hidden;max-height:0;visibility:hidden;transition:max-height 0.3s var(--ease);margin:3px 0 4px 26px;padding-left:10px;border-left:1.5px solid var(--border)}
+.sb-cases-list.open{max-height:620px;overflow-y:auto;padding-right:4px;visibility:visible}
 .sb-cases-list::-webkit-scrollbar{width:4px}.sb-cases-list::-webkit-scrollbar-thumb{background:rgba(0,0,0,0.1);border-radius:var(--dn-r-xl)}
 .sb-case-item{display:block;flex-shrink:0;width:100%;text-align:left;padding:7px 10px;background:none;border:none;cursor:pointer;border-radius:var(--dn-r-sm);transition:background 0.15s;overflow:hidden}
 .sb-case-item:hover{background:var(--gold-ghost)}
@@ -1252,7 +1252,7 @@ html[data-theme="dark"] .tt-pill::after{left:17px}
 .btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:var(--r-sm);font-family:inherit;font-size:var(--dn-fs-base);font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:background .14s,border-color .14s,color .14s,box-shadow .14s,transform .08s;letter-spacing:.005em;line-height:1.2}
 .btn:active{transform:translateY(0.5px)}
 .btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.btn.gold,.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--dn-szary-0)}
+.btn.gold,.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--dn-tekst-na-akcencie)}
 .btn.gold:hover,.btn.primary:hover{background:var(--gold-dark);border-color:var(--gold-dark);box-shadow:0 2px 10px rgba(181,161,124,0.28)}
 html[data-theme="dark"] .btn.gold,html[data-theme="dark"] .btn.primary{color:var(--dn-szary-900)}
 .btn.outline{background:transparent;border-color:var(--forest-2);color:var(--forest-2)}
@@ -1440,6 +1440,43 @@ textarea:focus, select:focus,
 }
 .cnt.ping, .crs-art-count.ping { animation: danaco-badge-ping .35s ease both; }
 /* === Reduce-motion preference === */
+/* ── Prymitywy dostępności (FUND-05) ──────────────────────────── */
+
+/* Treść dla czytnika ekranu, poza obrazem. Nie display:none — to usuwa
+   element także z drzewa dostępności. */
+.wizualnie-ukryty{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+
+/* Łącze pomijające nawigację — pierwszy przystanek Tab w dokumencie.
+   Bez niego droga do treści głównej wiodła przez ponad czterdzieści
+   przystanków paska bocznego (ustalenie I-04). */
+.lacze-pomijajace{
+  position:absolute;left:var(--dn-od-2);top:calc(-1 * var(--dn-od-16));
+  z-index:var(--dn-warstwa-powiadomienie);
+  padding:var(--dn-od-3) var(--dn-od-5);border-radius:var(--dn-r-sm);
+  background:var(--card);color:var(--text);border:1px solid var(--gold);
+  font:600 var(--dn-fs-base) var(--ff);box-shadow:var(--sh-3);
+  transition:top var(--dn-czas-2) var(--ease);
+}
+.lacze-pomijajace:focus{top:var(--dn-od-2)}
+
+/* Pierścień fokusa w jednym miejscu dla całego interfejsu. Do tej pory
+   reguła :focus występowała 34 razy, a :focus-visible cztery — wskaźnik
+   zależał od komponentu, w który trafił fokus. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible{
+  outline:2px solid var(--dn-focus);
+  outline-offset:2px;
+  border-radius:var(--dn-r-xs);
+}
+
+/* Miara wiersza (I-10). Pomiar przed zmianą: 147 znaków w nocie ustawień,
+   140 w karcie pamięci, 84 w opisie sekcji — dwukrotność optimum. Reguła
+   dotyczy wyłącznie bloków tekstu ciągłego; tabele, listy pozycji i elementy
+   siatki niosą szerokością informację i zostają bez ograniczenia. */
+.sec-desc, .adm-opis, .adm-nota, .pam-pusty, .card-label { max-width: var(--dn-miara); }
+
 @media (prefers-reduced-motion: reduce) {
   /* Pełne pokrycie: czas trwania, liczba powtórzeń, opóźnienie i przewijanie.
      Sam czas trwania nie zatrzymywał animacji zapętlonych ani płynnego
@@ -1459,11 +1496,12 @@ textarea:focus, select:focus,
 <link rel="stylesheet" href="/assets/mostek-tokeny.css?v=3"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
 </head>
 <body>
+<a class="lacze-pomijajace" href="#tresc-glowna">Przejdź do treści</a>
 <div class="app">
 
   <!-- ═══════════════════ SIDEBAR ═══════════════════ -->
   <aside class="sidebar">
-    <div class="sb-brand" onclick="try{window.goTab&&goTab('pulpit')}catch(e){}" role="button" tabindex="0" title="Pulpit kancelarii" style="cursor:pointer" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();try{window.goTab&&goTab('pulpit')}catch(e){}}">
+    <div class="sb-brand" onclick="try{window.goTab&&goTab('pulpit')}catch(e){}" title="Pulpit kancelarii" style="cursor:pointer">
       <div class="sb-logo">
         <svg class="sb-mark" width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
@@ -1503,7 +1541,7 @@ textarea:focus, select:focus,
               <span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span>
               <span>Sprawy</span><span class="cnt" id="sb-cnt-cases">35</span>
             </button>
-            <div class="sb-cases-list" id="sb-cases-list"></div>
+            <div class="sb-cases-list" id="sb-cases-list" role="group" aria-label="Sprawy w pasku bocznym" tabindex="0"></div>
           </div>
           <button class="sb-link" data-tab="wokanda" data-title="Danaco Wokanda" data-crumb="Danaco Core / Portfel">
             <span class="ic"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
@@ -1622,7 +1660,8 @@ textarea:focus, select:focus,
   </aside>
 
   <!-- ═══════════════════ MAIN ═══════════════════ -->
-  <main class="main">
+  <main class="main" id="tresc-glowna" tabindex="-1">
+  <h1 class="wizualnie-ukryty" id="tytul-widoku">Pulpit kancelarii</h1>
     <header class="header">
       <!-- ─── LEWA: tytuł + breadcrumb + data ─── -->
       <div class="h-left">
@@ -1636,7 +1675,7 @@ textarea:focus, select:focus,
       <div class="h-center">
         <div class="search-box" id="search-wrapper">
           <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="global-search" placeholder="Szukaj: sygnatura, strona, sąd, etap, reżim…" autocomplete="off">
+          <input type="text" id="global-search" aria-label="Szukaj w sprawach, stronach, sądach i etapach" placeholder="Szukaj: sygnatura, strona, sąd, etap, reżim…" autocomplete="off">
           <span class="search-kbd">Ctrl+K</span>
           <div class="search-results" id="search-results"></div>
         </div>
@@ -1710,7 +1749,7 @@ textarea:focus, select:focus,
 <section class="section" id="biblioteka">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Zasoby / Biblioteka LEX</div>
-    <h1 class="sec-title">Materiały LEX</h1>
+    <h2 class="sec-title">Materiały LEX</h2>
     <p class="sec-desc">Biblioteka materiałów prawnych: komentarze, glosy, monografie, opracowania doktrynalne, linie orzecznicze, wzory. Wgrywaj pliki (PDF, DOCX, Markdown, TXT) lub dodawaj treść tekstową, kategoryzuj, przypisuj do jednej lub wielu spraw. Każdy materiał można otworzyć, pobrać, edytować i usunąć.</p>
   </div></div>
 
@@ -1724,7 +1763,7 @@ textarea:focus, select:focus,
 <section class="section" id="skaner">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Narzędzia / Danaco Scan</div>
-    <h1 class="sec-title">Danaco Scan</h1>
+    <h2 class="sec-title">Danaco Scan</h2>
     <p class="sec-desc">Skanowanie ze sprzętu (WIA — szyba / podajnik / duplex), staging z miniaturami i podziałem na wiele plików, OCR (pdfplumber + Tesseract), eksport PDF / DOCX / Markdown, przypisanie do sprawy lub utworzenie nowej, generowanie promptu do analizy Claude.ai.</p>
   </div></div>
   <!-- Treść poniżej renderuje hub-skaner.js (window.skanerRender). -->
@@ -1747,7 +1786,7 @@ textarea:focus, select:focus,
       <div class="section-label">Centrum / Pulpit operacyjny</div>
       <div class="row between" style="align-items:flex-end;gap:24px;flex-wrap:wrap">
         <div style="flex:1;min-width:280px">
-          <h1 class="sec-title" id="pulpit-greeting">Witaj na pulpicie</h1>
+          <h2 class="sec-title" id="pulpit-greeting">Witaj na pulpicie</h2>
           <p class="sec-desc" id="pulpit-subtitle">Strona startowa — najważniejsze sprawy, terminy, pisma i przypomnienia w jednym miejscu. Wszystkie dane na żywo z bazy spraw procesowych.</p>
         </div>
         <div class="pulpit-date-box">
@@ -1878,7 +1917,7 @@ textarea:focus, select:focus,
 <section class="section" id="sprawy">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">CRS · Rejestr spraw</div>
-    <h1 class="sec-title">Sprawy</h1>
+    <h2 class="sec-title">Sprawy</h2>
     <p class="sec-desc">Wszystkie sprawy kancelarii z oceną kondycji (health), etapem i najbliższym terminem. Filtruj wg kategorii, sygnatury, reżimu i statusu. Otwórz sprawę, by wejść do widoku szczegółowego z artefaktami CRS.</p>
   </div></div>
 
@@ -1960,7 +1999,7 @@ textarea:focus, select:focus,
 <section class="section" id="wokanda">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">CRS · Portfel</div>
-    <h1 class="sec-title">Danaco Wokanda</h1>
+    <h2 class="sec-title">Danaco Wokanda</h2>
     <p class="sec-desc">Widok portfelowy całej kancelarii — jedna tabela: sygnatura, strony, etap, najbliższy termin, sygnał świateł i znacznik stagnacji. Sortowanie po liczbie dni do najbliższego terminu, filtr aktywnych spraw. Kliknij wiersz, aby wejść do pulpitu sprawy.</p>
   </div></div>
   <div id="wokanda-root"></div>
@@ -1970,7 +2009,7 @@ textarea:focus, select:focus,
 <section class="section" id="terminy">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Praca / Terminarz</div>
-    <h1 class="sec-title">Terminarz</h1>
+    <h2 class="sec-title">Terminarz</h2>
     <p class="sec-desc">Lista terminów czynności procesowych (do zrobienia) + pełny kalendarz miesięczny pokazujący wszystkie wydarzenia (rozprawy, doręczenia, opłaty, przypomnienia). Dane łączą terminy zarejestrowane ręcznie z terminami zaindeksowanymi z akt spraw.</p>
   </div></div>
 
@@ -2067,7 +2106,7 @@ textarea:focus, select:focus,
 <section class="section" id="akta">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Repozytorium / Akta spraw</div>
-    <h1 class="sec-title">Akta spraw</h1>
+    <h2 class="sec-title">Akta spraw</h2>
     <p class="sec-desc">Wszystkie dokumenty przypisane do spraw, pogrupowane w nawigatorze po sprawach. Na każdej pozycji: podgląd, OCR, przypisanie i usuwanie. Przeciągnij dokument na sprawę w nawigatorze, aby go przypisać/przenieść.</p>
   </div></div>
 
@@ -2427,7 +2466,7 @@ textarea:focus, select:focus,
   <div class="sec-head">
     <div class="sec-head-main">
       <div class="section-label">Praca / Notatki</div>
-      <h1 class="sec-title">Notatki robocze</h1>
+      <h2 class="sec-title">Notatki robocze</h2>
       <p class="sec-desc">Notatki przypisane do spraw lub ogólne. Szybki zapis myśli, ustaleń, przypomnień roboczych.</p>
     </div>
   </div>
@@ -2462,7 +2501,7 @@ textarea:focus, select:focus,
   <div class="sec-head">
     <div class="sec-head-main">
       <div class="section-label">Praca / Zarządzenia</div>
-      <h1 class="sec-title">Zarządzenia</h1>
+      <h2 class="sec-title">Zarządzenia</h2>
       <p class="sec-desc">Decyzje i polecenia operacyjne w sprawach — terminy krytyczne, wybór strategii, akceptacje klienta, flagi konfliktu. Każde zarządzenie przypisane do sprawy.</p>
     </div>
   </div>
@@ -2670,7 +2709,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="materialy-pom">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Biblioteka / Materiały pomocnicze</div>
-    <h1 class="sec-title">Materiały pomocnicze</h1>
+    <h2 class="sec-title">Materiały pomocnicze</h2>
     <p class="sec-desc">Repozytorium materiałów roboczych kancelarii — checklisty procesowe, schematy postępowań, notatki metodyczne, opracowania, kalkulatory. Wgrywaj pliki (PDF, DOCX, MD, TXT) lub dodawaj treść tekstową, kategoryzuj, dołączaj do spraw. Każdą pozycję można otworzyć, edytować, zapisać do PDF, wydrukować, pobrać i usunąć.</p>
   </div></div>
   <input type="file" id="mp-upload-input" multiple accept=".docx,.doc,.pdf,.html,.htm,.txt,.md,.rtf,.odt,.jpg,.jpeg,.png,.webp" style="display:none">
@@ -2679,7 +2718,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="wzory-pism">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Biblioteka / Wzory pism</div>
-    <h1 class="sec-title">Wzory pism procesowych</h1>
+    <h2 class="sec-title">Wzory pism procesowych</h2>
     <p class="sec-desc">Baza wzorów i szablonów (DOCX, PDF, HTML). Wgrywaj własne wzory lub twórz tekstowe, kategoryzuj, dołączaj do spraw. Każdą pozycję można otworzyć, edytować (DOCX), zapisać do PDF, wydrukować, pobrać i usunąć.</p>
   </div></div>
   <input type="file" id="wz-upload-input" multiple accept=".docx,.doc,.pdf,.html,.htm,.txt,.md,.rtf,.odt" style="display:none">
@@ -2688,7 +2727,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="pisma-robocze">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Biblioteka / Pisma robocze</div>
-    <h1 class="sec-title">Pisma robocze</h1>
+    <h2 class="sec-title">Pisma robocze</h2>
     <p class="sec-desc">Projekty pism w trakcie tworzenia — szkice, wersje robocze, dokumenty oczekujące na finalizację. Każde przypisane do sprawy, z edytorem i statusem.</p>
   </div></div>
   <div class="card" style="margin-bottom:20px"><div class="card-body" style="padding:22px 26px">
@@ -2718,7 +2757,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="ustawienia">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Ustawienia / Ogólne</div>
-    <h1 class="sec-title">Ustawienia ogólne</h1>
+    <h2 class="sec-title">Ustawienia ogólne</h2>
     <p class="sec-desc">Dane właściciela (do nagłówków pism), ścieżki dyskowe i wygląd aplikacji. Wszystkie zmiany zapisują się <strong>trwale po stronie serwera</strong> (settings.json) — nie tracą się przy zmianie przeglądarki ani czyszczeniu cache.</p>
   </div></div>
 
@@ -2791,7 +2830,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="konfiguracja-prompt">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Ustawienia / Konfiguracja prompt — system Danaco Core CRS</div>
-    <h1 class="sec-title">Konfiguracja silnika CRS</h1>
+    <h2 class="sec-title">Konfiguracja silnika CRS</h2>
     <p class="sec-desc">Konfiguracja systemu Danaco Core CRS (plugin <code>danaco-core-crs</code>: orkiestrator + rejestr stanu sprawy + 10 etapów analizy / 32 komponenty eksperckie). Ustawienia wpływają na każdy generowany prompt i zlecenie do Claude — domyślny scenariusz prowadzenia, rygor pisma, aktywne komponenty, bramki audytu 0–9, punkty kontrolne prowadzącego, progi bazy LEX. Wszystkie zmiany zapisują się trwale do <code>settings.json</code> i są odczytywane przy generowaniu promptów oraz zleceń Danaco Most.</p>
   </div></div>
 
@@ -2811,7 +2850,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="pozostale">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Ustawienia / Bezpieczeństwo i kopie zapasowe</div>
-    <h1 class="sec-title">Bezpieczeństwo, kopie zapasowe i higiena bazy</h1>
+    <h2 class="sec-title">Bezpieczeństwo, kopie zapasowe i higiena bazy</h2>
     <p class="sec-desc">Zarządzanie integralnością danych kancelarii: backupy, restore, audyt spójności, archiwizacja, kosz, statystyki, cache i autentykacja Windows Hello.</p>
   </div></div>
 
@@ -2827,7 +2866,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="edytor-pism">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Narzędzia / Danaco Studio</div>
-    <h1 class="sec-title">Danaco Studio</h1>
+    <h2 class="sec-title">Danaco Studio</h2>
     <p class="sec-desc">Pełnoprawny edytor WYSIWYG do pism procesowych — linijka, marginesy, nagłówek/stopka, numeracja stron, interlinia, listy wielopoziomowe, wszystko jak w Wordzie. Import DOCX/MD/HTML, eksport DOCX/PDF/MD/HTML/TXT, autozapis, załączniki z akt sprawy.</p>
   </div></div>
 
@@ -3026,7 +3065,7 @@ textarea:focus, select:focus,
 <section class="section section-compact" id="szablony">
   <div class="sec-head"><div class="sec-head-main">
     <div class="section-label">Narzędzia / Szablony</div>
-    <h1 class="sec-title">Szablony dla Claude — struktura odpowiedzi</h1>
+    <h2 class="sec-title">Szablony dla Claude — struktura odpowiedzi</h2>
     <p class="sec-desc">Standaryzuj strukturę dokumentów generowanych przez Claude (Mapa sprawy, Karta kontrolna, Memorandum, Analiza prawna, Pismo procesowe). Wybrany domyślny szablon jest doklejany do eksportu kontekstu z aplikacji — Claude generuje zawsze według tej samej struktury.</p>
   </div></div>
 
@@ -3144,7 +3183,7 @@ const GATES=[
 ];
 const TERM_DEF={apelacja_kpk:{dni:14,opis:"Apelacja karna — KPK art. 445 § 1"},zazalenie_kpk:{dni:7,opis:"Zażalenie karne — KPK art. 460"},apelacja_kpc:{dni:14,opis:"Apelacja cywilna — KPC art. 369 § 1"},zazalenie_kpc:{dni:7,opis:"Zażalenie cywilne — KPC art. 394 § 2"},skarga_kas_kpc:{dni:60,opis:"Skarga kasacyjna KPC"},skarga_wsa:{dni:30,opis:"Skarga do WSA — PPSA art. 53 § 1"},skarga_kas_nsa:{dni:30,opis:"Skarga kasacyjna NSA"},oplata_uksc:{dni:7,opis:"Opłata po wezwaniu — UKSC art. 130 § 1"}};
 const SWIETA_2026=['2026-01-01','2026-01-06','2026-04-05','2026-04-06','2026-05-01','2026-05-03','2026-05-24','2026-06-04','2026-08-15','2026-11-01','2026-11-11','2026-12-25','2026-12-26'];
-const PISMO_TEMPLATE='<h1>[Nazwa pisma]</h1><p style="text-align:right;font-size:var(--dn-fs-base)"><em>[Miasto], dnia [data]</em></p><h2>A. Komparycja</h2><p><strong>[Sąd właściwy]</strong><br>[Wydział]</p><p><em>za pośrednictwem (jeśli dotyczy):</em><br><strong>[Sąd a quo]</strong></p><p><strong>Sygn. akt: [sygnatura]</strong></p><p><strong>[Rola strony]:</strong> [imię i nazwisko, adres]<br><strong>[Pełnomocnik]:</strong> [imię i nazwisko, adres]</p><h2>B. Tytuł</h2><p style="text-align:center;font-weight:600">[TYTUŁ PISMA PROCESOWEGO]</p><h2>F. Petitum</h2><div class="petitum">[Wnoszę o…]</div><h2>Zarzuty</h2><p><strong>1.</strong> [zarzut z formatem art. N § M Akt]</p><p><strong>2.</strong> [zarzut]</p><h2>Uzasadnienie</h2><p><em>[Pełne uzasadnienie z mostami TEZA→NORMA→AUTORYTET→SKUTEK. Każdy zarzut w odrębnym rozdziale.]</em></p><p style="margin-top:30px">Z poważaniem,<br><br>[podpis]</p>';
+const PISMO_TEMPLATE='<h2>[Nazwa pisma]</h2><p style="text-align:right;font-size:var(--dn-fs-base)"><em>[Miasto], dnia [data]</em></p><h2>A. Komparycja</h2><p><strong>[Sąd właściwy]</strong><br>[Wydział]</p><p><em>za pośrednictwem (jeśli dotyczy):</em><br><strong>[Sąd a quo]</strong></p><p><strong>Sygn. akt: [sygnatura]</strong></p><p><strong>[Rola strony]:</strong> [imię i nazwisko, adres]<br><strong>[Pełnomocnik]:</strong> [imię i nazwisko, adres]</p><h2>B. Tytuł</h2><p style="text-align:center;font-weight:600">[TYTUŁ PISMA PROCESOWEGO]</p><h2>F. Petitum</h2><div class="petitum">[Wnoszę o…]</div><h2>Zarzuty</h2><p><strong>1.</strong> [zarzut z formatem art. N § M Akt]</p><p><strong>2.</strong> [zarzut]</p><h2>Uzasadnienie</h2><p><em>[Pełne uzasadnienie z mostami TEZA→NORMA→AUTORYTET→SKUTEK. Każdy zarzut w odrębnym rozdziale.]</em></p><p style="margin-top:30px">Z poważaniem,<br><br>[podpis]</p>';
 
 // ═══════════════════════ STATE ═══════════════════════
 // CURRENT_CASE: bezpieczny placeholder gdy CASES jest jeszcze puste (dane spraw
@@ -3228,6 +3267,9 @@ function goTab(t){
   if(m){
     document.getElementById('page-title').innerHTML=m[0];
     document.getElementById('page-crumb').innerHTML=m[1];
+    // Jedyny nagłówek pierwszego stopnia dokumentu nazywa widok bieżący.
+    const tytul = document.getElementById('tytul-widoku');
+    if(tytul) tytul.textContent = String(m[0]).replace(/<[^>]*>/g, '');
   }
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -3612,7 +3654,7 @@ function switchVersion(key){
 function addPismoVersion(){
   if(!PV_STATE)return;
   const n=PV_STATE.versions.length+1;
-  const newV={key:'v'+n,name:'v'+n+'.0 — nowa',date:new Date().toLocaleDateString('pl-PL'),note:'Pusta wersja',content:'<h1>APELACJA</h1><p>[treść do napisania]</p>'};
+  const newV={key:'v'+n,name:'v'+n+'.0 — nowa',date:new Date().toLocaleDateString('pl-PL'),note:'Pusta wersja',content:'<h2>APELACJA</h2><p>[treść do napisania]</p>'};
   PV_STATE.versions.push(newV);
   switchVersion(newV.key);
   toast('Utworzono '+newV.key,'ok');
@@ -5348,6 +5390,7 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <script src="/hub-autorefresh.js"></script>
 <script src="/hub-route-persist.js?v=2"></script>
 <script src="/hub-ux.js"></script>
+<script src="/hub-dostepnosc.js"></script>
 <!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
      MUSI być załadowany PRZED hub-czat.js — hak montażowy kompozytora. -->
 <script src="/czat-udostepnienia.js?v=2" defer></script>

@@ -7,34 +7,18 @@ znaku „0" w danym kroju, i wypisuje te, które wychodzą poza 75.
 
 Użycie:  python3 narzedzia/kontrola-miary.py [port]
 """
-import http.server
-import socketserver
 import sys
-import threading
 from pathlib import Path
 
+import serwer_podgladu
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 BAZA = Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18822
 WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'ustawienia']
 
 
-class Obsluga(http.server.SimpleHTTPRequestHandler):
-    def __init__(self, *a, **kw):
-        super().__init__(*a, directory=str(BAZA), **kw)
-
-    def translate_path(self, path):
-        czysty = path.split('?')[0].split('#')[0]
-        if czysty == '/':
-            return str(BAZA / 'DanacoHub.redesign.html')
-        if czysty == '/favicon.ico':
-            return str(BAZA / 'assets' / 'favicon.ico')
-        return super().translate_path(path)
-
-    def log_message(self, *a):
-        pass
-
-
-POMIAR = """() => {
+POMIAR = r"""() => {
   const kanwa = document.createElement('canvas').getContext('2d');
   const wynik = [];
   document.querySelectorAll('p, li, td, div, span, h1, h2, h3').forEach(el => {
@@ -43,7 +27,7 @@ POMIAR = """() => {
       .filter(n => n.nodeType === 3)
       .map(n => n.textContent.trim())
       .join(' ');
-    if (wlasny.length < 60) return;
+    if (wlasny.replace(/\s+/g, ' ').trim().length < 60) return;
     const st = getComputedStyle(el);
     kanwa.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
     const znak = kanwa.measureText('0').width || 8;
@@ -62,9 +46,7 @@ POMIAR = """() => {
 
 
 def main() -> int:
-    socketserver.ThreadingTCPServer.allow_reuse_address = True
-    serwer = socketserver.ThreadingTCPServer(('127.0.0.1', PORT), Obsluga)
-    threading.Thread(target=serwer.serve_forever, daemon=True).start()
+    serwer_podgladu.uruchom(BAZA, PORT)
 
     from playwright.sync_api import sync_playwright
 

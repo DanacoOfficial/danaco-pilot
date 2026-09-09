@@ -112,7 +112,7 @@
       <div class="sec-head">
         <div class="sec-head-main">
           <div class="section-label">CRS / Zadania</div>
-          <h1 class="sec-title">Zadania</h1>
+          <h2 class="sec-title">Zadania</h2>
           <p class="sec-desc">Zarządzaj zadaniami i zarządzeniami ze wszystkich spraw — dodawaj, oznaczaj jako wykonane i usuwaj. Po prawej: nadchodzące terminy procesowe. Kliknij pozycję powiązaną ze sprawą, aby ją otworzyć.</p>
         </div>
       </div>

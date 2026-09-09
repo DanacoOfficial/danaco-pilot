@@ -1052,6 +1052,12 @@
 
   // ── panel boczny (Hub: flex-dziecko .app; tryb gościnny: fixed w body) ──
   const panel = el('aside'); panel.id = 'dcz-panel';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Danaco Harvey — rozmowa');
+  panel.setAttribute('tabindex', '-1');
+  // Poza powłoką Huba belka jest nakładką na pełną wysokość okna i przykrywa
+  // aplikację gospodarza — wtedy i tylko wtedy jest oknem modalnym.
+  if(GOSC) panel.setAttribute('aria-modal', 'true');
   const app = GOSC ? document.body
     : (document.querySelector('.app') || document.body);
   app.appendChild(panel);
@@ -1168,10 +1174,23 @@
   }
 
   const pLista = el('div', 'dcz-lista');
+  // Obszar żywy: czytnik ekranu ogłasza dopisane wiadomości. `polite` — bo
+  // odpowiedź modelu przychodzi strumieniem i `assertive` przerywałby ją
+  // przy każdym fragmencie. Obszar przewija się, więc ma własny przystanek
+  // Tab i nazwę (axe: scrollable-region-focusable).
+  pLista.setAttribute('role', 'log');
+  pLista.setAttribute('aria-live', 'polite');
+  pLista.setAttribute('aria-relevant', 'additions text');
+  pLista.setAttribute('aria-label', 'Przebieg rozmowy z Harveyem');
+  pLista.setAttribute('tabindex', '0');
   panel.appendChild(pLista);
 
   // ── dymek szybkiego pytania (zawsze AKTYWNA rozmowa) ──
   const pop = el('div'); pop.id = 'dcz-pop';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-modal', 'true');
+  pop.setAttribute('aria-label', 'Harvey — szybkie pytanie');
+  pop.setAttribute('tabindex', '-1');
   const qHead = el('div', 'dcz-head');
   const qDot = el('span', 'dcz-dot');
   qHead.appendChild(qDot);
@@ -1188,6 +1207,11 @@
   qPasek.appendChild(zbudujPrzelacznik());
   pop.appendChild(qPasek);
   const qLista = el('div', 'dcz-lista');
+  qLista.setAttribute('role', 'log');
+  qLista.setAttribute('aria-live', 'polite');
+  qLista.setAttribute('aria-relevant', 'additions text');
+  qLista.setAttribute('aria-label', 'Przebieg szybkiego pytania');
+  qLista.setAttribute('tabindex', '0');
   pop.appendChild(qLista);
 
   // ── kompozytor (wspólna fabryka dla belki i dymka) ──
@@ -1352,10 +1376,18 @@
   // awatar + pastylka
   const fab = el('div'); fab.id = 'dcz-fab';
   const avatar = el('button'); avatar.id = 'dcz-avatar'; avatar.title = 'Danaco Harvey — otwórz czat';
+  // Bez jawnej nazwy czytnik składał ją z treści tekstowej awatara i sąsiada
+  // („DSzybkie pytanie"). Nazwa mówi, co przycisk robi.
+  avatar.setAttribute('aria-label', 'Danaco Harvey — otwórz rozmowę');
+  avatar.setAttribute('aria-expanded', 'false');
+  avatar.setAttribute('aria-controls', 'dcz-panel');
   avatar.appendChild(document.createTextNode('D'));
   const avDot = el('span', 'dot'); avatar.appendChild(avDot);
   const btnSzybkie = el('button'); btnSzybkie.id = 'dcz-szybkie';
   btnSzybkie.textContent = 'Szybkie pytanie';
+  btnSzybkie.setAttribute('aria-label', 'Harvey — zadaj szybkie pytanie');
+  btnSzybkie.setAttribute('aria-expanded', 'false');
+  btnSzybkie.setAttribute('aria-controls', 'dcz-pop');
   fab.appendChild(avatar); fab.appendChild(btnSzybkie);
   document.body.appendChild(fab);
 
@@ -3387,31 +3419,82 @@
   btnFunkcje.addEventListener('click', (e) => { e.stopPropagation(); menuFunkcji(btnFunkcje); });
 
   // ── otwieranie / zamykanie ──
+  // Element, na który fokus ma wrócić po zamknięciu okna. Bez tego po
+  // zamknięciu rozmowy fokus lądował na początku dokumentu.
+  let wywolujacy = null;
+
+  function ogniskowalneW(okno){
+    return Array.from(okno.querySelectorAll(
+      'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter(el => !el.disabled && el.offsetParent !== null);
+  }
+
+  // Pułapka fokusa dla okna modalnego: Tab krąży wewnątrz zamiast wychodzić
+  // na treść pod spodem. Zwraca funkcję zdejmującą nasłuch.
+  function zalozPulapke(okno){
+    function naKlawisz(e){
+      if(e.key !== 'Tab') return;
+      const lista = ogniskowalneW(okno);
+      if(!lista.length) return;
+      const pierwszy = lista[0], ostatni = lista[lista.length - 1];
+      if(e.shiftKey && document.activeElement === pierwszy){
+        e.preventDefault(); ostatni.focus();
+      } else if(!e.shiftKey && document.activeElement === ostatni){
+        e.preventDefault(); pierwszy.focus();
+      }
+    }
+    okno.addEventListener('keydown', naKlawisz);
+    return () => okno.removeEventListener('keydown', naKlawisz);
+  }
+
+  let zdejmijPulapkePanelu = null;
+  let zdejmijPulapkeDymka = null;
+
   function otworzPanel(){
+    wywolujacy = document.activeElement;
     pop.classList.remove('open');
+    btnSzybkie.setAttribute('aria-expanded', 'false');
     panel.classList.add('open');
+    avatar.setAttribute('aria-expanded', 'true');
     document.body.classList.add('dcz-belka-otwarta');
+    if(GOSC && !zdejmijPulapkePanelu) zdejmijPulapkePanelu = zalozPulapke(panel);
     sprawdzStatus(); odswiezKontekst(); renderuj(); odswiezKompozytory();
     const ta = kompozytory[0].ta; setTimeout(() => ta.focus(), 250);
   }
   function otworzDymek(){
+    wywolujacy = document.activeElement;
     panel.classList.remove('open');
+    avatar.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('dcz-belka-otwarta');
     pop.classList.add('open');
+    btnSzybkie.setAttribute('aria-expanded', 'true');
+    if(!zdejmijPulapkeDymka) zdejmijPulapkeDymka = zalozPulapke(pop);
     sprawdzStatus(); odswiezKontekst(); renderuj(); odswiezKompozytory();
     const ta = kompozytory[1].ta; setTimeout(() => ta.focus(), 80);
+  }
+  function zamknijDymek(){
+    pop.classList.remove('open');
+    btnSzybkie.setAttribute('aria-expanded', 'false');
+    if(zdejmijPulapkeDymka){ zdejmijPulapkeDymka(); zdejmijPulapkeDymka = null; }
+    if(wywolujacy && document.contains(wywolujacy)) wywolujacy.focus();
   }
   avatar.addEventListener('click', () => {
     if(panel.classList.contains('open')) zamknijPanel();
     else otworzPanel();
   });
   btnSzybkie.addEventListener('click', () => {
-    if(pop.classList.contains('open')) pop.classList.remove('open');
+    if(pop.classList.contains('open')) zamknijDymek();
     else otworzDymek();
   });
   btnRozwin.addEventListener('click', otworzPanel);
-  btnZamkQ.addEventListener('click', () => pop.classList.remove('open'));
-  function zamknijPanel(){ panel.classList.remove('open'); document.body.classList.remove('dcz-belka-otwarta'); }
+  btnZamkQ.addEventListener('click', zamknijDymek);
+  function zamknijPanel(){
+    panel.classList.remove('open');
+    avatar.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('dcz-belka-otwarta');
+    if(zdejmijPulapkePanelu){ zdejmijPulapkePanelu(); zdejmijPulapkePanelu = null; }
+    if(wywolujacy && document.contains(wywolujacy)) wywolujacy.focus();
+  }
   btnZamk.addEventListener('click', zamknijPanel);
   if(GOSC){
     // WSZEDZIE — tryb gościnny: dopóki otwarte jest UI czatu, Esc zamyka
@@ -3428,7 +3511,7 @@
       }
       if(pop.classList.contains('open')){
         e.preventDefault(); e.stopPropagation();
-        pop.classList.remove('open'); return;
+        zamknijDymek(); return;
       }
       if(panel.classList.contains('open')){
         e.preventDefault(); e.stopPropagation(); zamknijPanel();
@@ -3438,7 +3521,8 @@
     document.addEventListener('keydown', (e) => {
       if(e.key === 'Escape'){
         if(menuOtwarte){ zamknijMenu(); return; }
-        zamknijPanel(); pop.classList.remove('open');
+        if(pop.classList.contains('open')){ zamknijDymek(); return; }
+        zamknijPanel();
       }
     });
   }
