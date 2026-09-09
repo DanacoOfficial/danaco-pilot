@@ -68,18 +68,23 @@ BADANIE = r"""() => {
 
   const cele = [];
 
-  // Obszar trafienia bywa większy od ramki: pseudoelement rozszerzający cel
-  // przyjmuje wskaźnik, choć nie zmienia getBoundingClientRect. Sprawdzamy
-  // to wprost — cztery punkty w odległości 12 px od środka mają trafiać
-  // w ten sam element albo w jego potomka.
-  const obszarTrafienia = (el) => {
+  // WCAG 2.2 AA 2.5.8 dopuszcza cel mniejszy niż 24 px, jeżeli w promieniu
+  // 24 px wokół jego środka nie ma INNEGO celu (wyjątek odstępu). Sprawdzamy
+  // dokładnie to: cztery punkty w odległości 12 px od środka mają trafiać
+  // w ten sam cel albo w treść, która celem nie jest. Sąsiedztwo zwykłego
+  // tekstu jest w porządku; sąsiedztwo drugiego przycisku już nie.
+  const CELE = 'button, a[href], input, select, textarea, [role="button"], [role="link"]';
+  const dosc_odstepu = (el) => {
     const p = el.getBoundingClientRect();
     const sx = p.left + p.width / 2, sy = p.top + p.height / 2;
     const punkty = [[sx - 12, sy], [sx + 12, sy], [sx, sy - 12], [sx, sy + 12]];
     return punkty.every(([x, y]) => {
-      if (x < 0 || y < 0) return false;
+      if (x < 0 || y < 0 || x > widok || y > document.documentElement.clientHeight) return true;
       const trafiony = document.elementFromPoint(x, y);
-      return trafiony && (trafiony === el || el.contains(trafiony) || trafiony.contains(el));
+      if (!trafiony) return true;
+      if (trafiony === el || el.contains(trafiony) || trafiony.contains(el)) return true;
+      const sasiad = trafiony.closest(CELE);
+      return !sasiad || sasiad === el;
     });
   };
 
@@ -87,7 +92,7 @@ BADANIE = r"""() => {
     if (el.offsetParent === null) return;
     const p = el.getBoundingClientRect();
     if (p.width === 0 || p.height === 0) return;
-    if ((p.width < 24 || p.height < 24) && !obszarTrafienia(el)) {
+    if ((p.width < 24 || p.height < 24) && !dosc_odstepu(el)) {
       cele.push({opis: el.tagName.toLowerCase()
         + (el.id ? '#' + el.id : '')
         + (typeof el.className === 'string' && el.className
