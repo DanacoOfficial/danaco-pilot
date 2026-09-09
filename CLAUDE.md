@@ -58,6 +58,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
 | `npm run dostepnosc` | axe-core, pełny zestaw reguł, 18 widoków × 2 motywy | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
+| `npm run odmontowanie` | czy drugie przejście po zakładkach dokłada węzły DOM (`K-10`) | 0 (spełnione; pierwszy przebieg dokłada 1 128 — montaż na żądanie) |
 | `npm run miara` | długość wiersza tekstu ciągłego oraz liczba bloków obejrzanych w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |

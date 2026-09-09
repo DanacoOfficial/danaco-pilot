@@ -27,6 +27,7 @@ serwer oddaje pliki wprost z katalogu roboczego.
 | `kontrola-kontrastu.py` | pary barw poniżej progu WCAG AA — po parach, nie po węzłach | 0 węzłów |
 | `kontrola-dostepnosci.py` | pełny zestaw reguł axe-core, 18 widoków × 2 motywy | 0 naruszeń |
 | `kontrola-struktury.py` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab do treści | `h1` = 1, `main` = 1 |
+| `kontrola-odmontowania.py` | czy drugie przejście po tych samych zakładkach dokłada węzły (`K-10`) | 0 — spełnione |
 | `kontrola-miary.py` | długość wiersza tekstu ciągłego oraz liczbę bloków, które zdążył obejrzeć w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `kontrola-ladunku.py` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `kontrola-responsywnosci.py` | przewijanie poziome, elementy poza prawą krawędzią, cele dotykowe | po zerach |

@@ -47,6 +47,7 @@ krok "kontrast"        python3 narzedzia/kontrola-kontrastu.py "$(nastepny_port)
 krok "dostępność"      python3 narzedzia/kontrola-dostepnosci.py bateria "$(nastepny_port)"
 krok "struktura"       python3 narzedzia/kontrola-struktury.py "$(nastepny_port)"
 krok "miara wiersza"   python3 narzedzia/kontrola-miary.py "$(nastepny_port)"
+krok "odmontowanie"    python3 narzedzia/kontrola-odmontowania.py "$(nastepny_port)"
 krok "ładunek"         python3 narzedzia/kontrola-ladunku.py "$(nastepny_port)"
 krok "pamięć"          python3 narzedzia/kontrola-pamieci.py "$(nastepny_port)"
 krok "responsywność"   python3 narzedzia/kontrola-responsywnosci.py bateria "$(nastepny_port)"

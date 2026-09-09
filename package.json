@@ -17,6 +17,7 @@
     "dostepnosc": "python3 narzedzia/kontrola-dostepnosci.py biezacy",
     "kontrast": "python3 narzedzia/kontrola-kontrastu.py",
     "struktura": "python3 narzedzia/kontrola-struktury.py",
+    "odmontowanie": "python3 narzedzia/kontrola-odmontowania.py",
     "miara": "python3 narzedzia/kontrola-miary.py",
     "zrzuty": "python3 narzedzia/zrzuty-kontrolne.py biezacy",
     "kontrola": "npm run budowa && npm test && npm run typy && npm run tokeny && npm run stylelint && npm run lint",
