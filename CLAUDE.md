@@ -9,12 +9,14 @@ decyzji Operatora o subdomenie).
 
 | Warstwa | Powłoka | Skrypty | Style |
 |---|---|---|---|
-| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 33 znaczniki `<script>`, w tym 5 o nazwie `*.redesign.js` | `assets/tokens.css` + `assets/mostek-tokeny.css` |
+| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 37 znaczników `<script>`, w tym 5 o nazwie `*.redesign.js` i 4 moduły wspólne | `assets/tokens.css` + `assets/mostek-tokeny.css` |
 | E-Admin (pełny ekran) | `eadmin.html` | 19 plików `eadmin-*.js` + `eadmin.js` | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
 | Terminal | `terminal.html` | `terminal.js` | `vendor/xterm/xterm.css` |
 
 Nazwa `*.redesign.js` nie oznacza warstwy żywej ani wersji — pięć plików nosi ten
-przyrostek z przyczyn historycznych, pozostałe dwadzieścia osiem ładuje się tak samo.
+przyrostek z przyczyn historycznych, pozostałe ładują się tak samo. Cztery moduły
+wspólne (`hub-usterki.js`, `hub-daty.js`, `hub-dane.js`, `hub-dostepnosc.js`) idą
+przed resztą, bo pozostałe skrypty na nich polegają.
 
 **Barwy, skale i kroje mają jedno źródło: `assets/tokens.css`** (przestrzeń `--dn-*`).
 Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css`,

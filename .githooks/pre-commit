@@ -12,8 +12,9 @@ cd "$KATALOG" || exit 0
 WYNIK=0
 
 echo "── kontrola tokenów ──"
-python3 narzedzia/kontrola-tokenow.py | tail -4 || WYNIK=1
-python3 narzedzia/kontrola-tokenow.py >/dev/null || WYNIK=1
+if ! python3 narzedzia/kontrola-tokenow.py > /tmp/danaco-tokeny.$$ 2>&1; then WYNIK=1; fi
+tail -4 /tmp/danaco-tokeny.$$
+rm -f /tmp/danaco-tokeny.$$
 
 if [ -d node_modules ]; then
   echo "── stylelint ──"
