@@ -131,6 +131,14 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   przejdzie na `import`, znika cały.
 - `zrodlo/wejscie.js` — punkt wejścia. Kolejność uruchomienia jest istotna
   i opisana w nagłówku pliku.
+- `zrodlo/drag.js` + `zrodlo/drag.css` — gesty pulpitu sprawy: przeciągnięcie
+  granicy między kolumnami zmienia ich szerokość, przeciągnięcie karty za
+  nagłówek zmienia jej miejsce. **Wzór na CSS w skryptach:** arkusz leży
+  w osobnym pliku `.css` i wchodzi do modułu jako łańcuch znakowy
+  (`import arkusz from './drag.css?inline'`), więc widzi go stylelint.
+  W tej bazie jest 175 miejsc z barwą wpisaną wprost w łańcuch w skrypcie —
+  ten pierwszy wyjęty od razu pokazał jedną z nich (`rgba(170,135,72,.35)`,
+  bez żadnego tokenu za sobą; dziś `var(--dn-uchwyt-kolumny)`).
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem

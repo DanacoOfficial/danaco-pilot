@@ -21,13 +21,16 @@
      4. dostępność — działa na gotowym drzewie, więc czeka na DOMContentLoaded;
      5. pamięć trasy — zapisuje na zdarzeniach wyjścia, a przywraca dopiero
         wtedy, gdy pojawi się magazyn i obie funkcje nawigacji, więc może
-        wystartować równie dobrze tutaj, co na końcu powłoki.
+        wystartować równie dobrze tutaj, co na końcu powłoki;
+     6. gesty pulpitu sprawy — wstawiają własny arkusz i czekają w pętli
+        na funkcje, które owijają.
    ════════════════════════════════════════════════════════════════════ */
 
 import { zainstaluj as usterkiZainstaluj } from './usterki.js';
 import { zainstaluj as daneZainstaluj } from './dane.js';
 import { zainstaluj as dostepnoscZainstaluj } from './dostepnosc.js';
 import { zainstaluj as trasaZainstaluj } from './trasa.js';
+import { zainstaluj as dragZainstaluj } from './drag.js';
 import { nadajNazwyGlobalne } from './zgodnosc.js';
 
 usterkiZainstaluj();
@@ -35,3 +38,4 @@ daneZainstaluj();
 nadajNazwyGlobalne();
 dostepnoscZainstaluj();
 trasaZainstaluj();
+dragZainstaluj();

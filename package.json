@@ -11,7 +11,7 @@
     "budowa": "python3 narzedzia/kontrola-budowy.py",
     "moduly": "python3 narzedzia/kontrola-modulow.py",
     "test": "node --test testy/*.test.js",
-    "stylelint": "stylelint \"assets/**/*.css\" \"*.html\"",
+    "stylelint": "stylelint \"assets/**/*.css\" \"zrodlo/**/*.css\" \"*.html\"",
     "tokeny": "python3 narzedzia/kontrola-tokenow.py",
     "dostepnosc": "python3 narzedzia/kontrola-dostepnosci.py biezacy",
     "kontrast": "python3 narzedzia/kontrola-kontrastu.py",

@@ -31,7 +31,7 @@
   function usterki(ile) {
     return dziennik.slice(-(ile || POJEMNOSC$1));
   }
-  function zainstaluj$3() {
+  function zainstaluj$4() {
     window.addEventListener("error", function(e) {
       zapisz$1("nieobsluzona", e.error || e.message, (e.filename || "") + ":" + (e.lineno || 0));
     });
@@ -91,7 +91,7 @@
     pamiec.clear();
   };
   let zainstalowana = false;
-  function zainstaluj$2() {
+  function zainstaluj$3() {
     if (zainstalowana) return false;
     zainstalowana = true;
     const pierwotny = window.fetch.bind(window);
@@ -320,7 +320,7 @@
       window.goTab.__dostepnoscHooked = true;
     }
   }
-  function zainstaluj$1() {
+  function zainstaluj$2() {
     if (document.readyState === "loading") {
       document.addEventListener("DOMContentLoaded", start);
     } else {
@@ -423,7 +423,7 @@
       console.warn("[trasa] przywracanie przerwane:", e);
     }
   }
-  function zainstaluj() {
+  function zainstaluj$1() {
     window.addEventListener("pagehide", zapisz);
     window.addEventListener("beforeunload", zapisz);
     document.addEventListener("visibilitychange", () => {
@@ -447,6 +447,197 @@
       }
       setTimeout(() => czekaj(proba + 1), 250);
     })(0);
+  }
+  const arkusz = "/* ════════════════════════════════════════════════════════════════════\n   PULPIT SPRAWY — szerokość kolumn i kolejność kart\n   ════════════════════════════════════════════════════════════════════\n   Arkusz wstrzykiwany przez `zrodlo/drag.js`. Stoi w osobnym pliku, a nie\n   w łańcuchu znakowym w skrypcie, z jednego powodu: stylelint nie widzi\n   CSS-a schowanego w JavaScripcie. Po wyjęciu widzi — i od razu pokazał\n   barwę wpisaną wprost (`rgba(170,135,72,.35)`), która stała tu od\n   początku i nie miała za sobą żadnego tokenu.\n   ════════════════════════════════════════════════════════════════════ */\n\n#pulpit-sprawy .sprawa-grid { position: relative }\n\n/* ── Uchwyt zmiany szerokości ─────────────────────────────────────\n   Szeroki na 20 px, żeby dało się w niego trafić myszą; widoczny pasek\n   ma 3 px. Warstwa liczona od okna, bo uchwyt musi być nad kartami. */\n.__rh {\n  position: absolute;\n  inset-block: 0;\n  width: 20px;\n  transform: translateX(-50%);\n  cursor: col-resize;\n  z-index: calc(var(--dn-warstwa-okno) + 7);\n  display: flex;\n  align-items: stretch;\n  justify-content: center;\n}\n\n.__rh-bar {\n  width: 3px;\n  border-radius: var(--dn-r-xs);\n  pointer-events: none;\n  background: var(--dn-uchwyt-kolumny);\n  transition: background .12s, width .12s;\n}\n\n.__rh:hover .__rh-bar,\n.__rh.act .__rh-bar {\n  background: var(--gold, #aa8748);\n  width: 5px;\n}\n\n/* ── Przeciąganie kart ────────────────────────────────────────────\n   Chwyt tylko na TLE nagłówka karty: przyciski i łącza w nagłówku mają\n   zostać klikalne, inaczej każdy klik zaczynałby przeciąganie. */\n#pulpit-sprawy .ps-col .card .card-head { cursor: grab }\n#pulpit-sprawy .ps-col .card .card-head:active { cursor: grabbing }\n\n#pulpit-sprawy .ps-col .card .card-head button,\n#pulpit-sprawy .ps-col .card .card-head a,\n#pulpit-sprawy .ps-col .card .card-head .card-action { cursor: pointer !important }\n\n/* ── Wskazanie miejsca upuszczenia ───────────────────────────────\n   `!important` zostaje: obrys karty bywa nadpisywany stanem karty\n   (aktywna, zaznaczona), a wskazanie miejsca upuszczenia musi być\n   widoczne niezależnie od tego stanu. */\n.__drop-above {\n  outline: 2px dashed var(--gold, #aa8748) !important;\n  outline-offset: 3px;\n}\n\n.__drop-below {\n  outline: 2px dashed var(--gold, #aa8748) !important;\n  outline-offset: -3px;\n}\n\n.dragging-card {\n  opacity: .25;\n  pointer-events: none;\n}\n";
+  const ODSTEP = 18;
+  const MIN_SZEROKOSC = 120;
+  let trwaZmiana = false;
+  let przeciagana = null;
+  function wstawArkusz() {
+    if (document.getElementById("danaco-drag-css")) return;
+    const s = document.createElement("style");
+    s.id = "danaco-drag-css";
+    s.textContent = arkusz;
+    document.head.appendChild(s);
+  }
+  function ustawUchwyty(siatka) {
+    if (trwaZmiana) return;
+    siatka.querySelectorAll(".__rh").forEach((u) => u.remove());
+    const kolumny = (
+      /** @type {HTMLElement[]} */
+      Array.from(siatka.children).filter((el) => el.classList.contains("ps-col"))
+    );
+    if (kolumny.length < 2) return;
+    const ramka = siatka.getBoundingClientRect();
+    if (ramka.width < 50) return;
+    kolumny.slice(0, -1).forEach((kolumna, i) => {
+      const kr = kolumna.getBoundingClientRect();
+      if (!kr.width) return;
+      const uchwyt = document.createElement("div");
+      uchwyt.className = "__rh";
+      uchwyt.style.left = kr.right - ramka.left + ODSTEP / 2 + "px";
+      const pasek = document.createElement("div");
+      pasek.className = "__rh-bar";
+      uchwyt.appendChild(pasek);
+      uchwyt.addEventListener("mousedown", (e) => zacznijZmiane(e, siatka, kolumny, i));
+      siatka.appendChild(uchwyt);
+    });
+  }
+  function zacznijZmiane(e, siatka, kolumny, idx) {
+    e.preventDefault();
+    trwaZmiana = true;
+    const uchwyt = (
+      /** @type {HTMLElement} */
+      e.currentTarget
+    );
+    uchwyt.classList.add("act");
+    const szerokosci = kolumny.map((k) => k.getBoundingClientRect().width);
+    const x0 = e.clientX;
+    const lewa0 = szerokosci[idx];
+    const prawa0 = szerokosci[idx + 1];
+    const razem = lewa0 + prawa0;
+    const zaznaczenie = document.body.style.userSelect;
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+    function wRuchu(ev) {
+      const dx = ev.clientX - x0;
+      let lewa = lewa0 + dx;
+      let prawa = prawa0 - dx;
+      if (lewa < MIN_SZEROKOSC) {
+        lewa = MIN_SZEROKOSC;
+        prawa = razem - MIN_SZEROKOSC;
+      }
+      if (prawa < MIN_SZEROKOSC) {
+        prawa = MIN_SZEROKOSC;
+        lewa = razem - MIN_SZEROKOSC;
+      }
+      szerokosci[idx] = lewa;
+      szerokosci[idx + 1] = prawa;
+      siatka.style.gridTemplateColumns = szerokosci.map((w) => w + "px").join(" ");
+    }
+    function naKoniec() {
+      document.removeEventListener("mousemove", wRuchu);
+      document.removeEventListener("mouseup", naKoniec);
+      document.body.style.userSelect = zaznaczenie;
+      document.body.style.cursor = "";
+      uchwyt.classList.remove("act");
+      trwaZmiana = false;
+      setTimeout(() => ustawUchwyty(siatka), 60);
+    }
+    document.addEventListener("mousemove", wRuchu);
+    document.addEventListener("mouseup", naKoniec);
+  }
+  function wyczyscZnak(el) {
+    const lista = el ? [el] : Array.from(
+      document.querySelectorAll(".__drop-above, .__drop-below")
+    );
+    lista.forEach((x) => x.classList && x.classList.remove("__drop-above", "__drop-below"));
+  }
+  function przygotujKarte(karta) {
+    if (karta.dataset.danacoDrag) return;
+    karta.dataset.danacoDrag = "gotowa";
+    const naglowek = (
+      /** @type {HTMLElement} */
+      karta.querySelector(".card-head")
+    );
+    if (!naglowek) return;
+    naglowek.addEventListener("mousedown", (e) => {
+      const cel = (
+        /** @type {HTMLElement} */
+        e.target
+      );
+      if (cel.closest('button, a, .card-action, [role="button"]')) return;
+      karta.draggable = true;
+    });
+    naglowek.addEventListener("mouseup", () => {
+      if (!przeciagana) karta.draggable = false;
+    });
+    karta.addEventListener("dragstart", (e) => {
+      if (!karta.draggable) {
+        e.preventDefault();
+        return;
+      }
+      przeciagana = karta;
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      requestAnimationFrame(() => karta.classList.add("dragging-card"));
+    });
+    karta.addEventListener("dragend", () => {
+      karta.draggable = false;
+      karta.classList.remove("dragging-card");
+      przeciagana = null;
+      wyczyscZnak();
+    });
+    karta.addEventListener("dragover", (e) => {
+      if (!przeciagana || przeciagana === karta) return;
+      e.preventDefault();
+      wyczyscZnak();
+      const r = karta.getBoundingClientRect();
+      karta.classList.add(e.clientY < r.top + r.height / 2 ? "__drop-above" : "__drop-below");
+    });
+    karta.addEventListener("dragleave", (e) => {
+      const skad = (
+        /** @type {Node} */
+        e.relatedTarget
+      );
+      if (!karta.contains(skad)) wyczyscZnak(karta);
+    });
+    karta.addEventListener("drop", (e) => {
+      e.preventDefault();
+      const nad = karta.classList.contains("__drop-above");
+      wyczyscZnak();
+      if (!przeciagana || przeciagana === karta) return;
+      karta.parentNode.insertBefore(przeciagana, nad ? karta : karta.nextSibling);
+    });
+  }
+  function przejrzyj() {
+    const siatki = (
+      /** @type {NodeListOf<HTMLElement>} */
+      document.querySelectorAll("#pulpit-sprawy .sprawa-grid")
+    );
+    siatki.forEach((siatka) => {
+      ustawUchwyty(siatka);
+      if (!siatka.dataset.danacoDragObserwator) {
+        siatka.dataset.danacoDragObserwator = "tak";
+        new ResizeObserver(() => {
+          if (!trwaZmiana) ustawUchwyty(siatka);
+        }).observe(siatka);
+      }
+    });
+    const karty = (
+      /** @type {NodeListOf<HTMLElement>} */
+      document.querySelectorAll("#pulpit-sprawy .ps-col .card")
+    );
+    karty.forEach(przygotujKarte);
+  }
+  function zaczep(nazwa, warunek) {
+    const globalne = (
+      /** @type {any} */
+      window
+    );
+    const fn = globalne[nazwa];
+    if (typeof fn !== "function") {
+      setTimeout(() => zaczep(nazwa, warunek), 300);
+      return;
+    }
+    if (fn.__danacoDrag) return;
+    const poprzedni = fn;
+    const owinieta = function(...argumenty) {
+      const wynik = poprzedni.apply(this, argumenty);
+      if (warunek(argumenty[0])) setTimeout(przejrzyj, 200);
+      return wynik;
+    };
+    owinieta.__danacoDrag = true;
+    globalne[nazwa] = owinieta;
+  }
+  function zainstaluj() {
+    wstawArkusz();
+    zaczep("goTab", (widok) => !!widok && String(widok).indexOf("pulpit") !== -1);
+    zaczep("renderPulpitSprawy", () => true);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", przejrzyj);
+    } else {
+      przejrzyj();
+    }
   }
   const AGENT = "http://127.0.0.1:7755";
   const DOMYSLNE = { source: "duplex", color: "gray", dpi: 300 };
@@ -560,9 +751,10 @@
       ]
     };
   }
+  zainstaluj$4();
   zainstaluj$3();
-  zainstaluj$2();
   nadajNazwyGlobalne();
+  zainstaluj$2();
   zainstaluj$1();
   zainstaluj();
 })();

@@ -214,6 +214,9 @@
   --dn-cien-3: 0 8px 24px rgba(18, 22, 31, 0.10);
   --dn-cien-lg: 0 20px 48px rgba(18, 22, 31, 0.16);
   --dn-cien-zloto: 0 4px 18px rgba(201, 162, 75, 0.22);
+  /* Uchwyt zmiany szerokości kolumn pulpitu — złoto przygaszone, bo
+     w spoczynku ma być ledwo widoczne, a pod kursorem pełne. */
+  --dn-uchwyt-kolumny: rgba(201, 162, 75, 0.35);
 }
 
 /* ==================================================================== *
@@ -257,6 +260,7 @@
   --dn-cien-3: 0 10px 30px rgba(0, 0, 0, 0.48);
   --dn-cien-lg: 0 24px 60px rgba(0, 0, 0, 0.60);
   --dn-cien-zloto: 0 4px 20px rgba(217, 185, 104, 0.18);
+  --dn-uchwyt-kolumny: rgba(217, 185, 104, 0.30);
 }
 
 /* Wsparcie preferencji systemowej, gdy brak jawnego data-theme.

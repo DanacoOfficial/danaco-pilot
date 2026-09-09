@@ -29,7 +29,7 @@ if [ -d node_modules ]; then
   # --quiet: bramka pokazuje wyłącznie błędy. Ostrzeżenia (48 wymuszeń
   # ważności, w większości strukturalnych) są znane i opisane; wypisywanie
   # ich przy każdej rewizji zamieniłoby bramkę w ścianę tekstu.
-  npx --no-install stylelint --quiet "assets/**/*.css" "*.html" || WYNIK=1
+  npx --no-install stylelint --quiet "assets/**/*.css" "zrodlo/**/*.css" "*.html" || WYNIK=1
 
   echo "── typy ──"
   # checkJs na zrodlo/ i testy/: literówka w nazwie pola i wywołanie

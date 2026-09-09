@@ -18,6 +18,15 @@
    sekcja jest tą trudniejszą do usunięcia.
    ════════════════════════════════════════════════════════════════════ */
 
+/* Arkusz wciągnięty jako łańcuch znakowy. Vite oddaje treść pliku CSS,
+   a nie wstrzykuje go sam — moduł wstawia go w `<style>` w wybranym
+   momencie. Dzięki temu arkusz jest zwykłym plikiem .css i sprawdza go
+   stylelint, zamiast siedzieć niewidocznie w łańcuchu w skrypcie. */
+declare module '*.css?inline' {
+  const arkusz: string;
+  export default arkusz;
+}
+
 /** Wpis dziennika usterek — patrz `zrodlo/usterki.js`. */
 interface DanacoWpisUsterki {
   czas: string;
@@ -98,7 +107,8 @@ interface Window {
      zależność modułu od kodu, który modułem jeszcze nie jest. */
 
   /** Przełączenie widoku głównego. Owija ją `dostepnosc.js`, woła `trasa.js`. */
-  goTab?: { (widok: string): unknown; __dostepnoscHooked?: boolean; __dh?: boolean };
+  goTab?: { (widok: string): unknown; __dostepnoscHooked?: boolean;
+            __danacoDrag?: boolean };
   /** Wejście w kartę sprawy — woła `trasa.js` przy przywracaniu. */
   enterCaseView?(idSprawy: string, podzakladka?: string): unknown;
   /** Sprawa otwarta w karcie; `trasa.js` czyta z niej identyfikator. */
@@ -113,6 +123,6 @@ interface Window {
   __pulToast?(tresc: string, rodzaj?: string): void;
   /** Przełączenie zakresu widoku Dokumentów po wgraniu skanu. */
   docsRepoSetScope?(zakres: string): unknown;
-  /** Przebudowa pulpitu sprawy — owija ją `hub-drag.js`. */
-  renderPulpitSprawy?: { (): unknown; __dh?: boolean };
+  /** Przebudowa pulpitu sprawy — owija ją `zrodlo/drag.js`. */
+  renderPulpitSprawy?: { (): unknown; __danacoDrag?: boolean };
 }

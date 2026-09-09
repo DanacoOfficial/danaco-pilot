@@ -1,0 +1,69 @@
+/* ════════════════════════════════════════════════════════════════════
+   PULPIT SPRAWY — szerokość kolumn i kolejność kart
+   ════════════════════════════════════════════════════════════════════
+   Arkusz wstrzykiwany przez `zrodlo/drag.js`. Stoi w osobnym pliku, a nie
+   w łańcuchu znakowym w skrypcie, z jednego powodu: stylelint nie widzi
+   CSS-a schowanego w JavaScripcie. Po wyjęciu widzi — i od razu pokazał
+   barwę wpisaną wprost (`rgba(170,135,72,.35)`), która stała tu od
+   początku i nie miała za sobą żadnego tokenu.
+   ════════════════════════════════════════════════════════════════════ */
+
+#pulpit-sprawy .sprawa-grid { position: relative }
+
+/* ── Uchwyt zmiany szerokości ─────────────────────────────────────
+   Szeroki na 20 px, żeby dało się w niego trafić myszą; widoczny pasek
+   ma 3 px. Warstwa liczona od okna, bo uchwyt musi być nad kartami. */
+.__rh {
+  position: absolute;
+  inset-block: 0;
+  width: 20px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  z-index: calc(var(--dn-warstwa-okno) + 7);
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.__rh-bar {
+  width: 3px;
+  border-radius: var(--dn-r-xs);
+  pointer-events: none;
+  background: var(--dn-uchwyt-kolumny);
+  transition: background .12s, width .12s;
+}
+
+.__rh:hover .__rh-bar,
+.__rh.act .__rh-bar {
+  background: var(--gold, #aa8748);
+  width: 5px;
+}
+
+/* ── Przeciąganie kart ────────────────────────────────────────────
+   Chwyt tylko na TLE nagłówka karty: przyciski i łącza w nagłówku mają
+   zostać klikalne, inaczej każdy klik zaczynałby przeciąganie. */
+#pulpit-sprawy .ps-col .card .card-head { cursor: grab }
+#pulpit-sprawy .ps-col .card .card-head:active { cursor: grabbing }
+
+#pulpit-sprawy .ps-col .card .card-head button,
+#pulpit-sprawy .ps-col .card .card-head a,
+#pulpit-sprawy .ps-col .card .card-head .card-action { cursor: pointer !important }
+
+/* ── Wskazanie miejsca upuszczenia ───────────────────────────────
+   `!important` zostaje: obrys karty bywa nadpisywany stanem karty
+   (aktywna, zaznaczona), a wskazanie miejsca upuszczenia musi być
+   widoczne niezależnie od tego stanu. */
+.__drop-above {
+  outline: 2px dashed var(--gold, #aa8748) !important;
+  outline-offset: 3px;
+}
+
+.__drop-below {
+  outline: 2px dashed var(--gold, #aa8748) !important;
+  outline-offset: -3px;
+}
+
+.dragging-card {
+  opacity: .25;
+  pointer-events: none;
+}
