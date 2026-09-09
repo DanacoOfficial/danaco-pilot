@@ -344,7 +344,12 @@
       [czas, w.waga, w.miejsce, w.rodzaj, w.tresc]
         .forEach(function (wartosc, i) {
           const td = document.createElement('td');
-          td.textContent = String(wartosc == null ? '' : wartosc);
+          const tekst = String(wartosc == null ? '' : wartosc).replace(/\s+/g, ' ');
+          // Treść wyjątku bywa całą odpowiedzią serwera; w komórce ma zmieścić
+          // się jedno zdanie, całość zostaje w podpowiedzi.
+          td.textContent = tekst.length > 120 ? tekst.slice(0, 120) + '…' : tekst;
+          if (tekst.length > 120) td.title = tekst;
+          if (i === 4) td.style.maxWidth = 'var(--dn-miara)';
           if (i === 1 && w.waga === 'nieobsluzona') td.style.color = 'var(--red)';
           tr.appendChild(td);
         });
