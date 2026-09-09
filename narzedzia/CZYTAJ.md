@@ -60,6 +60,9 @@ z katalogu produkcyjnego, bo do repozytorium nie należą.
 - **Serwer podglądu naśladuje produkcję** w dwóch rzeczach, bez których pomiar
   ładunku kłamie o rząd wielkości: `/vault.json` idzie bez pola `ocr_text`
   (10,7 → 1,5 MiB), a odpowiedzi tekstowe idą spakowane (1,5 MiB → 269 KiB).
+- **Ujemny `tabIndex` wyjmuje z kolejności Tab także przycisk.** Pomiar drogi
+  klawiszem Tab musi to sprawdzać, inaczej liczy pozycje, których Tab nigdy nie
+  odwiedza — na przykład wnętrze złożonej kontrolki nawigacji.
 - **Element elastyczny ma `min-width: auto`.** Nie schodzi poniżej szerokości
   swojej najszerszej treści — najczęstsza przyczyna przewijania poziomego,
   niewidoczna na liście elementów wychodzących poza widok.
