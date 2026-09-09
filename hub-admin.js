@@ -164,6 +164,18 @@
           <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="adm-dz-odswiez">↻ Odśwież dziennik</button></div>
         </div></div>
 
+        <!-- 5. DZIENNIK USTEREK -->
+        <div class="card adm-span2"><div class="card-body" style="padding:22px 26px">
+          <div class="card-label">5 · Dziennik usterek tej karty przeglądarki</div>
+          <p class="adm-opis">Bloki obsługi wyjątków oddają tu awarie, które wcześniej ginęły
+          bez śladu. Wpisy żyją w pamięci karty — odświeżenie strony zaczyna wykaz od nowa.
+          Waga „nieobsłużona" oznacza wyjątek poza obsługą albo odrzuconą obietnicę.</p>
+          <div class="adm-scroll"><table class="adm-tab"><thead>
+            <tr><th>Czas</th><th>Waga</th><th>Miejsce</th><th>Rodzaj</th><th>Treść</th></tr>
+          </thead><tbody id="adm-ust-tbody"><tr><td colspan="5"><div class="adm-pusty">—</div></td></tr></tbody></table></div>
+          <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="adm-ust-odswiez">↻ Odśwież wykaz</button></div>
+        </div></div>
+
       </div>`;
     ust.appendChild(root);
     wire();
@@ -309,6 +321,35 @@
     on('adm-pam-zakres', 'change', loadPamiec);
     on('adm-pam-odswiez', 'click', loadPamiec);
     on('adm-dz-odswiez', 'click', loadDziennik);
+    on('adm-ust-odswiez', 'click', pokazUsterki);
+  }
+
+  /* Dziennik usterek — czyta pamięć karty, nie serwer. */
+  function pokazUsterki() {
+    const cialo = document.getElementById('adm-ust-tbody');
+    if (!cialo) return;
+    const wpisy = (typeof window.__danacoUsterki === 'function')
+      ? window.__danacoUsterki(60).slice().reverse() : [];
+    if (!wpisy.length) {
+      cialo.innerHTML = '<tr><td colspan="5"><div class="adm-pusty">'
+        + 'Od załadowania strony nie zapisano żadnej usterki.</div></td></tr>';
+      return;
+    }
+    cialo.textContent = '';
+    wpisy.forEach(function (w) {
+      const tr = document.createElement('tr');
+      const czas = window.__danacoData
+        ? window.__danacoData.sformatujGodzine(w.czas)
+        : String(w.czas || '').slice(11, 19);
+      [czas, w.waga, w.miejsce, w.rodzaj, w.tresc]
+        .forEach(function (wartosc, i) {
+          const td = document.createElement('td');
+          td.textContent = String(wartosc == null ? '' : wartosc);
+          if (i === 1 && w.waga === 'nieobsluzona') td.style.color = 'var(--red)';
+          tr.appendChild(td);
+        });
+      cialo.appendChild(tr);
+    });
   }
   function loadAll() { loadInstrukcje(true); loadParametry(); loadPamiec(); loadDziennik(); }
 
@@ -327,7 +368,7 @@
       const _g = window.goTab;
       window.goTab = function (t) {
         const r = _g.apply(this, arguments);
-        try { if (t === 'ustawienia') { buildPanel(); loadAll(); } } catch (e) { console.warn('[admin]', e); }
+        try { if (t === 'ustawienia') { buildPanel(); loadAll(); pokazUsterki(); } } catch (e) { console.warn('[admin]', e); }
         return r;
       };
       window.goTab.__adminHooked = true;
