@@ -39,9 +39,12 @@ BADANIE = """() => {
     if (el.title) return false;
     return true;
   });
+  // tabIndex ujemny wyjmuje element z kolejności Tab, także wtedy, gdy jest
+  // to przycisk. Bez tego warunku pomiar liczy pozycje, których klawisz Tab
+  // nigdy nie odwiedza — na przykład wnętrze złożonej kontrolki nawigacji.
   const ogniskowalne = Array.from(document.querySelectorAll(
-    'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'))
-    .filter(widoczny).filter(el => !el.disabled);
+    'a[href], button, input, select, textarea, [tabindex]'))
+    .filter(widoczny).filter(el => !el.disabled && el.tabIndex >= 0);
   const tresc = document.querySelector('main, [role="main"], #tresc, .content');
   let doTresci = -1;
   if (tresc) {

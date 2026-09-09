@@ -91,11 +91,79 @@
     });
   }
 
+  /* ── Nawigacja główna jako jeden przystanek klawisza Tab ──────────
+     Pasek boczny ma 21 pozycji i każda była osobnym przystankiem, więc
+     droga do treści liczyła 26 naciśnięć (ustalenie I-04). Wzorzec
+     złożonej kontrolki: jeden przystanek na całą nawigację, ruch wewnątrz
+     strzałkami, Home i End na krańce. Łącze pomijające zostaje dla tych,
+     którzy w nawigację nie chcą wchodzić w ogóle.
+     Pozycje spoza nawigacji (Pulpit, przełącznik motywu, konto) zostają
+     osobnymi przystankami — nie są listą, tylko pojedynczymi działaniami. */
+  function widocznyElement(el){
+    return el.checkVisibility
+      ? el.checkVisibility({ checkVisibilityCSS: true })
+      : el.offsetParent !== null;
+  }
+
+  let odswiezNawigacje = null;
+
+  function nawigacjaJednymPrzystankiem(){
+    const nawigacja = document.querySelector('nav.sb-nav');
+    // Własny znacznik, nie wspólny: pasek nawigacji jest też obszarem
+    // przewijalnym i dostał już znacznik od tamtego przebiegu, więc
+    // sprawdzanie wspólnego zwracało „zrobione" zanim cokolwiek zrobiono.
+    if(!nawigacja || nawigacja.dataset.danacoNawigacja) return;
+    nawigacja.dataset.danacoNawigacja = 'jeden-przystanek';
+
+    const pozycje = () => Array.from(nawigacja.querySelectorAll('a[href], button'))
+      .filter(widocznyElement);
+
+    function ustaw(aktywna){
+      pozycje().forEach(el => { el.tabIndex = (el === aktywna) ? 0 : -1; });
+    }
+
+    function odswiez(){
+      const lista = pozycje();
+      if(!lista.length) return;
+      const biezaca = lista.find(el => el.tabIndex === 0)
+        || nawigacja.querySelector('.sb-link.active')
+        || lista[0];
+      ustaw(lista.includes(biezaca) ? biezaca : lista[0]);
+    }
+
+    nawigacja.addEventListener('keydown', (e) => {
+      const lista = pozycje();
+      const i = lista.indexOf(document.activeElement);
+      if(i < 0) return;
+      let cel = null;
+      if(e.key === 'ArrowDown' || e.key === 'ArrowRight') cel = lista[(i + 1) % lista.length];
+      else if(e.key === 'ArrowUp' || e.key === 'ArrowLeft') cel = lista[(i - 1 + lista.length) % lista.length];
+      else if(e.key === 'Home') cel = lista[0];
+      else if(e.key === 'End') cel = lista[lista.length - 1];
+      if(!cel) return;
+      e.preventDefault();
+      ustaw(cel);
+      cel.focus();
+    });
+
+    nawigacja.addEventListener('focusin', (e) => {
+      const el = e.target.closest && e.target.closest('a[href], button');
+      if(el && nawigacja.contains(el)) ustaw(el);
+    });
+
+    odswiez();
+    odswiezNawigacje = odswiez;
+  }
+
   function przejdz(korzen){
     try {
       zwiazEtykiety(korzen);
       nazwijPolaBezEtykiety(korzen);
       nazwijObszaryPrzewijalne(korzen);
+      nawigacjaJednymPrzystankiem();
+      // Lista spraw w pasku bocznym przebudowuje się przy każdym odświeżeniu
+      // magazynu; bez tego nowe pozycje wracałyby do kolejności Tab.
+      if(odswiezNawigacje) odswiezNawigacje();
     } catch(e){
       console.warn('[dostępność] przebieg przerwany:', e);
     }
