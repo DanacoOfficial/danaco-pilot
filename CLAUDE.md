@@ -291,7 +291,8 @@ przywracania. Migawki kodu sprzed wprowadzenia repozytorium wyprowadzono do
 |---|---|
 | `../_audyt_higiena_raporty/audyt-frontendu-2026-09-09.md` | 46 ustaleń, rozpoznanie rynkowe, plan na 14 paczek |
 | `../_audyt_higiena_raporty/CZYTAJ-audyt-2026-09-09.md` | przewodnik po komplecie audytu |
-| `../_audyt_higiena_raporty/WYKONANIE-2026-09-09.md` | sprawozdanie z wykonania: tabela pomiarów przed i po, odstępstwa od kryteriów odbioru wraz z uzasadnieniem, od czego zaczyna kolejna sesja |
+| `../_audyt_higiena_raporty/WYKONANIE-2026-09-09.md` | sprawozdanie z pierwszego odcinka: `FUND-01` i pięć paczek towarzyszących |
+| `../_audyt_higiena_raporty/FUND-02-2026-09-09.md` | sprawozdanie z drugiego odcinka: łańcuch budowy, moduły ES, kontrola typów, testy, osiem usterek znalezionych przy migracji, od czego zaczyna kolejna sesja |
 
 Katalog `_audyt_higiena_raporty/` jest poza repozytorium (18 MB materiału
 dowodowego); dokumenty żyją obok kodu, nie w jego historii.
