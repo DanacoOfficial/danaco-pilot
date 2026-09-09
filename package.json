@@ -11,6 +11,7 @@
     "budowa": "python3 narzedzia/kontrola-budowy.py",
     "moduly": "python3 narzedzia/kontrola-modulow.py",
     "kandydaci": "python3 narzedzia/kandydaci-modulow.py",
+    "martwe": "python3 narzedzia/kontrola-martwych.py",
     "test": "node --test testy/*.test.js",
     "stylelint": "stylelint \"assets/**/*.css\" \"zrodlo/**/*.css\" \"*.html\"",
     "tokeny": "python3 narzedzia/kontrola-tokenow.py",
