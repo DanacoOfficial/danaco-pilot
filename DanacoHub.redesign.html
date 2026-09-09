@@ -1445,6 +1445,21 @@ textarea:focus, select:focus,
 /* === Reduce-motion preference === */
 /* ── Prymitywy dostępności (FUND-05) ──────────────────────────── */
 
+/* Cel dotykowy poniżej 24 px (WCAG 2.2 AA 2.5.8). Wygląd zostaje bez zmian —
+   obszar trafienia rozszerza pseudoelement, bo norma liczy obszar aktywny,
+   nie ramkę rysowaną na ekranie. Pomiar: narzedzia/kontrola-responsywnosci.py. */
+.pul-check, .dck-nrz, .cc-star, .icon-btn.sm{position:relative}
+.pul-check::before, .dck-nrz::before, .cc-star::before, .icon-btn.sm::before{
+  content:'';position:absolute;left:50%;top:50%;
+  transform:translate(-50%, -50%);
+  width:max(100%, 24px);height:max(100%, 24px);
+}
+
+/* Pole wyszukiwania ma 17 px wysokości własnej; obszar trafienia daje mu
+   dopiero otaczające pudełko. Rozciągnięcie zrównuje jedno z drugim. */
+.search-box input{align-self:stretch;min-height:24px}
+
+
 /* Treść dla czytnika ekranu, poza obrazem. Nie display:none — to usuwa
    element także z drzewa dostępności. */
 .wizualnie-ukryty{
@@ -5308,6 +5323,27 @@ toast('Danaco HUB gotowy · '+CASES.length+' spraw aktywnych','ok');
 <style id="mobile-responsive">
 .nav-burger,.nav-scrim{display:none}
 @media(max-width:860px){
+  /* PRZYCZYNA ROZPYCHANIA UKŁADU (ustalenie K-04). Element elastyczny ma
+     domyślnie min-width:auto, czyli nie schodzi poniżej szerokości swojej
+     najszerszej treści. `main` jest dzieckiem `.app` (display:flex), więc
+     przy widoku 390 px trzymał 782 px i to ON rozpychał stronę — nie żaden
+     pojedynczy komponent, jak wynikało z listy elementów poza widokiem.
+     Pomiar przed: przewijanie 783 px wobec 390 px. */
+  .main, .main > .content, .main > .header, .section, .content > .section{min-width:0}
+  /* Prawa strona nagłówka miała flex-shrink:0 na każdym dziecku, więc pas
+     wyszukiwania i przyciski nie mieściły się i wychodziły poza ekran. */
+  /* Przycisk szuflady stoi na stałe w lewym górnym rogu (44 px + odstęp),
+     więc tytuł widoku musi się zaczynać za nim — inaczej jest przycięty
+     z lewej („rum operacyjne" na zrzucie z audytu). */
+  .h-left{padding-left:56px;min-width:0;max-width:none}
+  .h-right{flex-wrap:wrap;width:100%;min-width:0;justify-content:flex-start}
+  .h-right > *{flex-shrink:1;min-width:0}
+  .h-center{flex:1 1 100%;min-width:0}
+  .search-box{width:100%;min-width:0}
+  .search-box input{min-width:0}
+  /* Karty i kafle: treść ma się łamać, nie wypychać siatki. */
+  .case-card, .pul-kpi, .kpi, .card, .pul-alert{min-width:0}
+  .case-card *, .pul-kpi *{min-width:0;overflow-wrap:anywhere}
   .nav-burger{display:flex;align-items:center;justify-content:center;position:fixed;top:12px;left:12px;z-index:calc(var(--dn-warstwa-przyklejone) + 6);width:44px;height:44px;border-radius:var(--dn-r-md);cursor:pointer;background:linear-gradient(145deg,var(--forest-2,#1a4d2e),var(--forest,#0c1f14));color:var(--gold-light,#e8dcc0);border:1px solid rgba(150,118,42,0.35);box-shadow:0 4px 14px rgba(12,31,20,0.28)}
   body.nav-open .nav-burger{left:auto;right:12px;background:var(--card,#fff);color:var(--text,#33302a)}
   .nav-scrim{display:block;position:fixed;inset:0;z-index:calc(var(--dn-warstwa-przyklejone) + 4);background:rgba(12,31,20,0.45);opacity:0;pointer-events:none;transition:opacity .25s ease}

@@ -50,7 +50,10 @@ BADANIE = r"""() => {
     if (el.offsetParent === null && el !== document.body) return;
     const p = el.getBoundingClientRect();
     if (p.width === 0 || p.height === 0) return;
-    if ((p.right > widok + 1 || p.left < -1) && !przyciety(el)) {
+    // Liczy się wyłącznie wyjście poza PRAWĄ krawędź: to ono rozpycha stronę.
+    // Element odsunięty w lewo poza ekran to zaparkowana szuflada nawigacji
+    // (transform: translateX(-100%)), czyli stan zamierzony.
+    if (p.right > widok + 1 && !przyciety(el)) {
       poza.push({
         opis: el.tagName.toLowerCase()
           + (el.id ? '#' + el.id : '')
@@ -64,12 +67,29 @@ BADANIE = r"""() => {
   poza.sort((a, b) => b.prawa - a.prawa);
 
   const cele = [];
+
+  // Obszar trafienia bywa większy od ramki: pseudoelement rozszerzający cel
+  // przyjmuje wskaźnik, choć nie zmienia getBoundingClientRect. Sprawdzamy
+  // to wprost — cztery punkty w odległości 12 px od środka mają trafiać
+  // w ten sam element albo w jego potomka.
+  const obszarTrafienia = (el) => {
+    const p = el.getBoundingClientRect();
+    const sx = p.left + p.width / 2, sy = p.top + p.height / 2;
+    const punkty = [[sx - 12, sy], [sx + 12, sy], [sx, sy - 12], [sx, sy + 12]];
+    return punkty.every(([x, y]) => {
+      if (x < 0 || y < 0) return false;
+      const trafiony = document.elementFromPoint(x, y);
+      return trafiony && (trafiony === el || el.contains(trafiony) || trafiony.contains(el));
+    });
+  };
+
   document.querySelectorAll('button, a[href], input, select, [role="button"]').forEach(el => {
     if (el.offsetParent === null) return;
     const p = el.getBoundingClientRect();
     if (p.width === 0 || p.height === 0) return;
-    if (p.width < 24 || p.height < 24) {
+    if ((p.width < 24 || p.height < 24) && !obszarTrafienia(el)) {
       cele.push({opis: el.tagName.toLowerCase()
+        + (el.id ? '#' + el.id : '')
         + (typeof el.className === 'string' && el.className
            ? '.' + el.className.trim().split(/\s+/)[0] : ''),
         szer: Math.round(p.width), wys: Math.round(p.height)});
@@ -110,6 +130,8 @@ def main() -> int:
                       f'cele <24 px: {d["celiPonizej24"]}')
                 for n in d['najgorsze'][:3]:
                     print(f'        {n["opis"][:44]:44s} prawa {n["prawa"]:5d} szer {n["szer"]:4d}')
+                for c in d['przykladyCeli'][:3]:
+                    print(f'        cel {c["szer"]:3d}×{c["wys"]:3d} px  {c["opis"][:44]}')
                 strona.screenshot(path=str(WYNIK / f'{nazwa}-{widok}.png'))
             strona.close()
         br.close()
