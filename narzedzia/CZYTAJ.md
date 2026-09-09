@@ -52,6 +52,13 @@ z katalogu produkcyjnego, bo do repozytorium nie należą.
   nie widzi rozszerzenia pseudoelementem; `kontrola-responsywnosci.py`
   sprawdza sąsiedztwo przez `elementFromPoint`, zgodnie z wyjątkiem odstępu
   z WCAG 2.5.8.
+- **Render jest powtarzalny.** Dwa przebiegi `zrzuty-kontrolne.py` na niezmienionym
+  drzewie dają 0,00% różniących się pikseli w szesnastu obrazach na szesnaście.
+  Porównanie zrzutów jest więc miarą zmiany, nie szumu — różnica powyżej zera
+  znaczy, że coś się naprawdę zmieniło.
+- **Serwer podglądu naśladuje produkcję** w dwóch rzeczach, bez których pomiar
+  ładunku kłamie o rząd wielkości: `/vault.json` idzie bez pola `ocr_text`
+  (10,7 → 1,5 MiB), a odpowiedzi tekstowe idą spakowane (1,5 MiB → 269 KiB).
 - **Element elastyczny ma `min-width: auto`.** Nie schodzi poniżej szerokości
   swojej najszerszej treści — najczęstsza przyczyna przewijania poziomego,
   niewidoczna na liście elementów wychodzących poza widok.
