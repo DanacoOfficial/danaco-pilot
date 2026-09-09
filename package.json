@@ -17,7 +17,8 @@
     "ladunek": "python3 narzedzia/kontrola-ladunku.py",
     "responsywnosc": "python3 narzedzia/kontrola-responsywnosci.py biezaca",
     "test-wstrzykniecia": "python3 narzedzia/test-wstrzykniecia.py",
-    "warstwy": "python3 narzedzia/kontrola-warstw.py"
+    "warstwy": "python3 narzedzia/kontrola-warstw.py",
+    "kroje": "python3 narzedzia/zawez-kroje.py"
   },
   "devDependencies": {
     "axe-core": "^4.13.0",

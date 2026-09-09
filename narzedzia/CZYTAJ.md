@@ -28,6 +28,7 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 | `normalizuj-skale.py` | sprowadza wartości wpisane wprost do skal kanonu — przebiegi `promienie`, `pismo`, `warstwy`, `przejscia`; domyślnie sucho, zapis po `--zapisz` |
 | `domknij-catch.py` | zamienia puste bloki `catch` na zapis do dziennika usterek |
 | `domknij-daty.py` | przekierowuje formatowanie dat do `hub-daty.js` |
+| `zawez-kroje.py` | zawęża kroje do znaków, które aplikacja składa, i sprawdza pokrycie po zawężeniu |
 
 ## Porównanie
 
