@@ -18,9 +18,9 @@ import sys, os, re, json, hashlib
 from pathlib import Path
 from datetime import datetime
 
-SPRAWY = Path('/opt/danaco/hub/Katalog spraw procesowych')
-RAPORTY = Path('/opt/danaco/hub/_audyt_higiena_raporty')
-KWARANTANNA = Path('/opt/danaco/hub/Katalog spraw procesowych/_kwarantanna_audyt')
+SPRAWY = Path('/srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych')
+RAPORTY = Path('/srv/danaco/danaco-hub/aplikacja/_audyt_higiena_raporty')
+KWARANTANNA = Path('/srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych/_kwarantanna_audyt')
 
 VER_RE = re.compile(r'^v(\d+)_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z?)\.(pdf|docx|md|json)$', re.I)
 

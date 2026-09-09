@@ -3,10 +3,10 @@
 """Ustawienie hasła operatora aplikacji Hub (bramka logowania).
 
 Uruchomienie NA SERWERZE danaco-system (wymaga sudo — zapis .env i restart):
-    sudo python3 /opt/danaco/hub/ustaw-haslo-operatora.py
+    sudo python3 /srv/danaco/danaco-hub/aplikacja/ustaw-haslo-operatora.py
 
 Skrypt pyta o nowe hasło (dwukrotnie, bez echa), wylicza skrót argon2
-z pieprzem i zapisuje do /opt/danaco/hub/.env:
+z pieprzem i zapisuje do /srv/danaco/danaco-hub/aplikacja/.env:
     DANACO_OPERATOR_PASSWORD_HASH, DANACO_ARGON2_PEPPER (los, gdy brak),
     DANACO_REQUIRE_LOGIN=1, DANACO_COOKIE_SECURE=1
 po czym restartuje usługę danaco-hub. Hasło nie jest nigdzie zapisywane
@@ -18,7 +18,7 @@ import secrets
 import subprocess
 import sys
 
-SCIEZKA_ENV = os.environ.get("DANACO_HUB_ENV", "/opt/danaco/hub/.env")
+SCIEZKA_ENV = os.environ.get("DANACO_HUB_ENV", "/srv/danaco/danaco-hub/aplikacja/.env")
 
 try:
     from argon2 import PasswordHasher

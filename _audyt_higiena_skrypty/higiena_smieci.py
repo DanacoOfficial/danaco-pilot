@@ -12,8 +12,8 @@ import sys, os, re, json, shutil
 from pathlib import Path
 from datetime import datetime
 
-SPRAWY = Path('/opt/danaco/hub/Katalog spraw procesowych')
-RAPORTY = Path('/opt/danaco/hub/_audyt_higiena_raporty')
+SPRAWY = Path('/srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych')
+RAPORTY = Path('/srv/danaco/danaco-hub/aplikacja/_audyt_higiena_raporty')
 KWAR = SPRAWY / '_kwarantanna_audyt'
 
 USUN_NAZWY = {'desktop.ini', 'thumbs.db', '.ds_store'}

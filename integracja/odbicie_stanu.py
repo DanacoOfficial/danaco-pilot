@@ -13,8 +13,8 @@ opracowania/ i pisma/ (nazwy i daty).
 Zapis atomowy (plik tymczasowy + zamiana), ze znacznikiem czasu odbicia.
 
 Zmienne środowiskowe:
-    DANACO_REPERTORIUM   repertorium akt      (domyślnie /opt/danaco/repertorium)
-    DANACO_HUB_MAGAZYN   magazyn spraw        (domyślnie /opt/danaco/hub/magazyn-spraw.json)
+    DANACO_REPERTORIUM   repertorium akt      (domyślnie /srv/danaco/danaco-hub/repertorium)
+    DANACO_HUB_MAGAZYN   magazyn spraw        (domyślnie /srv/danaco/danaco-hub/aplikacja/magazyn-spraw.json)
     DANACO_HUB_INTERWAL  interwał odbicia, s  (domyślnie 10)
 
 Tryby pracy:
@@ -40,12 +40,12 @@ LICZBA_OSTATNICH_WPISOW = 3
 
 def sciezka_repertorium() -> Path:
     return Path(os.environ.get("DANACO_REPERTORIUM",
-                               "/opt/danaco/repertorium"))
+                               "/srv/danaco/danaco-hub/repertorium"))
 
 
 def sciezka_magazynu() -> Path:
     return Path(os.environ.get("DANACO_HUB_MAGAZYN",
-                               "/opt/danaco/hub/magazyn-spraw.json"))
+                               "/srv/danaco/danaco-hub/aplikacja/magazyn-spraw.json"))
 
 
 def interwal_s() -> int:

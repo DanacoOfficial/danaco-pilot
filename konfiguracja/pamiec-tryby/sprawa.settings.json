@@ -4,21 +4,26 @@
       "Read",
       "Grep",
       "Glob",
-      "Write(//opt/danaco/hub/Katalog spraw procesowych/**)",
-      "Edit(//opt/danaco/hub/Katalog spraw procesowych/**)"
+      "Write(//srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych/**)",
+      "Edit(//srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych/**)",
+      "mcp__danaco-lexai-pro",
+      "ToolSearch",
+      "Skill",
+      "Agent",
+      "Task"
     ],
     "deny": [
       "Bash",
       "NotebookEdit",
-      "Write(//opt/danaco/hub/pamiec/**)",
-      "Edit(//opt/danaco/hub/pamiec/**)",
+      "Write(//srv/danaco/danaco-hub/aplikacja/pamiec/**)",
+      "Edit(//srv/danaco/danaco-hub/aplikacja/pamiec/**)",
       "Write(~/.claude/**)",
       "Edit(~/.claude/**)",
       "Write(~/.claude.json)",
       "Edit(~/.claude.json)",
-      "Read(//opt/danaco/hub/pamiec-eadmin/**)",
-      "Grep(//opt/danaco/hub/pamiec-eadmin/**)",
-      "Glob(//opt/danaco/hub/pamiec-eadmin/**)"
+      "Read(//srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/**)",
+      "Grep(//srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/**)",
+      "Glob(//srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/**)"
     ]
   }
 }

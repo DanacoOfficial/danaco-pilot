@@ -2,8 +2,8 @@
 # Instalacja: /etc/systemd/system/danaco-hub-obserwator.service
 # Uruchamia obserwator_zlecen.py w trybie ciągłym: skanuje skrzynkę zleceń
 # i dla każdego zlecenia NOWE uruchamia Claude Code bezokienkowo.
-# Wymagania: katalog /opt/danaco/hub/integracja z modułami integracyjnymi,
-# plik środowiskowy /opt/danaco/hub/.env (wzorzec: hub.env.wzorzec) oraz
+# Wymagania: katalog /srv/danaco/danaco-hub/aplikacja/integracja z modułami integracyjnymi,
+# plik środowiskowy /srv/danaco/danaco-hub/aplikacja/.env (wzorzec: hub.env.wzorzec) oraz
 # zalogowany program claude dostępny dla użytkownika usługi.
 
 [Unit]
@@ -15,9 +15,9 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/opt/danaco/hub/integracja
-EnvironmentFile=/opt/danaco/hub/.env
-ExecStart=/usr/bin/python3 /opt/danaco/hub/integracja/obserwator_zlecen.py
+WorkingDirectory=/srv/danaco/danaco-hub/aplikacja/integracja
+EnvironmentFile=/srv/danaco/danaco-hub/aplikacja/.env
+ExecStart=/usr/bin/python3 /srv/danaco/danaco-hub/aplikacja/integracja/obserwator_zlecen.py
 Restart=on-failure
 RestartSec=10
 TimeoutStartSec=120

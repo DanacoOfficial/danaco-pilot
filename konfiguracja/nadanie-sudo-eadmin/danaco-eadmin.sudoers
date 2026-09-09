@@ -1,0 +1,4 @@
+# Sudoers dla e-Administratora Danaco (użytkownik ubuntu) na danaco-system.
+# Cel: /etc/sudoers.d/danaco-eadmin  (właściciel root:root, prawa 0440)
+# Zakres jak na danaco-data: pełny, bez hasła.
+ubuntu ALL=(ALL) NOPASSWD: ALL

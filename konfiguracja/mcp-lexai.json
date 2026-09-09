@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "danaco-lexai-pro": {
+      "type": "stdio",
+      "command": "/srv/danaco/danaco-mcp/uruchom-stdio.sh",
+      "args": []
+    }
+  }
+}

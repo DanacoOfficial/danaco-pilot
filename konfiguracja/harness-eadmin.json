@@ -1,0 +1,32 @@
+{
+  "_opis": "HARNESS biegów e-Administratora — wstrzykiwany do każdego biegu. env: zmienne środowiskowe procesu claude; argumenty_cli: dodatkowe flagi CLI (każdy token jako osobny wpis listy, np. [\"--setting-sources\", \"user\"]); allow/deny: dodatkowe reguły uprawnień; settings: klucze scalane do pliku --settings (attribution, hooks, includeGitInstructions itd.). Zmiana pliku obowiązuje od NASTĘPNEJ wiadomości (trwałe sesje są odtwarzane).",
+  "env": {
+    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
+    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
+    "ENABLE_TOOL_SEARCH": "false",
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "argumenty_cli": [],
+  "allow": [
+    "WebSearch",
+    "WebFetch"
+  ],
+  "deny": [],
+  "settings": {
+    "includeGitInstructions": false,
+    "attribution": {
+      "commit": "Wykonano: e-Administrator · Danaco Core CRS",
+      "pr": "",
+      "sessionUrl": false
+    }
+  },
+  "_opis_env": {
+    "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "Wyłącza skille dostarczane z CLI. Do biegu mają wchodzić WYŁĄCZNIE skille wybrane przez Operatora (wtyczka runtime --plugin-dir), a nie zestaw Anthropic.",
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "Wyłącza automatyczną pamięć CLI. Pamięć e-Administratora prowadzi Hub (danaco-pilot/), nie mechanizm CLI — inaczej powstałyby dwa rozjeżdżające się zapisy.",
+    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "Wyłącza wstrzykiwanie instrukcji gitowych do promptu. Dubluje settings.includeGitInstructions=false — zostawione świadomie jako druga warstwa.",
+    "ENABLE_TOOL_SEARCH": "P2-21: dziś BEZ SKUTKU — dotyczy wyszukiwania narzędzi MCP, a moduł nie ma skonfigurowanych serwerów MCP (konfiguracja/mcp-eadmin.json jest pusty). Domyślnie ON dopiero od CLI 2.1.232. Zostawione jako świadoma deklaracja na dzień włączenia MCP; do usunięcia, gdyby MCP miało zostać wyłączone na stałe.",
+    "DISABLE_AUTOUPDATER": "P2-24: proces `claude` e-Administratora NIE aktualizuje się sam. Bez tego instalacja jechała kanałem `latest`, a jedyną barierą był brak prawa zapisu do /usr/local/lib/node_modules — barierę `claude install` potrafi obejść. Zgodność flag po każdej zmianie wersji sprawdza sonda w GET /api/eadmin/status (pole claude.zgodnosc)."
+  },
+  "_opis_allow": "P2-26: WebFetch celowo BEZ ograniczenia domeny. e-Administrator pracuje na poleceniach Operatora nad dowolnym zasobem (dokumentacja OVH, Anthropic, strony urzędowe, repozytoria) — zamknięta lista domen blokowałaby pracę i byłaby obchodzona przez Bash+curl, więc dawałaby pozór kontroli zamiast kontroli. Rzeczywistą granicą jest przełącznik narzędzia w kompozytorze (Operator wyłącza WebFetch per sesja) oraz reżim uprawnień biegu. Decyzja świadoma — nie luka."
+}

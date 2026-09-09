@@ -6,7 +6,6 @@
 | Właściciel | Danaco Holding Group Sp. z o.o. |
 | System | Danaco Core CRS |
 | Model docelowy | Danaco LexAI Pro |
-| Rola wykonawcza | Starszy Referent / Referent Sprawozdawca |
 | Rodzaj dokumentu | instrukcja językowo-redakcyjna |
 | Poziom | nadekspercki — standard judykatury, doktryny i praktyki procesowej najwyższej klasy |
 | Wersja | v2.0.0 |

@@ -3,16 +3,21 @@
     "allow": [
       "Read",
       "Grep",
-      "Glob"
+      "Glob",
+      "mcp__danaco-lexai-pro",
+      "ToolSearch",
+      "Skill",
+      "Agent",
+      "Task"
     ],
     "deny": [
       "Write",
       "Edit",
       "Bash",
       "NotebookEdit",
-      "Read(//opt/danaco/hub/pamiec-eadmin/**)",
-      "Grep(//opt/danaco/hub/pamiec-eadmin/**)",
-      "Glob(//opt/danaco/hub/pamiec-eadmin/**)"
+      "Read(//srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/**)",
+      "Grep(//srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/**)",
+      "Glob(//srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/**)"
     ]
   }
 }

@@ -21,11 +21,11 @@ import sys, os, re, json, hashlib, shutil
 from pathlib import Path
 from datetime import datetime
 
-sys.path.insert(0, '/opt/danaco/hub/aplikacja')
+sys.path.insert(0, '/srv/danaco/danaco-hub/aplikacja/aplikacja')
 import artefakty as A
 
-SPRAWY = Path('/opt/danaco/hub/Katalog spraw procesowych')
-RAPORTY = Path('/opt/danaco/hub/_audyt_higiena_raporty')
+SPRAWY = Path('/srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych')
+RAPORTY = Path('/srv/danaco/danaco-hub/aplikacja/_audyt_higiena_raporty')
 
 VER_RE = re.compile(r'^v(\d+)_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}Z?)\.(pdf|docx|md|json)$', re.I)
 PRIMARY_PREF = ('md', 'pdf', 'docx', 'json')

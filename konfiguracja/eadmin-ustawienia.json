@@ -1,11 +1,11 @@
 {
-  "model_domyslny": "opus",
+  "model_domyslny": "fable",
   "uprawnienia": {
     "zapis": true,
     "powloka": true,
     "serwery_ssh": true
   },
-  "katalog_startowy": "/opt/danaco",
+  "katalog_startowy": "/srv/danaco/danaco-hub/aplikacja/danaco-pilot",
   "rozmiar_czcionki": 13,
   "limit_czasu_s": 3600
 }

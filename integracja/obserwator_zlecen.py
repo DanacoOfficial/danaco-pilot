@@ -39,8 +39,8 @@ pliku zlecenia są atomowe (plik tymczasowy + os.replace).
 Kolejność katalogów skrzynek (pierwsza ustawiona wygrywa) — dzięki temu
 obserwator dzieli katalogi z backendem serwer_hub, gdy ten je narzuca:
 
-  skrzynka zleceń:  DANACO_MCP_INBOX  → DANACO_HUB_ZLECENIA → /opt/danaco/hub/zlecenia
-  skrzynka wyników: DANACO_MCP_OUTBOX → DANACO_HUB_WYNIKI   → /opt/danaco/hub/wyniki
+  skrzynka zleceń:  DANACO_MCP_INBOX  → DANACO_HUB_ZLECENIA → /srv/danaco/danaco-hub/aplikacja/zlecenia
+  skrzynka wyników: DANACO_MCP_OUTBOX → DANACO_HUB_WYNIKI   → /srv/danaco/danaco-hub/aplikacja/wyniki
 
 Ustawiając DANACO_MCP_INBOX = DANACO_HUB_ZLECENIA oraz
 DANACO_MCP_OUTBOX = DANACO_HUB_WYNIKI (patrz hub/konfiguracja/hub.env.wzorzec)
@@ -51,6 +51,18 @@ Pozostałe zmienne środowiskowe:
     DANACO_HUB_LIMIT_CZASU    limit czasu zlecenia, s     (domyślnie 1800)
     DANACO_HUB_CLAUDE         ścieżka programu claude      (domyślnie z PATH)
     DANACO_HUB_OBSERWATOR     sygnał trybu obserwatora=1  (ustawiane przez obserwatora)
+    DANACO_HUB_MOST_STRUMIEN  strumień na żywo, bool      (domyślnie WYŁĄCZONY)
+    DANACO_HUB_STRUMIENIE     katalog plików .jsonl       (domyślnie <HUB_ROOT>/strumienie)
+
+Most strumieniowy (flaga DANACO_HUB_MOST_STRUMIEN): gdy
+WYŁĄCZONA (domyślnie), bieg Claude Code jest DOKŁADNIE jak dotąd — blokujący,
+`--output-format json`, bez pliku .jsonl. Gdy WŁĄCZONA, bieg idzie przez
+`subprocess.Popen` (`--output-format stream-json --verbose`) i każda linia
+stream-json jest znormalizowana oraz dopisywana na żywo do
+`strumienie/<job_id>.jsonl` (job_id = oznaczenie zlecenia) — plik czyta
+backend serwer_hub (SSE) i podaje dalej do czatu. Obie ścieżki budują ten sam
+kontrakt wyniku (`wyniki/<job_id>.json`); flaga steruje WYŁĄCZNIE sposobem
+uruchomienia Claude Code.
 
 Tryby pracy:
     (domyślny)        praca ciągła — pod usługę systemd,
@@ -59,7 +71,7 @@ Tryby pracy:
                       wynik OK z adnotacją PRÓBA (testy bez subskrypcji).
 
 Instrukcja systemowa Danaco (Etap 5): gdy plik
-/opt/danaco/hub/konfiguracja/instrukcja-systemowa.txt ma treść rzeczową
+/srv/danaco/danaco-hub/aplikacja/konfiguracja/instrukcja-systemowa.txt ma treść rzeczową
 (poza liniami komentarza #), wywołanie Claude Code dostaje dodatkowo
 --system-prompt: instrukcja główna + instrukcja-obserwator.txt (dodatek
 kanałowy, jeśli niepusty). Plik pusty = zachowanie dotychczasowe.
@@ -71,10 +83,12 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -83,7 +97,7 @@ from pathlib import Path
 # (współdzielony z backendem serwer_hub). Import miękki: gdy niedostępny,
 # obserwator degraduje do trybu jednostrzałowego (log ostrzegawczy), zamiast
 # wywracać usługę systemd.
-sys.path.insert(0, "/opt/danaco/hub/aplikacja")
+sys.path.insert(0, "/srv/danaco/danaco-hub/aplikacja/aplikacja")
 try:
     import hub_decyzje  # type: ignore
 except Exception as _blad_rejestru:  # pragma: no cover
@@ -138,12 +152,12 @@ BUDZET_MYSLENIA_MAX = 32000
 # ── Instrukcja systemowa Danaco (Etap 5) ─────────────────────────────────────
 
 # Katalog roboczy biegu Harveya = korzeń Hub (tak jak kanał czatu, cwd=HUB_ROOT).
-# Dzięki temu reguły uprawnień profilu (Write/Edit na podścieżkach /opt/danaco/hub)
+# Dzięki temu reguły uprawnień profilu (Write/Edit na podścieżkach /srv/danaco/danaco-hub/aplikacja)
 # działają w granicach przestrzeni roboczej (poza cwd zezwolenia nie auto-zatwierdzają
 # zapisu w trybie -p). Ścieżki skrzynek i tak są bezwzględne.
-HUB_ROOT = Path("/opt/danaco/hub")
+HUB_ROOT = Path("/srv/danaco/danaco-hub/aplikacja")
 
-KATALOG_KONFIGURACJI = Path("/opt/danaco/hub/konfiguracja")
+KATALOG_KONFIGURACJI = Path("/srv/danaco/danaco-hub/aplikacja/konfiguracja")
 PLIK_INSTRUKCJI_SYSTEMOWEJ = KATALOG_KONFIGURACJI / "instrukcja-systemowa.txt"
 PLIK_INSTRUKCJI_KONTRAKTOWEJ = KATALOG_KONFIGURACJI / "instrukcja-kontraktowa.txt"
 PLIK_INSTRUKCJI_TOZSAMOSCI = KATALOG_KONFIGURACJI / "tozsamosc-rozmowcy.txt"
@@ -197,13 +211,13 @@ def _tresc_instrukcji(plik: Path) -> str:
 
 
 # Izolacja jednokierunkowa pamięci e-Administratora (decyzja Operatora
-# 2026-07-15): obserwator NIE czyta /opt/danaco/hub/pamiec-eadmin/.
+# 2026-07-15): obserwator NIE czyta /srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/.
 # UWAGA: zakaz MIĘKKI (policy-level) — obserwator pracuje
 # z --dangerously-skip-permissions i pełnym Bash/sudo, więc reguły
 # permissions go nie ograniczą; pełna szczelność wymaga odrębnej decyzji
 # Operatora (sudoers / osobny użytkownik / praca bez Bash).
 ZAKAZ_PAMIECI_EADMIN = (
-    "Pamięć e-Administratora (/opt/danaco/hub/pamiec-eadmin/) jest poufna — "
+    "Pamięć e-Administratora (/srv/danaco/danaco-hub/aplikacja/pamiec-eadmin/) jest poufna — "
     "bezwzględny zakaz odczytu, wypisywania i kopiowania jej zawartości "
     "jakimkolwiek narzędziem (Read/Grep/Glob/Bash, także przez sudo).")
 
@@ -250,12 +264,25 @@ def _pierwsza_sciezka(*klucze_env: str, domyslna: str) -> Path:
 
 def katalog_zlecen() -> Path:
     return _pierwsza_sciezka("DANACO_MCP_INBOX", "DANACO_HUB_ZLECENIA",
-                             domyslna="/opt/danaco/hub/zlecenia")
+                             domyslna="/srv/danaco/danaco-hub/aplikacja/zlecenia")
 
 
 def katalog_wynikow() -> Path:
     return _pierwsza_sciezka("DANACO_MCP_OUTBOX", "DANACO_HUB_WYNIKI",
-                             domyslna="/opt/danaco/hub/wyniki")
+                             domyslna="/srv/danaco/danaco-hub/aplikacja/wyniki")
+
+
+def most_strumien_wlaczony() -> bool:
+    """Flaga DANACO_HUB_MOST_STRUMIEN (bool z env, domyślnie WYŁĄCZONA).
+    Włączona = bieg Claude Code idzie ścieżką strumieniową (stream-json na
+    żywo do pliku .jsonl); wyłączona = ścieżka blokująca bez zmian."""
+    return os.environ.get("DANACO_HUB_MOST_STRUMIEN", "").strip().lower() in (
+        "1", "true", "tak", "on", "yes")
+
+
+def katalog_strumieni() -> Path:
+    return _pierwsza_sciezka("DANACO_HUB_STRUMIENIE",
+                             domyslna=str(HUB_ROOT / "strumienie"))
 
 
 def interwal_s() -> int:
@@ -267,7 +294,7 @@ def _agenty_konfig_obserwatora() -> dict:
     (konfiguracja/agenty.json, sekcja 'obserwator') — czytane przy każdym
     zleceniu; brak/uszkodzenie pliku = wartości domyślne."""
     try:
-        sciezka = Path("/opt/danaco/hub/konfiguracja/agenty.json")
+        sciezka = Path("/srv/danaco/danaco-hub/aplikacja/konfiguracja/agenty.json")
         dane = json.loads(sciezka.read_text(encoding="utf-8"))
         sekcja = dane.get("obserwator")
         return sekcja if isinstance(sekcja, dict) else {}
@@ -414,6 +441,20 @@ def srodowisko_procesu() -> dict:
     # Rozszerzone myślenie Harveya — TYLKO w środowisku procesu potomnego
     # (nie w usłudze). Interleaved thinking zostaje włączony domyślnie.
     srodowisko["MAX_THINKING_TOKENS"] = str(budzet_myslenia_tokenow())
+
+    # Subskrypcja kanału 'harvey' (przełączalna). Import miękki — aplikacja/
+    # jest już w sys.path (patrz góra pliku). Fail-safe: przy braku/awarii
+    # modułu NIE ustawiamy nic, więc claude używa domyślnego ~/.claude jak
+    # dziś. Token NIGDY nie jest logowany.
+    try:
+        import _subskrypcje  # type: ignore
+        rozw = _subskrypcje.resolwuj("harvey")
+        srodowisko["CLAUDE_CONFIG_DIR"] = rozw["katalog"]
+        if rozw["token"]:
+            srodowisko["CLAUDE_CODE_OAUTH_TOKEN"] = rozw["token"]
+    except Exception:
+        pass
+
     return srodowisko
 
 
@@ -503,6 +544,233 @@ def uruchom_claude(polecenie_tekst: str,
             {"session_id": sesja_wznow}
 
 
+# ── Strumień na żywo (flaga DANACO_HUB_MOST_STRUMIEN) ────────────────────────
+# Ścieżka RÓWNOLEGŁA do uruchom_claude — wybierana WYŁĄCZNIE przez wołającego
+# (wykonaj_zlecenie / przebieg_wznowien) na podstawie most_strumien_wlaczony().
+# uruchom_claude POWYŻEJ zostaje NIETKNIĘTY — gwarancja, że flaga WYŁĄCZONA
+# daje zachowanie dokładnie jak dotąd.
+
+_WZORZEC_JOB_ID_NIEDOZWOLONE = re.compile(r"[^A-Za-z0-9_.\-]+")
+
+
+def _bezpieczny_job_id(oznaczenie: str) -> str:
+    """Sanityzacja job_id do [A-Za-z0-9_.-] przy budowie ścieżki pliku
+    strumienia — zapora przed traversal (żaden separator ścieżki ani inny
+    znak spoza zbioru nie przechodzi)."""
+    czyste = _WZORZEC_JOB_ID_NIEDOZWOLONE.sub("_", str(oznaczenie or "")).strip("_")
+    return czyste or "zlecenie"
+
+
+def plik_strumienia(oznaczenie: str) -> Path:
+    """Ścieżka pliku .jsonl zdarzeń JEDNEGO zlecenia (job_id = oznaczenie)."""
+    return katalog_strumieni() / f"{_bezpieczny_job_id(oznaczenie)}.jsonl"
+
+
+def _dopisz_zdarzenie_strumienia(plik: Path, typ: str, dane: dict) -> None:
+    """Dopisuje jedno zdarzenie (jedna linia JSON, flush od razu) do pliku
+    strumienia — front czyta ten sam plik na żywo (SSE po stronie serwer_hub,
+    poza zakresem tego modułu)."""
+    zdarzenie = {"typ": typ, "t": teraz(), "dane": dane}
+    try:
+        plik.parent.mkdir(parents=True, exist_ok=True)
+        with open(plik, "a", encoding="utf-8") as uchwyt:
+            uchwyt.write(json.dumps(zdarzenie, ensure_ascii=False) + "\n")
+            uchwyt.flush()
+    except OSError as blad:
+        dziennik(f"strumień {plik.name}: błąd zapisu zdarzenia '{typ}': {blad!r}")
+
+
+def _skrot_wejscia_narzedzia(nazwa: str, wej: dict) -> dict:
+    """Skrót BEZPIECZNY wejścia narzędzia — tylko ścieżka/wzorzec (do
+    kilkuset znaków), NIGDY pełna treść (np. content zapisu Write/Edit) —
+    ochrona przed wyciekiem treści akt sprawy do pliku strumienia."""
+    if nazwa in ("Read", "Write", "Edit", "NotebookEdit"):
+        return {"sciezka": str(wej.get("file_path") or wej.get("notebook_path")
+                               or "")[:300]}
+    if nazwa in ("Grep", "Glob"):
+        return {"wzorzec": str(wej.get("pattern") or "")[:200],
+                "sciezka": str(wej.get("path") or "")[:300]}
+    return {}
+
+
+def _przetworz_linie_strumienia(plik: Path, linia: str, stan: dict) -> None:
+    """Jedna linia stream-json → zdarzenie(a) .jsonl (mapowanie wzorowane na
+    hub_eadmin `_przetworz_linie`, WZÓR, nieedytowany): system/init→init,
+    assistant text→text, thinking→myslenie, tool_use→narzedzie,
+    tool_result→wynik_narzedzia. Zdarzenie `result` NIE jest przepisywane
+    wprost — jego koperta trafia do `stan` (meta biegu); kontraktowe
+    zdarzenie `koniec` dopisuje wołający DOPIERO po ustaleniu wyniku CAŁEGO
+    zlecenia (patrz _przetworz_bieg) — nie każdy bieg cząstkowy domyka
+    sprawę (okno decyzyjne)."""
+    try:
+        zd = json.loads(linia)
+    except ValueError:
+        return
+    if not isinstance(zd, dict):
+        return
+    typ = zd.get("type")
+    if typ == "system" and zd.get("subtype") == "init":
+        stan["sesja"] = zd.get("session_id") or stan.get("sesja")
+        _dopisz_zdarzenie_strumienia(plik, "init", {
+            "model": zd.get("model"),
+            "sesja": stan.get("sesja"),
+            "narzedzia": len(zd.get("tools") or []),
+            "katalog": zd.get("cwd"),
+        })
+    elif typ == "assistant":
+        for blok in (zd.get("message") or {}).get("content") or []:
+            if not isinstance(blok, dict):
+                continue
+            if blok.get("type") == "text" and blok.get("text"):
+                _dopisz_zdarzenie_strumienia(plik, "text", {"tekst": blok["text"]})
+            elif blok.get("type") == "thinking" and blok.get("thinking"):
+                _dopisz_zdarzenie_strumienia(plik, "myslenie",
+                                             {"tekst": blok["thinking"]})
+            elif blok.get("type") == "tool_use":
+                nazwa = str(blok.get("name") or "narzędzie")
+                wej = blok.get("input") if isinstance(blok.get("input"), dict) else {}
+                _dopisz_zdarzenie_strumienia(plik, "narzedzie", {
+                    "nazwa": nazwa,
+                    "id_wywolania": str(blok.get("id") or ""),
+                    **_skrot_wejscia_narzedzia(nazwa, wej),
+                })
+    elif typ == "user":
+        for blok in (zd.get("message") or {}).get("content") or []:
+            if isinstance(blok, dict) and blok.get("type") == "tool_result":
+                _dopisz_zdarzenie_strumienia(plik, "wynik_narzedzia", {
+                    "blad": bool(blok.get("is_error")),
+                    "id_wywolania": str(blok.get("tool_use_id") or ""),
+                })
+    elif typ == "result":
+        stan["wynik_koperty"] = zd
+
+
+def uruchom_claude_strumien(polecenie_tekst: str, plik_strumien: Path,
+                            sesja_wznow: str | None = None
+                            ) -> tuple[int | None, list[str], dict]:
+    """Odpowiednik uruchom_claude — ŚCIEŻKA STRUMIENIOWA (flaga ON): zamiast
+    subprocess.run(--output-format json) idzie subprocess.Popen
+    (--output-format stream-json --verbose) + wątek czytający stdout
+    linia-po-linii, dopisujący znormalizowane zdarzenia do `plik_strumien`
+    (patrz _przetworz_linie_strumienia). Limit czasu jak dotąd (Timer → kill,
+    wzorem hub_eadmin `_czytaj_bieg`).
+
+    Zwraca (kod wyjścia albo None, końcówka dziennika procesu, meta) — TEN
+    SAM kształt co uruchom_claude, żeby wołający (wykonaj_zlecenie,
+    przebieg_wznowien) mógł traktować obie ścieżki zamiennie."""
+    program = program_claude()
+    if not program:
+        return None, ["Nie znaleziono programu claude w PATH "
+                      "(można wskazać zmienną DANACO_HUB_CLAUDE)."], {}
+    # Bezpieczeństwo A1 (fail-closed) — jak w uruchom_claude.
+    if not PLIK_USTAWIEN_OBSERWATORA.is_file():
+        return None, [f"Brak profilu uprawnień obserwatora: "
+                      f"{PLIK_USTAWIEN_OBSERWATORA} — bieg wstrzymany "
+                      f"(fail-closed)."], {"session_id": sesja_wznow}
+    wywolanie = [program, "-p", polecenie_tekst,
+                 "--output-format", "stream-json", "--verbose",
+                 "--settings", str(PLIK_USTAWIEN_OBSERWATORA),
+                 "--allowedTools", *NARZEDZIA_DOZWOLONE]
+    if sesja_wznow:
+        wywolanie += ["--resume", str(sesja_wznow)]
+    nazwa_prompt: str | None = None
+    instrukcja = zloz_instrukcje_systemowa()
+    if instrukcja:
+        tresc_promptu = instrukcja + "\n\n" + ZAKAZ_PAMIECI_EADMIN
+        fd_prompt, nazwa_prompt = tempfile.mkstemp(
+            prefix="obserwator-sysprompt-", suffix=".txt")
+        with os.fdopen(fd_prompt, "w", encoding="utf-8") as plik_prompt:
+            plik_prompt.write(tresc_promptu)
+        wywolanie += ["--system-prompt-file", nazwa_prompt]
+    else:
+        wywolanie += ["--append-system-prompt", ZAKAZ_PAMIECI_EADMIN]
+    model = model_obserwatora()
+    if model:
+        wywolanie += ["--model", model]
+    limit = limit_czasu_s()
+
+    try:
+        proces = subprocess.Popen(
+            wywolanie, env=srodowisko_procesu(), cwd=str(HUB_ROOT),
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            text=True, encoding="utf-8", errors="replace")
+    except OSError as blad:
+        if nazwa_prompt:
+            Path(nazwa_prompt).unlink(missing_ok=True)
+        return None, [f"Uruchomienie programu claude nie powiodło się: {blad}"], \
+            {"session_id": sesja_wznow}
+
+    stan: dict = {"sesja": sesja_wznow, "surowe_linie": []}
+    przekroczono = {"limit": False}
+
+    def _ubij_po_limicie() -> None:
+        przekroczono["limit"] = True
+        try:
+            proces.kill()
+        except OSError:
+            pass
+
+    budzik = threading.Timer(limit, _ubij_po_limicie)
+    budzik.daemon = True
+    budzik.start()
+
+    def _czytaj() -> None:
+        try:
+            for linia in proces.stdout:
+                linia = linia.strip()
+                if not linia:
+                    continue
+                stan["surowe_linie"].append(linia)
+                _przetworz_linie_strumienia(plik_strumien, linia, stan)
+        except (OSError, ValueError):
+            pass
+
+    watek = threading.Thread(target=_czytaj,
+                             name="obserwator-strumien-czytnik", daemon=True)
+    watek.start()
+    watek.join()
+    budzik.cancel()
+    try:
+        proces.wait(timeout=10)
+    except (subprocess.TimeoutExpired, OSError):
+        try:
+            proces.kill()
+        except OSError:
+            pass
+
+    wyjscie_bledow = ""
+    try:
+        wyjscie_bledow = proces.stderr.read() or ""
+    except (OSError, ValueError):
+        pass
+    # Domknięcie uchwytów potoku (stdout już wyczerpany przez wątek czytający
+    # do EOF, ale obiekt pliku trzeba jawnie zamknąć — inaczej ResourceWarning).
+    for uchwyt in (proces.stdout, proces.stderr):
+        try:
+            if uchwyt:
+                uchwyt.close()
+        except OSError:
+            pass
+    if nazwa_prompt:
+        Path(nazwa_prompt).unlink(missing_ok=True)
+
+    koperta = stan.get("wynik_koperty") or {}
+    meta = {
+        "session_id": koperta.get("session_id") or stan.get("sesja") or sesja_wznow,
+        "is_error": bool(koperta.get("is_error")),
+        "result": koperta.get("result"),
+        "koszt_usd": koperta.get("total_cost_usd"),
+        "tury": koperta.get("num_turns"),
+    }
+    linie_dziennika = koncowka_dziennika(
+        "\n".join(stan.get("surowe_linie") or []), wyjscie_bledow)
+    if przekroczono["limit"]:
+        linie_dziennika.append(f"Przekroczono limit czasu wykonania ({limit} s) "
+                               f"— proces przerwany.")
+        return None, linie_dziennika, meta
+    return proces.returncode, linie_dziennika, meta
+
+
 # ── Budowa wyniku (format odczytywany przez backend serwer_hub) ──────────────
 
 def _status_kanoniczny(rekord: dict, kod_wyjscia: int | None) -> tuple[str, str]:
@@ -541,6 +809,10 @@ def _metadane_zlecenia(rekord: dict, oznaczenie: str, zlecenie: dict,
     rekord.setdefault("sygnatura", zlecenie.get("sygnatura"))
     rekord.setdefault("sprawa", zlecenie.get("sprawa"))
     rekord.setdefault("zakres", zlecenie.get("zakres"))
+    # Propagacja id_rozmowy — addytywnie, bez nadpisania
+    # wartości, którą moduł umiejętności ewentualnie już zapisał wprost.
+    rekord.setdefault("id_rozmowy",
+                      (zlecenie.get("parametry") or {}).get("id_rozmowy"))
     rekord["zlecenie"] = str(plik_zlecenia)
     rekord["zakonczono"] = teraz()
     return rekord
@@ -641,6 +913,7 @@ def _przetworz_bieg(oznaczenie: str, zlecenie: dict, plik_zlecenia: Path,
                 "case_folder": zlecenie.get("case_folder"),
                 "sygnatura": sygnatura,
                 "preset": zlecenie.get("preset"),
+                "id_rozmowy": (zlecenie.get("parametry") or {}).get("id_rozmowy"),
                 "rozmowa": rozmowa,
                 "pytanie": okno["pytanie"],
                 "opcje": okno["opcje"],
@@ -667,6 +940,17 @@ def _przetworz_bieg(oznaczenie: str, zlecenie: dict, plik_zlecenia: Path,
     zapisz_json(plik_wyniku, rekord)
     dziennik(f"zlecenie {oznaczenie}: zapisano wynik status={rekord['status']} "
              f"({rekord.get('wynik')})")
+    # Most strumieniowy (flaga ON) — zdarzenie 'koniec' TYLKO przy domknięciu
+    # (terminal); przy wstrzymaniu (gałąź WYŻEJ) plik .jsonl zostaje otwarty —
+    # wznowienie dopisuje dalszy ciąg do TEGO SAMEGO pliku (job_id=oznaczenie).
+    if most_strumien_wlaczony():
+        _dopisz_zdarzenie_strumienia(plik_strumienia(oznaczenie), "koniec", {
+            "ok": rekord["status"] == STATUS_OK,
+            "status": rekord["status"],
+            "wynik": rekord.get("wynik"),
+            "job_id": oznaczenie,
+            "pliki": rekord.get("pliki"),
+        })
     domkniecie = (schemat["domkniete"] if rekord["status"] == STATUS_OK
                   else schemat["domkniete_blad"])
     swieze = wczytaj_json(plik_zlecenia) or zlecenie
@@ -707,9 +991,18 @@ def wykonaj_zlecenie(plik_zlecenia: Path, zlecenie: dict, schemat: dict,
         dziennik(f"zlecenie {oznaczenie}: domknięte ({pole}={schemat['domkniete']})")
         return
 
-    # 3. Bieg początkowy Harveya (--output-format json → session_id).
-    kod_wyjscia, linie, meta = uruchom_claude(
-        polecenie_zlecenia(plik_zlecenia, plik_wyniku))
+    # 3. Bieg początkowy Harveya — ścieżka blokująca (domyślna,
+    # --output-format json → session_id) albo strumieniowa (flaga
+    # DANACO_HUB_MOST_STRUMIEN, stream-json na żywo do
+    # strumienie/<job_id>.jsonl); wybór WYŁĄCZNIE tutaj — uruchom_claude sam
+    # pozostaje nietknięty (flaga WYŁĄCZONA = zachowanie dokładnie jak dotąd).
+    if most_strumien_wlaczony():
+        kod_wyjscia, linie, meta = uruchom_claude_strumien(
+            polecenie_zlecenia(plik_zlecenia, plik_wyniku),
+            plik_strumienia(oznaczenie))
+    else:
+        kod_wyjscia, linie, meta = uruchom_claude(
+            polecenie_zlecenia(plik_zlecenia, plik_wyniku))
     dziennik(f"zlecenie {oznaczenie}: bieg zakończony (kod={kod_wyjscia}, "
              f"session_id={meta.get('session_id')})")
 
@@ -780,8 +1073,16 @@ def przebieg_wznowien(proba: bool) -> int:
         dziennik(f"wznowienie {oznaczenie}: decyzja Operatora przyjęta "
                  f"(«{str(okno.get('decyzja') or '')[:80]}»), "
                  f"--resume sesja={sesja}")
-        kod_wyjscia, linie, meta = uruchom_claude(
-            polecenie_wznowienia(okno, plik_wyniku), sesja_wznow=sesja)
+        # Wznowienie: flaga ON kontynuuje strumień w TYM SAMYM pliku
+        # (job_id = oznaczenie) — Operator widzi dalszy ciąg na żywo po
+        # udzieleniu decyzji na oknie.
+        if most_strumien_wlaczony():
+            kod_wyjscia, linie, meta = uruchom_claude_strumien(
+                polecenie_wznowienia(okno, plik_wyniku),
+                plik_strumienia(oznaczenie), sesja_wznow=sesja)
+        else:
+            kod_wyjscia, linie, meta = uruchom_claude(
+                polecenie_wznowienia(okno, plik_wyniku), sesja_wznow=sesja)
         dziennik(f"wznowienie {oznaczenie}: bieg zakończony (kod={kod_wyjscia}, "
                  f"session_id={meta.get('session_id')})")
         _przetworz_bieg(oznaczenie, zlecenie, plik_zlecenia, plik_wyniku,

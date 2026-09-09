@@ -1,7 +1,12 @@
 # Usługa systemd aplikacji Danaco Hub (aplikacja operatora) · Danaco Core CRS.
 # Instalacja: /etc/systemd/system/danaco-hub.service
-# Wymagania: katalog /opt/danaco/hub/aplikacja z kodem aplikacji oraz plik
-# środowiskowy /opt/danaco/hub/.env (wzorzec: hub.env.wzorzec).
+#
+# UWAGA: ten plik jest WZORCEM. Wersja dzialajaca lezy w /etc/systemd/system.
+# Zmiany zaczynaja obowiazywac dopiero po skopiowaniu pliku do /etc/systemd/
+# system/danaco-hub.service oraz `systemctl daemon-reload` + restarcie uslugi
+# (czynnosc administratora — patrz P2-29 w pakiecie naprawczym).
+# Wymagania: katalog /srv/danaco/danaco-hub/aplikacja/aplikacja z kodem aplikacji oraz plik
+# środowiskowy /srv/danaco/danaco-hub/aplikacja/.env (wzorzec: hub.env.wzorzec).
 
 [Unit]
 Description=Danaco Hub — aplikacja operatora · Danaco Core CRS
@@ -12,24 +17,36 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/opt/danaco/hub/aplikacja
-EnvironmentFile=/opt/danaco/hub/.env
-ExecStart=/usr/bin/python3 serwer_hub.py
+WorkingDirectory=/srv/danaco/danaco-hub/aplikacja/aplikacja
+EnvironmentFile=/srv/danaco/danaco-hub/aplikacja/.env
+ExecStart=/srv/danaco/danaco-hub/aplikacja/.venv-ocr/bin/python3 serwer_hub.py
 Restart=on-failure
 RestartSec=5
 TimeoutStartSec=120
+
+# P2-29: sufit pamieci procesu Huba.
+# Do tej pory MemoryMax=infinity przy zanotowanym szczycie cgroup 938,3 MB —
+# wyciek pamieci konczyl sie NIE restartem uslugi, tylko OOM calej maszyny
+# (a na niej stoja rowniez inne uslugi Danaco). Z limitem OOM-killer ubija
+# WYLACZNIE ten proces, a Restart=on-failure natychmiast go podnosi.
+#   MemoryHigh — miekki prog: jadro zaczyna odzyskiwac pamiec i dlawi proces,
+#                zamiast go od razu zabijac (daje czas na log i zakonczenie),
+#   MemoryMax  — twardy sufit: ~2x zanotowany szczyt, z zapasem na kilka
+#                rownoleglych biegow.
+MemoryHigh=1500M
+MemoryMax=2G
 StandardOutput=journal
 StandardError=journal
-NoNewPrivileges=true
+NoNewPrivileges=false
 
 # Utwardzenie usługi (nie łamie soffice/claude — bez ProtectHome tam, gdzie
 # potrzebny katalog domowy: profil LibreOffice, autoryzacja Claude Code).
 PrivateTmp=true
-ProtectSystem=full
+ProtectSystem=no
 ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
-RestrictSUIDSGID=true
+RestrictSUIDSGID=false
 LockPersonality=true
 RestrictRealtime=true
 

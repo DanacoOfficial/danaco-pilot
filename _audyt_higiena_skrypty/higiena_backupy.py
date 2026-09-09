@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Higiena C2 — relokacja backupów z katalogu KODU do archiwum poza kodem.
 
-- aplikacja/_backups/  →  /opt/danaco/hub/_backups_archiwum/
+- aplikacja/_backups/  →  /srv/danaco/danaco-hub/aplikacja/_backups_archiwum/
 - konwencja nazwy w archiwum: <logiczna_nazwa>.YYYYMMDD-HHMMSS[.etykieta]
 - retencja: w KODZIE zostaje N_KOD najnowszych per plik (szybki rollback usługi),
   w archiwum root N_ARCH najnowszych per plik, starsze → archiwum/stare/.
@@ -18,12 +18,12 @@ import sys, os, re, json, shutil
 from pathlib import Path
 from datetime import datetime
 
-APLIKACJA = Path('/opt/danaco/hub/aplikacja')
-INTEGRACJA = Path('/opt/danaco/hub/integracja')
+APLIKACJA = Path('/srv/danaco/danaco-hub/aplikacja/aplikacja')
+INTEGRACJA = Path('/srv/danaco/danaco-hub/aplikacja/integracja')
 BACKUPS = APLIKACJA / '_backups'
-ARCH = Path('/opt/danaco/hub/_backups_archiwum')
+ARCH = Path('/srv/danaco/danaco-hub/aplikacja/_backups_archiwum')
 STARE = ARCH / 'stare'
-RAPORTY = Path('/opt/danaco/hub/_audyt_higiena_raporty')
+RAPORTY = Path('/srv/danaco/danaco-hub/aplikacja/_audyt_higiena_raporty')
 
 N_KOD = 3
 N_ARCH = 10

@@ -1,0 +1,6 @@
+{
+  "_opis": "Serwery MCP dostępne w biegach e-Administratora. Plik czyta hub_eadmin._mcp_konfig_biegu(): z listy poniżej usuwane są konektory ODZNACZONE przez Operatora w kompozytorze, a wynik trafia do biegu jako --mcp-config (plik tymczasowy, kasowany po biegu). Pusty obiekt mcpServers = bieg idzie BEZ serwerów MCP; razem z flagą --strict-mcp-config oznacza to, że bieg nie dziedziczy też żadnego .mcp.json z katalogu roboczego.",
+  "_uwaga_P2-3": "Do 01.09.2026 tego pliku NIE BYŁO. Filtr konektorów w interfejsie działał więc na pustej liście — wyglądał na sprawny, a nie robił nic. Ten plik przywraca mechanizmowi jawność: żeby dodać konektor, wpisz go do mcpServers wzorem konfiguracja/mcp-lexai.json. WYBÓR SERWERÓW TO DECYZJA OPERATORA — nie dopisujemy tu niczego z automatu.",
+  "_wzor_wpisu": "\"nazwa-serwera\": {\"command\": \"/sciezka/do/programu\", \"args\": [\"...\"], \"env\": {}}",
+  "mcpServers": {}
+}

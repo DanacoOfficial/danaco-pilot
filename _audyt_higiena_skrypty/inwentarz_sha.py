@@ -3,7 +3,7 @@
 Służy do weryfikacji, że operacje higieny NIE gubią żadnej unikatowej treści."""
 import sys, hashlib
 from pathlib import Path
-SPRAWY = Path("/opt/danaco/hub/Katalog spraw procesowych")
+SPRAWY = Path("/srv/danaco/danaco-hub/aplikacja/Katalog spraw procesowych")
 def sha(fp):
     h=hashlib.sha256()
     with open(fp,"rb") as f:
