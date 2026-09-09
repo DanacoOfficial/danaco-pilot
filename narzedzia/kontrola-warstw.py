@@ -5,7 +5,8 @@ Warstwa Hub ma osiem narzędzi pomiarowych; E-Admin i terminal nie mają
 żadnego, a zmiany w tokenach i skalach dotykają wszystkich trzech. Ten
 skrypt sprawdza rzecz podstawową: czy powłoka wstaje, ile ma treści,
 jakimi barwami maluje tło i tekst, czy nie brakuje jej pliku z własnego
-katalogu — oraz czy nazwy z granicy modułów naprawdę stanęły na `window`.
+katalogu, czy nazwy z granicy modułów naprawdę stanęły na `window` — i czy
+te nazwy DZIAŁAJĄ, a nie tylko istnieją.
 
 To ostatnie nie jest ozdobą. Brak pliku widać po 404; brak NAZWY nie widać
 wcale, bo wszystkie wywołania w bazie są strzeżone (`window.X && window.X(…)`)
@@ -45,6 +46,44 @@ POWLOKI = [
     ('terminal', '/terminal.html', []),
 ]
 
+# Wywołania próbne: nazwa musi nie tylko STAĆ na `window`, ale i działać.
+# Sama obecność nazwy nie odróżnia sprawnego modułu od pustej osłony.
+PROBY = """() => {
+  const wynik = [];
+  const sprawdz = (nazwa, fn, oczekiwane) => {
+    try {
+      const otrzymane = fn();
+      wynik.push({ nazwa, ok: otrzymane === oczekiwane, otrzymane: String(otrzymane) });
+    } catch(e){
+      wynik.push({ nazwa, ok: false, otrzymane: e.name + ': ' + e.message });
+    }
+  };
+  if (window.__danacoData)
+    sprawdz('__danacoData.sformatuj', () => window.__danacoData.sformatuj('2026-09-09'), '9.09.2026');
+  if (window.__danacoData)
+    sprawdz('__danacoData.sformatuj(nic)', () => window.__danacoData.sformatuj('cokolwiek'), 'data nieczytelna');
+  if (window.__danacoWTekscie)
+    sprawdz('__danacoWTekscie', () => window.__danacoWTekscie('<a>'), '&lt;a&gt;');
+  if (window.__danacoWLancuchuJs)
+    sprawdz('__danacoWLancuchuJs', () => window.__danacoWLancuchuJs("O'Brien"), 'O\\\\&#39;Brien');
+  if (window.DanacoStudioParser)
+    sprawdz('DanacoStudioParser.parsuj', () =>
+      window.DanacoStudioParser.parsuj('[STUDIO-WSTAW]x[/STUDIO-WSTAW]').bloki.length, 1);
+  if (window.DanacoMostParser)
+    sprawdz('DanacoMostParser.parsuj', () =>
+      window.DanacoMostParser.parsuj('[URUCHOM-SILNIK]x[/URUCHOM-SILNIK]').bloki.length, 0);
+  if (window.__crsMdMiniHtml)
+    sprawdz('__crsMdMiniHtml', () =>
+      window.__crsMdMiniHtml('<b>x</b>').indexOf('&lt;b&gt;') >= 0, true);
+  if (window.__danacoWklejkaZeStrony)
+    sprawdz('__danacoWklejkaZeStrony', () =>
+      window.__danacoWklejkaZeStrony('<img onerror=alert(1)>').indexOf('onerror') < 0, true);
+  if (window.__danacoPrzetworzFraze)
+    sprawdz('__danacoPrzetworzFraze', () =>
+      window.__danacoPrzetworzFraze('czy sąd orzekł', { dyk_interpunkcja: true }), 'Czy sąd orzekł?');
+  return wynik;
+}"""
+
 BADANIE = """(nazwy) => ({
   tytul: document.title,
   wezly: document.getElementsByTagName('*').length,
@@ -71,9 +110,11 @@ def main() -> int:
                         wait_until='networkidle', timeout=120000)
             strona.wait_for_timeout(2500)
             d = strona.evaluate(BADANIE, wymagane)
+            proby = strona.evaluate(PROBY)
             braki = [u.split('/')[-1] for s, u in odpowiedzi
                      if s == 404 and '/api/' not in u]
-            zarzut = braki or d['tresc'] < 50 or d['brakNazw']
+            zle_proby = [p for p in proby if not p['ok']]
+            zarzut = braki or d['tresc'] < 50 or d['brakNazw'] or zle_proby
             print(f'{"✗" if zarzut else "✓"} {nazwa}')
             print(f'    tytuł: {d["tytul"]}')
             print(f'    węzły: {d["wezly"]} · znaki treści: {d["tresc"]}')
@@ -83,6 +124,10 @@ def main() -> int:
                 print(f'    nazwy z granicy modułów: '
                       f'{len(wymagane) - len(d["brakNazw"])}/{len(wymagane)}'
                       + (f' — BRAK: {d["brakNazw"]}' if d['brakNazw'] else ''))
+            if proby:
+                print(f'    wywołania próbne: {len(proby) - len(zle_proby)}/{len(proby)}')
+                for p in zle_proby:
+                    print(f'       ✗ {p["nazwa"]} → {p["otrzymane"][:60]}')
             if zarzut:
                 wynik = 1
             # Zrzut jest dodatkiem, nie pomiarem: animacja awatara potrafi

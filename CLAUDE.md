@@ -73,7 +73,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run pamiec` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
-| `npm run warstwy` | czy każda z trzech powłok wstaje i czym renderuje | trzy powłoki bez braków |
+| `npm run warstwy` | czy każda z trzech powłok wstaje, czym renderuje oraz czy nazwy z granicy modułów istnieją i działają (wywołania próbne) | trzy powłoki bez braków |
 | `npm run kroje` | zawężenie krojów do znaków składanych przez aplikację (sucho, `--zapisz` zapisuje) | pokrycie pełne |
 | `npm run buduj` | budowa obu wyników z `zrodlo/` i zapis sumy kontrolnej | `podstawa.js` i `wspolne.js` świeże |
 | `npm run budowa` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` | zgodne |

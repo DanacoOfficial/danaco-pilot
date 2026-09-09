@@ -32,7 +32,7 @@ serwer oddaje pliki wprost z katalogu roboczego.
 | `kontrola-ladunku.py` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `kontrola-responsywnosci.py` | przewijanie poziome, elementy poza prawą krawędzią, cele dotykowe | po zerach |
 | `test-wstrzykniecia.py` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
-| `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku i czy nazwy z granicy modułów stanęły na `window` | trzy powłoki bez braków |
+| `kontrola-warstw.py` | czy każda z trzech powłok wstaje, ile ma treści, czym maluje, czy nie brakuje jej pliku, czy nazwy z granicy modułów stanęły na `window` i czy **działają** (wywołania próbne) | trzy powłoki bez braków |
 | `kontrola-budowy.py` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` (suma SHA-256) | zgodne |
 | `kontrola-ucieczek.py` | wartości wstawiane do łańcucha JS w atrybucie zdarzenia bez ucieczki javascriptowej | 0 |
 | `kontrola-skladni-powlok.py` | składnia bloków `<script>` wpisanych wprost w powłoki | wszystkie parsują się |
