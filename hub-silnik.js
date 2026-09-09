@@ -31,35 +31,35 @@
   function ensureEngineModal(){
     if(document.getElementById('engine-modal')) return;
     const css = `
-      .engine-modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;
+      .engine-modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:calc(var(--dn-warstwa-dymek) + 4);
         display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-      .engine-modal .em-box{background:#0f172a;color:#e2e8f0;border-radius:14px;
+      .engine-modal .em-box{background:#0f172a;color:#e2e8f0;border-radius:var(--dn-r-lg);
         max-width:780px;width:96%;max-height:85vh;overflow:auto;padding:24px;
         border:1px solid #334155;box-shadow:0 24px 64px rgba(0,0,0,.5)}
-      .engine-modal h2{margin:0 0 8px;font-size:20px;font-weight:600;color:#fff}
-      .engine-modal .em-sub{color:#94a3b8;font-size:13px;margin-bottom:16px}
+      .engine-modal h2{margin:0 0 8px;font-size:var(--dn-fs-xl);font-weight:600;color:#fff}
+      .engine-modal .em-sub{color:#94a3b8;font-size:var(--dn-fs-base);margin-bottom:16px}
       .engine-modal .em-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
-      .engine-modal .em-cell{background:#1e293b;padding:10px 12px;border-radius:8px;font-size:13px}
-      .engine-modal .em-cell b{color:#fbbf24;display:block;font-size:11px;margin-bottom:4px;
+      .engine-modal .em-cell{background:#1e293b;padding:10px 12px;border-radius:var(--dn-r-sm);font-size:var(--dn-fs-base)}
+      .engine-modal .em-cell b{color:#fbbf24;display:block;font-size:var(--dn-fs-xs);margin-bottom:4px;
         text-transform:uppercase;letter-spacing:.05em}
       .engine-modal .em-pipelines{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-      .engine-modal .em-pipe{background:#1e40af;color:#fff;padding:8px 14px;border-radius:8px;
-        cursor:pointer;font-size:13px;border:none;transition:background .15s}
+      .engine-modal .em-pipe{background:#1e40af;color:#fff;padding:8px 14px;border-radius:var(--dn-r-sm);
+        cursor:pointer;font-size:var(--dn-fs-base);border:none;transition:background .15s}
       .engine-modal .em-pipe:hover{background:#2563eb}
       .engine-modal .em-pipe:disabled{background:#475569;cursor:not-allowed}
-      .engine-modal .em-mods{font-size:11px;color:#94a3b8;max-height:120px;overflow:auto;
-        background:#020617;padding:8px;border-radius:6px;line-height:1.6}
+      .engine-modal .em-mods{font-size:var(--dn-fs-xs);color:#94a3b8;max-height:120px;overflow:auto;
+        background:#020617;padding:8px;border-radius:var(--dn-r-xs);line-height:1.6}
       .engine-modal .em-tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-      .engine-modal .em-tool{background:#334155;color:#cbd5e1;padding:6px 10px;border-radius:6px;
-        font-size:12px;cursor:pointer;border:none;text-align:left;transition:background .15s}
+      .engine-modal .em-tool{background:#334155;color:#cbd5e1;padding:6px 10px;border-radius:var(--dn-r-xs);
+        font-size:var(--dn-fs-sm);cursor:pointer;border:none;text-align:left;transition:background .15s}
       .engine-modal .em-tool:hover{background:#475569}
       .engine-modal .em-actions{display:flex;justify-content:space-between;align-items:center;
         margin-top:18px;padding-top:16px;border-top:1px solid #334155}
       .engine-modal .em-close{background:#dc2626;color:#fff;border:none;padding:8px 18px;
-        border-radius:6px;cursor:pointer;font-weight:500}
+        border-radius:var(--dn-r-xs);cursor:pointer;font-weight:500}
       .engine-modal .em-close:hover{background:#b91c1c}
-      .engine-modal .em-result{margin-top:14px;background:#020617;padding:12px;border-radius:6px;
-        font-family:'JetBrains Mono',monospace;font-size:12px;color:#22c55e;white-space:pre-wrap;
+      .engine-modal .em-result{margin-top:14px;background:#020617;padding:12px;border-radius:var(--dn-r-xs);
+        font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-sm);color:#22c55e;white-space:pre-wrap;
         max-height:300px;overflow:auto}
       .engine-modal .em-result.err{color:#ef4444}
       .engine-modal .em-spinner{display:inline-block;width:14px;height:14px;
@@ -83,55 +83,55 @@
         <div class="em-grid" id="em-meta"></div>
 
         <div style="margin-bottom:10px">
-          <b style="color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em">
+          <b style="color:#fbbf24;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em">
             Aktywna sprawa
           </b>
-          <div id="em-case" style="color:#cbd5e1;font-size:13px;margin-top:4px">— (wybierz sprawę)</div>
+          <div id="em-case" style="color:#cbd5e1;font-size:var(--dn-fs-base);margin-top:4px">— (wybierz sprawę)</div>
         </div>
 
         <div>
-          <b style="color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em">
+          <b style="color:#fbbf24;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em">
             Pipeline'y zbiorcze
           </b>
           <div class="em-pipelines" id="em-pipelines"></div>
         </div>
 
         <div style="margin-top:8px;padding-top:12px;border-top:1px solid #334155">
-          <b style="color:#34d399;font-size:11px;text-transform:uppercase;letter-spacing:.05em">
+          <b style="color:#34d399;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em">
             DanacoMost — zlecenia dla Claude (skrzynka)
           </b>
-          <div style="color:#64748b;font-size:11px;margin:4px 0 8px">
+          <div style="color:#64748b;font-size:var(--dn-fs-xs);margin:4px 0 8px">
             Zapisuje zlecenie do skrzynki. Wykonuje je Claude (klient MCP) — w czacie powiedz: „obsłuż skrzynkę HUB".
           </div>
           <div class="em-pipelines" id="em-most"></div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
             <button class="em-tool" id="em-most-refresh" style="max-width:160px">↻ Odśwież wyniki</button>
-            <div id="em-most-status" style="font-size:11px;color:#94a3b8"></div>
+            <div id="em-most-status" style="font-size:var(--dn-fs-xs);color:#94a3b8"></div>
           </div>
           <div class="em-mods" id="em-most-outbox" style="margin-top:8px;display:none"></div>
         </div>
 
         <div>
-          <b style="color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em">
+          <b style="color:#fbbf24;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em">
             Pojedyncze narzędzia
           </b>
           <div class="em-tools" id="em-tools"></div>
         </div>
 
         <div id="em-result-wrap" style="display:none">
-          <b style="color:#fbbf24;font-size:11px;text-transform:uppercase;letter-spacing:.05em">
+          <b style="color:#fbbf24;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em">
             Wynik
           </b>
           <pre class="em-result" id="em-result"></pre>
         </div>
 
         <details style="margin-top:14px">
-          <summary style="cursor:pointer;color:#94a3b8;font-size:12px">Moduły silnika (klik aby rozwinąć)</summary>
+          <summary style="cursor:pointer;color:#94a3b8;font-size:var(--dn-fs-sm)">Moduły silnika (klik aby rozwinąć)</summary>
           <div class="em-mods" id="em-mods" style="margin-top:8px"></div>
         </details>
 
         <div class="em-actions">
-          <div style="font-size:11px;color:#64748b" id="em-path"></div>
+          <div style="font-size:var(--dn-fs-xs);color:#64748b" id="em-path"></div>
           <button class="em-close" id="em-close">Zamknij</button>
         </div>
       </div>
@@ -266,7 +266,7 @@
     if(!etapyWrap){
       etapyWrap = document.createElement('div');
       etapyWrap.id = 'em-most-etapy';
-      etapyWrap.innerHTML = '<div style="color:#64748b;font-size:11px;margin:8px 0 4px">' +
+      etapyWrap.innerHTML = '<div style="color:#64748b;font-size:var(--dn-fs-xs);margin:8px 0 4px">' +
         '7 etapów pipeline — Claude uruchamia <code>orchestrator_etap</code> dla etapu ' +
         '(bramki/audyt prowadzi Orchestrator, nie operator):</div>' +
         '<div id="em-most-etapy-btns"></div>';
@@ -278,9 +278,9 @@
       const row = document.createElement('div');
       row.style.cssText = 'display:flex;align-items:center;gap:8px;margin:4px 0;flex-wrap:wrap';
       const tag = document.createElement('span');
-      tag.style.cssText = 'min-width:118px;color:#cbd5e1;font-size:11px;font-weight:600';
+      tag.style.cssText = 'min-width:118px;color:#cbd5e1;font-size:var(--dn-fs-xs);font-weight:600';
       tag.innerHTML = '<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;' +
-        'border-radius:50%;background:#0f5132;color:#d1fae5;font-size:10px;margin-right:6px">' + e.nr + '</span>' + e.label;
+        'border-radius:50%;background:#0f5132;color:#d1fae5;font-size:var(--dn-fs-xs);margin-right:6px">' + e.nr + '</span>' + e.label;
       tag.title = e.opis;
       row.appendChild(tag);
       const btns = document.createElement('div');
@@ -306,15 +306,15 @@
       wolneWrap = document.createElement('div');
       wolneWrap.id = 'em-most-wolne';
       wolneWrap.innerHTML =
-        '<div style="color:#64748b;font-size:11px;margin:10px 0 4px">' +
+        '<div style="color:#64748b;font-size:var(--dn-fs-xs);margin:10px 0 4px">' +
         'Zlecenie indywidualne — wpisz własne polecenie/uwagi; Claude wykona je ' +
         'na aktywnej sprawie narzędziami silnika (wynik: artefakt „Analiza prawna").</div>' +
         '<textarea id="em-wolne-tresc" rows="3" placeholder="Np.: Oceń ryzyko przedawnienia roszczenia odsetkowego i zaproponuj treść zarzutu…" ' +
         'style="width:100%;background:#020617;color:#e2e8f0;border:1px solid #334155;' +
-        'border-radius:8px;padding:10px;font-size:13px;font-family:inherit;resize:vertical"></textarea>' +
+        'border-radius:var(--dn-r-sm);padding:10px;font-size:var(--dn-fs-base);font-family:inherit;resize:vertical"></textarea>' +
         '<div style="display:flex;gap:8px;margin-top:6px;align-items:center">' +
         '<button class="em-pipe" id="em-wolne-wyslij" style="background:#7c3aed"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wyślij zlecenie do Claude</button>' +
-        '<span style="font-size:11px;color:#64748b">trafia do skrzynki DanacoMost (preset „zlecenie")</span></div>';
+        '<span style="font-size:var(--dn-fs-xs);color:#64748b">trafia do skrzynki DanacoMost (preset „zlecenie")</span></div>';
       const etWrap = document.getElementById('em-most-etapy');
       etWrap.parentElement.insertBefore(wolneWrap, etWrap.nextSibling);
     }
@@ -560,15 +560,15 @@
     if(dlg) dlg.remove();
     dlg = document.createElement('div');
     dlg.id = 'most-uwagi-dialog';
-    dlg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:10050;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)';
+    dlg.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 1);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(3px)';
     const nazwa = etykieta || (parametry && parametry.klaster) || preset;
     const moduly = _mostModulyDla(preset, parametry);
     const jezykowy = (preset === 'pismo' || preset === 'akcept_brief');
 
     // Jasny design spójny z aplikacją (zmienne motywu HUB), duże okno, czytelne sekcje.
-    const SEKCJA = 'background:var(--card,#fff);border:1px solid var(--border,#ddd6c8);border-radius:12px;padding:18px 22px;margin:0 0 16px';
-    const SEKCJA_H = 'font:600 12px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.07em;margin:0 0 4px';
-    const SEKCJA_SUB = 'font:400 13px/1.5 system-ui;color:var(--text-3,#8a857a);margin:0 0 12px';
+    const SEKCJA = 'background:var(--card,#fff);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-md);padding:18px 22px;margin:0 0 16px';
+    const SEKCJA_H = 'font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.07em;margin:0 0 4px';
+    const SEKCJA_SUB = 'font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text-3,#8a857a);margin:0 0 12px';
     const POZIOM_STYL = {
       0: 'background:#fdeaea;color:#a04040;border:1px solid #e3b8b8',
       1: 'background:#fdf6e3;color:#8a6820;border:1px solid #e0d0a0',
@@ -581,15 +581,15 @@
       <div style="${SEKCJA}">
         <div style="${SEKCJA_H}">Zakres merytoryczny zlecenia</div>
         <div style="${SEKCJA_SUB}">To moduły analizy zawarte w tym zleceniu. Suwakiem ustawiasz, jak mocno Claude ma się skupić na każdym z nich — od „pomiń" po „maksymalny nacisk". Ustawienia są wiążące.</div>
-        <div style="display:flex;justify-content:flex-end;gap:18px;font:500 12px system-ui;color:var(--text-3,#8a857a);padding:0 4px 8px;border-bottom:1px solid var(--border-subtle,#eee8da);margin-bottom:4px">
+        <div style="display:flex;justify-content:flex-end;gap:18px;font:500 var(--dn-fs-sm) system-ui;color:var(--text-3,#8a857a);padding:0 4px 8px;border-bottom:1px solid var(--border-subtle,#eee8da);margin-bottom:4px">
           <span>◀ pomiń</span><span>zwięźle</span><span>standard</span><span>maksymalny ▶</span>
         </div>
         <div id="most-moduly">
           ${moduly.map(m => `
             <div style="display:flex;align-items:center;gap:16px;padding:10px 4px;border-bottom:1px solid var(--border-subtle,#eee8da)">
-              <div style="flex:1;font:500 14px system-ui;color:var(--text,#33302a)">${_esc(m)}</div>
+              <div style="flex:1;font:500 var(--dn-fs-base) system-ui;color:var(--text,#33302a)">${_esc(m)}</div>
               <input type="range" min="0" max="3" value="2" data-modul="${_esc(m)}" class="most-suwak" style="width:200px;accent-color:var(--gold,#aa8748);cursor:pointer">
-              <span class="most-suwak-chip" style="width:160px;text-align:center;font:600 12px system-ui;padding:5px 10px;border-radius:20px;${POZIOM_STYL[2]}">standard</span>
+              <span class="most-suwak-chip" style="width:160px;text-align:center;font:600 var(--dn-fs-sm) system-ui;padding:5px 10px;border-radius:var(--dn-r-xl);${POZIOM_STYL[2]}">standard</span>
             </div>`).join('')}
         </div>
       </div>` : '';
@@ -599,47 +599,47 @@
         <div style="${SEKCJA_H}">Warstwa językowa pisma</div>
         <div style="${SEKCJA_SUB}">Jak Claude ma zredagować treść: poziom języka prawniczego, długość oraz dodatkowe wzbogacenia.</div>
         <div style="display:flex;align-items:center;gap:16px;padding:10px 4px;border-bottom:1px solid var(--border-subtle,#eee8da)">
-          <div style="flex:1;font:500 14px system-ui;color:var(--text,#33302a)">Stopień zaawansowania języka</div>
+          <div style="flex:1;font:500 var(--dn-fs-base) system-ui;color:var(--text,#33302a)">Stopień zaawansowania języka</div>
           <input type="range" min="0" max="2" value="1" id="most-jezyk-poziom" style="width:200px;accent-color:var(--gold,#aa8748);cursor:pointer">
-          <span id="most-jezyk-poziom-chip" style="width:160px;text-align:center;font:600 12px system-ui;padding:5px 10px;border-radius:20px;${POZIOM_STYL[2]}">profesjonalny</span>
+          <span id="most-jezyk-poziom-chip" style="width:160px;text-align:center;font:600 var(--dn-fs-sm) system-ui;padding:5px 10px;border-radius:var(--dn-r-xl);${POZIOM_STYL[2]}">profesjonalny</span>
         </div>
         <div style="display:flex;align-items:center;gap:16px;padding:10px 4px;border-bottom:1px solid var(--border-subtle,#eee8da)">
-          <div style="flex:1;font:500 14px system-ui;color:var(--text,#33302a)">Długość treści</div>
+          <div style="flex:1;font:500 var(--dn-fs-base) system-ui;color:var(--text,#33302a)">Długość treści</div>
           <input type="range" min="0" max="4" value="2" id="most-jezyk-dlugosc" style="width:200px;accent-color:var(--gold,#aa8748);cursor:pointer">
-          <span id="most-jezyk-dlugosc-chip" style="width:160px;text-align:center;font:600 12px system-ui;padding:5px 10px;border-radius:20px;${POZIOM_STYL[2]}">bez zmian</span>
+          <span id="most-jezyk-dlugosc-chip" style="width:160px;text-align:center;font:600 var(--dn-fs-sm) system-ui;padding:5px 10px;border-radius:var(--dn-r-xl);${POZIOM_STYL[2]}">bez zmian</span>
         </div>
         <div style="display:flex;gap:22px;flex-wrap:wrap;padding:12px 4px 8px">
-          ${_mostWzbogacenia().map(w => `<label style="display:flex;gap:8px;align-items:center;cursor:pointer;font:500 13px system-ui;color:var(--text,#33302a)"><input type="checkbox" class="most-jezyk-wzb" data-id="${_esc(w.id)}" ${w.domyslnie?'checked':''} style="width:16px;height:16px;accent-color:var(--gold,#aa8748)"> ${_esc(w.label)}</label>`).join('')}
+          ${_mostWzbogacenia().map(w => `<label style="display:flex;gap:8px;align-items:center;cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:var(--text,#33302a)"><input type="checkbox" class="most-jezyk-wzb" data-id="${_esc(w.id)}" ${w.domyslnie?'checked':''} style="width:16px;height:16px;accent-color:var(--gold,#aa8748)"> ${_esc(w.label)}</label>`).join('')}
         </div>
-        <input type="text" id="most-jezyk-instrukcja" placeholder="Krótka instrukcja jakości języka — np. ton stanowczy, pełne pinpointy cytatów, bez sformułowań osłabiających…" style="width:100%;margin-top:4px;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:8px;padding:12px 14px;font:400 14px system-ui">
+        <input type="text" id="most-jezyk-instrukcja" placeholder="Krótka instrukcja jakości języka — np. ton stanowczy, pełne pinpointy cytatów, bez sformułowań osłabiających…" style="width:100%;margin-top:4px;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-sm);padding:12px 14px;font:400 var(--dn-fs-base) system-ui">
       </div>` : '';
 
     dlg.innerHTML = `
-      <div style="background:var(--surface,#f7f5f0);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:16px;max-width:900px;width:96%;max-height:92vh;overflow:auto;padding:28px 32px;box-shadow:0 24px 64px rgba(40,35,25,.25)">
+      <div style="background:var(--surface,#f7f5f0);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-lg);max-width:900px;width:96%;max-height:92vh;overflow:auto;padding:28px 32px;box-shadow:0 24px 64px rgba(40,35,25,.25)">
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:6px">
-          <div style="font:600 22px 'Cormorant Garamond',Georgia,serif;color:var(--text,#2a2722)">Zlecenie dla Claude</div>
-          <div style="font:600 13px system-ui;color:var(--gold-dark,#8a6a33);background:var(--gold-ghost,#f3eee2);border:1px solid var(--gold,#aa8748);border-radius:20px;padding:5px 14px">${_esc(nazwa)}</div>
+          <div style="font:600 var(--dn-fs-xl) 'Cormorant Garamond',Georgia,serif;color:var(--text,#2a2722)">Zlecenie dla Claude</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--gold-dark,#8a6a33);background:var(--gold-ghost,#f3eee2);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-xl);padding:5px 14px">${_esc(nazwa)}</div>
         </div>
-        <div style="font:400 14px/1.5 system-ui;color:var(--text-3,#8a857a);margin-bottom:18px">Ustaw zakres i nacisk analizy, dodaj własne uwagi — całość trafia do skrzynki DanacoMost i jest dla wykonawcy wiążąca.</div>
+        <div style="font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text-3,#8a857a);margin-bottom:18px">Ustaw zakres i nacisk analizy, dodaj własne uwagi — całość trafia do skrzynki DanacoMost i jest dla wykonawcy wiążąca.</div>
         ${modulyHtml}
         ${jezykHtml}
         <div style="${SEKCJA}">
           <div style="${SEKCJA_H}">Uwagi / doprecyzowanie operatora</div>
           <div style="${SEKCJA_SUB}">Opcjonalnie: na czym się skupić, co pominąć, dodatkowy kontekst.</div>
-          <textarea id="most-uwagi-tresc" rows="4" placeholder="Np.: Skup się na zarzucie przedawnienia; pomiń wątek kosztów; uwzględnij pismo pozwanej z 12.05…" style="width:100%;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:8px;padding:12px 14px;font:400 14px/1.6 system-ui;resize:vertical"></textarea>
+          <textarea id="most-uwagi-tresc" rows="4" placeholder="Np.: Skup się na zarzucie przedawnienia; pomiń wątek kosztów; uwzględnij pismo pozwanej z 12.05…" style="width:100%;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-sm);padding:12px 14px;font:400 var(--dn-fs-base)/1.6 system-ui;resize:vertical"></textarea>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
-          <button id="most-uwagi-anuluj" style="background:none;color:var(--text-2,#5a564c);border:1px solid var(--border,#ddd6c8);border-radius:8px;padding:11px 22px;cursor:pointer;font:500 14px system-ui">Anuluj</button>
-          <button id="most-uwagi-kopiuj" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#1a4d2e,#0c1f14);color:#fff;border:none;border-radius:8px;padding:11px 22px;cursor:pointer;font:600 14px system-ui"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Kopiuj prompt</button>
-          ${recznyCallback ? '<button id="most-uwagi-recznie" style="display:inline-flex;align-items:center;gap:7px;background:none;color:var(--gold-dark,#8a6a33);border:1px solid var(--gold,#aa8748);border-radius:8px;padding:11px 22px;cursor:pointer;font:500 14px system-ui"><svg viewBox=\'0 0 24 24\' width=\'14\' height=\'14\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><rect x=\'9\' y=\'2\' width=\'6\' height=\'4\' rx=\'1\'/><path d=\'M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\'/></svg>Kopiuj (pełny prompt silnika)</button>' : ''}
-          <button id="most-uwagi-wyslij" style="background:var(--gold,#aa8748);color:#fff;border:none;border-radius:8px;padding:11px 26px;cursor:pointer;font:600 14px system-ui;box-shadow:0 2px 8px rgba(170,135,72,.35)">✦ Wyślij zlecenie</button>
+          <button id="most-uwagi-anuluj" style="background:none;color:var(--text-2,#5a564c);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-sm);padding:11px 22px;cursor:pointer;font:500 var(--dn-fs-base) system-ui">Anuluj</button>
+          <button id="most-uwagi-kopiuj" style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#1a4d2e,#0c1f14);color:#fff;border:none;border-radius:var(--dn-r-sm);padding:11px 22px;cursor:pointer;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Kopiuj prompt</button>
+          ${recznyCallback ? '<button id="most-uwagi-recznie" style="display:inline-flex;align-items:center;gap:7px;background:none;color:var(--gold-dark,#8a6a33);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-sm);padding:11px 22px;cursor:pointer;font:500 var(--dn-fs-base) system-ui"><svg viewBox=\'0 0 24 24\' width=\'14\' height=\'14\' fill=\'none\' stroke=\'currentColor\' stroke-width=\'2\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><rect x=\'9\' y=\'2\' width=\'6\' height=\'4\' rx=\'1\'/><path d=\'M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2\'/></svg>Kopiuj (pełny prompt silnika)</button>' : ''}
+          <button id="most-uwagi-wyslij" style="background:var(--gold,#aa8748);color:#fff;border:none;border-radius:var(--dn-r-sm);padding:11px 26px;cursor:pointer;font:600 var(--dn-fs-base) system-ui;box-shadow:0 2px 8px rgba(170,135,72,.35)">✦ Wyślij zlecenie</button>
         </div>
       </div>`;
     document.body.appendChild(dlg);
     const zamknij = () => dlg.remove();
     dlg.onclick = (e) => { if(e.target === dlg) zamknij(); };
     // Suwaki: czytelne etykiety poziomów (chip zmienia treść i kolor).
-    const CHIP_BAZA = 'width:160px;text-align:center;font:600 12px system-ui;padding:5px 10px;border-radius:20px;';
+    const CHIP_BAZA = 'width:160px;text-align:center;font:600 var(--dn-fs-sm) system-ui;padding:5px 10px;border-radius:var(--dn-r-xl);';
     const ustawChip = (chip, tekst, kolorIdx) => {
       if(!chip) return;
       chip.textContent = tekst;
@@ -799,11 +799,11 @@
       box.style.display='block';
       const sekcje = [];
       if(mcpItems.length){
-        sekcje.push('<div style="color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Wyniki MCP (watcher / Claude)</div>'
+        sekcje.push('<div style="color:#94a3b8;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Wyniki MCP (watcher / Claude)</div>'
           + mcpItems.map(_mostOutboxRowMcp).join('<br>'));
       }
       if(vaultItems.length){
-        sekcje.push('<div style="color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px">Wyniki silnika (in-process)</div>'
+        sekcje.push('<div style="color:#94a3b8;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:.05em;margin:10px 0 4px">Wyniki silnika (in-process)</div>'
           + vaultItems.map(_mostOutboxRowVault).join('<br>'));
       }
       box.innerHTML = sekcje.join('');
@@ -952,13 +952,13 @@
       ? nadpisania[klucz] : (domyslne || []);
     const wiersz = (v) => `
       <div class="mk-wiersz" style="display:flex;gap:8px;align-items:center;margin:4px 0">
-        <input type="text" value="${_esc(v)}" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:8px 10px;font:400 13px system-ui">
-        <button onclick="this.parentElement.remove()" title="Usuń moduł" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:6px 10px;cursor:pointer;color:#a04040;font:600 13px system-ui">✕</button>
+        <input type="text" value="${_esc(v)}" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui">
+        <button onclick="this.parentElement.remove()" title="Usuń moduł" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:6px 10px;cursor:pointer;color:#a04040;font:600 var(--dn-fs-base) system-ui">✕</button>
       </div>`;
     return `
       <div id="${idPrefix}-${_esc(klucz)}" data-klucz="${_esc(klucz)}" class="mk-lista">
         ${wartosci.map(wiersz).join('')}
-        <button class="mk-dodaj-modul" style="margin-top:6px;background:none;border:1px dashed var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:6px;padding:7px 14px;cursor:pointer;font:500 12px system-ui">+ dodaj moduł</button>
+        <button class="mk-dodaj-modul" style="margin-top:6px;background:none;border:1px dashed var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:var(--dn-r-xs);padding:7px 14px;cursor:pointer;font:500 var(--dn-fs-sm) system-ui">+ dodaj moduł</button>
       </div>`;
   }
   function renderMostKonfigurator(){
@@ -968,36 +968,36 @@
     const k = MOST_KONFIG || {};
     const panel = document.createElement('div');
     panel.id = 'most-konfigurator';
-    panel.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border,#ddd6c8);border-radius:12px;padding:20px 24px;margin:18px 0';
-    const det = (tytul, inner) => `<details style="margin:8px 0;border:1px solid var(--border-subtle,#eee8da);border-radius:8px;padding:10px 14px"><summary style="cursor:pointer;font:600 13px system-ui;color:var(--text,#33302a)">${tytul}</summary><div style="margin-top:8px">${inner}</div></details>`;
+    panel.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-md);padding:20px 24px;margin:18px 0';
+    const det = (tytul, inner) => `<details style="margin:8px 0;border:1px solid var(--border-subtle,#eee8da);border-radius:var(--dn-r-sm);padding:10px 14px"><summary style="cursor:pointer;font:600 var(--dn-fs-base) system-ui;color:var(--text,#33302a)">${tytul}</summary><div style="margin-top:8px">${inner}</div></details>`;
     panel.innerHTML = `
-      <div style="font:600 18px 'Cormorant Garamond',Georgia,serif;color:var(--text,#2a2722);margin-bottom:4px">Konfiguracja zleceń DanacoMost (dialog operatora)</div>
-      <div style="font:400 13px/1.5 system-ui;color:var(--text-3,#8a857a);margin-bottom:14px">Edytuj zakresy merytoryczne (moduły) widoczne w oknie zlecenia — dodawaj, zmieniaj i usuwaj pozycje per preset i per etap. Dodatkowo: stałe specyfikacje dołączane do każdego zlecenia danego typu oraz wzbogacenia językowe pism. Zapis trwały do <code>settings.json</code>; pusta lista = domyślne z aplikacji.</div>
-      <div style="font:600 12px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px">Presety zleceń — moduły i stała specyfikacja</div>
+      <div style="font:600 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;color:var(--text,#2a2722);margin-bottom:4px">Konfiguracja zleceń DanacoMost (dialog operatora)</div>
+      <div style="font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text-3,#8a857a);margin-bottom:14px">Edytuj zakresy merytoryczne (moduły) widoczne w oknie zlecenia — dodawaj, zmieniaj i usuwaj pozycje per preset i per etap. Dodatkowo: stałe specyfikacje dołączane do każdego zlecenia danego typu oraz wzbogacenia językowe pism. Zapis trwały do <code>settings.json</code>; pusta lista = domyślne z aplikacji.</div>
+      <div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px">Presety zleceń — moduły i stała specyfikacja</div>
       ${Object.keys(MOST_MODULY_PRESETOW).map(p => det(MOST_PRESET_ETYKIETY[p] || p,
         _konfListaHtml('mk-preset', p, MOST_MODULY_PRESETOW[p], k.moduly_presetow || {}) +
-        `<div style="font:600 11px system-ui;color:var(--text-3,#8a857a);margin:10px 0 4px;text-transform:uppercase">Stała specyfikacja promptu (dołączana do każdego zlecenia „${_esc(p)}")</div>
-         <textarea class="mk-spec" data-preset="${_esc(p)}" rows="2" placeholder="Np.: Zawsze podawaj pinpointy k.NN; cytuj wyłącznie z bazy LEX…" style="width:100%;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:8px 10px;font:400 13px system-ui;resize:vertical">${_esc((k.specyfikacje||{})[p]||'')}</textarea>`
+        `<div style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3,#8a857a);margin:10px 0 4px;text-transform:uppercase">Stała specyfikacja promptu (dołączana do każdego zlecenia „${_esc(p)}")</div>
+         <textarea class="mk-spec" data-preset="${_esc(p)}" rows="2" placeholder="Np.: Zawsze podawaj pinpointy k.NN; cytuj wyłącznie z bazy LEX…" style="width:100%;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui;resize:vertical">${_esc((k.specyfikacje||{})[p]||'')}</textarea>`
       )).join('')}
-      <div style="font:600 12px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px">Etapy pipeline (klastry) — moduły</div>
+      <div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px">Etapy pipeline (klastry) — moduły</div>
       ${Object.keys(MOST_MODULY_KLASTROW).map(kl => det(kl,
         _konfListaHtml('mk-klaster', kl, MOST_MODULY_KLASTROW[kl], k.moduly_klastrow || {})
       )).join('')}
-      <div style="font:600 12px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px">Wzbogacenia językowe pism (checkboxy w oknie zlecenia)</div>
+      <div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 4px">Wzbogacenia językowe pism (checkboxy w oknie zlecenia)</div>
       <div id="mk-wzbogacenia">
         ${_mostWzbogacenia().map(w => `
           <div class="mk-wzb" style="display:flex;gap:8px;align-items:center;margin:4px 0">
-            <input type="text" class="mk-wzb-label" value="${_esc(w.label)}" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:8px 10px;font:400 13px system-ui">
-            <label style="display:flex;gap:5px;align-items:center;font:400 12px system-ui;color:var(--text-3)"><input type="checkbox" class="mk-wzb-dom" ${w.domyslnie?'checked':''}> domyślnie ✓</label>
-            <button onclick="this.parentElement.remove()" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:6px 10px;cursor:pointer;color:#a04040;font:600 13px system-ui">✕</button>
+            <input type="text" class="mk-wzb-label" value="${_esc(w.label)}" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui">
+            <label style="display:flex;gap:5px;align-items:center;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)"><input type="checkbox" class="mk-wzb-dom" ${w.domyslnie?'checked':''}> domyślnie ✓</label>
+            <button onclick="this.parentElement.remove()" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:6px 10px;cursor:pointer;color:#a04040;font:600 var(--dn-fs-base) system-ui">✕</button>
           </div>`).join('')}
       </div>
-      <button id="mk-wzb-dodaj" style="margin-top:6px;background:none;border:1px dashed var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:6px;padding:7px 14px;cursor:pointer;font:500 12px system-ui">+ dodaj wzbogacenie</button>
+      <button id="mk-wzb-dodaj" style="margin-top:6px;background:none;border:1px dashed var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:var(--dn-r-xs);padding:7px 14px;cursor:pointer;font:500 var(--dn-fs-sm) system-ui">+ dodaj wzbogacenie</button>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle,#eee8da)">
-        <button id="mk-reset" style="background:none;color:#a04040;border:1px solid #e3b8b8;border-radius:8px;padding:10px 18px;cursor:pointer;font:500 13px system-ui">↩ Przywróć domyślne</button>
-        <button id="mk-zapisz" style="display:inline-flex;align-items:center;gap:7px;background:var(--gold,#aa8748);color:#fff;border:none;border-radius:8px;padding:10px 24px;cursor:pointer;font:600 13px system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Zapisz konfigurację</button>
+        <button id="mk-reset" style="background:none;color:#a04040;border:1px solid #e3b8b8;border-radius:var(--dn-r-sm);padding:10px 18px;cursor:pointer;font:500 var(--dn-fs-base) system-ui">↩ Przywróć domyślne</button>
+        <button id="mk-zapisz" style="display:inline-flex;align-items:center;gap:7px;background:var(--gold,#aa8748);color:#fff;border:none;border-radius:var(--dn-r-sm);padding:10px 24px;cursor:pointer;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Zapisz konfigurację</button>
       </div>
-      <div id="mk-status" style="font:400 12px system-ui;color:var(--text-3);margin-top:8px;text-align:right"></div>
+      <div id="mk-status" style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:8px;text-align:right"></div>
     `;
     host.parentElement.appendChild(panel);
 
@@ -1009,8 +1009,8 @@
       w.className = 'mk-wiersz';
       w.style.cssText = 'display:flex;gap:8px;align-items:center;margin:4px 0';
       w.innerHTML = `
-        <input type="text" placeholder="Nazwa nowego modułu / zakresu analizy…" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:8px 10px;font:400 13px system-ui">
-        <button onclick="this.parentElement.remove()" title="Usuń moduł" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:6px 10px;cursor:pointer;color:#a04040;font:600 13px system-ui">✕</button>`;
+        <input type="text" placeholder="Nazwa nowego modułu / zakresu analizy…" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui">
+        <button onclick="this.parentElement.remove()" title="Usuń moduł" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:6px 10px;cursor:pointer;color:#a04040;font:600 var(--dn-fs-base) system-ui">✕</button>`;
       btn.parentElement.insertBefore(w, btn);
       w.querySelector('input').focus();
     });
@@ -1020,9 +1020,9 @@
       w.className = 'mk-wzb';
       w.style.cssText = 'display:flex;gap:8px;align-items:center;margin:4px 0';
       w.innerHTML = `
-        <input type="text" class="mk-wzb-label" placeholder="Treść dyrektywy językowej…" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:8px 10px;font:400 13px system-ui">
-        <label style="display:flex;gap:5px;align-items:center;font:400 12px system-ui;color:var(--text-3)"><input type="checkbox" class="mk-wzb-dom"> domyślnie ✓</label>
-        <button onclick="this.parentElement.remove()" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:6px;padding:6px 10px;cursor:pointer;color:#a04040;font:600 13px system-ui">✕</button>`;
+        <input type="text" class="mk-wzb-label" placeholder="Treść dyrektywy językowej…" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui">
+        <label style="display:flex;gap:5px;align-items:center;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)"><input type="checkbox" class="mk-wzb-dom"> domyślnie ✓</label>
+        <button onclick="this.parentElement.remove()" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:6px 10px;cursor:pointer;color:#a04040;font:600 var(--dn-fs-base) system-ui">✕</button>`;
       document.getElementById('mk-wzbogacenia').appendChild(w);
     };
 
@@ -1093,7 +1093,7 @@
     if(el && document.body.contains(el)) return el;
     el = document.createElement('div');
     el.id = 'danaco-most-progress';
-    el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99990;display:none;align-items:center;gap:9px;padding:10px 17px;border-radius:24px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);font:600 13px system-ui;box-shadow:0 6px 20px rgba(0,0,0,.24);cursor:pointer;max-width:92vw';
+    el.style.cssText = 'position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:calc(var(--dn-warstwa-powiadomienie) + 2);display:none;align-items:center;gap:9px;padding:10px 17px;border-radius:var(--dn-r-xl);background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);font:600 var(--dn-fs-base) system-ui;box-shadow:0 6px 20px rgba(0,0,0,.24);cursor:pointer;max-width:92vw';
     el.title = 'Zobacz zlecenia Claude';
     el.addEventListener('click', function(){ try{ if(typeof window.openZleceniaModal==='function') window.openZleceniaModal(); }catch(_){ } });
     document.body.appendChild(el);

@@ -346,7 +346,7 @@
     if(!r){ toast('Brak logu','warn'); return; }
     let m = document.getElementById('audit-modal');
     if(!m){ m = document.createElement('div'); m.id='audit-modal';
-      m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       m.onclick = (ev)=>{ if(ev.target===m) m.remove(); };
       document.body.appendChild(m);
     }
@@ -483,11 +483,11 @@
       </span>
       <span class="ed-grp">
         <label class="ed-color-wrap" title="Kolor tekstu">
-          <span style="font:600 11px system-ui">A</span>
+          <span style="font:600 var(--dn-fs-xs) system-ui">A</span>
           <input type="color" class="ed-color" id="ed-fgColor" value="#1A1A24">
         </label>
         <label class="ed-color-wrap" title="Wyróżnienie (kolor tła)">
-          <span style="font:600 11px system-ui;background:#FFF59D;padding:0 2px;border-radius:2px">A</span>
+          <span style="font:600 var(--dn-fs-xs) system-ui;background:#FFF59D;padding:0 2px;border-radius:var(--dn-r-xs)">A</span>
           <input type="color" class="ed-color" id="ed-bgColor" value="#FFF59D">
         </label>
       </span>
@@ -844,7 +844,7 @@
     const area = document.getElementById('ed-area');
     const headings = area.querySelectorAll('h1, h2, h3, h4');
     if(!headings.length){ toast('Brak nagłówków w piśmie','warn'); return; }
-    let html = '<nav class="ed-toc" style="margin:20px 0;padding:16px 22px;background:#f6f4ef;border-left:3px solid var(--gold);border-radius:0 6px 6px 0">'
+    let html = '<nav class="ed-toc" style="margin:20px 0;padding:16px 22px;background:#f6f4ef;border-left:3px solid var(--gold);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0">'
              + '<h3 style="margin:0 0 10px;font:600 13pt Cambria,serif">Spis treści</h3>'
              + '<ol style="margin:0;padding-left:22px;font-size:11pt;line-height:1.8">';
     headings.forEach((h, i) => {
@@ -1230,14 +1230,14 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     guideL.className = 'ed-margin-guide ed-mg-v';
     guideL.contentEditable = 'false';
     guideL.style.cssText = 'position:absolute;top:0;bottom:0;left:'+mLeft+'px;width:0;'+
-      'border-left:1px dashed rgba(180,140,60,0.45);pointer-events:none;z-index:2';
+      'border-left:1px dashed rgba(180,140,60,0.45);pointer-events:none;z-index:calc(var(--dn-warstwa-tresc) + 1)';
     page.appendChild(guideL);
 
     const guideR = document.createElement('div');
     guideR.className = 'ed-margin-guide ed-mg-v';
     guideR.contentEditable = 'false';
     guideR.style.cssText = 'position:absolute;top:0;bottom:0;right:'+mRight+'px;width:0;'+
-      'border-left:1px dashed rgba(180,140,60,0.45);pointer-events:none;z-index:2';
+      'border-left:1px dashed rgba(180,140,60,0.45);pointer-events:none;z-index:calc(var(--dn-warstwa-tresc) + 1)';
     page.appendChild(guideR);
 
     // ─── POZIOME LINIE MARGINESÓW (góra + dół KAŻDEJ strony) ──
@@ -1248,13 +1248,13 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       gh1.className = 'ed-margin-guide ed-mg-h';
       gh1.contentEditable = 'false';
       gh1.style.cssText = 'position:absolute;top:'+topY+'px;left:'+mLeft+'px;right:'+mRight+'px;'+
-        'height:0;border-top:1px dashed rgba(180,140,60,0.30);pointer-events:none;z-index:2';
+        'height:0;border-top:1px dashed rgba(180,140,60,0.30);pointer-events:none;z-index:calc(var(--dn-warstwa-tresc) + 1)';
       page.appendChild(gh1);
       const gh2 = document.createElement('div');
       gh2.className = 'ed-margin-guide ed-mg-h';
       gh2.contentEditable = 'false';
       gh2.style.cssText = 'position:absolute;top:'+botY+'px;left:'+mLeft+'px;right:'+mRight+'px;'+
-        'height:0;border-top:1px dashed rgba(180,140,60,0.30);pointer-events:none;z-index:2';
+        'height:0;border-top:1px dashed rgba(180,140,60,0.30);pointer-events:none;z-index:calc(var(--dn-warstwa-tresc) + 1)';
       page.appendChild(gh2);
     }
 
@@ -1275,7 +1275,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
         el.className = 'ed-margin-guide ed-mg-corner ed-mg-corner-'+c.t;
         el.contentEditable = 'false';
         el.style.cssText = 'position:absolute;left:'+c.x+'px;top:'+c.y+'px;width:12px;height:12px;'+
-          'pointer-events:none;z-index:3;transform:translate(-50%,-50%)';
+          'pointer-events:none;z-index:calc(var(--dn-warstwa-tresc) + 2);transform:translate(-50%,-50%)';
         page.appendChild(el);
       });
     }
@@ -1318,7 +1318,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
       gap.className = 'ed-page-break-marker';
       gap.contentEditable = 'false';
       gap.style.cssText = 'position:absolute;left:-14px;right:-14px;top:'+yPx+'px;height:34px;'+
-        'transform:translateY(-50%);pointer-events:none;z-index:6';
+        'transform:translateY(-50%);pointer-events:none;z-index:var(--dn-warstwa-przyklejone)';
       const nDisplay = p + 1;
       let label = 'Strona ' + nDisplay + ' z ' + pages;
       if(pnEnabled && nDisplay >= pnFrom){
@@ -2185,7 +2185,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     if(!opts){ toast('Brak szablonów. Idź do Szablony i utwórz pierwszy.','warn'); return; }
     let m = document.getElementById('szb-wybor-modal');
     if(!m){ m = document.createElement('div'); m.id='szb-wybor-modal';
-      m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       m.onclick = (ev)=>{ if(ev.target===m) m.remove(); };
       document.body.appendChild(m);
     }
@@ -2253,7 +2253,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
         <div class="crm-card-h">
           <div>
             <h3>${esc(s.nazwa || s.plik)}</h3>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:4px">${esc(kat)} · ${esc(s.plik)} · ${esc(String(s.rozmiar||0))} B · ${esc(s.modyfikacja||'')}</div>
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:4px">${esc(kat)} · ${esc(s.plik)} · ${esc(String(s.rozmiar||0))} B · ${esc(s.modyfikacja||'')}</div>
           </div>
           <div class="row" style="gap:6px">
             <button class="btn ghost sm" onclick="szablonEdytuj('${esc(s.plik)}')">✎ Edytuj</button>
@@ -2261,7 +2261,7 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
             <button class="nc-del" onclick="szablonUsun('${esc(s.plik)}')">×</button>
           </div>
         </div>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text-2)">${esc(opis)}</div>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2)">${esc(opis)}</div>
       </div>`;
     }).join('');
   };
@@ -2422,14 +2422,14 @@ krótki akapit
   function renderRozkladCard(title, pairs, total){
     const rows = pairs.length ? pairs.map(p=>{
       const pct = total ? Math.round(p[1]/total*100) : 0;
-      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle)"><span style="font:400 13px system-ui;color:var(--text-2)">${esc(p[0])}</span><span style="font:600 13px JetBrains Mono,monospace;color:var(--text)">${p[1]} (${pct}%)</span></div>`;
-    }).join('') : '<div style="padding:14px;color:var(--text-4);font:400 12px system-ui;text-align:center">Brak danych</div>';
+      return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle)"><span style="font:400 var(--dn-fs-base) system-ui;color:var(--text-2)">${esc(p[0])}</span><span style="font:600 var(--dn-fs-base) JetBrains Mono,monospace;color:var(--text)">${p[1]} (${pct}%)</span></div>`;
+    }).join('') : '<div style="padding:14px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center">Brak danych</div>';
     return `<div class="an-card"><div class="an-card-h"><div class="an-card-title">${esc(title)}</div></div><div style="padding:8px 14px 14px">${rows}</div></div>`;
   }
   function renderListaCard(title, items){
     const rows = items.length ? items.map(it=>
-      `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);gap:10px"><span style="font:400 13px system-ui;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis">${it.l}</span><span style="font:500 12px JetBrains Mono,monospace;color:var(--text-3);white-space:nowrap">${esc(it.v)}</span></div>`
-    ).join('') : '<div style="padding:14px;color:var(--text-4);font:400 12px system-ui;text-align:center">Brak danych</div>';
+      `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-subtle);gap:10px"><span style="font:400 var(--dn-fs-base) system-ui;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis">${it.l}</span><span style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--text-3);white-space:nowrap">${esc(it.v)}</span></div>`
+    ).join('') : '<div style="padding:14px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center">Brak danych</div>';
     return `<div class="card"><div class="card-head"><div class="card-title">${esc(title)}</div></div><div class="card-body">${rows}</div></div>`;
   }
   function renderAktywnoscCard(tygodnie){
@@ -2437,7 +2437,7 @@ krótki akapit
     const maxv = Math.max(...tygodnie.map(t=>t[1]));
     const bars = tygodnie.map(t=>{
       const h = Math.max(4, Math.round(t[1]/maxv*60));
-      return `<div title="${esc(t[0])}: ${t[1]} wpisów" style="display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;vertical-align:bottom"><div style="width:18px;height:${h}px;background:var(--gold);border-radius:3px 3px 0 0"></div><div style="font:400 9px JetBrains Mono,monospace;color:var(--text-3);margin-top:2px">${esc(t[0].slice(-3))}</div></div>`;
+      return `<div title="${esc(t[0])}: ${t[1]} wpisów" style="display:inline-flex;flex-direction:column;align-items:center;margin:0 2px;vertical-align:bottom"><div style="width:18px;height:${h}px;background:var(--gold);border-radius:var(--dn-r-xs) var(--dn-r-xs) 0 0"></div><div style="font:400 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--text-3);margin-top:2px">${esc(t[0].slice(-3))}</div></div>`;
     }).join('');
     return `<div class="card"><div class="card-head"><div class="card-title">Aktywność (wpisy dziennika · 12 tygodni)</div></div><div class="card-body" style="text-align:center;padding:18px">${bars}</div></div>`;
   }
@@ -2479,13 +2479,13 @@ krótki akapit
     s.id = 'ed-styles';
     s.textContent = `
       /* === TOOLBAR === */
-      .ed-toolbar-card { border-radius:10px 10px 0 0; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.04) }
+      .ed-toolbar-card { border-radius:var(--dn-r-md) var(--dn-r-md) 0 0; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.04) }
       .ed-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--border);align-items:center}
       .ed-toolbar-sub{padding:6px 12px;background:var(--card);border-bottom:1px solid var(--border-subtle)}
       .ed-grp{display:inline-flex;gap:2px;padding:2px 6px;border-right:1px solid var(--border-subtle);align-items:center}
       .ed-grp:last-child{border-right:none}
       .ed-grp-font{gap:6px}
-      .ed-btn{min-width:30px;height:30px;padding:0 7px;background:var(--card);border:1px solid var(--border-subtle);border-radius:5px;cursor:pointer;font:500 13px system-ui;color:var(--text);transition:background 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s;display:inline-flex;align-items:center;justify-content:center;position:relative}
+      .ed-btn{min-width:30px;height:30px;padding:0 7px;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-xs);cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:var(--text);transition:background 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s;display:inline-flex;align-items:center;justify-content:center;position:relative}
       .ed-btn:hover{background:var(--gold-ghost);border-color:var(--gold);color:var(--gold-dark)}
       .ed-btn:active{background:var(--gold);color:#fff;border-color:var(--gold-dark)}
       /* AKTYWNY stan — wyraźnie zaznaczony jak w Wordzie */
@@ -2498,12 +2498,12 @@ krótki akapit
       }
       .ed-btn.active::after{
         content:'';position:absolute;left:50%;bottom:-4px;width:6px;height:3px;
-        background:#9a7a3a;border-radius:0 0 2px 2px;transform:translateX(-50%);
+        background:#9a7a3a;border-radius:0 0 var(--dn-r-xs) var(--dn-r-xs);transform:translateX(-50%);
       }
-      .ed-sel{height:30px;padding:0 6px;background:var(--card);border:1px solid var(--border-subtle);border-radius:5px;font:500 12px system-ui;color:var(--text);cursor:pointer}
+      .ed-sel{height:30px;padding:0 6px;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) system-ui;color:var(--text);cursor:pointer}
       .ed-sel:focus{outline:none;border-color:var(--gold)}
-      .ed-color{height:22px;width:28px;padding:0;background:var(--card);border:1px solid var(--border-subtle);border-radius:4px;cursor:pointer}
-      .ed-color-wrap{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;background:var(--card);border:1px solid var(--border-subtle);border-radius:5px;cursor:pointer}
+      .ed-color{height:22px;width:28px;padding:0;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-xs);cursor:pointer}
+      .ed-color-wrap{display:inline-flex;gap:4px;align-items:center;padding:4px 6px;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-xs);cursor:pointer}
       .ed-color-wrap:hover{background:var(--gold-ghost);border-color:var(--gold)}
 
       /* === LINIJKA === */
@@ -2511,15 +2511,15 @@ krótki akapit
       .ed-ruler-inner{position:relative;height:24px}
       .ed-ruler-area{position:absolute;top:0;height:24px;background:rgba(212,177,107,0.10);border-left:1px solid var(--gold);border-right:1px solid var(--gold)}
       .ed-ruler-tick{position:absolute;top:0;width:1px;height:8px;background:var(--text-3)}
-      .ed-ruler-tick span{position:absolute;left:3px;top:0;font:400 9px/1 'JetBrains Mono',monospace;color:var(--text-3);user-select:none}
+      .ed-ruler-tick span{position:absolute;left:3px;top:0;font:400 var(--dn-fs-xs)/1 'JetBrains Mono',monospace;color:var(--text-3);user-select:none}
       .ed-ruler-marker{position:absolute;top:0;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:8px solid var(--gold);transform:translateX(-5px);bottom:0;cursor:ew-resize}
       .ed-ruler-marker-r{border-top-color:var(--gold-dark)}
 
       /* === WORKSPACE: KARTKA A4 + PANEL BOCZNY === */
-      .ed-workspace{display:flex;align-items:flex-start;background:#e8e6e1;min-height:600px;border-radius:0 0 10px 10px;position:relative}
+      .ed-workspace{display:flex;align-items:flex-start;background:#e8e6e1;min-height:600px;border-radius:0 0 var(--dn-r-md) var(--dn-r-md);position:relative}
       .ed-page-scroll{flex:1;overflow:auto;max-height:80vh;padding:24px 20px;display:flex;justify-content:center}
-      .ed-page{background:#fff;box-shadow:0 4px 24px rgba(0,0,0,0.12),0 1px 4px rgba(0,0,0,0.06);border-radius:2px;position:relative;display:flex;flex-direction:column;height:auto}
-      .ed-page .ed-area{flex:1 1 auto;position:relative;z-index:1}
+      .ed-page{background:#fff;box-shadow:0 4px 24px rgba(0,0,0,0.12),0 1px 4px rgba(0,0,0,0.06);border-radius:var(--dn-r-xs);position:relative;display:flex;flex-direction:column;height:auto}
+      .ed-page .ed-area{flex:1 1 auto;position:relative;z-index:var(--dn-warstwa-tresc)}
       /* — wyłącz focus outline na area (zakłóca linie marginesów) — */
       .ed-area:focus{outline:none}
 
@@ -2555,7 +2555,7 @@ krótki akapit
         content:attr(data-label);
         font:700 10pt 'Cambria',serif;color:#806d3e;
         background:linear-gradient(to bottom,#fbf6e3,#f3eccc);
-        padding:5px 16px;border-radius:12px;
+        padding:5px 16px;border-radius:var(--dn-r-md);
         border:1px solid #d4b16b;
         white-space:nowrap;letter-spacing:0.05em;
         box-shadow:0 2px 6px rgba(180,140,40,0.20),0 1px 2px rgba(0,0,0,0.06);
@@ -2576,22 +2576,22 @@ krótki akapit
         border-bottom:1px dashed rgba(150,130,80,0.55);
       }
       .ed-page-break-marker .ed-pbm-label{
-        position:relative;z-index:1;
+        position:relative;z-index:var(--dn-warstwa-tresc);
         font:700 10pt 'Cambria',serif;color:#7a6532;
         background:linear-gradient(to bottom,#fbf6e3,#f3eccc);
-        padding:5px 18px;border-radius:14px;
+        padding:5px 18px;border-radius:var(--dn-r-lg);
         border:1px solid #d4b16b;
         white-space:nowrap;letter-spacing:0.05em;
         box-shadow:0 2px 6px rgba(180,140,40,0.25),0 1px 2px rgba(0,0,0,0.06);
       }
       .ed-page-wrap{display:flex;flex-direction:column;align-items:center}
-      .ed-page-header,.ed-page-footer{font:400 9pt 'Cambria',serif;color:#666;text-align:center;min-height:18px;cursor:text;outline:none;padding:6px 10px;border-radius:3px;transition:background 0.15s;flex:0 0 auto}
+      .ed-page-header,.ed-page-footer{font:400 9pt 'Cambria',serif;color:#666;text-align:center;min-height:18px;cursor:text;outline:none;padding:6px 10px;border-radius:var(--dn-r-xs);transition:background 0.15s;flex:0 0 auto}
       .ed-page-header{padding-bottom:8px;margin-bottom:8px;border-bottom:1px dashed #ddd}
       .ed-page-footer{padding-top:8px;margin-top:14px;border-top:1px dashed #ddd}
       .ed-page-header:hover,.ed-page-footer:hover{background:rgba(212,177,107,0.06)}
       .ed-page-header.ed-hf-focus,.ed-page-footer.ed-hf-focus{background:rgba(212,177,107,0.12);outline:1px dashed var(--gold)}
       .ed-page-header:empty:before,.ed-page-footer:empty:before{content:attr(data-placeholder);color:#bdb6a8;font-style:italic}
-      .ed-pagenum-band{font:600 11pt 'Cambria',serif;color:var(--text-2);text-align:center;padding:11px 22px;margin:14px auto;background:linear-gradient(to bottom,#fbf6e3,#f3eccc);border:1px solid #d4b16b;border-radius:22px;cursor:pointer;transition:all 0.15s;user-select:none;display:inline-flex;gap:10px;align-items:center;align-self:center;box-shadow:0 2px 6px rgba(180,140,40,0.18),0 1px 2px rgba(0,0,0,0.06)}
+      .ed-pagenum-band{font:600 11pt 'Cambria',serif;color:var(--text-2);text-align:center;padding:11px 22px;margin:14px auto;background:linear-gradient(to bottom,#fbf6e3,#f3eccc);border:1px solid #d4b16b;border-radius:var(--dn-r-xl);cursor:pointer;transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s;user-select:none;display:inline-flex;gap:10px;align-items:center;align-self:center;box-shadow:0 2px 6px rgba(180,140,40,0.18),0 1px 2px rgba(0,0,0,0.06)}
       .ed-pagenum-band:hover{background:linear-gradient(to bottom,#fceeb6,#ecdfa3);color:#7a6532;border-color:#9a7a3a;transform:translateY(-1px);box-shadow:0 4px 10px rgba(180,140,40,0.28),0 1px 2px rgba(0,0,0,0.08)}
       .ed-pagenum-band .ed-pn-lbl{font-weight:800;color:#9a7a3a;font-size:13pt;margin-right:4px}
       .ed-pagenum-band .ed-pn-val{font-weight:700;color:#5a4a20;font-size:11pt}
@@ -2600,10 +2600,10 @@ krótki akapit
 
       /* Per-page page number badge (overlay przy stopce każdej strony) */
       .ed-page-num-overlay{
-        position:absolute;pointer-events:none;z-index:4;
+        position:absolute;pointer-events:none;z-index:calc(var(--dn-warstwa-tresc) + 3);
         font:600 9pt 'Cambria',serif;color:#888;
         padding:3px 10px;background:rgba(255,255,255,0.85);
-        border:1px solid rgba(180,140,60,0.4);border-radius:10px;
+        border:1px solid rgba(180,140,60,0.4);border-radius:var(--dn-r-md);
         white-space:nowrap;letter-spacing:0.04em;
         box-shadow:0 1px 2px rgba(0,0,0,0.05);
       }
@@ -2614,7 +2614,7 @@ krótki akapit
       .ed-pagenum-band:hover .ed-pn-edit{opacity:1;text-decoration:underline}
       .ed-attach-uploadbar{padding:8px 4px 12px;border-bottom:1px solid var(--border-subtle);margin-bottom:8px}
       .ed-attach-uploadbar .btn{display:inline-flex;gap:6px;align-items:center;width:100%;justify-content:center;padding:8px 10px}
-      .ed-empty code{background:var(--gold-ghost);color:var(--gold-dark);padding:1px 5px;border-radius:3px;font:500 11px 'JetBrains Mono',monospace}
+      .ed-empty code{background:var(--gold-ghost);color:var(--gold-dark);padding:1px 5px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-xs) 'JetBrains Mono',monospace}
       .ed-area{flex:1;outline:none;color:var(--text);min-height:400px;--ed-para-spacing:6pt}
       .ed-area:focus{outline:1px dashed var(--gold);outline-offset:4px}
       .ed-area > p, .ed-area > h1, .ed-area > h2, .ed-area > h3, .ed-area > h4,
@@ -2633,7 +2633,7 @@ krótki akapit
       .ed-area ol ol ol{list-style:lower-roman}
       .ed-area a{color:var(--gold-dark);text-decoration:underline}
       .ed-area blockquote{margin:8pt 0 8pt 0;padding-left:14pt;border-left:3px solid var(--gold);color:var(--text-2);font-style:italic}
-      .ed-area pre{background:#f4f1ec;padding:10pt;border-radius:4px;font:400 10pt 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-x:auto}
+      .ed-area pre{background:#f4f1ec;padding:10pt;border-radius:var(--dn-r-xs);font:400 10pt 'JetBrains Mono',monospace;white-space:pre-wrap;overflow-x:auto}
       .ed-area hr{border:none;border-top:1px solid #c0bcb4;margin:14pt 0}
       .ed-area table{border-collapse:collapse;width:100%;margin:10pt 0}
       .ed-area table td, .ed-area table th{border:1px solid #c0bcb4;padding:5pt 8pt;min-width:40pt}
@@ -2644,32 +2644,32 @@ krótki akapit
 
       /* === PANEL BOCZNY ZAŁĄCZNIKÓW === */
       .ed-sidepanel{width:300px;flex-shrink:0;background:var(--card);border-left:1px solid var(--border);max-height:80vh;display:flex;flex-direction:column}
-      .ed-sidepanel-head{padding:12px 14px;border-bottom:1px solid var(--border);font:600 13px 'Inter',system-ui;color:var(--text);display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
-      .ed-x{background:none;border:none;font:400 16px system-ui;color:var(--text-3);cursor:pointer;padding:2px 6px;border-radius:4px}
+      .ed-sidepanel-head{padding:12px 14px;border-bottom:1px solid var(--border);font:600 var(--dn-fs-base) 'Inter',system-ui;color:var(--text);display:flex;justify-content:space-between;align-items:center;background:var(--surface)}
+      .ed-x{background:none;border:none;font:400 var(--dn-fs-lg) system-ui;color:var(--text-3);cursor:pointer;padding:2px 6px;border-radius:var(--dn-r-xs)}
       .ed-x:hover{background:var(--gold-ghost);color:var(--gold-dark)}
       .ed-attach-list{flex:1;overflow:auto;padding:6px 10px}
-      .ed-attach-section{font:600 10px/1.4 'Inter',system-ui;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);padding:10px 4px 6px;border-bottom:1px solid var(--border-subtle);margin-bottom:6px}
+      .ed-attach-section{font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);padding:10px 4px 6px;border-bottom:1px solid var(--border-subtle);margin-bottom:6px}
       .ed-attach-item{display:flex;gap:6px;align-items:center;padding:6px 4px;border-bottom:1px solid var(--border-subtle)}
       .ed-attach-item:last-child{border-bottom:none}
       .ed-attach-meta{flex:1;min-width:0}
-      .ed-attach-name{font:500 12px/1.3 system-ui;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .ed-attach-sub{font:400 10px/1.3 'JetBrains Mono',monospace;color:var(--text-4);margin-top:2px}
+      .ed-attach-name{font:500 var(--dn-fs-sm)/1.3 system-ui;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .ed-attach-sub{font:400 var(--dn-fs-xs)/1.3 'JetBrains Mono',monospace;color:var(--text-4);margin-top:2px}
       .ed-attach-actions{display:flex;gap:3px}
-      .ed-attach-actions .btn{padding:3px 6px;min-width:24px;height:24px;font-size:11px}
-      .ed-empty{padding:20px 10px;color:var(--text-4);font:400 12px system-ui;text-align:center}
+      .ed-attach-actions .btn{padding:3px 6px;min-width:24px;height:24px;font-size:var(--dn-fs-xs)}
+      .ed-empty{padding:20px 10px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center}
 
       /* === MODALE === */
-      .ed-modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px}
-      .ed-modal-card{background:var(--card);border-radius:10px;max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
+      .ed-modal{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px}
+      .ed-modal-card{background:var(--card);border-radius:var(--dn-r-md);max-width:560px;width:100%;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 8px 32px rgba(0,0,0,0.25)}
       .ed-modal-h{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--border)}
-      .ed-modal-h h3{margin:0;font:600 16px var(--ff-s,'Cormorant Garamond',Georgia,serif);color:var(--text)}
+      .ed-modal-h h3{margin:0;font:600 var(--dn-fs-lg) var(--ff-s,'Cormorant Garamond',Georgia,serif);color:var(--text)}
       .ed-modal-body{flex:1;overflow:auto;padding:20px 22px}
-      .ed-modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);background:var(--surface);border-radius:0 0 10px 10px}
+      .ed-modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--border);background:var(--surface);border-radius:0 0 var(--dn-r-md) var(--dn-r-md)}
       .ed-fld{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
-      .ed-fld > span{font:600 10px/1.4 'Inter',system-ui;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3)}
+      .ed-fld > span{font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-3)}
       .ed-fld input[type="text"], .ed-fld input[type="number"], .ed-fld input:not([type]), .ed-fld select{
-        padding:8px 12px;font:400 13px 'Inter',system-ui;color:var(--text);background:var(--card);
-        border:1px solid var(--border);border-radius:6px
+        padding:8px 12px;font:400 var(--dn-fs-base) 'Inter',system-ui;color:var(--text);background:var(--card);
+        border:1px solid var(--border);border-radius:var(--dn-r-xs)
       }
       .ed-fld input:focus, .ed-fld select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
       .ed-fld-inline{flex-direction:row;align-items:center;gap:8px}
@@ -2677,7 +2677,7 @@ krótki akapit
       .ed-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
       .ed-grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
       .ed-grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
-      .ed-fld-group-title{font:600 11px/1.4 'Inter',system-ui;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);margin:14px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border-subtle)}
+      .ed-fld-group-title{font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold-dark);margin:14px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border-subtle)}
 
       /* === LISTA ZAŁĄCZNIKÓW W DOKUMENCIE === */
       .ed-area .ed-zalaczniki{margin-top:24pt;padding:12pt 0;border-top:1px solid #ccc}
@@ -2710,7 +2710,7 @@ krótki akapit
          opisu, ten sam margin. ═══ */
       body section.section .sec-head{
         background: var(--card) !important;
-        border-radius: 14px !important;
+        border-radius: var(--dn-r-lg) !important;
         padding: 28px 34px !important;
         margin-bottom: 24px !important;
         box-shadow: var(--sh-1, 0 1px 2px rgba(0,0,0,0.04)) !important;
@@ -2720,14 +2720,14 @@ krótki akapit
       }
       body section.section .sec-head .section-label{
         margin: 0 0 10px 0 !important;
-        font: 600 11px/1.4 'Inter',system-ui,sans-serif !important;
+        font: 600 var(--dn-fs-xs)/1.4 'Inter',system-ui,sans-serif !important;
         letter-spacing: 0.16em !important;
         text-transform: uppercase !important;
         color: var(--text-4) !important;
       }
       body section.section .sec-head .sec-title{
         font-family: var(--ff-s, 'Cormorant Garamond', Georgia, serif) !important;
-        font-size: 28px !important;
+        font-size: var(--dn-fs-2xl) !important;
         font-weight: 600 !important;
         color: var(--text) !important;
         letter-spacing: -0.01em !important;
@@ -2735,15 +2735,15 @@ krótki akapit
         margin: 6px 0 8px 0 !important;
       }
       body section.section .sec-head .sec-desc{
-        font: 400 14px/1.6 'Inter',system-ui,sans-serif !important;
+        font: 400 var(--dn-fs-base)/1.6 'Inter',system-ui,sans-serif !important;
         color: var(--text-3) !important;
         max-width: 760px !important;
         margin: 0 !important;
       }
-      #ustawienia .card{ background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:var(--sh-1,0 1px 2px rgba(0,0,0,0.03)); }
+      #ustawienia .card{ background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md); box-shadow:var(--sh-1,0 1px 2px rgba(0,0,0,0.03)); }
       #ustawienia .card-body{ padding:24px 28px !important; }
       #ustawienia .card-label{
-        font:600 11px/1.4 'Inter',system-ui,sans-serif !important;
+        font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui,sans-serif !important;
         letter-spacing:0.12em;
         text-transform:uppercase;
         color:var(--gold-dark);
@@ -2757,7 +2757,7 @@ krótki akapit
       #ustawienia .field.row > div{ flex:1; }
       #ustawienia .fld-label{
         display:block !important;
-        font:600 10.5px/1.4 'Inter',system-ui,sans-serif !important;
+        font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui,sans-serif !important;
         letter-spacing:0.1em !important;
         text-transform:uppercase !important;
         color:var(--text-3) !important;
@@ -2768,11 +2768,11 @@ krótki akapit
       #ustawienia .fld-select{
         width:100%;
         padding:10px 14px !important;
-        font:400 13.5px/1.5 'Inter',system-ui,sans-serif !important;
+        font:400 var(--dn-fs-base)/1.5 'Inter',system-ui,sans-serif !important;
         color:var(--text) !important;
         background:var(--card) !important;
         border:1px solid var(--border) !important;
-        border-radius:8px !important;
+        border-radius:var(--dn-r-sm) !important;
         transition:border-color 0.15s, box-shadow 0.15s;
         box-sizing:border-box;
       }
@@ -2783,10 +2783,10 @@ krótki akapit
         box-shadow:0 0 0 3px var(--gold-ghost) !important;
       }
       #ustawienia .fld-input[readonly]{ background:var(--surface) !important; color:var(--text-3) !important; cursor:not-allowed; }
-      #ustawienia .text-3{ font:400 12.5px/1.5 'Inter',system-ui,sans-serif !important; color:var(--text-3) !important; margin:6px 0 14px !important; }
+      #ustawienia .text-3{ font:400 var(--dn-fs-sm)/1.5 'Inter',system-ui,sans-serif !important; color:var(--text-3) !important; margin:6px 0 14px !important; }
       #ustawienia .text-3.f-sm code{
-        background:var(--gold-ghost); color:var(--gold-dark); padding:1px 6px; border-radius:4px;
-        font:500 11.5px 'JetBrains Mono',monospace;
+        background:var(--gold-ghost); color:var(--gold-dark); padding:1px 6px; border-radius:var(--dn-r-xs);
+        font:500 var(--dn-fs-sm) 'JetBrains Mono',monospace;
       }
       /* CTA — przyciski zapisu mają zawsze top-margin + grupa razem */
       #ustawienia .card-body > .btn,
@@ -2798,13 +2798,13 @@ krótki akapit
       #ustawienia .card-body > .btn.gold{
         margin-top:12px;
         display:inline-flex;
-        font:600 13px/1.2 'Inter',system-ui,sans-serif !important;
+        font:600 var(--dn-fs-base)/1.2 'Inter',system-ui,sans-serif !important;
         padding:11px 22px !important;
       }
       /* Checkboxy w polu — spójne wyrównanie */
       #ustawienia .field label{
         display:inline-flex !important; align-items:center; gap:10px;
-        font:400 13.5px/1.5 'Inter',system-ui,sans-serif !important; color:var(--text-2);
+        font:400 var(--dn-fs-base)/1.5 'Inter',system-ui,sans-serif !important; color:var(--text-2);
         cursor:pointer; margin:0; padding:6px 0;
       }
       #ustawienia .field input[type="checkbox"]{
@@ -2815,7 +2815,7 @@ krótki akapit
         display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:14px;
       }
       #ustawienia .text-2.f-sm{
-        font:500 13px/1.4 'Inter',system-ui,sans-serif !important; color:var(--text-2) !important;
+        font:500 var(--dn-fs-base)/1.4 'Inter',system-ui,sans-serif !important; color:var(--text-2) !important;
       }
       /* Stopka kart (kopie zapasowe) — odstęp przed grupą buttonów */
       #ustawienia .card-body > .row + .row,
@@ -2824,7 +2824,7 @@ krótki akapit
       #ustawienia .grid-2 > div + div .card{ margin-bottom:18px; }
       /* Ogólny rytm: górny header sekcji */
       #ustawienia .sec-head{ margin-bottom:24px; }
-      #ustawienia .sec-desc{ font:400 14px/1.6 'Inter',system-ui,sans-serif !important; color:var(--text-2) !important; max-width:920px; }
+      #ustawienia .sec-desc{ font:400 var(--dn-fs-base)/1.6 'Inter',system-ui,sans-serif !important; color:var(--text-2) !important; max-width:920px; }
       /* W trybie ciemnym — kontrast inputów */
       html[data-theme="dark"] #ustawienia .fld-input,
       html[data-theme="dark"] #ustawienia .fld-select{ background:var(--surface) !important; }
@@ -3242,50 +3242,50 @@ krótki akapit
 
       .crs-progi-preview{
         margin-top:12px; padding:12px 14px; background:var(--gold-ghost);
-        border-radius:8px; border-left:3px solid var(--gold);
+        border-radius:var(--dn-r-sm); border-left:3px solid var(--gold);
       }
-      .crs-progi-title{font:500 11px 'Inter',system-ui; color:var(--gold-dark); margin-bottom:8px}
-      .crs-progi-title code{background:rgba(150,118,42,0.12); padding:1px 6px; border-radius:3px;
-                            font:600 11px 'JetBrains Mono',monospace}
+      .crs-progi-title{font:500 var(--dn-fs-xs) 'Inter',system-ui; color:var(--gold-dark); margin-bottom:8px}
+      .crs-progi-title code{background:rgba(150,118,42,0.12); padding:1px 6px; border-radius:var(--dn-r-xs);
+                            font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace}
       .crs-progi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
       .crs-progi-grid > div{
-        background:var(--card); border:1px solid var(--border); border-radius:6px;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-xs);
         padding:8px 6px; text-align:center;
       }
-      .crs-progi-grid strong{display:block; font:700 18px 'JetBrains Mono',monospace; color:var(--gold-dark)}
-      .crs-progi-grid span{font:400 10px 'Inter',system-ui; color:var(--text-3); text-transform:uppercase; letter-spacing:0.5px}
+      .crs-progi-grid strong{display:block; font:700 var(--dn-fs-lg) 'JetBrains Mono',monospace; color:var(--gold-dark)}
+      .crs-progi-grid span{font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3); text-transform:uppercase; letter-spacing:0.5px}
 
       .crs-agents-title{
-        font:600 12px 'Inter',system-ui; color:var(--gold-dark); text-transform:uppercase;
+        font:600 var(--dn-fs-sm) 'Inter',system-ui; color:var(--gold-dark); text-transform:uppercase;
         letter-spacing:1.5px; padding:8px 4px 12px; border-bottom:1px solid var(--border-subtle); margin-bottom:12px;
       }
       .crs-agent-card{
-        background:var(--surface); border:1px solid var(--border-subtle); border-radius:8px;
+        background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--dn-r-sm);
         padding:10px 14px; margin-bottom:8px; transition:border-color 0.12s;
       }
       .crs-agent-card:hover{border-color:var(--gold)}
       .crs-agent-head{display:flex; align-items:flex-start}
       .crs-agent-toggle{display:flex; gap:10px; align-items:flex-start; cursor:pointer; width:100%}
       .crs-agent-toggle input{margin-top:3px; flex-shrink:0}
-      .crs-agent-lab{font:600 13px 'Inter',system-ui; color:var(--text); margin-bottom:2px}
-      .crs-agent-opis{font:400 11.5px/1.45 'Inter',system-ui; color:var(--text-3)}
-      .crs-agent-szablon{font:400 10px 'Inter',system-ui; color:var(--text-4); margin-top:4px}
-      .crs-agent-szablon code{background:rgba(0,0,0,0.04); padding:1px 5px; border-radius:3px;
-                              font:500 10px 'JetBrains Mono',monospace}
+      .crs-agent-lab{font:600 var(--dn-fs-base) 'Inter',system-ui; color:var(--text); margin-bottom:2px}
+      .crs-agent-opis{font:400 var(--dn-fs-sm)/1.45 'Inter',system-ui; color:var(--text-3)}
+      .crs-agent-szablon{font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-4); margin-top:4px}
+      .crs-agent-szablon code{background:rgba(0,0,0,0.04); padding:1px 5px; border-radius:var(--dn-r-xs);
+                              font:500 var(--dn-fs-xs) 'JetBrains Mono',monospace}
       .crs-agent-details{margin-top:8px; padding-left:24px}
-      .crs-agent-details summary{cursor:pointer; font:500 11px 'Inter',system-ui; color:var(--text-3); padding:2px 0}
+      .crs-agent-details summary{cursor:pointer; font:500 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3); padding:2px 0}
       .crs-agent-details summary:hover{color:var(--gold-dark)}
-      .crs-agent-details textarea{margin-top:8px; font:400 12px 'Inter',system-ui; min-height:60px}
+      .crs-agent-details textarea{margin-top:8px; font:400 var(--dn-fs-sm) 'Inter',system-ui; min-height:60px}
 
       .crs-gate-row{
         display:flex; gap:10px; align-items:flex-start; padding:8px 0;
-        cursor:pointer; font:400 13px/1.5 'Inter',system-ui; color:var(--text);
+        cursor:pointer; font:400 var(--dn-fs-base)/1.5 'Inter',system-ui; color:var(--text);
       }
       .crs-gate-row input{margin-top:3px; flex-shrink:0}
       .crs-gate-row strong{color:var(--gold-dark)}
       .crs-gate-row-with-select{display:flex; gap:10px; align-items:center; padding:8px 0; flex-wrap:wrap}
       .crs-gate-row-with-select > label{flex:1; min-width:240px; display:flex; gap:10px; align-items:flex-start; cursor:pointer;
-                                       font:400 13px/1.5 'Inter',system-ui; color:var(--text)}
+                                       font:400 var(--dn-fs-base)/1.5 'Inter',system-ui; color:var(--text)}
       .crs-gate-row-with-select > label input{margin-top:3px; flex-shrink:0}
       .crs-gate-select{flex:0 0 220px}
     `;
@@ -3392,24 +3392,24 @@ krótki akapit
       return;
     }
     const badge = s => s === 'UWZGLEDNIONY'
-      ? '<span style="font:600 10px system-ui;color:#0F6E56;background:#E1F0EB;padding:2px 8px;border-radius:10px">✓ UWZGLĘDNIONY</span>'
+      ? '<span style="font:600 var(--dn-fs-xs) system-ui;color:#0F6E56;background:#E1F0EB;padding:2px 8px;border-radius:var(--dn-r-md)">✓ UWZGLĘDNIONY</span>'
       : (s === 'ODRZUCONY'
-        ? '<span style="font:600 10px system-ui;color:#C0392B;background:#FBEAE7;padding:2px 8px;border-radius:10px">✕ ODRZUCONY</span>'
-        : '<span style="font:600 10px system-ui;color:#B7791F;background:#FFF3BF;padding:2px 8px;border-radius:10px">● OTWARTY</span>');
+        ? '<span style="font:600 var(--dn-fs-xs) system-ui;color:#C0392B;background:#FBEAE7;padding:2px 8px;border-radius:var(--dn-r-md)">✕ ODRZUCONY</span>'
+        : '<span style="font:600 var(--dn-fs-xs) system-ui;color:#B7791F;background:#FFF3BF;padding:2px 8px;border-radius:var(--dn-r-md)">● OTWARTY</span>');
     list.innerHTML = __ED_KOMENTARZE.map((k,i) => `
       <div class="crm-card" style="margin:8px 0;padding:10px 14px">
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-          <code style="font:600 11px 'JetBrains Mono',monospace;color:var(--text-3)">${esc(k.id)}</code>
+          <code style="font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace;color:var(--text-3)">${esc(k.id)}</code>
           ${badge(k.status)}
-          ${k.sekcja ? '<span style="font:400 11px system-ui;color:var(--text-3)">§ '+esc(k.sekcja)+'</span>' : ''}
-          <span style="font:400 10.5px system-ui;color:var(--text-4)">${esc((k.ts||'').replace('T',' '))}</span>
+          ${k.sekcja ? '<span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">§ '+esc(k.sekcja)+'</span>' : ''}
+          <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">${esc((k.ts||'').replace('T',' '))}</span>
           <span style="margin-left:auto;display:flex;gap:6px">
             ${k.status === 'OTWARTY' ? `<button class="btn ghost sm" onclick="edytorKomentarzStatus(${i},'UWZGLEDNIONY')" title="Oznacz ręcznie jako uwzględniony">✓</button>` : ''}
             <button class="nc-del" onclick="edytorKomentarzUsun(${i})" title="Usuń komentarz">×</button>
           </span>
         </div>
-        ${k.fragment ? '<div style="font:italic 12px/1.5 Georgia,serif;color:var(--text-3);margin:6px 0 2px;border-left:3px solid var(--gold);padding-left:10px">„'+esc(k.fragment.slice(0,200))+(k.fragment.length>200?'…':'')+'”</div>' : ''}
-        <div style="font:400 13px/1.55 system-ui;color:var(--text);margin-top:4px">${esc(k.tresc)}</div>
+        ${k.fragment ? '<div style="font:italic var(--dn-fs-sm)/1.5 Georgia,serif;color:var(--text-3);margin:6px 0 2px;border-left:3px solid var(--gold);padding-left:10px">„'+esc(k.fragment.slice(0,200))+(k.fragment.length>200?'…':'')+'”</div>' : ''}
+        <div style="font:400 var(--dn-fs-base)/1.55 system-ui;color:var(--text);margin-top:4px">${esc(k.tresc)}</div>
       </div>`).join('');
   }
 
@@ -3673,18 +3673,18 @@ krótki akapit
     s.textContent = `
     [data-studio-frag].ed-frag-harvey{background:rgba(181,161,124,.14);
       outline:1px dashed var(--gold,#B5A17C);outline-offset:1px;
-      border-radius:2px;cursor:pointer}
+      border-radius:var(--dn-r-xs);cursor:pointer}
     @media print{[data-studio-frag].ed-frag-harvey{background:none;outline:none}}
-    .ed-frag-menu{position:fixed;z-index:4700;display:none;flex-direction:column;
+    .ed-frag-menu{position:fixed;z-index:calc(var(--dn-warstwa-okno) + 5);display:none;flex-direction:column;
       gap:0;background:var(--card,#fff);border:1px solid var(--border,#E8E6E2);
-      border-radius:12px;box-shadow:0 14px 44px rgba(0,0,0,.20);padding:6px;
+      border-radius:var(--dn-r-md);box-shadow:0 14px 44px rgba(0,0,0,.20);padding:6px;
       max-width:min(480px,92vw)}
     .ed-frag-menu.otwarte{display:flex}
     .ed-frag-rzad{display:flex;flex-wrap:wrap;gap:3px}
     .ed-frag-menu button{display:inline-flex;align-items:center;gap:6px;
-      border:none;background:none;cursor:pointer;border-radius:8px;
-      padding:6px 9px;font:600 12px var(--ff,'Inter',sans-serif);
-      color:var(--text-2,#4A4A56);transition:all .12s;white-space:nowrap}
+      border:none;background:none;cursor:pointer;border-radius:var(--dn-r-sm);
+      padding:6px 9px;font:600 var(--dn-fs-sm) var(--ff,'Inter',sans-serif);
+      color:var(--text-2,#4A4A56);transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s, opacity .12s, transform .12s, filter .12s;white-space:nowrap}
     .ed-frag-menu button:hover{background:var(--gold-ghost,#F7F5F0);
       color:var(--gold-dark,#8A7A58)}
     .ed-frag-menu button svg{width:13px;height:13px;flex-shrink:0}
@@ -3693,14 +3693,14 @@ krótki akapit
     .ed-frag-wlasne{display:none;gap:6px;padding:6px 4px 2px;align-items:center}
     .ed-frag-wlasne.otwarte{display:flex}
     .ed-frag-wlasne input{flex:1;min-width:220px;border:1px solid var(--border,#E8E6E2);
-      border-radius:8px;padding:6px 10px;font:400 12.5px var(--ff,'Inter',sans-serif);
+      border-radius:var(--dn-r-sm);padding:6px 10px;font:400 var(--dn-fs-sm) var(--ff,'Inter',sans-serif);
       color:var(--text,#1A1A24);background:var(--card,#fff)}
     .ed-frag-wlasne input:focus{outline:none;border-color:var(--gold,#B5A17C)}
     .ed-frag-wlasne button.wyslij{border:1px solid var(--gold,#B5A17C);
       color:var(--gold-dark,#8A7A58)}
-    .ed-frag-marker-menu{position:fixed;z-index:4700;display:none;
+    .ed-frag-marker-menu{position:fixed;z-index:calc(var(--dn-warstwa-okno) + 5);display:none;
       flex-direction:column;background:var(--card,#fff);
-      border:1px solid var(--border,#E8E6E2);border-radius:12px;
+      border:1px solid var(--border,#E8E6E2);border-radius:var(--dn-r-md);
       box-shadow:0 14px 44px rgba(0,0,0,.20);padding:6px;min-width:190px}
     .ed-frag-marker-menu.otwarte{display:flex}
     .ed-frag-marker-menu button{justify-content:flex-start}

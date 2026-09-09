@@ -189,7 +189,7 @@
       <div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center">
         <button class="btn gold sm" onclick="watkiNew()">+ Nowy wątek</button>
         <button class="btn ghost sm" onclick="watkiAutoSuggest()">Auto-zaproponuj wątki</button>
-        <span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">${data.liczba_watkow || 0} wątków</span>
+        <span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">${data.liczba_watkow || 0} wątków</span>
       </div>`;
 
     if(!watki.length && (!unassigned || !unassigned.elementy.length)){
@@ -237,13 +237,13 @@
       const tytul = esc(node.tytul || node.nazwa || '—');
       const data = node.data ? esc(node.data) : '—';
       const src = node.src === 'dokumenty' ? 'z akt' : 'robocze';
-      const childMarker = node.children.length ? ' <span style="color:var(--gold-dark);font-size:11px">▾</span>' : '';
+      const childMarker = node.children.length ? ' <span style="color:var(--gold-dark);font-size:var(--dn-fs-xs)">▾</span>' : '';
       let line = `
-        <div class="watek-node" style="margin-left:${indent}px;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-left:3px solid ${col};background:var(--card);border-radius:0 6px 6px 0;margin-bottom:4px;border-top:1px solid var(--border-subtle);border-right:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)">
+        <div class="watek-node" style="margin-left:${indent}px;display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-left:3px solid ${col};background:var(--card);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin-bottom:4px;border-top:1px solid var(--border-subtle);border-right:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle)">
           <span style="display:inline-flex;align-items:center;flex-shrink:0;color:${col}">${ic}</span>
           <div style="flex:1;min-width:0">
-            <div style="font:500 13px/1.3 system-ui;color:var(--text)">${tytul}${childMarker}</div>
-            <div style="font:400 11px/1.4 system-ui;color:var(--text-3);margin-top:2px">
+            <div style="font:500 var(--dn-fs-base)/1.3 system-ui;color:var(--text)">${tytul}${childMarker}</div>
+            <div style="font:400 var(--dn-fs-xs)/1.4 system-ui;color:var(--text-3);margin-top:2px">
               <span style="color:${col};font-weight:600">${esc(lab)}</span>
               · ${data}
               · ${src}
@@ -251,7 +251,7 @@
               ${node.status ? '· '+esc(node.status) : ''}
             </div>
           </div>
-          <button class="btn ghost sm" onclick="watkiEditElement('${esc(node.src)}','${esc(node.id)}')" title="Edytuj typ/parent" style="padding:4px 8px;font-size:11px">✎</button>
+          <button class="btn ghost sm" onclick="watkiEditElement('${esc(node.src)}','${esc(node.id)}')" title="Edytuj typ/parent" style="padding:4px 8px;font-size:var(--dn-fs-xs)">✎</button>
         </div>`;
       // Dzieci
       const sortedChildren = node.children.sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999'));
@@ -265,11 +265,11 @@
     return `<div class="crm-card watek-card" style="border-top:3px solid var(--gold)">
       <div class="crm-card-h">
         <div style="flex:1;min-width:0">
-          <h3 style="font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h3 style="font-size:var(--dn-fs-lg);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
             <span>${esc(w.rodzaj || 'Wątek')}</span>
-            <span style="font:500 10px/1 system-ui;padding:3px 8px;border-radius:99px;background:rgba(74,122,96,0.12);color:${stCol};text-transform:uppercase;letter-spacing:0.05em">● ${esc(stLab)}</span>
+            <span style="font:500 var(--dn-fs-xs)/1 system-ui;padding:3px 8px;border-radius:var(--dn-r-xl);background:rgba(74,122,96,0.12);color:${stCol};text-transform:uppercase;letter-spacing:0.05em">● ${esc(stLab)}</span>
           </h3>
-          <div style="font:400 12px/1.4 system-ui;color:var(--text-3);margin-top:4px">
+          <div style="font:400 var(--dn-fs-sm)/1.4 system-ui;color:var(--text-3);margin-top:4px">
             ${w.liczba_elementow || 0} elementów (${w.liczba_pism || 0} pism roboczych + ${w.liczba_dokumentow || 0} z akt)
             ${dni !== null ? '· ostatni ruch '+dni+' dni temu' : ''}
             ${w.opis ? '<br>'+esc(w.opis) : ''}
@@ -282,7 +282,7 @@
       </div>
       ${tree || '<div class="crm-empty" style="padding:20px">Brak elementów w wątku. Przypisz pisma z innej zakładki lub dodaj nowe pismo.</div>'}
       <div style="margin-top:10px">
-        <button class="btn ghost sm" onclick="watkiAddElement('${esc(w.id)}')" style="font-size:11px">+ Przypisz pismo / dokument do wątku</button>
+        <button class="btn ghost sm" onclick="watkiAddElement('${esc(w.id)}')" style="font-size:var(--dn-fs-xs)">+ Przypisz pismo / dokument do wątku</button>
       </div>
     </div>`;
   }
@@ -290,8 +290,8 @@
   function renderUnassigned(u, caseId){
     return `<div class="crm-card" style="border-left:3px solid var(--text-4);background:var(--surface)">
       <div class="crm-card-h">
-        <h3 style="font-size:14px">Pisma bez wątku (${u.liczba_elementow})</h3>
-        <span style="font:400 11px system-ui;color:var(--text-3)">Przypisz do wątku przez ✎ edytuj</span>
+        <h3 style="font-size:var(--dn-fs-base)">Pisma bez wątku (${u.liczba_elementow})</h3>
+        <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">Przypisz do wątku przez ✎ edytuj</span>
       </div>
       ${u.elementy.map(e => {
         const col = typColor(e.typ);
@@ -299,8 +299,8 @@
         return `<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border-subtle)">
           <span style="display:inline-flex;align-items:center;flex-shrink:0;color:${col}">${ic}</span>
           <div style="flex:1;min-width:0">
-            <div style="font:500 13px system-ui">${esc(e.tytul || e.nazwa || '—')}</div>
-            <div style="font:400 11px system-ui;color:var(--text-3)">${esc(typLabel(e.typ))} · ${esc(e.data||'—')}</div>
+            <div style="font:500 var(--dn-fs-base) system-ui">${esc(e.tytul || e.nazwa || '—')}</div>
+            <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${esc(typLabel(e.typ))} · ${esc(e.data||'—')}</div>
           </div>
           <button class="btn ghost sm" onclick="watkiEditElement('${esc(e.src)}','${esc(e.id)}')">Przypisz</button>
         </div>`;
@@ -339,7 +339,7 @@
     if(!m){
       m = document.createElement('div');
       m.id = 'watek-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
     }
     m.innerHTML = `
@@ -349,7 +349,7 @@
           <button class="crm-modal-x" onclick="document.getElementById('watek-modal').remove()">✕</button>
         </div>
         <div class="crm-modal-body">
-          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:6px;font:400 12px/1.5 system-ui">
+          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui">
             Wątek to logiczna sekwencja pism, np. <em>pozew → odpowiedź na pozew → replika</em>
             lub <em>apelacja → odpowiedź → wyrok II inst.</em>
             Po utworzeniu wątku możesz przypisywać do niego pisma robocze i dokumenty z akt.
@@ -437,7 +437,7 @@
     if(!m){
       m = document.createElement('div');
       m.id = 'watek-elem-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
     }
     const tytul = elem.tytul || elem.nazwa || elem.id;
@@ -450,7 +450,7 @@
           <button class="crm-modal-x" onclick="document.getElementById('watek-elem-modal').remove()">✕</button>
         </div>
         <div class="crm-modal-body">
-          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:6px;font:400 12px/1.5 system-ui">
+          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui">
             <strong>Element:</strong> ${esc(tytul)}<br>
             <strong>Źródło:</strong> ${src === 'pisma' ? 'pisma robocze' : 'dokumenty / akta'}
           </div>
@@ -528,7 +528,7 @@
     if(!m){
       m = document.createElement('div');
       m.id = 'watek-add-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
     }
     const sorted = allItems.sort((a,b) => (b.data||'').localeCompare(a.data||''));
@@ -539,12 +539,12 @@
           <button class="crm-modal-x" onclick="document.getElementById('watek-add-modal').remove()">✕</button>
         </div>
         <div class="crm-modal-body" style="flex:1;overflow:auto">
-          <div style="margin-bottom:14px;font:400 12px system-ui;color:var(--text-3)">Zaznacz elementy do przypisania:</div>
+          <div style="margin-bottom:14px;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">Zaznacz elementy do przypisania:</div>
           ${sorted.map((it, i) => `<label style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--border-subtle);cursor:pointer">
             <input type="checkbox" class="wa-chk" data-src="${esc(it.src)}" data-id="${esc(it.id)}">
             <div style="flex:1;min-width:0">
-              <div style="font:500 13px system-ui;color:var(--text)">${esc(it.label)}</div>
-              <div style="font:400 11px system-ui;color:var(--text-3)">${it.src==='pisma'?'robocze':'z akt'} · ${esc(it.data||'—')} · ${esc(typLabel(it.typ))}</div>
+              <div style="font:500 var(--dn-fs-base) system-ui;color:var(--text)">${esc(it.label)}</div>
+              <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${it.src==='pisma'?'robocze':'z akt'} · ${esc(it.data||'—')} · ${esc(typLabel(it.typ))}</div>
             </div>
           </label>`).join('')}
         </div>

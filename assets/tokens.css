@@ -49,6 +49,16 @@
   --dn-szary-800: #1F2534;
   --dn-szary-900: #12161F;
 
+  /* --- TEKST POMOCNICZY W ROZMIARACH 9–11,5 px ---
+     Stopień --dn-tekst-3 (#6E7A93) ma na bieli 4,31:1 — poniżej progu AA dla
+     tekstu tej wielkości. Dwa stopnie poniżej treści głównej mają więc własne
+     wartości, spełniające AA w obu motywach. Pomiary: na #FFFFFF i #F7F8FA
+     (motyw jasny), na #16223C (panel motywu ciemnego). --- */
+  --dn-tekst-3-aa:    #5A667E;   /* 5,77:1 na #FFFFFF · 5,43:1 na #F7F8FA */
+  --dn-tekst-4:       #66718A;   /* 4,89:1 na #FFFFFF · 4,60:1 na #F7F8FA */
+  --dn-tekst-3-aa-dk: #8FA0BC;   /* 5,96:1 na #16223C */
+  --dn-tekst-4-dk:    #7E8FAD;   /* 4,83:1 na #16223C */
+
   /* --- STATUSY (warianty: -txt tekst na jasnym, baza, -dk na ciemnym) --- */
   --dn-sukces-txt: #1F7A50;  --dn-sukces: #2E9E6A;  --dn-sukces-dk: #4CAF7D;
   --dn-ostrz-txt:  #8A6212;  --dn-ostrz:  #C68A1E;  --dn-ostrz-dk:  #E0A63C;
@@ -110,12 +120,31 @@
   --dn-r-pill: 999px;
 
   /* ------------------------------------------------------------------ *
+   * WARSTWY (z-index)                                                   *
+   * Osiem nazwanych poziomów zamiast wartości liczbowych. Odstęp między
+   * poziomami zostawia miejsce na warianty wewnątrz jednej roli.
+   * ------------------------------------------------------------------ */
+  --dn-warstwa-tlo: 0;
+  --dn-warstwa-tresc: 10;
+  --dn-warstwa-przyklejone: 100;
+  --dn-warstwa-panel: 200;
+  --dn-warstwa-nakladka: 300;
+  --dn-warstwa-okno: 400;
+  --dn-warstwa-dymek: 500;
+  --dn-warstwa-powiadomienie: 600;
+
+  /* ------------------------------------------------------------------ *
    * RUCH / KRZYWE                                                       *
    * ------------------------------------------------------------------ */
   --dn-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dn-ease-wyjscie: cubic-bezier(0, 0, 0.2, 1);
   --dn-czas-1: 0.12s;
   --dn-czas-2: 0.18s;
   --dn-czas-3: 0.24s;
+
+  /* --- DYMEK PODPOWIEDZI — ciemny niezależnie od motywu --- */
+  --dn-dymek-tlo:   rgba(18, 22, 31, 0.92);
+  --dn-dymek-tekst: #FFFFFF;
 
   /* Szerokości pomocnicze (spójne z produktami) */
   --dn-topbar-h: 56px;

@@ -1080,8 +1080,8 @@
     if(old) old.remove();
     const m = document.createElement('div');
     m.id = 'protokol-export-modal';
-    // z-index:100000 — wyższy niż drag&drop overlay (99999) i custom rygor menu (99999)
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px';
+    // z-index:calc(var(--dn-warstwa-powiadomienie) + 5) — wyższy niż drag&drop overlay (99999) i custom rygor menu (99999)
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 5);display:flex;align-items:center;justify-content:center;padding:20px';
     document.body.appendChild(m);
 
     // Grupuj presety
@@ -1105,8 +1105,8 @@
         </div>
         <!-- Zakładki -->
         <div style="display:flex;border-bottom:1px solid var(--border);flex-shrink:0">
-          <button id="prot-tab-prompt" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;padding:11px 16px;font:600 13px system-ui;border:none;border-bottom:3px solid var(--gold);color:var(--gold-dark);background:var(--card);cursor:pointer;transition:all .15s"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Kopiuj prompt</button>
-          <button id="prot-tab-wynik"  style="display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;padding:11px 16px;font:600 13px system-ui;border:none;border-bottom:3px solid transparent;color:var(--text-3);background:var(--surface);cursor:pointer;transition:all .15s"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Wklej wynik Claude</button>
+          <button id="prot-tab-prompt" style="display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;padding:11px 16px;font:600 var(--dn-fs-base) system-ui;border:none;border-bottom:3px solid var(--gold);color:var(--gold-dark);background:var(--card);cursor:pointer;transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s, transform .15s, filter .15s"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Kopiuj prompt</button>
+          <button id="prot-tab-wynik"  style="display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:1;padding:11px 16px;font:600 var(--dn-fs-base) system-ui;border:none;border-bottom:3px solid transparent;color:var(--text-3);background:var(--surface);cursor:pointer;transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s, transform .15s, filter .15s"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>Wklej wynik Claude</button>
         </div>
         <!-- Panel 1: Kopiuj prompt -->
         <div id="prot-panel-prompt" style="display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden">
@@ -1114,14 +1114,14 @@
             <label class="crm-field"><span>Agent / Moduł silnika</span>
               <select id="prot-preset">${presetOpts}</select>
             </label>
-            <div id="prot-preset-info" style="margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--gold);border-radius:6px;font:400 12px/1.5 system-ui"></div>
+            <div id="prot-preset-info" style="margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--gold);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui"></div>
             <label class="crm-field"><span>Dodatkowe instrukcje operatora (opcjonalnie)</span>
               <textarea id="prot-extra" rows="2" placeholder="np. „Napisz apelację od wyroku z dnia X" lub „Skup się na linii orzeczniczej art. 286 KK"">${esc(__initExtra)}</textarea>
             </label>
             <label class="crm-field"><span>Prompt do skopiowania</span>
-              <textarea id="prot-preview" rows="12" style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.4" readonly></textarea>
+              <textarea id="prot-preview" rows="12" style="font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-xs);line-height:1.4" readonly></textarea>
             </label>
-            <div style="font:400 11px system-ui;color:var(--text-3);margin-top:8px;display:flex;justify-content:space-between">
+            <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:8px;display:flex;justify-content:space-between">
               <span>Długość: <strong id="prot-length">—</strong> znaków</span>
               <span>Rygor: <strong id="prot-rygor">${esc(getRygor(vc))}</strong></span>
             </div>
@@ -1130,30 +1130,30 @@
             <button class="btn ghost" onclick="document.getElementById('protokol-export-modal').remove()">Zamknij</button>
             <button class="btn ghost" id="prot-download-md" title="Pobierz prompt jako plik .md (np. jako załącznik do Claude.ai)" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Pobierz (.md)</button>
             <button class="btn ghost" id="prot-download-full" title="Prompt + pełna treść akt. Claude dostanie kompletny materiał do ekstrakcji faktów z pinpointami." style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>Brief + akta (.md)</button>
-            <button class="btn ghost" id="prot-copy-btn" style="display:inline-flex;align-items:center;gap:5px;font-size:13px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Kopiuj prompt</button>
-            <button class="btn gold" id="prot-most-btn" title="Wyślij zlecenie przez DanacoMost — Claude (silnik CRS) wykona analizę automatycznie z dostępem do pełnych akt" style="display:inline-flex;align-items:center;gap:7px;min-width:200px;font-size:14px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wyślij do DanacoMost</button>
+            <button class="btn ghost" id="prot-copy-btn" style="display:inline-flex;align-items:center;gap:5px;font-size:var(--dn-fs-base)"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Kopiuj prompt</button>
+            <button class="btn gold" id="prot-most-btn" title="Wyślij zlecenie przez DanacoMost — Claude (silnik CRS) wykona analizę automatycznie z dostępem do pełnych akt" style="display:inline-flex;align-items:center;gap:7px;min-width:200px;font-size:var(--dn-fs-base)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wyślij do DanacoMost</button>
           </div>
         </div>
         <!-- Panel 2: Wklej wynik -->
         <div id="prot-panel-wynik" style="display:none;flex-direction:column;flex:1;min-height:0;overflow:hidden">
           <div class="crm-modal-body" style="flex:1;overflow:auto">
-            <div style="margin-bottom:16px;padding:12px 16px;background:var(--gold-ghost);border:1px solid var(--border);border-radius:8px;font:400 13px/1.6 system-ui;color:var(--text-2)">
+            <div style="margin-bottom:16px;padding:12px 16px;background:var(--gold-ghost);border:1px solid var(--border);border-radius:var(--dn-r-sm);font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2)">
               <strong>Jak wkleić wynik:</strong><br>
               1. Skopiuj całą odpowiedź z Claude Desktop (Ctrl+A → Ctrl+C)<br>
               2. Kliknij w pole poniżej i wklej (Ctrl+V)<br>
               3. Kliknij „Zapisz wynik" — aplikacja wyciągnie sekcje i zaktualizuje sprawę
             </div>
             <label class="crm-field"><span>Odpowiedź Claude (wklej poniżej)</span>
-              <textarea id="prot-wynik-paste" rows="18" class="fld-textarea" style="font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.5" placeholder="Wklej tutaj pełną odpowiedź Claude..."></textarea>
+              <textarea id="prot-wynik-paste" rows="18" class="fld-textarea" style="font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-xs);line-height:1.5" placeholder="Wklej tutaj pełną odpowiedź Claude..."></textarea>
             </label>
-            <div style="font:400 11px system-ui;color:var(--text-3);margin-top:6px;display:flex;justify-content:space-between;align-items:center">
+            <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:6px;display:flex;justify-content:space-between;align-items:center">
               <span>Długość: <strong id="prot-wynik-length">0</strong> znaków</span>
-              <button class="btn ghost sm" id="prot-wynik-upload-fallback" title="Wgraj plik DOCX/MD z dysku zamiast wklejać tekst" style="font-size:11px;display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Wgraj plik zamiast tego</button>
+              <button class="btn ghost sm" id="prot-wynik-upload-fallback" title="Wgraj plik DOCX/MD z dysku zamiast wklejać tekst" style="font-size:var(--dn-fs-xs);display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>Wgraj plik zamiast tego</button>
             </div>
           </div>
           <div class="crm-modal-foot">
             <button class="btn ghost" onclick="document.getElementById('protokol-export-modal').remove()">Zamknij</button>
-            <button class="btn gold" id="prot-wynik-save" style="display:inline-flex;align-items:center;gap:7px;min-width:190px;font-size:14px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Zapisz wynik Claude</button>
+            <button class="btn gold" id="prot-wynik-save" style="display:inline-flex;align-items:center;gap:7px;min-width:190px;font-size:var(--dn-fs-base)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Zapisz wynik Claude</button>
           </div>
         </div>
       </div>`;
@@ -1164,12 +1164,12 @@
       const p = PRESETY[preset];
       const info = document.getElementById('prot-preset-info');
       if(p){
-        let html = '<div style="font:600 13px system-ui;color:var(--gold-dark);margin-bottom:4px">' + esc(p.lab) + '</div>';
+        let html = '<div style="font:600 var(--dn-fs-base) system-ui;color:var(--gold-dark);margin-bottom:4px">' + esc(p.lab) + '</div>';
         html += '<div style="margin-bottom:6px">' + esc(p.opis) + '</div>';
-        if(p.szablon) html += '<div style="font:500 11px var(--ff-m);color:var(--text-3)">Szablon: <code>' + esc(p.szablon) + '</code></div>';
+        if(p.szablon) html += '<div style="font:500 var(--dn-fs-xs) var(--ff-m);color:var(--text-3)">Szablon: <code>' + esc(p.szablon) + '</code></div>';
         if(p.sekcje && p.sekcje.length){
-          html += '<div style="margin-top:6px;font:500 11px system-ui;color:var(--text-3)">Wymagane sekcje odpowiedzi: ' +
-                  p.sekcje.map(s=>'<code style="background:var(--gold-ghost);padding:1px 5px;border-radius:3px;font-family:var(--ff-m);color:var(--gold-dark)">## '+s+'</code>').join(' ') + '</div>';
+          html += '<div style="margin-top:6px;font:500 var(--dn-fs-xs) system-ui;color:var(--text-3)">Wymagane sekcje odpowiedzi: ' +
+                  p.sekcje.map(s=>'<code style="background:var(--gold-ghost);padding:1px 5px;border-radius:var(--dn-r-xs);font-family:var(--ff-m);color:var(--gold-dark)">## '+s+'</code>').join(' ') + '</div>';
         }
         info.innerHTML = html;
       }
@@ -1484,20 +1484,20 @@
         const stCls = total>=18 ? 'tag-active' : total>=10 ? 'tag-waiting' : 'tag-urgent';
         const stLab = total>=18 ? 'PASS Bramka 2 · Dowód' : total>=10 ? 'częściowo' : 'pending';
         return '<div class="crm-card" style="margin-top:16px">'+
-          '<div class="crm-card-h"><h3>Dekonstrukcja akt · 6 wymiarów <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">Danaco Diagnostic · Advocatus dissecans · próg ≥18 znalezisk</span></h3>'+
+          '<div class="crm-card-h"><h3>Dekonstrukcja akt · 6 wymiarów <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">Danaco Diagnostic · Advocatus dissecans · próg ≥18 znalezisk</span></h3>'+
           '<span class="tag '+stCls+'">'+total+' znalezisk · '+stLab+'</span></div>'+
           '<div class="kpi-row" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">'+
             DIMS.map(D=>{
               const arr = Array.isArray(d6[D.k]) ? d6[D.k] : [];
               const cls = arr.length>=3?'green':arr.length>=1?'amber':'red';
-              return '<div class="kpi" style="padding:10px"><div class="kpi-label" style="font-size:10px">'+esc(D.l)+'</div><div class="kpi-value" style="font-size:24px">'+arr.length+'</div><div class="kpi-sub '+cls+'" style="font-size:10px">'+esc(D.d)+'</div></div>';
+              return '<div class="kpi" style="padding:10px"><div class="kpi-label" style="font-size:var(--dn-fs-xs)">'+esc(D.l)+'</div><div class="kpi-value" style="font-size:var(--dn-fs-2xl)">'+arr.length+'</div><div class="kpi-sub '+cls+'" style="font-size:var(--dn-fs-xs)">'+esc(D.d)+'</div></div>';
             }).join('')+
           '</div>'+
           DIMS.map(D=>{
             const arr = Array.isArray(d6[D.k]) ? d6[D.k] : [];
             if(!arr.length) return '';
-            return '<details style="margin:6px 0"><summary style="font:600 12px system-ui;cursor:pointer;color:var(--text-2)">'+esc(D.l)+' ('+arr.length+')</summary>'+
-              arr.map(x=>'<div style="padding:6px 0 6px 14px;border-bottom:1px solid var(--border-subtle);font:400 12px/1.5 system-ui">'+esc(typeof x==='string'?x:(x.opis||x.teza||JSON.stringify(x)))+'</div>').join('')+
+            return '<details style="margin:6px 0"><summary style="font:600 var(--dn-fs-sm) system-ui;cursor:pointer;color:var(--text-2)">'+esc(D.l)+' ('+arr.length+')</summary>'+
+              arr.map(x=>'<div style="padding:6px 0 6px 14px;border-bottom:1px solid var(--border-subtle);font:400 var(--dn-fs-sm)/1.5 system-ui">'+esc(typeof x==='string'?x:(x.opis||x.teza||JSON.stringify(x)))+'</div>').join('')+
             '</details>';
           }).join('')+
           (total===0 ? '<div class="crm-empty">Brak dekonstrukcji. Kliknij <em>Danaco Diagnostic · Advocatus dissecans — Dekonstrukcja</em> u góry — Claude wygeneruje min. 18 znalezisk w 6 wymiarach.</div>' : '')+
@@ -1558,8 +1558,8 @@
 
       <!-- LEX_TRACE — kontrola progów -->
       <div class="crm-card">
-        <div class="crm-card-h"><h3>LEX_TRACE · realne wywołania vs progi <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">rygor: „${esc(r)}"</span></h3></div>
-        <table style="width:100%;font:400 12px system-ui;border-collapse:collapse">
+        <div class="crm-card-h"><h3>LEX_TRACE · realne wywołania vs progi <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">rygor: „${esc(r)}"</span></h3></div>
+        <table style="width:100%;font:400 var(--dn-fs-sm) system-ui;border-collapse:collapse">
           <thead><tr style="border-bottom:1px solid var(--border-subtle)"><th style="text-align:left;padding:6px;font-weight:700;color:var(--text-3)">Operacja</th><th style="text-align:right;padding:6px;color:var(--text-3)">Próg</th><th style="text-align:right;padding:6px;color:var(--text-3)">Wykonano</th><th style="text-align:right;padding:6px;color:var(--text-3)">Status</th></tr></thead>
           <tbody>
             <tr style="border-bottom:1px solid var(--border-subtle)"><td style="padding:6px">pokaz_artykul</td><td style="padding:6px;text-align:right">≥ ${progi.pokaz_artykul}</td><td style="padding:6px;text-align:right;font-weight:700">${cnt.pokaz_artykul}</td><td style="padding:6px;text-align:right">${sigPass(cnt.pokaz_artykul, progi.pokaz_artykul)}</td></tr>
@@ -1574,25 +1574,25 @@
       <!-- Przepisy bazowe -->
       ${przepisy.length ? `<div class="crm-card">
         <div class="crm-card-h"><h3>Przepisy bazowe · ${przepisy.length}</h3></div>
-        ${przepisy.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px var(--ff-m);color:var(--gold-dark)">${esc(p.art||p.artykul||'?')}${p.akt?' · '+esc(p.akt):''}</div>${p.tresc?'<div style="font:400 12px/1.5 system-ui;color:var(--text-2);margin-top:4px">'+esc(p.tresc)+'</div>':''}${p.znaczenie?'<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:4px;font-style:italic">Znaczenie: '+esc(p.znaczenie)+'</div>':''}</div>`).join('')}
+        ${przepisy.map(p=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) var(--ff-m);color:var(--gold-dark)">${esc(p.art||p.artykul||'?')}${p.akt?' · '+esc(p.akt):''}</div>${p.tresc?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2);margin-top:4px">'+esc(p.tresc)+'</div>':''}${p.znaczenie?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:4px;font-style:italic">Znaczenie: '+esc(p.znaczenie)+'</div>':''}</div>`).join('')}
       </div>` : ''}
 
       <!-- Komentarze LEX -->
       ${komentarze.length ? `<div class="crm-card">
         <div class="crm-card-h"><h3>Komentarze LEX · ${komentarze.length}</h3></div>
-        ${komentarze.map(k=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px var(--ff-m)">${esc(k.autor||'?')}${k.akt?' · '+esc(k.akt):''}${k.art?' · '+esc(k.art):''}</div>${k.teza?'<div style="font:400 12px/1.5 system-ui;margin-top:4px;font-style:italic">'+esc(k.teza)+'</div>':''}</div>`).join('')}
+        ${komentarze.map(k=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) var(--ff-m)">${esc(k.autor||'?')}${k.akt?' · '+esc(k.akt):''}${k.art?' · '+esc(k.art):''}</div>${k.teza?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin-top:4px;font-style:italic">'+esc(k.teza)+'</div>':''}</div>`).join('')}
       </div>` : ''}
 
       <!-- Linie orzecznicze -->
       ${linie.length ? `<div class="crm-card">
-        <div class="crm-card-h"><h3>Linie orzecznicze <span style="font-size:11px;color:var(--gold-dark);font-weight:500">Danaco Lex · Inquisitor iuris</span> · ${linie.length}</h3></div>
-        ${linie.map(o=>`<div style="padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px var(--ff-m);color:var(--gold-dark)">${esc(o.sygn||o.sygnatura||'?')}</div><div style="font:400 12px system-ui;color:var(--text-3)">${esc(o.sad||'')}${o.data?' · '+esc(o.data):''}</div><div style="font:400 13px/1.5 system-ui;margin-top:6px;font-style:italic">${esc(o.teza||'')}</div>${o.znaczenie?'<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:4px">→ '+esc(o.znaczenie)+'</div>':''}</div>`).join('')}
+        <div class="crm-card-h"><h3>Linie orzecznicze <span style="font-size:var(--dn-fs-xs);color:var(--gold-dark);font-weight:500">Danaco Lex · Inquisitor iuris</span> · ${linie.length}</h3></div>
+        ${linie.map(o=>`<div style="padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) var(--ff-m);color:var(--gold-dark)">${esc(o.sygn||o.sygnatura||'?')}</div><div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">${esc(o.sad||'')}${o.data?' · '+esc(o.data):''}</div><div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-top:6px;font-style:italic">${esc(o.teza||'')}</div>${o.znaczenie?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:4px">→ '+esc(o.znaczenie)+'</div>':''}</div>`).join('')}
       </div>` : ''}
 
       <!-- Inne orzeczenia (legacy) -->
       ${orz.length ? `<div class="crm-card">
         <div class="crm-card-h"><h3>Inne zgromadzone orzecznictwo · ${orz.length}</h3></div>
-        ${orz.map(o=>`<div style="padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px var(--ff-m);color:var(--gold-dark)">${esc(o.sygnatura||'?')}</div><div style="font:400 12px system-ui;color:var(--text-3)">${esc(o.sad||'')}${o.data?' · '+esc(o.data):''}</div><div style="font:400 13px/1.5 system-ui;margin-top:6px;font-style:italic">${esc(o.teza||'')}</div></div>`).join('')}
+        ${orz.map(o=>`<div style="padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) var(--ff-m);color:var(--gold-dark)">${esc(o.sygnatura||'?')}</div><div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">${esc(o.sad||'')}${o.data?' · '+esc(o.data):''}</div><div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-top:6px;font-style:italic">${esc(o.teza||'')}</div></div>`).join('')}
       </div>` : ''}
 
       ${!linie.length && !przepisy.length && !komentarze.length && !orz.length ? '<div class="crm-empty">Brak materiałów LEX. Kliknij <em>Danaco Lex · Inquisitor iuris — Nawigator LEX</em> u góry — Claude pobierze przepisy bazowe, komentarze i linie orzecznicze, spełniając progi rygoru.</div>' : ''}
@@ -1645,27 +1645,27 @@
       </div>
 
       <div class="row" style="margin:18px 0 10px;align-items:center">
-        <div style="font:600 13px system-ui;color:var(--text-2)">Notatki (${notatki.length})</div>
-        <span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">Prywatne — nie są częścią akt</span>
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text-2)">Notatki (${notatki.length})</div>
+        <span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">Prywatne — nie są częścią akt</span>
       </div>
       ${notatki.length ? notatki.map(n=>{
         const dataMod = n.data_modyfikacji && n.data_modyfikacji !== n.data
-          ? ` <span style="color:var(--text-4);font-size:11px">· ed. ${esc(n.data_modyfikacji)}</span>` : '';
+          ? ` <span style="color:var(--text-4);font-size:var(--dn-fs-xs)">· ed. ${esc(n.data_modyfikacji)}</span>` : '';
         const przypBadge = n.przypomnienie
-          ? `<span class="mono" style="font-size:11px;color:var(--gold-dark);margin-left:8px" title="Przypomnienie na ${esc(n.przypomnienie)}">${esc(n.przypomnienie)}</span>`
+          ? `<span class="mono" style="font-size:var(--dn-fs-xs);color:var(--gold-dark);margin-left:8px" title="Przypomnienie na ${esc(n.przypomnienie)}">${esc(n.przypomnienie)}</span>`
           : '';
         return `
         <div class="crm-card crm-nota-card">
           <div class="crm-card-h">
-            <h3 style="font-size:13px;font-family:var(--ff-m);color:var(--text-3);margin:0">${esc(n.data||'—')}${n.tytul?' · <span style="color:var(--text);font-weight:500">'+esc(n.tytul)+'</span>':''}${dataMod}${przypBadge}</h3>
+            <h3 style="font-size:var(--dn-fs-base);font-family:var(--ff-m);color:var(--text-3);margin:0">${esc(n.data||'—')}${n.tytul?' · <span style="color:var(--text);font-weight:500">'+esc(n.tytul)+'</span>':''}${dataMod}${przypBadge}</h3>
             <div style="display:flex;gap:4px">
               <button class="crm-zarz-act" onclick="crmEditNotatkaSprawy('${esc(n.id)}')" title="Edytuj">✎</button>
               <button class="crm-zarz-act crm-zarz-act-danger" onclick="crmDelNotatkaSprawy('${esc(n.id)}')" title="Usuń"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
             </div>
           </div>
-          <div style="font:400 13.5px/1.65 system-ui;white-space:pre-wrap;color:var(--text)">${esc(n.tresc||'')}</div>
+          <div style="font:400 var(--dn-fs-base)/1.65 system-ui;white-space:pre-wrap;color:var(--text)">${esc(n.tresc||'')}</div>
         </div>`;
-      }).join('') : '<div class="crm-empty" style="padding:24px;text-align:center;color:var(--text-4);background:var(--card);border:1px dashed var(--border);border-radius:10px">Brak notatek — wpisz pierwszą w formularzu powyżej.</div>'}
+      }).join('') : '<div class="crm-empty" style="padding:24px;text-align:center;color:var(--text-4);background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)">Brak notatek — wpisz pierwszą w formularzu powyżej.</div>'}
     `;
   };
 
@@ -1767,15 +1767,15 @@
         ${renderTermyList(minione.slice().reverse(), today, true)}
       </div>` : ''}
       ${kalendarium.length ? `<div class="crm-card">
-        <div class="crm-card-h"><h3>Kalendarium sprawy (Danaco Diagnostic · Inventarium causae · ${kalendarium.length} zdarzeń) <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">chronologia faktów z aktów</span></h3></div>
+        <div class="crm-card-h"><h3>Kalendarium sprawy (Danaco Diagnostic · Inventarium causae · ${kalendarium.length} zdarzeń) <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">chronologia faktów z aktów</span></h3></div>
         <div style="position:relative;padding-left:24px;border-left:2px solid var(--border-subtle)">
           ${kalendarium.slice().sort((a,b)=>(a.data||'').localeCompare(b.data||'')).map(k=>`
             <div style="position:relative;padding:10px 0 10px 14px">
               <span style="position:absolute;left:-31px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--gold,#aa8748);box-shadow:0 0 0 3px var(--bg-1,#1a1a1a)"></span>
-              <div style="font:600 13px var(--ff-m);color:var(--gold-dark,#8a6820)">${esc(k.data||'—')}</div>
-              <div style="font:500 13px/1.5 system-ui;margin-top:2px">${esc(k.zdarzenie||k.opis||'—')}</div>
-              ${k.dowod_id?'<div style="font:400 11px system-ui;color:var(--text-3);margin-top:2px">Dowód: '+esc(k.dowod_id)+'</div>':''}
-              ${k.znaczenie?'<div style="font:400 11px/1.5 system-ui;color:var(--text-3);margin-top:4px;font-style:italic">→ '+esc(k.znaczenie)+'</div>':''}
+              <div style="font:600 var(--dn-fs-base) var(--ff-m);color:var(--gold-dark,#8a6820)">${esc(k.data||'—')}</div>
+              <div style="font:500 var(--dn-fs-base)/1.5 system-ui;margin-top:2px">${esc(k.zdarzenie||k.opis||'—')}</div>
+              ${k.dowod_id?'<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px">Dowód: '+esc(k.dowod_id)+'</div>':''}
+              ${k.znaczenie?'<div style="font:400 var(--dn-fs-xs)/1.5 system-ui;color:var(--text-3);margin-top:4px;font-style:italic">→ '+esc(k.znaczenie)+'</div>':''}
             </div>
           `).join('')}
         </div>
@@ -1789,12 +1789,12 @@
       const col = past ? 'var(--text-3)' : (dni!==null && dni<=3?'var(--red)':dni<=7?'var(--red)':dni<=30?'var(--amber)':'var(--text-3)');
       const dniLab = dni===null ? '—' : past ? Math.abs(dni)+' dni temu' : (dni===0?'dziś':dni===1?'jutro':dni+' dni');
       return `<div style="display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--border-subtle)">
-        <div style="min-width:100px;font:600 13px var(--ff-m);color:${col}">${esc(t.data||'—')}</div>
+        <div style="min-width:100px;font:600 var(--dn-fs-base) var(--ff-m);color:${col}">${esc(t.data||'—')}</div>
         <div style="flex:1">
-          <div style="font:500 13px system-ui">${esc(t.opis||t.rodzaj||'termin')}</div>
-          <div style="font:400 11px system-ui;color:var(--text-3)">${esc(t.rodzaj||'—')}${t.godzina?' · '+esc(t.godzina):''}</div>
+          <div style="font:500 var(--dn-fs-base) system-ui">${esc(t.opis||t.rodzaj||'termin')}</div>
+          <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${esc(t.rodzaj||'—')}${t.godzina?' · '+esc(t.godzina):''}</div>
         </div>
-        <div style="font:600 12px system-ui;color:${col};min-width:80px;text-align:right">${dniLab}</div>
+        <div style="font:600 var(--dn-fs-sm) system-ui;color:${col};min-width:80px;text-align:right">${dniLab}</div>
         <button class="nc-del" onclick="window.crmDelEntry&&crmDelEntry('terminy','${esc(t.id)}')">×</button>
       </div>`;
     }).join('');
@@ -1831,7 +1831,7 @@
           rows.push(lines[i].trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim()));
           i++;
         }
-        out.push('<table style="width:100%;border-collapse:collapse;font:400 13px/1.5 system-ui;margin:8px 0">'
+        out.push('<table style="width:100%;border-collapse:collapse;font:400 var(--dn-fs-base)/1.5 system-ui;margin:8px 0">'
           + '<thead><tr>' + header.map(h=>'<th style="text-align:left;padding:6px 8px;background:var(--bg-1,#0e0e0e);color:var(--gold-dark,#8a6820);font-weight:600;border-bottom:1px solid var(--border)">'+inlineFormat(h)+'</th>').join('') + '</tr></thead>'
           + '<tbody>' + rows.map(r => '<tr>' + r.map(c=>'<td style="padding:6px 8px;border-bottom:1px solid var(--border-subtle);vertical-align:top">'+inlineFormat(c)+'</td>').join('') + '</tr>').join('') + '</tbody>'
           + '</table>');
@@ -1840,7 +1840,7 @@
       // Tabela bez nagłówka (single row, no separator) — Claude często generuje key|value w jednym wierszu
       if(isTableRow(ln)){
         const cells = ln.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.trim());
-        out.push('<table style="width:100%;border-collapse:collapse;font:400 13px/1.5 system-ui;margin:4px 0">'
+        out.push('<table style="width:100%;border-collapse:collapse;font:400 var(--dn-fs-base)/1.5 system-ui;margin:4px 0">'
           + '<tr>' + cells.map((c,idx)=>'<td style="padding:6px 8px;border-bottom:1px solid var(--border-subtle);vertical-align:top'+(idx===0?';color:var(--text-3);width:30%':'')+'">'+inlineFormat(c)+'</td>').join('') + '</tr>'
           + '</table>');
         i++; continue;
@@ -1852,7 +1852,7 @@
           items.push(lines[i].replace(/^\s*[-*]\s+/,'').trim());
           i++;
         }
-        out.push('<ul style="margin:6px 0;padding-left:22px;font:400 13px/1.6 system-ui">' + items.map(x=>'<li>'+inlineFormat(x)+'</li>').join('') + '</ul>');
+        out.push('<ul style="margin:6px 0;padding-left:22px;font:400 var(--dn-fs-base)/1.6 system-ui">' + items.map(x=>'<li>'+inlineFormat(x)+'</li>').join('') + '</ul>');
         continue;
       }
       // Lista numerowana
@@ -1862,13 +1862,13 @@
           items.push(lines[i].replace(/^\s*\d+\.\s+/,'').trim());
           i++;
         }
-        out.push('<ol style="margin:6px 0;padding-left:22px;font:400 13px/1.6 system-ui">' + items.map(x=>'<li>'+inlineFormat(x)+'</li>').join('') + '</ol>');
+        out.push('<ol style="margin:6px 0;padding-left:22px;font:400 var(--dn-fs-base)/1.6 system-ui">' + items.map(x=>'<li>'+inlineFormat(x)+'</li>').join('') + '</ol>');
         continue;
       }
       // Nagłówek ### (sekcja Heading2)
       const h3m = /^###\s+(.+)$/.exec(ln);
       if(h3m){
-        out.push('<h4 style="font:600 13px system-ui;color:var(--text);margin:12px 0 6px">'+inlineFormat(h3m[1])+'</h4>');
+        out.push('<h4 style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin:12px 0 6px">'+inlineFormat(h3m[1])+'</h4>');
         i++; continue;
       }
       // Pusta linia
@@ -1879,7 +1879,7 @@
       while(i < lines.length && lines[i].trim() && !isTableRow(lines[i]) && !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^###\s+/.test(lines[i])){
         para.push(lines[i].trim()); i++;
       }
-      out.push('<p style="font:400 13px/1.6 system-ui;margin:4px 0">'+inlineFormat(para.join(' '))+'</p>');
+      out.push('<p style="font:400 var(--dn-fs-base)/1.6 system-ui;margin:4px 0">'+inlineFormat(para.join(' '))+'</p>');
     }
     return out.join('');
   }
@@ -1974,9 +1974,9 @@
     filtered.sort((a,b) => (b.data_utworzenia||'').localeCompare(a.data_utworzenia||''));
 
     if(!filtered.length){
-      target.innerHTML = `<div class="crm-empty" style="padding:34px 24px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px">
-        <div style="font:600 14px system-ui;margin-bottom:8px;color:var(--text-2)">Brak plików w sekcji „${esc(cfg.title_pl)}"</div>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text-3);max-width:600px;margin:0 auto">Wygeneruj plik przez Claude.ai (przycisk powyżej) lub wgraj gotowy DOCX/MD. Każda kolejna wersja zachowuje historię (v1, v2, v3…).</div>
+      target.innerHTML = `<div class="crm-empty" style="padding:34px 24px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)">
+        <div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px;color:var(--text-2)">Brak plików w sekcji „${esc(cfg.title_pl)}"</div>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3);max-width:600px;margin:0 auto">Wygeneruj plik przez Claude.ai (przycisk powyżej) lub wgraj gotowy DOCX/MD. Każda kolejna wersja zachowuje historię (v1, v2, v3…).</div>
       </div>`;
       return;
     }
@@ -2008,12 +2008,12 @@
           ${art.agent && sectionId==='analiza' ? '<span style="font-family:var(--ff-m);color:var(--text-4)">· '+esc(art.agent)+'</span>' : ''}
         </div>
         <div class="crs-art-listitem-acts">
-          ${art.plik_docx ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_docx))}" target="_blank" title="Pobierz DOCX">DOCX</a>` : ''}
-          ${art.plik_pdf ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_pdf))}" target="_blank" title="Pobierz gotowy PDF">PDF</a>`
-            : (art.plik_docx ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="${esc(artefakt_pdf_url(c.id, art.plik_docx))}" target="_blank" title="Konwersja DOCX → PDF (LibreOffice)">Konw. PDF</a>` : '')}
-          ${art.plik_md ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_md))}" download title="Pobierz MD">MD</a>` : ''}
-          ${(!art.plik_docx && !art.plik_md && canvasName) ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="${esc(canvas_file_url(c.id, canvasName))}" target="_blank" title="Pobierz plik">${esc(canvasExt.toUpperCase()||'Plik')}</a>` : ''}
-          <button class="btn ghost sm" style="padding:3px 8px;font-size:11px" onclick="event.stopPropagation();window.__crsDeleteArt('${esc(c.id)}','${esc(art.plik_md||art.plik_docx||art.plik_json||art.plik_pdf||'')}','${esc(sectionId)}','${esc(art.typ||'')}','${esc(String(art.wersja!=null?art.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          ${art.plik_docx ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_docx))}" target="_blank" title="Pobierz DOCX">DOCX</a>` : ''}
+          ${art.plik_pdf ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_pdf))}" target="_blank" title="Pobierz gotowy PDF">PDF</a>`
+            : (art.plik_docx ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(artefakt_pdf_url(c.id, art.plik_docx))}" target="_blank" title="Konwersja DOCX → PDF (LibreOffice)">Konw. PDF</a>` : '')}
+          ${art.plik_md ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(artefakt_file_url(c.id, art.plik_md))}" download title="Pobierz MD">MD</a>` : ''}
+          ${(!art.plik_docx && !art.plik_md && canvasName) ? `<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="${esc(canvas_file_url(c.id, canvasName))}" target="_blank" title="Pobierz plik">${esc(canvasExt.toUpperCase()||'Plik')}</a>` : ''}
+          <button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="event.stopPropagation();window.__crsDeleteArt('${esc(c.id)}','${esc(art.plik_md||art.plik_docx||art.plik_json||art.plik_pdf||'')}','${esc(sectionId)}','${esc(art.typ||'')}','${esc(String(art.wersja!=null?art.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </div>
       </div>`;
     }).join('');
@@ -2049,7 +2049,7 @@
             </div>
           </div>
           <div class="crs-art-preview-docx" id="crs-art-preview-${esc(sectionId)}">
-            <div style="padding:40px;text-align:center;color:var(--text-4);font:400 13px system-ui">Renderuję podgląd DOCX z brandingiem Danaco HUB…</div>
+            <div style="padding:40px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Renderuję podgląd DOCX z brandingiem Danaco HUB…</div>
           </div>
         </div>
       </div>
@@ -2241,8 +2241,8 @@
       if(mdUrl){
         await __renderMdAsHtml(container, mdUrl, '⚠ Renderer DOCX niedostępny (offline?) — pokazuję wersję MD bez brandingu Danaco HUB.');
       } else {
-        container.innerHTML = `<div style="padding:30px;text-align:center;color:var(--text-3);font:400 13px/1.6 system-ui">
-          <div style="font:600 14px system-ui;margin-bottom:10px;color:var(--red)">⚠ Nie udało się wyrenderować DOCX</div>
+        container.innerHTML = `<div style="padding:30px;text-align:center;color:var(--text-3);font:400 var(--dn-fs-base)/1.6 system-ui">
+          <div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:10px;color:var(--red)">⚠ Nie udało się wyrenderować DOCX</div>
           <div>Przyczyna: ${esc(e.message)}</div>
           <div style="margin-top:14px"><a class="btn gold sm" href="${esc(docxUrl)}" target="_blank" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Pobierz DOCX i otwórz w Wordzie</a></div>
         </div>`;
@@ -2263,7 +2263,7 @@
       const html = (typeof window.__crsMdMiniHtml === 'function')
         ? window.__crsMdMiniHtml(mdBody)
         : '<pre style="white-space:pre-wrap">'+esc(mdBody)+'</pre>';
-      const bannerHtml = banner ? '<div style="padding:10px 14px;background:rgba(170,135,72,0.10);border-left:3px solid var(--gold);font:500 12px system-ui;color:var(--gold-dark);margin-bottom:14px;border-radius:4px">'+esc(banner)+'</div>' : '';
+      const bannerHtml = banner ? '<div style="padding:10px 14px;background:rgba(170,135,72,0.10);border-left:3px solid var(--gold);font:500 var(--dn-fs-sm) system-ui;color:var(--gold-dark);margin-bottom:14px;border-radius:var(--dn-r-xs)">'+esc(banner)+'</div>' : '';
       container.innerHTML = '<div class="crs-art-md-content">'+bannerHtml+html+'</div>';
     } catch(e){
       container.innerHTML = '<div style="padding:24px;color:var(--red)">Błąd wczytywania: '+esc(e.message)+'</div>';
@@ -2295,7 +2295,7 @@
     const hasData = sf.length || kal.length || tap.length || (et.osoby||[]).length || (et.podmioty||[]).length || synt.teza_glowna || arm.tytul || hasMdFallback;
 
     if(!hasData){
-      target.innerHTML = '<div class="crm-empty" style="padding:30px;text-align:center"><div style="font:600 14px system-ui;margin-bottom:8px">Mapa sprawy nie została jeszcze wygenerowana</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3);margin-bottom:14px">Uruchom <strong>Danaco Diagnostic (Inventarium causae)</strong> przyciskiem powyżej. Claude przeanalizuje akta sprawy i zwróci 5 sekcji: <em>Identyfikacja · Stan faktyczny · Kalendarium · Entity tracking · Timeline-as-Proof</em>.<br><br>Po uzyskaniu odpowiedzi z Claude Desktop — kliknij „Wklej wynik" aby zaimportować do aplikacji.</div><button class="btn gold" onclick="openProtokolExport&&openProtokolExport(\'agent-1-mapa\')">Uruchom Danaco Diagnostic → Mapa</button> <button class="btn ghost" onclick="window.__crsWklejWynik&&window.__crsWklejWynik(\'mapa\',\'agent-1-mapa\')" style="margin-left:8px">Wklej wynik</button></div>';
+      target.innerHTML = '<div class="crm-empty" style="padding:30px;text-align:center"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Mapa sprawy nie została jeszcze wygenerowana</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3);margin-bottom:14px">Uruchom <strong>Danaco Diagnostic (Inventarium causae)</strong> przyciskiem powyżej. Claude przeanalizuje akta sprawy i zwróci 5 sekcji: <em>Identyfikacja · Stan faktyczny · Kalendarium · Entity tracking · Timeline-as-Proof</em>.<br><br>Po uzyskaniu odpowiedzi z Claude Desktop — kliknij „Wklej wynik" aby zaimportować do aplikacji.</div><button class="btn gold" onclick="openProtokolExport&&openProtokolExport(\'agent-1-mapa\')">Uruchom Danaco Diagnostic → Mapa</button> <button class="btn ghost" onclick="window.__crsWklejWynik&&window.__crsWklejWynik(\'mapa\',\'agent-1-mapa\')" style="margin-left:8px">Wklej wynik</button></div>';
       return;
     }
 
@@ -2312,29 +2312,29 @@
         ['ENTITY_TRACKING',   '4. Entity Tracking',                  'Danaco Diagnostic · Inventarium causae'],
         ['TIMELINE_AS_PROOF', '5. Timeline-as-Proof',                'Danaco Diagnostic · Inventarium causae'],
       ];
-      let html = '<div style="padding:10px 14px;background:rgba(170,135,72,0.10);border-left:3px solid var(--gold,#aa8748);border-radius:6px;margin-bottom:14px;font:400 12px/1.5 system-ui;color:var(--text-2)"><strong>Mapa z artefaktu Claude</strong> — sekcje wyciągnięte z pliku <em>DOCX/MD</em>. Pełna treść, włącznie z tabelami i listami z oryginalnego dokumentu.</div>';
+      let html = '<div style="padding:10px 14px;background:rgba(170,135,72,0.10);border-left:3px solid var(--gold,#aa8748);border-radius:var(--dn-r-xs);margin-bottom:14px;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2)"><strong>Mapa z artefaktu Claude</strong> — sekcje wyciągnięte z pliku <em>DOCX/MD</em>. Pełna treść, włącznie z tabelami i listami z oryginalnego dokumentu.</div>';
       MAPA_SECTIONS.forEach(([key, title, agent]) => {
         const md = mdSekcje[key];
         if(!md) return;
         html += `<div class="crm-card">
-          <div class="crm-card-h"><h3>${esc(title)} <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">${esc(agent)} · ${md.length.toLocaleString('pl-PL')} zn</span></h3></div>
-          <div class="mapa-md-content" style="font:400 13px/1.5 system-ui">${__mdMiniHtml(md)}</div>
+          <div class="crm-card-h"><h3>${esc(title)} <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">${esc(agent)} · ${md.length.toLocaleString('pl-PL')} zn</span></h3></div>
+          <div class="mapa-md-content" style="font:400 var(--dn-fs-base)/1.5 system-ui">${__mdMiniHtml(md)}</div>
         </div>`;
       });
       // Pokaż też inne sekcje z DOCX których nie znaliśmy (np. SAMOKONTROLA)
       Object.keys(mdSekcje).forEach(k => {
         if(MAPA_SECTIONS.some(s => s[0] === k)) return;
         html += `<div class="crm-card" style="opacity:0.85">
-          <div class="crm-card-h"><h3>${esc(k)} <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">sekcja dodatkowa · ${mdSekcje[k].length.toLocaleString('pl-PL')} zn</span></h3></div>
-          <div class="mapa-md-content" style="font:400 13px/1.5 system-ui">${__mdMiniHtml(mdSekcje[k])}</div>
+          <div class="crm-card-h"><h3>${esc(k)} <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">sekcja dodatkowa · ${mdSekcje[k].length.toLocaleString('pl-PL')} zn</span></h3></div>
+          <div class="mapa-md-content" style="font:400 var(--dn-fs-base)/1.5 system-ui">${__mdMiniHtml(mdSekcje[k])}</div>
         </div>`;
       });
       // Pokaż armata + synteza jeśli są (np. z Agent-0)
       if(arm.tytul || synt.teza_glowna){
         html += `<div class="crm-card" style="border-left:3px solid var(--gold,#aa8748)">
-          <div class="crm-card-h"><h3>6. Armata główna + Synteza strategiczna <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">Danaco Orchestrator · Advocatus principalis</span></h3></div>
-          ${synt.teza_glowna ? '<div style="margin-bottom:12px"><div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">Teza główna</div><div style="font:500 14px/1.5 system-ui">'+esc(synt.teza_glowna)+'</div></div>' : ''}
-          ${arm.tytul ? '<div style="font:600 14px/1.5 system-ui;color:var(--gold-dark,#8a6820)">'+esc(arm.tytul)+'</div>' : ''}
+          <div class="crm-card-h"><h3>6. Armata główna + Synteza strategiczna <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">Danaco Orchestrator · Advocatus principalis</span></h3></div>
+          ${synt.teza_glowna ? '<div style="margin-bottom:12px"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">Teza główna</div><div style="font:500 var(--dn-fs-base)/1.5 system-ui">'+esc(synt.teza_glowna)+'</div></div>' : ''}
+          ${arm.tytul ? '<div style="font:600 var(--dn-fs-base)/1.5 system-ui;color:var(--gold-dark,#8a6820)">'+esc(arm.tytul)+'</div>' : ''}
         </div>`;
       }
       target.innerHTML = html;
@@ -2343,8 +2343,8 @@
 
     // ── 1. IDENTYFIKACJA ──
     const idSec = `<div class="crm-card">
-      <div class="crm-card-h"><h3>1. Identyfikacja stron i przedmiotu <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">Danaco Diagnostic · Inventarium causae</span></h3></div>
-      <table style="width:100%;font:400 13px/1.5 system-ui;border-collapse:collapse">
+      <div class="crm-card-h"><h3>1. Identyfikacja stron i przedmiotu <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">Danaco Diagnostic · Inventarium causae</span></h3></div>
+      <table style="width:100%;font:400 var(--dn-fs-base)/1.5 system-ui;border-collapse:collapse">
         <tr style="border-bottom:1px solid var(--border-subtle)"><td style="padding:8px;color:var(--text-3);width:32%">Sygnatura</td><td style="padding:8px;font-weight:600">${esc(idf.sygnatura||c.sygnatura||'—')}</td></tr>
         <tr style="border-bottom:1px solid var(--border-subtle)"><td style="padding:8px;color:var(--text-3)">Sąd / Organ</td><td style="padding:8px">${esc(idf.sad||c.sad||'—')}</td></tr>
         <tr style="border-bottom:1px solid var(--border-subtle)"><td style="padding:8px;color:var(--text-3)">Reżim procesowy</td><td style="padding:8px;font-family:JetBrains Mono,monospace">${esc(idf.rezim||c.rezim||'—')}</td></tr>
@@ -2356,12 +2356,12 @@
 
     // ── 2. STAN FAKTYCZNY ──
     const sfSec = sf.length ? `<div class="crm-card">
-      <div class="crm-card-h"><h3>2. Stan faktyczny <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">${sf.length} ustaleń</span></h3></div>
-      <ol style="margin:0;padding-left:22px;font:400 13px/1.7 system-ui">
+      <div class="crm-card-h"><h3>2. Stan faktyczny <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">${sf.length} ustaleń</span></h3></div>
+      <ol style="margin:0;padding-left:22px;font:400 var(--dn-fs-base)/1.7 system-ui">
         ${sf.map(s=>{
           const tresc = typeof s==='string' ? s : (s.opis || s.tresc || s.fakt || JSON.stringify(s));
-          const status = (typeof s==='object' && s.status) ? ' <span style="font-size:11px;color:var(--text-4)">['+esc(s.status)+']</span>' : '';
-          const dowod = (typeof s==='object' && (s.dowod_id||s.dowod)) ? ' <span style="font-size:11px;color:var(--gold-dark,#8a6820);font-family:JetBrains Mono,monospace">→ '+esc(s.dowod_id||s.dowod)+'</span>' : '';
+          const status = (typeof s==='object' && s.status) ? ' <span style="font-size:var(--dn-fs-xs);color:var(--text-4)">['+esc(s.status)+']</span>' : '';
+          const dowod = (typeof s==='object' && (s.dowod_id||s.dowod)) ? ' <span style="font-size:var(--dn-fs-xs);color:var(--gold-dark,#8a6820);font-family:JetBrains Mono,monospace">→ '+esc(s.dowod_id||s.dowod)+'</span>' : '';
           return '<li style="margin-bottom:6px">'+esc(tresc)+status+dowod+'</li>';
         }).join('')}
       </ol>
@@ -2369,15 +2369,15 @@
 
     // ── 3. KALENDARIUM ──
     const kalSec = kal.length ? `<div class="crm-card">
-      <div class="crm-card-h"><h3>3. Kalendarium <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">${kal.length} zdarzeń</span></h3></div>
+      <div class="crm-card-h"><h3>3. Kalendarium <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">${kal.length} zdarzeń</span></h3></div>
       <div style="position:relative;padding-left:24px;border-left:2px solid var(--border-subtle)">
         ${kal.slice().sort((a,b)=>(a.data||'').localeCompare(b.data||'')).map(k=>`
           <div style="position:relative;padding:8px 0 8px 14px">
             <span style="position:absolute;left:-31px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--gold,#aa8748);box-shadow:0 0 0 3px var(--bg-1,#1a1a1a)"></span>
-            <div style="font:600 13px var(--ff-m,JetBrains Mono,monospace);color:var(--gold-dark,#8a6820)">${esc(k.data||'—')}</div>
-            <div style="font:500 13px/1.5 system-ui;margin-top:2px">${esc(k.zdarzenie||k.opis||'—')}</div>
-            ${k.dowod_id?'<div style="font:400 11px system-ui;color:var(--text-3);margin-top:2px">Dowód: <span style="font-family:JetBrains Mono,monospace">'+esc(k.dowod_id)+'</span></div>':''}
-            ${k.znaczenie?'<div style="font:400 11px/1.5 system-ui;color:var(--text-3);margin-top:3px;font-style:italic">→ '+esc(k.znaczenie)+'</div>':''}
+            <div style="font:600 var(--dn-fs-base) var(--ff-m,JetBrains Mono,monospace);color:var(--gold-dark,#8a6820)">${esc(k.data||'—')}</div>
+            <div style="font:500 var(--dn-fs-base)/1.5 system-ui;margin-top:2px">${esc(k.zdarzenie||k.opis||'—')}</div>
+            ${k.dowod_id?'<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px">Dowód: <span style="font-family:JetBrains Mono,monospace">'+esc(k.dowod_id)+'</span></div>':''}
+            ${k.znaczenie?'<div style="font:400 var(--dn-fs-xs)/1.5 system-ui;color:var(--text-3);margin-top:3px;font-style:italic">→ '+esc(k.znaczenie)+'</div>':''}
           </div>
         `).join('')}
       </div>
@@ -2388,49 +2388,49 @@
     const podmioty = Array.isArray(et.podmioty) ? et.podmioty : [];
     const role = et.role || {};
     const entSec = (osoby.length || podmioty.length) ? `<div class="crm-card">
-      <div class="crm-card-h"><h3>4. Entity Tracking <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">${osoby.length} osób · ${podmioty.length} podmiotów</span></h3></div>
+      <div class="crm-card-h"><h3>4. Entity Tracking <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">${osoby.length} osób · ${podmioty.length} podmiotów</span></h3></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <div>
-          <div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:6px">Osoby</div>
-          ${osoby.length ? '<ul style="margin:0;padding-left:18px;font:400 12px/1.6 system-ui">'+osoby.map(o=>{
+          <div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:6px">Osoby</div>
+          ${osoby.length ? '<ul style="margin:0;padding-left:18px;font:400 var(--dn-fs-sm)/1.6 system-ui">'+osoby.map(o=>{
             const lab = typeof o==='string'?o:(o.imie_nazwisko||o.imie||o.nazwa||JSON.stringify(o));
             const r = (typeof o==='object'&&o.rola) ? ' <span style="color:var(--gold-dark,#8a6820);font-weight:600">['+esc(o.rola)+']</span>' : '';
             return '<li>'+esc(lab)+r+'</li>';
-          }).join('')+'</ul>' : '<div style="color:var(--text-4);font-size:12px">—</div>'}
+          }).join('')+'</ul>' : '<div style="color:var(--text-4);font-size:var(--dn-fs-sm)">—</div>'}
         </div>
         <div>
-          <div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:6px">Podmioty</div>
-          ${podmioty.length ? '<ul style="margin:0;padding-left:18px;font:400 12px/1.6 system-ui">'+podmioty.map(p=>{
+          <div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:6px">Podmioty</div>
+          ${podmioty.length ? '<ul style="margin:0;padding-left:18px;font:400 var(--dn-fs-sm)/1.6 system-ui">'+podmioty.map(p=>{
             const lab = typeof p==='string'?p:(p.nazwa||p.firma||JSON.stringify(p));
             const r = (typeof p==='object'&&p.rola) ? ' <span style="color:var(--gold-dark,#8a6820);font-weight:600">['+esc(p.rola)+']</span>' : '';
             return '<li>'+esc(lab)+r+'</li>';
-          }).join('')+'</ul>' : '<div style="color:var(--text-4);font-size:12px">—</div>'}
+          }).join('')+'</ul>' : '<div style="color:var(--text-4);font-size:var(--dn-fs-sm)">—</div>'}
         </div>
       </div>
     </div>` : '';
 
     // ── 5. TIMELINE AS PROOF ──
     const tapSec = tap.length ? `<div class="crm-card">
-      <div class="crm-card-h"><h3>5. Timeline-as-Proof <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">oś czasu jako konstrukcja dowodowa</span></h3></div>
-      <div style="font:400 12px/1.6 system-ui;color:var(--text-3);margin-bottom:10px;font-style:italic">Chronologia, w której każde zdarzenie potwierdza lub falsyfikuje określoną tezę procesową. Element przygotowania do mostu argumentacyjnego.</div>
+      <div class="crm-card-h"><h3>5. Timeline-as-Proof <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">oś czasu jako konstrukcja dowodowa</span></h3></div>
+      <div style="font:400 var(--dn-fs-sm)/1.6 system-ui;color:var(--text-3);margin-bottom:10px;font-style:italic">Chronologia, w której każde zdarzenie potwierdza lub falsyfikuje określoną tezę procesową. Element przygotowania do mostu argumentacyjnego.</div>
       ${tap.map((t,i)=>`<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);display:flex;gap:14px">
-        <div style="min-width:90px;font:600 12px JetBrains Mono,monospace;color:var(--gold-dark,#8a6820)">${esc(t.data||t.kiedy||'—')}</div>
+        <div style="min-width:90px;font:600 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--gold-dark,#8a6820)">${esc(t.data||t.kiedy||'—')}</div>
         <div style="flex:1">
-          <div style="font:500 13px/1.5 system-ui">${esc(t.fakt||t.zdarzenie||t.opis||'—')}</div>
-          ${t.teza?'<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:3px"><strong>Teza:</strong> '+esc(t.teza)+'</div>':''}
-          ${t.dowodzi?'<div style="font:400 12px/1.5 system-ui;color:var(--green,#4a7a60);margin-top:3px"><strong>Dowodzi:</strong> '+esc(t.dowodzi)+'</div>':''}
-          ${t.falsyfikuje?'<div style="font:400 12px/1.5 system-ui;color:var(--red,#a04040);margin-top:3px"><strong>Falsyfikuje:</strong> '+esc(t.falsyfikuje)+'</div>':''}
+          <div style="font:500 var(--dn-fs-base)/1.5 system-ui">${esc(t.fakt||t.zdarzenie||t.opis||'—')}</div>
+          ${t.teza?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:3px"><strong>Teza:</strong> '+esc(t.teza)+'</div>':''}
+          ${t.dowodzi?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--green,#4a7a60);margin-top:3px"><strong>Dowodzi:</strong> '+esc(t.dowodzi)+'</div>':''}
+          ${t.falsyfikuje?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--red,#a04040);margin-top:3px"><strong>Falsyfikuje:</strong> '+esc(t.falsyfikuje)+'</div>':''}
         </div>
       </div>`).join('')}
     </div>` : '';
 
     // ── 6. ARMATA GŁÓWNA + SYNTEZA STRATEGICZNA (z Agent-0) ──
     const armSec = (arm.tytul || arm.norma || synt.teza_glowna) ? `<div class="crm-card" style="border-left:3px solid var(--gold,#aa8748)">
-      <div class="crm-card-h"><h3>6. Armata główna + Synteza strategiczna <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">Agent-0 · Orchestrator</span></h3></div>
-      ${synt.teza_glowna ? '<div style="margin-bottom:12px"><div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">Teza główna</div><div style="font:500 14px/1.5 system-ui">'+esc(synt.teza_glowna)+'</div></div>' : ''}
-      ${arm.tytul ? '<div style="margin-bottom:12px"><div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">Armata</div><div style="font:600 14px/1.5 system-ui;color:var(--gold-dark,#8a6820)">'+esc(arm.tytul)+'</div>'+(arm.norma?'<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:3px;font-family:JetBrains Mono,monospace">'+esc(arm.norma)+'</div>':'')+(arm.uzasadnienie?'<div style="font:400 13px/1.5 system-ui;margin-top:6px">'+esc(arm.uzasadnienie)+'</div>':'')+'</div>' : ''}
-      ${(arm.kotwica_5el && (arm.kotwica_5el.norma||arm.kotwica_5el.fakt)) ? '<div style="background:var(--bg-1,#0e0e0e);padding:10px;border-radius:6px"><div style="font:700 10px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:6px">Kotwica 5-elementowa</div>'+
-        ['norma','prog_uznania','fakt','dowod','skutek'].map(k=>arm.kotwica_5el[k]?'<div style="font:400 12px/1.5 system-ui;margin:3px 0"><strong style="color:var(--gold-dark,#8a6820)">'+k.replace('_',' ').toUpperCase()+':</strong> '+esc(arm.kotwica_5el[k])+'</div>':'').join('')+
+      <div class="crm-card-h"><h3>6. Armata główna + Synteza strategiczna <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">Agent-0 · Orchestrator</span></h3></div>
+      ${synt.teza_glowna ? '<div style="margin-bottom:12px"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">Teza główna</div><div style="font:500 var(--dn-fs-base)/1.5 system-ui">'+esc(synt.teza_glowna)+'</div></div>' : ''}
+      ${arm.tytul ? '<div style="margin-bottom:12px"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">Armata</div><div style="font:600 var(--dn-fs-base)/1.5 system-ui;color:var(--gold-dark,#8a6820)">'+esc(arm.tytul)+'</div>'+(arm.norma?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:3px;font-family:JetBrains Mono,monospace">'+esc(arm.norma)+'</div>':'')+(arm.uzasadnienie?'<div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-top:6px">'+esc(arm.uzasadnienie)+'</div>':'')+'</div>' : ''}
+      ${(arm.kotwica_5el && (arm.kotwica_5el.norma||arm.kotwica_5el.fakt)) ? '<div style="background:var(--bg-1,#0e0e0e);padding:10px;border-radius:var(--dn-r-xs)"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:6px">Kotwica 5-elementowa</div>'+
+        ['norma','prog_uznania','fakt','dowod','skutek'].map(k=>arm.kotwica_5el[k]?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin:3px 0"><strong style="color:var(--gold-dark,#8a6820)">'+k.replace('_',' ').toUpperCase()+':</strong> '+esc(arm.kotwica_5el[k])+'</div>':'').join('')+
       '</div>' : ''}
     </div>` : '';
 
@@ -2491,9 +2491,9 @@
     const hasData = k_compl.length || braki.length || dowody.length || pisma_w_drodze.length || rekom;
 
     if(!hasData){
-      target.innerHTML = `<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px">
-        <div style="font:600 14px system-ui;margin-bottom:8px">Karta kontrolna nie została jeszcze wygenerowana</div>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text-3);margin-bottom:14px">Uruchom <strong>Danaco Gate · Custos qualitatis — Karta kontrolna</strong> przyciskiem powyżej. Claude zwróci 5 sekcji: <em>Kompletność · Braki · Dowody zabezpieczone · Pisma w drodze · Rekomendacja akt</em>.</div>
+      target.innerHTML = `<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)">
+        <div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Karta kontrolna nie została jeszcze wygenerowana</div>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3);margin-bottom:14px">Uruchom <strong>Danaco Gate · Custos qualitatis — Karta kontrolna</strong> przyciskiem powyżej. Claude zwróci 5 sekcji: <em>Kompletność · Braki · Dowody zabezpieczone · Pisma w drodze · Rekomendacja akt</em>.</div>
         <button class="btn gold" onclick="openProtokolExport&&openProtokolExport('agent-1-karta')">Uruchom Danaco Gate → Karta</button>
       </div>`;
       // Pokaż legacy gdy brak danych z vault (żeby user widział przykład)
@@ -2514,22 +2514,22 @@
         const [klucz, val] = Array.isArray(item) ? item : [item.element || item.k || '?', item.status || item.v || ''];
         const ok = /^(✓|TAK|YES|OK|PASS|tak|gotowe)/i.test(String(val));
         const ic = ok ? '✓' : '○';
-        return `<tr><td style="padding:7px 10px;width:60px;text-align:center;font-size:16px;color:${ok?'var(--green)':'var(--amber)'}">${ic}</td><td style="padding:7px 10px;font-weight:500">${esc(klucz)}</td><td style="padding:7px 10px;color:var(--text-3)">${esc(val)}</td></tr>`;
+        return `<tr><td style="padding:7px 10px;width:60px;text-align:center;font-size:var(--dn-fs-lg);color:${ok?'var(--green)':'var(--amber)'}">${ic}</td><td style="padding:7px 10px;font-weight:500">${esc(klucz)}</td><td style="padding:7px 10px;color:var(--text-3)">${esc(val)}</td></tr>`;
       }).join('');
-      html += `<div class="crm-card"><div class="crm-card-h"><h3>1. Kompletność teczki <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">${k_compl.length} elementów</span></h3></div>
-        <table style="width:100%;border-collapse:collapse;font:400 13px system-ui"><tbody>${rows}</tbody></table></div>`;
+      html += `<div class="crm-card"><div class="crm-card-h"><h3>1. Kompletność teczki <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">${k_compl.length} elementów</span></h3></div>
+        <table style="width:100%;border-collapse:collapse;font:400 var(--dn-fs-base) system-ui"><tbody>${rows}</tbody></table></div>`;
     }
 
     // 2) BRAKI_AKT
     if(braki.length){
-      html += `<div class="crm-card"><div class="crm-card-h"><h3>2. Braki w aktach <span style="font-size:11px;color:var(--red);font-weight:600;margin-left:8px">${braki.length} pozycji</span></h3></div>
-        <ul style="padding:0 16px 0 36px;line-height:1.8;font:400 13px system-ui;color:var(--text-2)">${braki.map(b => `<li style="margin-bottom:4px">${esc(typeof b === 'string' ? b : (b.opis || b.brak || JSON.stringify(b)))}</li>`).join('')}</ul></div>`;
+      html += `<div class="crm-card"><div class="crm-card-h"><h3>2. Braki w aktach <span style="font-size:var(--dn-fs-xs);color:var(--red);font-weight:600;margin-left:8px">${braki.length} pozycji</span></h3></div>
+        <ul style="padding:0 16px 0 36px;line-height:1.8;font:400 var(--dn-fs-base) system-ui;color:var(--text-2)">${braki.map(b => `<li style="margin-bottom:4px">${esc(typeof b === 'string' ? b : (b.opis || b.brak || JSON.stringify(b)))}</li>`).join('')}</ul></div>`;
     }
 
     // 3) DOWODY_ZABEZPIECZONE
     if(dowody.length){
-      html += `<div class="crm-card"><div class="crm-card-h"><h3>3. Dowody zabezpieczone <span style="font-size:11px;color:var(--green);font-weight:600;margin-left:8px">${dowody.length} dowodów</span></h3></div>
-        <ul style="padding:0 16px 0 36px;line-height:1.8;font:400 13px system-ui;color:var(--text-2)">${dowody.map(d => {
+      html += `<div class="crm-card"><div class="crm-card-h"><h3>3. Dowody zabezpieczone <span style="font-size:var(--dn-fs-xs);color:var(--green);font-weight:600;margin-left:8px">${dowody.length} dowodów</span></h3></div>
+        <ul style="padding:0 16px 0 36px;line-height:1.8;font:400 var(--dn-fs-base) system-ui;color:var(--text-2)">${dowody.map(d => {
           if(typeof d === 'string') return `<li>${esc(d)}</li>`;
           return `<li><strong>${esc(d.id||d.dowod||'?')}</strong> — ${esc(d.opis||d.uwaga||'')} ${d.kluczowy?'<span style="color:var(--gold-dark)">★</span>':''}</li>`;
         }).join('')}</ul></div>`;
@@ -2537,14 +2537,14 @@
 
     // 4) PISMA_W_DRODZE
     if(pisma_w_drodze.length){
-      html += `<div class="crm-card"><div class="crm-card-h"><h3>4. Pisma w drodze <span style="font-size:11px;color:var(--amber);font-weight:600;margin-left:8px">${pisma_w_drodze.length}</span></h3></div>
-        <ul style="padding:0 16px 0 36px;line-height:1.8;font:400 13px system-ui;color:var(--text-2)">${pisma_w_drodze.map(p => `<li>${esc(typeof p === 'string' ? p : (p.opis || p.pismo || JSON.stringify(p)))}</li>`).join('')}</ul></div>`;
+      html += `<div class="crm-card"><div class="crm-card-h"><h3>4. Pisma w drodze <span style="font-size:var(--dn-fs-xs);color:var(--amber);font-weight:600;margin-left:8px">${pisma_w_drodze.length}</span></h3></div>
+        <ul style="padding:0 16px 0 36px;line-height:1.8;font:400 var(--dn-fs-base) system-ui;color:var(--text-2)">${pisma_w_drodze.map(p => `<li>${esc(typeof p === 'string' ? p : (p.opis || p.pismo || JSON.stringify(p)))}</li>`).join('')}</ul></div>`;
     }
 
     // 5) REKOMENDACJA_AKT
     if(rekom){
-      html += `<div class="crm-card"><div class="crm-card-h"><h3>5. Rekomendacja akt <span style="font-size:11px;color:var(--gold-dark);font-weight:500;margin-left:8px">Danaco Gate · Custos qualitatis</span></h3></div>
-        <div style="padding:16px 18px;background:var(--gold-ghost);border-radius:8px;border-left:3px solid var(--gold);font:400 13px/1.6 system-ui;color:var(--text)">${esc(rekom).replace(/\n/g,'<br>')}</div></div>`;
+      html += `<div class="crm-card"><div class="crm-card-h"><h3>5. Rekomendacja akt <span style="font-size:var(--dn-fs-xs);color:var(--gold-dark);font-weight:500;margin-left:8px">Danaco Gate · Custos qualitatis</span></h3></div>
+        <div style="padding:16px 18px;background:var(--gold-ghost);border-radius:var(--dn-r-sm);border-left:3px solid var(--gold);font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text)">${esc(rekom).replace(/\n/g,'<br>')}</div></div>`;
     }
 
     target.innerHTML = html;
@@ -2592,11 +2592,11 @@
       <div class="crm-card" style="margin-bottom:14px;border-left:3px solid var(--gold,#aa8748);background:rgba(170,135,72,0.04)">
         <div class="crm-card-h" style="padding-bottom:8px">
           <div style="flex:1;min-width:0">
-            <div style="font:700 10px system-ui;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark,#8a6820);margin-bottom:2px">Szablon ${esc(szablon)} · ${esc(agentKey)}</div>
-            <h3 style="margin:0;font:600 16px var(--ff-s,'Cormorant Garamond',Georgia,serif);color:var(--text)">${esc(tytul)}${lac?' <span style="font:400 12px system-ui;color:var(--text-3);font-style:italic">'+esc(lac)+'</span>':''}</h3>
+            <div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold-dark,#8a6820);margin-bottom:2px">Szablon ${esc(szablon)} · ${esc(agentKey)}</div>
+            <h3 style="margin:0;font:600 var(--dn-fs-lg) var(--ff-s,'Cormorant Garamond',Georgia,serif);color:var(--text)">${esc(tytul)}${lac?' <span style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);font-style:italic">'+esc(lac)+'</span>':''}</h3>
           </div>
         </div>
-        ${misja ? '<div style="padding:0 18px 8px;font:400 12px/1.5 system-ui;color:var(--text-3)">'+esc(misja)+'</div>' : ''}
+        ${misja ? '<div style="padding:0 18px 8px;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">'+esc(misja)+'</div>' : ''}
         <div style="padding:0 18px 14px;display:flex;gap:6px;flex-wrap:wrap">
           <button class="btn gold sm" onclick="openProtokolExport('${esc(agentKey)}')" title="Wygeneruj prompt do Claude.ai z pełnym kontekstem sprawy + protokół silnika danaco-core-crs">Uruchom ${esc(agentKey)}</button>
           <button class="btn ghost sm" onclick="window.__crsWklejWynik('analiza','${esc(agentKey)}')" title="Wklej odpowiedź Claude Desktop — backend wyciągnie sekcje i zaimportuje do tej sprawy">Wklej wynik</button>
@@ -2613,16 +2613,16 @@
     if(!cont) return;
     const agentKey = cont.dataset.agentKey;
     if(!agentKey) return;
-    cont.innerHTML = '<div style="padding:0 18px 14px;font:400 11px system-ui;color:var(--text-4)">Ładowanie artefaktów…</div>';
+    cont.innerHTML = '<div style="padding:0 18px 14px;font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">Ładowanie artefaktów…</div>';
     const all = await apiListArtefakty(c.id);
     const filtered = all.filter(a => a.agent === agentKey);
     if(!filtered.length){
-      cont.innerHTML = `<div style="padding:0 18px 14px;font:400 11px system-ui;color:var(--text-4)">Brak zapisanych artefaktów dla <code>${esc(agentKey)}</code>. Uruchom Claude albo wgraj DOCX/MD.</div>`;
+      cont.innerHTML = `<div style="padding:0 18px 14px;font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">Brak zapisanych artefaktów dla <code>${esc(agentKey)}</code>. Uruchom Claude albo wgraj DOCX/MD.</div>`;
       return;
     }
     cont.innerHTML = `
       <div style="padding:0 18px 14px">
-        <div style="font:700 10px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--gold-dark,#8a6820);margin-bottom:6px">${filtered.length} artefakt${filtered.length===1?'':'y'} · DOCX z podglądem</div>
+        <div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--gold-dark,#8a6820);margin-bottom:6px">${filtered.length} artefakt${filtered.length===1?'':'y'} · DOCX z podglądem</div>
         ${filtered.map(a => __renderMiniArtRow(c.id, a)).join('')}
       </div>
     `;
@@ -2633,18 +2633,18 @@
     const data = (a.data_utworzenia || '').replace('T',' ').slice(0,16);
     const sekcjeBadge = (a.sekcje_klucze || []).slice(0,4).map(s=>'<span class="crs-art-sek">'+esc(s)+'</span>').join('');
     return `
-      <div class="crs-art-row" style="padding:8px 10px;margin:4px 0;background:var(--card);border:1px solid var(--border-subtle);border-radius:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-        <span class="crs-art-ver" style="font:700 11px JetBrains Mono,monospace;color:var(--gold-dark,#8a6820);min-width:32px">v${a.wersja}</span>
-        <span style="font:500 12px JetBrains Mono,monospace;color:var(--text-3);min-width:120px">${esc(data)}</span>
-        <span style="flex:1;min-width:140px;font:400 12px system-ui">${esc(a.title || a.preset_label || '—')}</span>
-        <span style="display:flex;gap:3px;flex-wrap:wrap;font:400 10px JetBrains Mono,monospace">${sekcjeBadge}</span>
+      <div class="crs-art-row" style="padding:8px 10px;margin:4px 0;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-xs);display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="crs-art-ver" style="font:700 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--gold-dark,#8a6820);min-width:32px">v${a.wersja}</span>
+        <span style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--text-3);min-width:120px">${esc(data)}</span>
+        <span style="flex:1;min-width:140px;font:400 var(--dn-fs-sm) system-ui">${esc(a.title || a.preset_label || '—')}</span>
+        <span style="display:flex;gap:3px;flex-wrap:wrap;font:400 var(--dn-fs-xs) JetBrains Mono,monospace">${sekcjeBadge}</span>
         <span style="display:flex;gap:4px">
-          ${a.plik_md ? '<button class="btn ghost sm" style="padding:3px 8px;font-size:11px" onclick="window.__crsPreviewArtMd(\''+esc(caseId)+'\',\''+esc(a.plik_md)+'\',\''+esc(a.title||a.preset_label||'')+'\')" title="Podgląd treści MD"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' : ''}
-          ${a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_docx)+'" target="_blank" title="Pobierz DOCX">DOCX</a>' : ''}
-          ${a.plik_pdf ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_pdf)+'" target="_blank" title="Pobierz gotowy PDF">PDF</a>'
-            : (a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="'+artefakt_pdf_url(caseId, a.plik_docx)+'" target="_blank" title="DOCX → PDF (LibreOffice)">Konw. PDF</a>' : '')}
-          ${a.plik_md ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:11px;text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_md)+'" download title="Pobierz MD">MD</a>' : ''}
-          <button class="btn ghost sm" style="padding:3px 8px;font-size:11px" onclick="window.__crsDeleteArt('${esc(caseId)}','${esc(a.plik_md||a.plik_docx||a.plik_json||a.plik_pdf||'')}','analiza','${esc(a.typ||'')}','${esc(String(a.wersja!=null?a.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+          ${a.plik_md ? '<button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="window.__crsPreviewArtMd(\''+esc(caseId)+'\',\''+esc(a.plik_md)+'\',\''+esc(a.title||a.preset_label||'')+'\')" title="Podgląd treści MD"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' : ''}
+          ${a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_docx)+'" target="_blank" title="Pobierz DOCX">DOCX</a>' : ''}
+          ${a.plik_pdf ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_pdf)+'" target="_blank" title="Pobierz gotowy PDF">PDF</a>'
+            : (a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_pdf_url(caseId, a.plik_docx)+'" target="_blank" title="DOCX → PDF (LibreOffice)">Konw. PDF</a>' : '')}
+          ${a.plik_md ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_md)+'" download title="Pobierz MD">MD</a>' : ''}
+          <button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="window.__crsDeleteArt('${esc(caseId)}','${esc(a.plik_md||a.plik_docx||a.plik_json||a.plik_pdf||'')}','analiza','${esc(a.typ||'')}','${esc(String(a.wersja!=null?a.wersja:''))}')" title="Usuń"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
         </span>
       </div>
     `;
@@ -2689,7 +2689,7 @@
     });
 
     if(!hasData){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Analiza klasyczna nie została wygenerowana</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Ratio · Subsumptor evidens (Subsumpcja klasyczna)</strong> przyciskiem powyżej. Claude zwróci 5-elementowe kotwice, warianty PVP A/B/C oraz kandydatów na armatę główną.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Analiza klasyczna nie została wygenerowana</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Ratio · Subsumptor evidens (Subsumpcja klasyczna)</strong> przyciskiem powyżej. Claude zwróci 5-elementowe kotwice, warianty PVP A/B/C oraz kandydatów na armatę główną.</div></div>';
     }
 
     let out = header + '';
@@ -2702,15 +2702,15 @@
     }
 
     if(kotw.length){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Kotwice 5-elementowe <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+kotw.length+' kotwic</span></h3></div>';
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Kotwice 5-elementowe <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+kotw.length+' kotwic</span></h3></div>';
       out += kotw.map((k,i)=>{
         const kt = (typeof k==='object' && k.kotwica_5el) ? k.kotwica_5el : (typeof k==='object'?k:{});
         const tytul = (typeof k==='object' && k.tytul) ? k.tytul : ('Kotwica K-'+String(i+1).padStart(2,'0'));
-        return '<div style="padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px var(--ff-m);color:var(--gold-dark,#8a6820);margin-bottom:6px">'+esc(tytul)+'</div>'+
+        return '<div style="padding:12px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) var(--ff-m);color:var(--gold-dark,#8a6820);margin-bottom:6px">'+esc(tytul)+'</div>'+
           ['norma','prog_uznania','fakt','dowod','skutek'].map(el=>{
             const v = kt[el];
             if(!v) return '';
-            return '<div style="font:400 12px/1.5 system-ui;margin:3px 0;padding-left:14px;border-left:2px solid var(--border-subtle)"><strong style="color:var(--gold-dark,#8a6820);font-size:10px;letter-spacing:1px;text-transform:uppercase">'+el.replace('_',' ')+':</strong> '+esc(v)+'</div>';
+            return '<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin:3px 0;padding-left:14px;border-left:2px solid var(--border-subtle)"><strong style="color:var(--gold-dark,#8a6820);font-size:var(--dn-fs-xs);letter-spacing:1px;text-transform:uppercase">'+el.replace('_',' ')+':</strong> '+esc(v)+'</div>';
           }).join('')+
         '</div>';
       }).join('');
@@ -2722,23 +2722,23 @@
       ['A','B','C'].forEach(v=>{
         const w = pvp[v] || {};
         if(!w.opis) return;
-        out += '<div style="padding:14px;background:var(--surface);border-radius:8px;border-left:3px solid '+(v==='A'?'var(--gold,#aa8748)':'var(--border-subtle)')+'">'+
-          '<div style="font:700 16px var(--ff-s);color:'+(v==='A'?'var(--gold-dark,#8a6820)':'var(--text-2)')+';margin-bottom:6px">Wariant '+v+(v==='A'?' ★ ARMATA':'')+'</div>'+
-          '<div style="font:400 13px/1.5 system-ui;margin-bottom:8px">'+esc(w.opis)+'</div>'+
-          (w.sila?'<div style="font:400 11px system-ui;color:var(--text-3);margin:3px 0"><strong>Siła:</strong> '+esc(w.sila)+'</div>':'')+
-          (w.ryzyko?'<div style="font:400 11px system-ui;color:var(--red,#a04040);margin:3px 0"><strong>Ryzyko:</strong> '+esc(w.ryzyko)+'</div>':'')+
+        out += '<div style="padding:14px;background:var(--surface);border-radius:var(--dn-r-sm);border-left:3px solid '+(v==='A'?'var(--gold,#aa8748)':'var(--border-subtle)')+'">'+
+          '<div style="font:700 var(--dn-fs-lg) var(--ff-s);color:'+(v==='A'?'var(--gold-dark,#8a6820)':'var(--text-2)')+';margin-bottom:6px">Wariant '+v+(v==='A'?' ★ ARMATA':'')+'</div>'+
+          '<div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-bottom:8px">'+esc(w.opis)+'</div>'+
+          (w.sila?'<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin:3px 0"><strong>Siła:</strong> '+esc(w.sila)+'</div>':'')+
+          (w.ryzyko?'<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--red,#a04040);margin:3px 0"><strong>Ryzyko:</strong> '+esc(w.ryzyko)+'</div>':'')+
         '</div>';
       });
       out += '</div></div>';
     }
 
     if(kandydaci.length){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Kandydaci na armatę główną <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+kandydaci.length+'</span></h3></div>';
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Kandydaci na armatę główną <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+kandydaci.length+'</span></h3></div>';
       out += kandydaci.map((k,i)=>{
         const tytul = typeof k==='string'?k:(k.tytul||k.nazwa||'Kandydat '+(i+1));
         const ocena = (typeof k==='object' && (k.ocena||k.sila)) ? ' <span class="tag tag-active">'+esc(k.ocena||k.sila)+'</span>' : '';
-        const uzasad = (typeof k==='object' && (k.uzasadnienie||k.opis)) ? '<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:4px">'+esc(k.uzasadnienie||k.opis)+'</div>' : '';
-        return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div class="row between"><div style="font:600 13px system-ui">'+esc(tytul)+'</div>'+ocena+'</div>'+uzasad+'</div>';
+        const uzasad = (typeof k==='object' && (k.uzasadnienie||k.opis)) ? '<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:4px">'+esc(k.uzasadnienie||k.opis)+'</div>' : '';
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div class="row between"><div style="font:600 var(--dn-fs-base) system-ui">'+esc(tytul)+'</div>'+ocena+'</div>'+uzasad+'</div>';
       }).join('');
       out += '</div>';
     }
@@ -2768,7 +2768,7 @@
     });
 
     if(!total && !mdFallback){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Analiza kreatywna nie została wygenerowana</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Flow · Subsumptor inveniens (Subsumpcja kreatywna)</strong> przyciskiem powyżej.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Analiza kreatywna nie została wygenerowana</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Flow · Subsumptor inveniens (Subsumpcja kreatywna)</strong> przyciskiem powyżej.</div></div>';
     }
 
     if(mdFallback){
@@ -2779,22 +2779,22 @@
       return out;
     }
 
-    return header + '<div class="row" style="gap:10px;margin-bottom:14px"><span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">Razem '+total+' argumentów w 6 wymiarach</span></div>'+
+    return header + '<div class="row" style="gap:10px;margin-bottom:14px"><span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">Razem '+total+' argumentów w 6 wymiarach</span></div>'+
       '<div class="kpi-row" style="margin-bottom:14px;grid-template-columns:repeat(3,1fr)">'+
         DIMS.map(D=>{
           const arr = Array.isArray(kr[D.k]) ? kr[D.k] : [];
           const cls = arr.length>=3?'green':arr.length>=1?'amber':'red';
-          return '<div class="kpi" style="padding:10px"><div class="kpi-label" style="font-size:10px">'+esc(D.l)+'</div><div class="kpi-value" style="font-size:24px">'+arr.length+'</div><div class="kpi-sub '+cls+'" style="font-size:10px">'+esc(D.d)+'</div></div>';
+          return '<div class="kpi" style="padding:10px"><div class="kpi-label" style="font-size:var(--dn-fs-xs)">'+esc(D.l)+'</div><div class="kpi-value" style="font-size:var(--dn-fs-2xl)">'+arr.length+'</div><div class="kpi-sub '+cls+'" style="font-size:var(--dn-fs-xs)">'+esc(D.d)+'</div></div>';
         }).join('')+
       '</div>'+
       DIMS.map(D=>{
         const arr = Array.isArray(kr[D.k]) ? kr[D.k] : [];
         if(!arr.length) return '';
-        return '<div class="crm-card" style="margin:10px 0"><div class="crm-card-h"><h3>'+esc(D.l)+' <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+arr.length+' argumentów</span></h3></div>'+
+        return '<div class="crm-card" style="margin:10px 0"><div class="crm-card-h"><h3>'+esc(D.l)+' <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+arr.length+' argumentów</span></h3></div>'+
           arr.map(a=>{
             const tresc = typeof a==='string'?a:(a.argument||a.opis||a.teza||JSON.stringify(a));
             const sila = (typeof a==='object'&&a.sila) ? ' <span class="tag tag-active">siła '+esc(a.sila)+'</span>' : '';
-            return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);font:400 13px/1.6 system-ui">'+esc(tresc)+sila+'</div>';
+            return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);font:400 var(--dn-fs-base)/1.6 system-ui">'+esc(tresc)+sila+'</div>';
           }).join('')+
         '</div>';
       }).join('');
@@ -2822,7 +2822,7 @@
     });
 
     if(!total && !mdFallback){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Macierz kontrargumentów nie została wygenerowana</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Contra · Advocatus diaboli</strong> — gotowy plan obrony przed atakami strony przeciwnej.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Macierz kontrargumentów nie została wygenerowana</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Contra · Advocatus diaboli</strong> — gotowy plan obrony przed atakami strony przeciwnej.</div></div>';
     }
 
     if(mdFallback){
@@ -2833,18 +2833,18 @@
       return out;
     }
 
-    return header + '<div class="row" style="gap:10px;margin-bottom:14px"><span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">Razem '+total+' ataków w 6 wymiarach</span></div>'+
+    return header + '<div class="row" style="gap:10px;margin-bottom:14px"><span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">Razem '+total+' ataków w 6 wymiarach</span></div>'+
       DIMS.map(D=>{
         const arr = Array.isArray(co[D.k]) ? co[D.k] : [];
         if(!arr.length) return '';
-        return '<div class="crm-card" style="margin:10px 0;border-left:3px solid var(--red,#a04040)"><div class="crm-card-h"><h3>'+esc(D.l)+' <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+arr.length+' ataków · '+esc(D.d)+'</span></h3></div>'+
+        return '<div class="crm-card" style="margin:10px 0;border-left:3px solid var(--red,#a04040)"><div class="crm-card-h"><h3>'+esc(D.l)+' <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+arr.length+' ataków · '+esc(D.d)+'</span></h3></div>'+
           arr.map(a=>{
             const atak = typeof a==='string'?a:(a.atak||a.argument||a.opis||JSON.stringify(a));
             const mitygacja = (typeof a==='object'&&(a.mitygacja||a.odpowiedz)) ? a.mitygacja||a.odpowiedz : null;
             const sila = (typeof a==='object'&&a.sila) ? ' <span class="tag tag-urgent">siła '+esc(a.sila)+'</span>' : '';
             return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)">'+
-              '<div style="font:500 13px/1.6 system-ui;color:var(--text)">'+esc(atak)+sila+'</div>'+
-              (mitygacja ? '<div style="font:400 12px/1.5 system-ui;color:var(--green,#4a7a60);margin-top:6px;padding-left:14px;border-left:2px solid var(--green,#4a7a60)"><strong>Mitygacja:</strong> '+esc(mitygacja)+'</div>' : '')+
+              '<div style="font:500 var(--dn-fs-base)/1.6 system-ui;color:var(--text)">'+esc(atak)+sila+'</div>'+
+              (mitygacja ? '<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--green,#4a7a60);margin-top:6px;padding-left:14px;border-left:2px solid var(--green,#4a7a60)"><strong>Mitygacja:</strong> '+esc(mitygacja)+'</div>' : '')+
             '</div>';
           }).join('')+
         '</div>';
@@ -2876,7 +2876,7 @@
     });
 
     if(!total && !mdFallback){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Raport dekonstrukcyjny nie został wygenerowany</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Diagnostic · Advocatus dissecans (Dekonstrukcja)</strong> przyciskiem powyżej. Claude przejdzie pisma przeciwnika WIERSZ PO WIERSZU.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Raport dekonstrukcyjny nie został wygenerowany</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Diagnostic · Advocatus dissecans (Dekonstrukcja)</strong> przyciskiem powyżej. Claude przejdzie pisma przeciwnika WIERSZ PO WIERSZU.</div></div>';
     }
 
     if(mdFallback){
@@ -2887,15 +2887,15 @@
       return out;
     }
 
-    return header + '<div class="row" style="gap:10px;margin-bottom:14px"><span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">Razem '+total+' znalezisk w 6 wymiarach (próg ≥18)</span></div>' +
+    return header + '<div class="row" style="gap:10px;margin-bottom:14px"><span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">Razem '+total+' znalezisk w 6 wymiarach (próg ≥18)</span></div>' +
       DIMS.map(D=>{
         const arr = Array.isArray(dek[D.k]) ? dek[D.k] : [];
         if(!arr.length) return '';
-        return '<div class="crm-card" style="margin:10px 0;border-left:3px solid var(--gold,#aa8748)"><div class="crm-card-h"><h3>'+esc(D.l)+' <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+arr.length+' znalezisk · '+esc(D.d)+'</span></h3></div>'+
+        return '<div class="crm-card" style="margin:10px 0;border-left:3px solid var(--gold,#aa8748)"><div class="crm-card-h"><h3>'+esc(D.l)+' <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+arr.length+' znalezisk · '+esc(D.d)+'</span></h3></div>'+
           arr.map(a=>{
             const tresc = typeof a==='string'?a:(a.opis||a.znalezisko||a.tresc||JSON.stringify(a));
-            const pin = (typeof a==='object' && (a.pinpoint||a.dowod)) ? ' <span style="color:var(--gold-dark,#8a6820);font-family:JetBrains Mono,monospace;font-size:11px">'+esc(a.pinpoint||a.dowod)+'</span>' : '';
-            return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);font:400 13px/1.6 system-ui">'+esc(tresc)+pin+'</div>';
+            const pin = (typeof a==='object' && (a.pinpoint||a.dowod)) ? ' <span style="color:var(--gold-dark,#8a6820);font-family:JetBrains Mono,monospace;font-size:var(--dn-fs-xs)">'+esc(a.pinpoint||a.dowod)+'</span>' : '';
+            return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle);font:400 var(--dn-fs-base)/1.6 system-ui">'+esc(tresc)+pin+'</div>';
           }).join('')+
         '</div>';
       }).join('');
@@ -2922,7 +2922,7 @@
     });
 
     if(!hasData){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Dokument LEX nie został wygenerowany</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Lex · Inquisitor iuris (Nawigator LEX)</strong> — wyszuka relewantne przepisy, orzeczenia SN/SA, linie orzecznicze i komentarze doktrynalne.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Dokument LEX nie został wygenerowany</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Lex · Inquisitor iuris (Nawigator LEX)</strong> — wyszuka relewantne przepisy, orzeczenia SN/SA, linie orzecznicze i komentarze doktrynalne.</div></div>';
     }
 
     if(mdFallback){
@@ -2935,28 +2935,28 @@
 
     let out = header;
     if(przep.length){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Przepisy bazowe <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+przep.length+'</span></h3></div>'+
-        przep.map(p=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px JetBrains Mono,monospace;color:var(--gold-dark,#8a6820)">${esc(typeof p==='string'?p:(p.artykul||''))}</div>${p.brzmienie?'<div style="font:400 12px/1.5 system-ui;margin-top:4px;color:var(--text-2);white-space:pre-wrap">'+esc(p.brzmienie)+'</div>':''}${p.funkcja?'<div style="font:400 11px system-ui;margin-top:3px;color:var(--text-3);font-style:italic">→ '+esc(p.funkcja)+'</div>':''}</div>`).join('')+
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Przepisy bazowe <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+przep.length+'</span></h3></div>'+
+        przep.map(p=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) JetBrains Mono,monospace;color:var(--gold-dark,#8a6820)">${esc(typeof p==='string'?p:(p.artykul||''))}</div>${p.brzmienie?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin-top:4px;color:var(--text-2);white-space:pre-wrap">'+esc(p.brzmienie)+'</div>':''}${p.funkcja?'<div style="font:400 var(--dn-fs-xs) system-ui;margin-top:3px;color:var(--text-3);font-style:italic">→ '+esc(p.funkcja)+'</div>':''}</div>`).join('')+
       '</div>';
     }
     if(orz.length){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Orzecznictwo <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+orz.length+'</span></h3></div>'+
-        orz.map(o=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px JetBrains Mono,monospace;color:var(--gold-dark,#8a6820)">${esc(o.sygnatura||'')}${o.sad?' · '+esc(o.sad):''}${o.data?' · '+esc(o.data):''}</div>${o.teza?'<div style="font:400 13px/1.5 system-ui;margin-top:4px;color:var(--text-2)">'+esc(o.teza)+'</div>':''}</div>`).join('')+
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Orzecznictwo <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+orz.length+'</span></h3></div>'+
+        orz.map(o=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) JetBrains Mono,monospace;color:var(--gold-dark,#8a6820)">${esc(o.sygnatura||'')}${o.sad?' · '+esc(o.sad):''}${o.data?' · '+esc(o.data):''}</div>${o.teza?'<div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-top:4px;color:var(--text-2)">'+esc(o.teza)+'</div>':''}</div>`).join('')+
       '</div>';
     }
     if(linie.length){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Linie orzecznicze <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+linie.length+'</span></h3></div>'+
-        linie.map(l=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px system-ui">${esc(l.nazwa||'—')}</div>${l.sygnatura_zalozycielska?'<div style="font:500 12px JetBrains Mono,monospace;color:var(--gold-dark,#8a6820);margin-top:3px">założycielska: '+esc(l.sygnatura_zalozycielska)+'</div>':''}${l.podtrzymujace?'<div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">podtrzymujące: '+esc(l.podtrzymujace)+'</div>':''}</div>`).join('')+
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Linie orzecznicze <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+linie.length+'</span></h3></div>'+
+        linie.map(l=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) system-ui">${esc(l.nazwa||'—')}</div>${l.sygnatura_zalozycielska?'<div style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--gold-dark,#8a6820);margin-top:3px">założycielska: '+esc(l.sygnatura_zalozycielska)+'</div>':''}${l.podtrzymujace?'<div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">podtrzymujące: '+esc(l.podtrzymujace)+'</div>':''}</div>`).join('')+
       '</div>';
     }
     if(kom.length){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Komentarze doktrynalne <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+kom.length+'</span></h3></div>'+
-        kom.map(k=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px system-ui">${esc(k.tytul||'—')}</div>${k.autor?'<div style="font:400 11px system-ui;color:var(--text-3);margin-top:3px">'+esc(k.autor)+(k.zrodlo?' · '+esc(k.zrodlo):'')+'</div>':''}${k.fragment?'<div style="font:400 12px/1.5 system-ui;margin-top:4px;color:var(--text-2);font-style:italic">"'+esc(k.fragment)+'"</div>':''}</div>`).join('')+
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Komentarze doktrynalne <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+kom.length+'</span></h3></div>'+
+        kom.map(k=>`<div style="padding:10px 14px;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) system-ui">${esc(k.tytul||'—')}</div>${k.autor?'<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:3px">'+esc(k.autor)+(k.zrodlo?' · '+esc(k.zrodlo):'')+'</div>':''}${k.fragment?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin-top:4px;color:var(--text-2);font-style:italic">"'+esc(k.fragment)+'"</div>':''}</div>`).join('')+
       '</div>';
     }
     if(trace.length){
-      out += '<div class="crm-card" style="border-left:3px solid var(--gold,#aa8748)"><div class="crm-card-h"><h3>LEX_TRACE — log wywołań nawigatora <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">'+trace.length+' wywołań · Bramka 3 · Prawo (LEX)</span></h3></div>'+
-        '<div style="padding:14px 18px;font:400 11px/1.6 JetBrains Mono,monospace;color:var(--text-3);white-space:pre-wrap;max-height:300px;overflow:auto">' + esc(trace.map(t=>typeof t==='string'?t:JSON.stringify(t)).join('\n')) + '</div>' +
+      out += '<div class="crm-card" style="border-left:3px solid var(--gold,#aa8748)"><div class="crm-card-h"><h3>LEX_TRACE — log wywołań nawigatora <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">'+trace.length+' wywołań · Bramka 3 · Prawo (LEX)</span></h3></div>'+
+        '<div style="padding:14px 18px;font:400 var(--dn-fs-xs)/1.6 JetBrains Mono,monospace;color:var(--text-3);white-space:pre-wrap;max-height:300px;overflow:auto">' + esc(trace.map(t=>typeof t==='string'?t:JSON.stringify(t)).join('\n')) + '</div>' +
       '</div>';
     }
     return out;
@@ -2993,7 +2993,7 @@
     });
 
     if(!hasData){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Brief pisma nie został wygenerowany</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Studio · Redactor brevis (Brief)</strong> — szkielet pisma w 11 elementach do akceptacji.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Brief pisma nie został wygenerowany</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Studio · Redactor brevis (Brief)</strong> — szkielet pisma w 11 elementach do akceptacji.</div></div>';
     }
 
     if(mdFallback){
@@ -3015,8 +3015,8 @@
 
     out += '<div class="crm-card">' + ELEMENTS.map(e=>{
       const v = brief[e.k];
-      return '<div style="padding:12px 18px;border-bottom:1px solid var(--border-subtle)"><div style="font:700 11px system-ui;letter-spacing:1px;color:var(--gold-dark,#8a6820);margin-bottom:4px">'+esc(e.l)+'</div>'+
-        (v ? '<div style="font:400 13px/1.6 system-ui;color:var(--text);white-space:pre-wrap">'+esc(v)+'</div>' : '<div style="font:400 12px/1.5 system-ui;color:var(--text-4);font-style:italic">— niewypełnione</div>') +
+      return '<div style="padding:12px 18px;border-bottom:1px solid var(--border-subtle)"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;color:var(--gold-dark,#8a6820);margin-bottom:4px">'+esc(e.l)+'</div>'+
+        (v ? '<div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text);white-space:pre-wrap">'+esc(v)+'</div>' : '<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-4);font-style:italic">— niewypełnione</div>') +
       '</div>';
     }).join('') + '</div>';
     return out;
@@ -3040,7 +3040,7 @@
     });
 
     if(!drafty.length && !mdFallback){
-      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Pełne pismo nie zostało wygenerowane</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Styl · Redactor plenus (Redaktor)</strong> — wymaga zatwierdzonego briefu Danaco Studio (Redactor brevis). Po wygenerowaniu pismo trafi tu jako gotowy draft.</div></div>';
+      return header + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Pełne pismo nie zostało wygenerowane</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Styl · Redactor plenus (Redaktor)</strong> — wymaga zatwierdzonego briefu Danaco Studio (Redactor brevis). Po wygenerowaniu pismo trafi tu jako gotowy draft.</div></div>';
     }
 
     if(mdFallback){
@@ -3055,8 +3055,8 @@
     drafty.forEach(p=>{
       const data = (p.data||'').slice(0,10);
       out += `<div class="crm-card">
-        <div class="crm-card-h"><h3>${esc(p.tytul||p.typ||'Pismo procesowe')} <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">${esc(data)} · ${esc(p.status||'draft')}${p.zrodlo?' · '+esc(p.zrodlo):''}</span></h3></div>
-        ${p.tresc_md ? '<div style="padding:14px 18px;font:400 13px/1.6 system-ui;white-space:pre-wrap;max-height:600px;overflow:auto;background:var(--bg-1,#0e0e0e);border-radius:6px;margin:0 14px 14px">'+esc(p.tresc_md.slice(0,5000))+(p.tresc_md.length>5000?'\n…(skrócono — pełna treść w DOCX)':'')+'</div>' : ''}
+        <div class="crm-card-h"><h3>${esc(p.tytul||p.typ||'Pismo procesowe')} <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">${esc(data)} · ${esc(p.status||'draft')}${p.zrodlo?' · '+esc(p.zrodlo):''}</span></h3></div>
+        ${p.tresc_md ? '<div style="padding:14px 18px;font:400 var(--dn-fs-base)/1.6 system-ui;white-space:pre-wrap;max-height:600px;overflow:auto;background:var(--bg-1,#0e0e0e);border-radius:var(--dn-r-xs);margin:0 14px 14px">'+esc(p.tresc_md.slice(0,5000))+(p.tresc_md.length>5000?'\n…(skrócono — pełna treść w DOCX)':'')+'</div>' : ''}
         <div style="padding:0 14px 14px;display:flex;gap:6px;flex-wrap:wrap">
           ${c.id ? '<a class="btn gold sm" href="/api/case/'+encodeURIComponent(c.id)+'/pismo/'+encodeURIComponent(p.id||'')+'/docx" target="_blank" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>DOCX</a>' : ''}
           <button class="btn ghost sm" onclick="goTab('edytor-pism')">Edytor pisma →</button>
@@ -3105,7 +3105,7 @@
     });
 
     if(!hasData){
-      return headerAudyt + headerSynteza + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:10px"><div style="font:600 14px system-ui;margin-bottom:8px">Audyt + synteza nie zostały wygenerowane</div><div style="font:400 13px/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Gate · Custos qualitatis (Audyt)</strong> po zakończeniu pisma. <strong>Danaco Orchestrator · Advocatus principalis</strong> wybiera armatę główną po komponentach analitycznych 1-6.</div></div>';
+      return headerAudyt + headerSynteza + '<div class="crm-empty" style="padding:30px;text-align:center;background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)"><div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:8px">Audyt + synteza nie zostały wygenerowane</div><div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3)">Uruchom <strong>Danaco Gate · Custos qualitatis (Audyt)</strong> po zakończeniu pisma. <strong>Danaco Orchestrator · Advocatus principalis</strong> wybiera armatę główną po komponentach analitycznych 1-6.</div></div>';
     }
 
     let out = headerAudyt;
@@ -3121,9 +3121,9 @@
           const ok = v.pass;
           const ic = ok ? '✓' : (v.tresc ? '✗' : '–');
           const col = ok ? 'var(--green,#4a7a60)' : (v.tresc ? 'var(--red,#a04040)' : 'var(--text-4)');
-          return '<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)"><div style="display:flex;align-items:flex-start;gap:10px"><span style="font:700 16px system-ui;color:'+col+';min-width:20px">'+ic+'</span><div style="flex:1"><div style="font:600 13px system-ui">'+esc(G.l)+'</div><div style="font:400 11px system-ui;color:var(--text-3);margin-top:2px">'+esc(G.d)+'</div>'+(v.tresc?'<div style="font:400 12px/1.5 system-ui;margin-top:6px;padding:8px;background:var(--surface);border-radius:4px;white-space:pre-wrap">'+esc(v.tresc)+'</div>':'')+'</div></div></div>';
+          return '<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)"><div style="display:flex;align-items:flex-start;gap:10px"><span style="font:700 var(--dn-fs-lg) system-ui;color:'+col+';min-width:20px">'+ic+'</span><div style="flex:1"><div style="font:600 var(--dn-fs-base) system-ui">'+esc(G.l)+'</div><div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px">'+esc(G.d)+'</div>'+(v.tresc?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin-top:6px;padding:8px;background:var(--surface);border-radius:var(--dn-r-xs);white-space:pre-wrap">'+esc(v.tresc)+'</div>':'')+'</div></div></div>';
         }).join('') + '</div>'+
-        (aud.konkluzja ? '<div style="padding:14px 18px;background:var(--surface);font:500 13px/1.6 system-ui;border-top:1px solid var(--border-subtle)"><strong>Konkluzja:</strong> '+esc(aud.konkluzja)+'</div>' : '')+
+        (aud.konkluzja ? '<div style="padding:14px 18px;background:var(--surface);font:500 var(--dn-fs-base)/1.6 system-ui;border-top:1px solid var(--border-subtle)"><strong>Konkluzja:</strong> '+esc(aud.konkluzja)+'</div>' : '')+
       '</div>';
     }
 
@@ -3138,21 +3138,21 @@
     out += headerSynteza;
 
     if(synt){
-      out += '<div class="crm-card"><div class="crm-card-h"><h3>Synteza strategiczna</h3></div><div style="padding:14px 18px;font:400 13px/1.6 system-ui;white-space:pre-wrap">'+esc(synt)+'</div></div>';
+      out += '<div class="crm-card"><div class="crm-card-h"><h3>Synteza strategiczna</h3></div><div style="padding:14px 18px;font:400 var(--dn-fs-base)/1.6 system-ui;white-space:pre-wrap">'+esc(synt)+'</div></div>';
     }
 
     if(arm.tytul || arm.tresc){
       out += '<div class="crm-card" style="border-left:3px solid var(--gold,#aa8748);background:rgba(170,135,72,0.06)"><div class="crm-card-h"><h3>★ Armata główna</h3></div><div style="padding:14px 18px">'+
-        (arm.tytul ? '<div style="font:700 15px var(--ff-s);color:var(--gold-dark,#8a6820);margin-bottom:6px">'+esc(arm.tytul)+'</div>' : '')+
-        (arm.norma ? '<div style="font:500 12px JetBrains Mono,monospace;color:var(--text-2);margin-bottom:8px">'+esc(arm.norma)+'</div>' : '')+
-        (arm.uzasadnienie || arm.tresc ? '<div style="font:400 13px/1.6 system-ui;white-space:pre-wrap">'+esc(arm.uzasadnienie||arm.tresc)+'</div>' : '')+
+        (arm.tytul ? '<div style="font:700 var(--dn-fs-md) var(--ff-s);color:var(--gold-dark,#8a6820);margin-bottom:6px">'+esc(arm.tytul)+'</div>' : '')+
+        (arm.norma ? '<div style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--text-2);margin-bottom:8px">'+esc(arm.norma)+'</div>' : '')+
+        (arm.uzasadnienie || arm.tresc ? '<div style="font:400 var(--dn-fs-base)/1.6 system-ui;white-space:pre-wrap">'+esc(arm.uzasadnienie||arm.tresc)+'</div>' : '')+
       '</div></div>';
     }
 
     if(armZ.tytul || armZ.tresc){
       out += '<div class="crm-card"><div class="crm-card-h"><h3>Armata zapasowa</h3></div><div style="padding:14px 18px">'+
-        (armZ.tytul ? '<div style="font:600 14px system-ui;color:var(--text);margin-bottom:6px">'+esc(armZ.tytul)+'</div>' : '')+
-        (armZ.uzasadnienie || armZ.tresc ? '<div style="font:400 13px/1.6 system-ui;white-space:pre-wrap">'+esc(armZ.uzasadnienie||armZ.tresc)+'</div>' : '')+
+        (armZ.tytul ? '<div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:6px">'+esc(armZ.tytul)+'</div>' : '')+
+        (armZ.uzasadnienie || armZ.tresc ? '<div style="font:400 var(--dn-fs-base)/1.6 system-ui;white-space:pre-wrap">'+esc(armZ.uzasadnienie||armZ.tresc)+'</div>' : '')+
       '</div></div>';
     }
 
@@ -3243,7 +3243,7 @@
     const target = document.getElementById('ps-pipeline');
     if(!target) return;
     const vc = getCurrentVaultCase();
-    if(!vc){ target.innerHTML = '<div style="padding:14px;color:var(--text-4);font:400 12px system-ui">Wybierz sprawę aby zobaczyć pipeline silnika</div>'; return; }
+    if(!vc){ target.innerHTML = '<div style="padding:14px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui">Wybierz sprawę aby zobaczyć pipeline silnika</div>'; return; }
 
     // Pełny katalog komponentów systemu CRS (10 etapów / 32 komponenty)
     // Pobierz z window.__CRS_AGENTS który eksportuje hub-edytor.js
@@ -3427,45 +3427,45 @@
       s.id = 'ps-pl-styles';
       s.textContent = `
         .ps-pl-head{display:grid;grid-template-columns:1fr 130px 70px 110px;gap:8px;padding:8px 10px;
-          font:600 10px Inter,system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:1px;
+          font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:1px;
           border-bottom:1px solid var(--border-subtle);margin-bottom:4px}
-        .ps-pl-section-lab{font:600 10px Inter,system-ui;color:var(--gold-dark);
+        .ps-pl-section-lab{font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--gold-dark);
           text-transform:uppercase;letter-spacing:1.5px;padding:10px 10px 4px;background:var(--gold-ghost);
-          margin-top:4px;border-radius:4px}
+          margin-top:4px;border-radius:var(--dn-r-xs)}
         .ps-pl-row{display:grid;grid-template-columns:1fr 130px 70px 110px;gap:8px;align-items:center;
-          padding:7px 10px;border-bottom:1px solid var(--border-subtle);font:400 12px Inter,system-ui}
+          padding:7px 10px;border-bottom:1px solid var(--border-subtle);font:400 var(--dn-fs-sm) Inter,system-ui}
         .ps-pl-row:hover{background:var(--hover)}
         .ps-pl-row.ps-pl-block{opacity:0.55}
         .ps-pl-lab{color:var(--text);font-weight:500}
-        .ps-pl-szb{font-size:10px;opacity:0.7;margin-left:4px}
-        .ps-pl-st{font:600 10px JetBrains Mono,monospace;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
+        .ps-pl-szb{font-size:var(--dn-fs-xs);opacity:0.7;margin-left:4px}
+        .ps-pl-st{font:600 var(--dn-fs-xs) JetBrains Mono,monospace;padding:2px 8px;border-radius:var(--dn-r-xl);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap}
         .ps-pl-ok{background:rgba(74,122,96,0.10);color:var(--green)}
         .ps-pl-prog{background:rgba(138,104,32,0.10);color:var(--amber)}
         .ps-pl-skip{background:rgba(0,0,0,0.06);color:var(--text-4)}
         .ps-pl-pend{background:rgba(0,0,0,0.04);color:var(--text-3)}
-        .ps-pl-last{font:400 11px JetBrains Mono,monospace;color:var(--text-3)}
+        .ps-pl-last{font:400 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--text-3)}
         .ps-pl-btn{height:26px;padding:0 10px;background:var(--card);border:1px solid var(--gold);
-          border-radius:5px;font:600 11px Inter,system-ui;color:var(--gold-dark);cursor:pointer;
-          transition:all 0.12s}
+          border-radius:var(--dn-r-xs);font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--gold-dark);cursor:pointer;
+          transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s}
         .ps-pl-btn:hover{background:var(--gold-ghost)}
         .ps-pl-btn:disabled{background:var(--surface);border-color:var(--border-subtle);
           color:var(--text-4);cursor:not-allowed}
         /* ── CUTOVER F6: wiersze 7 ETAPÓW (jednostki postępu) ── */
         .ps-pl-etap{border-bottom:1px solid var(--border-subtle)}
         .ps-pl-etap-head{display:grid;grid-template-columns:28px 1fr 150px 70px 20px;gap:8px;align-items:center;
-          padding:9px 10px;cursor:pointer;font:400 13px Inter,system-ui}
+          padding:9px 10px;cursor:pointer;font:400 var(--dn-fs-base) Inter,system-ui}
         .ps-pl-etap-head:hover{background:var(--hover)}
         .ps-pl-etap-nr{width:24px;height:24px;border-radius:50%;background:var(--gold-ghost);
-          color:var(--gold-dark);font:700 12px Inter,system-ui;display:flex;align-items:center;justify-content:center}
+          color:var(--gold-dark);font:700 var(--dn-fs-sm) Inter,system-ui;display:flex;align-items:center;justify-content:center}
         .ps-pl-etap-lab{display:flex;flex-direction:column;line-height:1.25}
-        .ps-pl-etap-lab b{color:var(--text);font-weight:600;font-size:13px}
-        .ps-pl-etap-opis{color:var(--text-3);font:400 11px system-ui}
+        .ps-pl-etap-lab b{color:var(--text);font-weight:600;font-size:var(--dn-fs-base)}
+        .ps-pl-etap-opis{color:var(--text-3);font:400 var(--dn-fs-xs) system-ui}
         .ps-pl-etap-st{text-align:left}
-        .ps-pl-etap-prog{font:600 12px JetBrains Mono,monospace;color:var(--text-3);text-align:center}
-        .ps-pl-etap-caret{color:var(--text-4);font-size:11px;transition:transform 0.15s;text-align:center}
+        .ps-pl-etap-prog{font:600 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--text-3);text-align:center}
+        .ps-pl-etap-caret{color:var(--text-4);font-size:var(--dn-fs-xs);transition:transform 0.15s;text-align:center}
         .ps-pl-etap-open .ps-pl-etap-caret{transform:rotate(90deg)}
         .ps-pl-etap-body{background:var(--surface);padding:2px 0 6px 10px;border-left:2px solid var(--gold-ghost);margin-left:14px}
-        .ps-pl-etap-empty{padding:8px 12px;color:var(--text-4);font:400 11px system-ui}
+        .ps-pl-etap-empty{padding:8px 12px;color:var(--text-4);font:400 var(--dn-fs-xs) system-ui}
       `;
       document.head.appendChild(s);
     }
@@ -3515,16 +3515,16 @@
     const COLORS = {dziennik:'var(--gold,#aa8748)', claude:'var(--blue,#4a6a8a)', audyt:'var(--green,#4a7a60)', lex:'var(--purple,#7a4a8a)'};
 
     target.innerHTML =
-      '<div class="row" style="gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4)">Chronologia audytowa · '+events.length+' zdarzeń</div><div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:2px">Połączony feed: dziennik czynności + sesje Claude + audyt Danaco Gate (Custos qualitatis) + LEX_TRACE</div></div></div>'+
+      '<div class="row" style="gap:10px;margin-bottom:14px"><div style="flex:1"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4)">Chronologia audytowa · '+events.length+' zdarzeń</div><div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:2px">Połączony feed: dziennik czynności + sesje Claude + audyt Danaco Gate (Custos qualitatis) + LEX_TRACE</div></div></div>'+
       (events.length ? '<div style="position:relative;padding-left:30px;border-left:2px solid var(--border-subtle)">'+
         events.map(e=>{
           const col = COLORS[e.typ] || 'var(--text-3)';
           const dt = (e.ts||'').replace('T',' ').slice(0,16);
           return '<div style="position:relative;padding:10px 0 10px 14px;border-bottom:1px solid var(--border-subtle)">'+
-            '<span style="position:absolute;left:-38px;top:14px;width:14px;height:14px;border-radius:50%;background:'+col+';box-shadow:0 0 0 3px var(--bg-1,#0e0e0e);text-align:center;font-size:9px;line-height:14px;color:#fff">'+e.ic+'</span>'+
-            '<div class="row between" style="margin-bottom:2px"><div style="font:600 13px system-ui">'+esc(e.title)+'</div><div style="font:400 11px JetBrains Mono,monospace;color:var(--text-4)">'+esc(dt)+'</div></div>'+
-            (e.body ? '<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:2px">'+esc(e.body)+'</div>' : '')+
-            (e.who ? '<div style="font:400 11px system-ui;color:var(--text-4);margin-top:2px">— '+esc(e.who)+'</div>' : '')+
+            '<span style="position:absolute;left:-38px;top:14px;width:14px;height:14px;border-radius:50%;background:'+col+';box-shadow:0 0 0 3px var(--bg-1,#0e0e0e);text-align:center;font-size:var(--dn-fs-xs);line-height:14px;color:#fff">'+e.ic+'</span>'+
+            '<div class="row between" style="margin-bottom:2px"><div style="font:600 var(--dn-fs-base) system-ui">'+esc(e.title)+'</div><div style="font:400 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--text-4)">'+esc(dt)+'</div></div>'+
+            (e.body ? '<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:2px">'+esc(e.body)+'</div>' : '')+
+            (e.who ? '<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4);margin-top:2px">— '+esc(e.who)+'</div>' : '')+
           '</div>';
         }).join('')+
       '</div>' : '<div class="crm-empty">Brak zarejestrowanych zdarzeń. Pierwsze sesje z Claude, akcje w dzienniku i audyty pojawią się tutaj automatycznie.</div>');
@@ -3795,7 +3795,7 @@
     const host = document.getElementById('audit-gates-host');
     if(!host) return;
     const vc = getCurrentVaultCase();
-    if(!vc){ host.innerHTML = '<div style="padding:14px;color:var(--text-4);font:400 12px system-ui">Wybierz sprawę.</div>'; return; }
+    if(!vc){ host.innerHTML = '<div style="padding:14px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui">Wybierz sprawę.</div>'; return; }
 
     const crs = getCRSConfig();
     const gates = (crs.gates || {});
@@ -3981,16 +3981,16 @@
       .crs-missing-banner{
         display:flex; gap:14px; padding:14px 18px; margin-bottom:18px;
         background:rgba(138,104,32,0.08); border:1px solid rgba(138,104,32,0.30);
-        border-left:3px solid var(--amber); border-radius:8px;
+        border-left:3px solid var(--amber); border-radius:var(--dn-r-sm);
       }
       .crs-missing-ic{display:inline-flex;align-items:center; color:var(--amber); flex-shrink:0}
       .crs-missing-body{flex:1}
-      .crs-missing-h{font:600 13px Inter,system-ui; color:var(--amber); margin-bottom:4px}
-      .crs-missing-txt{font:400 12px Inter,system-ui; color:var(--text-2); margin-bottom:6px}
+      .crs-missing-h{font:600 var(--dn-fs-base) Inter,system-ui; color:var(--amber); margin-bottom:4px}
+      .crs-missing-txt{font:400 var(--dn-fs-sm) Inter,system-ui; color:var(--text-2); margin-bottom:6px}
       .crs-missing-deps{display:flex; flex-wrap:wrap; gap:6px}
       .crs-missing-link{
-        background:var(--card); border:1px solid var(--border); border-radius:99px;
-        padding:3px 10px; font:600 11px Inter,system-ui; color:var(--text-2); cursor:pointer;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-xl);
+        padding:3px 10px; font:600 var(--dn-fs-xs) Inter,system-ui; color:var(--text-2); cursor:pointer;
       }
       .crs-missing-link:hover{background:var(--gold-ghost); border-color:var(--gold); color:var(--gold-dark)}
       /* Wariant: etap rozpoczęty, dane niekompletne (mniej alarmujący niż całkowity brak) */
@@ -4000,15 +4000,15 @@
       /* FAZA 4.9 — Pismo workflow */
       .crs-pismo-workflow{
         margin:18px 0; padding:20px 24px; background:var(--card);
-        border:1px solid var(--border); border-radius:12px; border-left:4px solid var(--gold);
+        border:1px solid var(--border); border-radius:var(--dn-r-md); border-left:4px solid var(--gold);
       }
-      .crs-pismo-title{font:600 12px Inter,system-ui; color:var(--gold-dark); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px}
+      .crs-pismo-title{font:600 var(--dn-fs-sm) Inter,system-ui; color:var(--gold-dark); text-transform:uppercase; letter-spacing:1.5px; margin-bottom:14px}
       .crs-pismo-steps{display:flex; flex-direction:column; gap:12px}
-      .crs-pismo-step{display:flex; gap:14px; align-items:flex-start; padding:12px 14px; border-radius:8px; border:1px solid var(--border-subtle)}
+      .crs-pismo-step{display:flex; gap:14px; align-items:flex-start; padding:12px 14px; border-radius:var(--dn-r-sm); border:1px solid var(--border-subtle)}
       .crs-pismo-step-num{
         width:32px; height:32px; flex-shrink:0; border-radius:50%;
         display:flex; align-items:center; justify-content:center;
-        font:700 14px Inter,system-ui; background:var(--surface); color:var(--text-3);
+        font:700 var(--dn-fs-base) Inter,system-ui; background:var(--surface); color:var(--text-3);
       }
       .crs-pismo-ok{background:rgba(74,122,96,0.06); border-color:rgba(74,122,96,0.30)}
       .crs-pismo-ok .crs-pismo-step-num{background:var(--green); color:#fff}
@@ -4020,8 +4020,8 @@
       .crs-pismo-ready .crs-pismo-step-num{background:var(--gold); color:#fff}
       .crs-pismo-blocked{opacity:0.55}
       .crs-pismo-step-body{flex:1}
-      .crs-pismo-step-lab{font:600 13px Inter,system-ui; color:var(--text); margin-bottom:6px}
-      .crs-pismo-step-action{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font:400 12px Inter,system-ui; color:var(--text-2)}
+      .crs-pismo-step-lab{font:600 var(--dn-fs-base) Inter,system-ui; color:var(--text); margin-bottom:6px}
+      .crs-pismo-step-action{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font:400 var(--dn-fs-sm) Inter,system-ui; color:var(--text-2)}
       .crs-pismo-step-action .crs-pismo-ok{background:none; padding:0; border:none; color:var(--green); font-weight:600}
       .crs-pismo-step-action .crs-pismo-warn{color:var(--amber); font-weight:600}
       .crs-pismo-step-action .crs-pismo-pend{color:var(--text-4); font-style:italic}
@@ -4029,48 +4029,48 @@
       /* FAZA 4.10 — Audit gates */
       .crs-audit-summary{
         display:flex; justify-content:space-between; align-items:center; padding:14px 20px;
-        background:var(--gold-ghost); border-radius:8px; margin-bottom:16px; flex-wrap:wrap; gap:10px;
+        background:var(--gold-ghost); border-radius:var(--dn-r-sm); margin-bottom:16px; flex-wrap:wrap; gap:10px;
       }
-      .crs-audit-summary-h{font:600 13px Inter,system-ui; color:var(--gold-dark)}
-      .crs-audit-summary-stat{font:400 13px Inter,system-ui; color:var(--text-2)}
-      .crs-audit-summary-stat strong{font:700 18px JetBrains Mono,monospace; color:var(--gold-dark)}
+      .crs-audit-summary-h{font:600 var(--dn-fs-base) Inter,system-ui; color:var(--gold-dark)}
+      .crs-audit-summary-stat{font:400 var(--dn-fs-base) Inter,system-ui; color:var(--text-2)}
+      .crs-audit-summary-stat strong{font:700 var(--dn-fs-lg) JetBrains Mono,monospace; color:var(--gold-dark)}
       .crs-audit-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(340px,1fr)); gap:12px}
       .crs-gate-card{
         display:flex; gap:14px; padding:14px 16px; background:var(--card);
-        border:1px solid var(--border); border-radius:10px; border-left:4px solid var(--text-4);
+        border:1px solid var(--border); border-radius:var(--dn-r-md); border-left:4px solid var(--text-4);
       }
       .crs-gate-pass{border-left-color:var(--green)}
       .crs-gate-fail{border-left-color:var(--red)}
       .crs-gate-off{border-left-color:var(--text-4); opacity:0.55}
       .crs-gate-pend{border-left-color:var(--amber)}
-      .crs-gate-ic{font:700 22px JetBrains Mono,monospace; flex-shrink:0; line-height:1}
+      .crs-gate-ic{font:700 var(--dn-fs-xl) JetBrains Mono,monospace; flex-shrink:0; line-height:1}
       .crs-gate-pass .crs-gate-ic{color:var(--green)}
       .crs-gate-fail .crs-gate-ic{color:var(--red)}
       .crs-gate-off .crs-gate-ic{color:var(--text-4)}
       .crs-gate-pend .crs-gate-ic{color:var(--amber)}
       .crs-gate-body{flex:1}
       .crs-gate-h{display:flex; gap:10px; align-items:baseline; margin-bottom:4px; flex-wrap:wrap}
-      .crs-gate-n{font:700 11px JetBrains Mono,monospace; color:var(--gold-dark); text-transform:uppercase}
-      .crs-gate-lab{font:600 13px Inter,system-ui; color:var(--text); flex:1; min-width:140px}
-      .crs-gate-status{font:700 10px JetBrains Mono,monospace; color:var(--text-3); text-transform:uppercase; letter-spacing:1px}
+      .crs-gate-n{font:700 var(--dn-fs-xs) JetBrains Mono,monospace; color:var(--gold-dark); text-transform:uppercase}
+      .crs-gate-lab{font:600 var(--dn-fs-base) Inter,system-ui; color:var(--text); flex:1; min-width:140px}
+      .crs-gate-status{font:700 var(--dn-fs-xs) JetBrains Mono,monospace; color:var(--text-3); text-transform:uppercase; letter-spacing:1px}
       .crs-gate-pass .crs-gate-status{color:var(--green)}
       .crs-gate-fail .crs-gate-status{color:var(--red)}
-      .crs-gate-lvl{background:rgba(0,0,0,0.06); padding:1px 6px; border-radius:3px; font:600 9px JetBrains Mono,monospace}
-      .crs-gate-opis{font:400 11.5px/1.5 Inter,system-ui; color:var(--text-3)}
-      .crs-gate-uwagi{margin-top:8px; padding:6px 10px; background:var(--surface); border-radius:5px; font:400 11px/1.4 Inter,system-ui; color:var(--text-2); border-left:2px solid var(--gold)}
+      .crs-gate-lvl{background:rgba(0,0,0,0.06); padding:1px 6px; border-radius:var(--dn-r-xs); font:600 var(--dn-fs-xs) JetBrains Mono,monospace}
+      .crs-gate-opis{font:400 var(--dn-fs-sm)/1.5 Inter,system-ui; color:var(--text-3)}
+      .crs-gate-uwagi{margin-top:8px; padding:6px 10px; background:var(--surface); border-radius:var(--dn-r-xs); font:400 var(--dn-fs-xs)/1.4 Inter,system-ui; color:var(--text-2); border-left:2px solid var(--gold)}
 
       /* FAZA 4.11 — Emergency banner */
       .crs-emergency-banner{
-        position:fixed; bottom:24px; right:24px; max-width:460px; z-index:99998;
+        position:fixed; bottom:24px; right:24px; max-width:460px; z-index:calc(var(--dn-warstwa-powiadomienie) + 3);
         display:flex; gap:14px; padding:18px 20px; background:var(--card);
-        border:1px solid var(--red); border-left:4px solid var(--red); border-radius:12px;
+        border:1px solid var(--red); border-left:4px solid var(--red); border-radius:var(--dn-r-md);
         box-shadow:0 20px 60px rgba(160,64,64,0.30); animation: crsEmergSlide 0.3s ease;
       }
       @keyframes crsEmergSlide{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
-      .crs-emerg-ic{font-size:28px; color:var(--red); flex-shrink:0; line-height:1}
+      .crs-emerg-ic{font-size:var(--dn-fs-2xl); color:var(--red); flex-shrink:0; line-height:1}
       .crs-emerg-body{flex:1; min-width:0}
-      .crs-emerg-h{font:600 14px Inter,system-ui; color:var(--red); margin-bottom:6px}
-      .crs-emerg-txt{font:400 12px/1.5 Inter,system-ui; color:var(--text-2); margin-bottom:4px}
+      .crs-emerg-h{font:600 var(--dn-fs-base) Inter,system-ui; color:var(--red); margin-bottom:6px}
+      .crs-emerg-txt{font:400 var(--dn-fs-sm)/1.5 Inter,system-ui; color:var(--text-2); margin-bottom:4px}
       .crs-emerg-acts{display:flex; gap:8px; flex-direction:column; flex-shrink:0; align-self:center}
     `;
     document.head.appendChild(s);
@@ -4329,7 +4329,7 @@
       </div>
       <div class="crs-art-export">
         <button class="btn gold sm" data-art-act="paste" title="Wklej odpowiedź Claude Desktop — aplikacja przetworzy tekst i zaimportuje sekcje">Wklej wynik</button>
-        <button class="btn ghost sm" data-art-act="upload" title="Wgraj plik DOCX/MD z dysku (alternatywa dla wklejania tekstu)" style="font-size:11px">Wgraj plik</button>
+        <button class="btn ghost sm" data-art-act="upload" title="Wgraj plik DOCX/MD z dysku (alternatywa dla wklejania tekstu)" style="font-size:var(--dn-fs-xs)">Wgraj plik</button>
         <button class="btn ghost sm" data-art-act="export-docx" title="Eksport bieżącego widoku do DOCX (przez silnik aplikacji)" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>DOCX</button>
         <button class="btn ghost sm" data-art-act="export-pdf" title="Eksport do PDF (przez przeglądarkę → Drukuj → Zapisz jako PDF)">PDF</button>
         <button class="btn ghost sm" data-art-act="print" title="Drukuj bieżący widok">Drukuj</button>
@@ -4341,7 +4341,7 @@
     artView.className = 'crs-art-list-view';
     artView.dataset.role = 'artefakty';
     artView.style.display = 'none';
-    artView.innerHTML = '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 13px system-ui">Ładowanie artefaktów…</div>';
+    artView.innerHTML = '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Ładowanie artefaktów…</div>';
 
     // 4) Dodaj do sekcji w odpowiedniej kolejności
     sec.appendChild(tabsBar);
@@ -4634,13 +4634,13 @@
       }
       @media (max-width: 1100px){ .crs-art-split{grid-template-columns: 1fr; height:auto; min-height:auto} }
       .crs-art-list-col{
-        background:var(--card); border:1px solid var(--border); border-radius:10px;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md);
         display:flex; flex-direction:column; overflow:hidden;
         min-height:0;   /* żeby flex:1 w środku mogło scrollować */
       }
       .crs-art-list-head{
         padding:10px 14px; background:var(--gold-ghost); border-bottom:1px solid var(--border);
-        font:600 12px Inter,system-ui; color:var(--gold-dark);
+        font:600 var(--dn-fs-sm) Inter,system-ui; color:var(--gold-dark);
         text-transform:uppercase; letter-spacing:0.04em;
       }
       .crs-art-list-items{flex:1; overflow-y:auto}
@@ -4654,21 +4654,21 @@
       }
       .crs-art-listitem-head{display:flex; gap:8px; align-items:baseline; margin-bottom:4px}
       .crs-art-listitem-ver{
-        font:700 11px JetBrains Mono,monospace; color:var(--gold-dark);
-        background:rgba(170,135,72,0.14); padding:2px 7px; border-radius:99px;
+        font:700 var(--dn-fs-xs) JetBrains Mono,monospace; color:var(--gold-dark);
+        background:rgba(170,135,72,0.14); padding:2px 7px; border-radius:var(--dn-r-xl);
       }
       .crs-art-listitem-title{
-        font:600 13px Inter,system-ui; color:var(--text); flex:1;
+        font:600 var(--dn-fs-base) Inter,system-ui; color:var(--text); flex:1;
         overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
       }
       .crs-art-listitem-meta{
-        font:400 11px Inter,system-ui; color:var(--text-3);
+        font:400 var(--dn-fs-xs) Inter,system-ui; color:var(--text-3);
         display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;
       }
       .crs-art-listitem-acts{display:flex; gap:4px; flex-wrap:wrap}
 
       .crs-art-preview-col{
-        background:var(--card); border:1px solid var(--border); border-radius:10px;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md);
         display:flex; flex-direction:column; overflow:hidden;
         min-height:0;   /* by flex:1 dziecka mogło wypełniać; bez tego iframe nie rośnie */
       }
@@ -4678,7 +4678,7 @@
         flex:0 0 auto;
       }
       .crs-art-preview-title{
-        font:500 13px Inter,system-ui; color:var(--text); overflow:hidden;
+        font:500 var(--dn-fs-base) Inter,system-ui; color:var(--text); overflow:hidden;
         text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0;
       }
       .crs-art-preview-iframe{
@@ -4710,24 +4710,24 @@
       .crs-art-preview-md{
         flex:1 1 auto; overflow-y:auto; padding:24px 32px;
         background:#fafafa;
-        font:400 14px/1.65 'Inter', 'Segoe UI', system-ui, sans-serif;
+        font:400 var(--dn-fs-base)/1.65 'Inter', 'Segoe UI', system-ui, sans-serif;
         color:var(--text);
         min-height:0;
       }
-      .crs-art-preview-md h1{font:600 24px/1.3 'Cormorant Garamond', Georgia, serif; color:var(--text); margin:18px 0 12px; border-bottom:2px solid var(--gold,#aa8748); padding-bottom:6px}
-      .crs-art-preview-md h2{font:600 19px/1.3 'Cormorant Garamond', Georgia, serif; color:var(--text); margin:22px 0 10px; border-bottom:1px solid var(--border); padding-bottom:4px}
-      .crs-art-preview-md h3{font:600 16px/1.4 'Inter', system-ui; color:var(--gold-dark,#8a6820); margin:18px 0 8px; text-transform:uppercase; letter-spacing:0.04em}
-      .crs-art-preview-md h4{font:600 14px/1.4 'Inter', system-ui; color:var(--text); margin:14px 0 6px}
+      .crs-art-preview-md h1{font:600 var(--dn-fs-2xl)/1.3 'Cormorant Garamond', Georgia, serif; color:var(--text); margin:18px 0 12px; border-bottom:2px solid var(--gold,#aa8748); padding-bottom:6px}
+      .crs-art-preview-md h2{font:600 var(--dn-fs-xl)/1.3 'Cormorant Garamond', Georgia, serif; color:var(--text); margin:22px 0 10px; border-bottom:1px solid var(--border); padding-bottom:4px}
+      .crs-art-preview-md h3{font:600 var(--dn-fs-lg)/1.4 'Inter', system-ui; color:var(--gold-dark,#8a6820); margin:18px 0 8px; text-transform:uppercase; letter-spacing:0.04em}
+      .crs-art-preview-md h4{font:600 var(--dn-fs-base)/1.4 'Inter', system-ui; color:var(--text); margin:14px 0 6px}
       .crs-art-preview-md p{margin:6px 0 10px}
       .crs-art-preview-md ul, .crs-art-preview-md ol{margin:6px 0 12px; padding-left:24px}
       .crs-art-preview-md li{margin-bottom:4px}
-      .crs-art-preview-md table{width:100%; border-collapse:collapse; margin:10px 0; font-size:13px; background:#fff; border:1px solid var(--border); border-radius:6px; overflow:hidden}
-      .crs-art-preview-md table th{padding:8px 10px; background:var(--gold-ghost,#f7f5f0); color:var(--gold-dark,#8a6820); font:600 12px 'Inter',system-ui; text-transform:uppercase; letter-spacing:0.04em; text-align:left; border-bottom:1px solid var(--border)}
+      .crs-art-preview-md table{width:100%; border-collapse:collapse; margin:10px 0; font-size:var(--dn-fs-base); background:#fff; border:1px solid var(--border); border-radius:var(--dn-r-xs); overflow:hidden}
+      .crs-art-preview-md table th{padding:8px 10px; background:var(--gold-ghost,#f7f5f0); color:var(--gold-dark,#8a6820); font:600 var(--dn-fs-sm) 'Inter',system-ui; text-transform:uppercase; letter-spacing:0.04em; text-align:left; border-bottom:1px solid var(--border)}
       .crs-art-preview-md table td{padding:7px 10px; border-bottom:1px solid var(--border-subtle); vertical-align:top}
       .crs-art-preview-md table tr:last-child td{border-bottom:none}
       .crs-art-preview-md strong{color:var(--text); font-weight:600}
       .crs-art-preview-md em{color:var(--text-2); font-style:italic}
-      .crs-art-preview-md code{font:500 12px 'JetBrains Mono', Consolas, monospace; background:var(--gold-ghost); padding:1px 5px; border-radius:3px; color:var(--gold-dark)}
+      .crs-art-preview-md code{font:500 var(--dn-fs-sm) 'JetBrains Mono', Consolas, monospace; background:var(--gold-ghost); padding:1px 5px; border-radius:var(--dn-r-xs); color:var(--gold-dark)}
 
       .crs-art-tabs-bar{
         display:flex; justify-content:space-between; align-items:center; gap:14px;
@@ -4737,58 +4737,58 @@
       .crs-art-tabs{display:flex; gap:4px}
       .crs-art-tab{
         background:transparent; border:none; padding:9px 16px;
-        font:600 12px Inter,system-ui; color:var(--text-3); cursor:pointer;
-        border-bottom:2px solid transparent; transition:all 0.12s;
+        font:600 var(--dn-fs-sm) Inter,system-ui; color:var(--text-3); cursor:pointer;
+        border-bottom:2px solid transparent; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
         display:inline-flex; align-items:center; gap:8px;
       }
       .crs-art-tab:hover{color:var(--text)}
       .crs-art-tab.active{color:var(--text); border-bottom-color:var(--gold)}
       .crs-art-count{
-        font:700 11px JetBrains Mono,monospace; color:var(--gold-dark);
-        background:var(--gold-ghost); padding:2px 8px; border-radius:99px;
+        font:700 var(--dn-fs-xs) JetBrains Mono,monospace; color:var(--gold-dark);
+        background:var(--gold-ghost); padding:2px 8px; border-radius:var(--dn-r-xl);
       }
       .crs-art-tab.active .crs-art-count{background:var(--gold); color:#fff}
       .crs-art-export{display:flex; gap:6px}
 
       .crs-art-empty{
         padding:48px 32px; text-align:center; background:var(--card);
-        border:2px dashed var(--border); border-radius:12px;
+        border:2px dashed var(--border); border-radius:var(--dn-r-md);
       }
-      .crs-art-empty-ic{font-size:42px; margin-bottom:14px}
-      .crs-art-empty-title{font:600 16px Cormorant Garamond,Georgia,serif; color:var(--text); margin-bottom:8px}
-      .crs-art-empty-desc{font:400 13px/1.6 Inter,system-ui; color:var(--text-3); max-width:560px; margin:0 auto 18px}
+      .crs-art-empty-ic{font-size:var(--dn-fs-display); margin-bottom:14px}
+      .crs-art-empty-title{font:600 var(--dn-fs-lg) Cormorant Garamond,Georgia,serif; color:var(--text); margin-bottom:8px}
+      .crs-art-empty-desc{font:400 var(--dn-fs-base)/1.6 Inter,system-ui; color:var(--text-3); max-width:560px; margin:0 auto 18px}
       .crs-art-empty-acts{display:flex; gap:8px; justify-content:center; flex-wrap:wrap}
 
       .crs-art-list{display:flex; flex-direction:column; gap:10px}
       .crs-art-row{
-        background:var(--card); border:1px solid var(--border); border-radius:10px;
-        padding:14px 18px; transition:all 0.12s;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md);
+        padding:14px 18px; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
       }
       .crs-art-row:hover{border-color:var(--gold); box-shadow:0 4px 16px rgba(0,0,0,0.05)}
       .crs-art-head{display:flex; gap:14px; align-items:flex-start; margin-bottom:10px}
       .crs-art-ver{
-        flex-shrink:0; width:50px; height:50px; border-radius:8px;
+        flex-shrink:0; width:50px; height:50px; border-radius:var(--dn-r-sm);
         background:var(--gold-ghost); color:var(--gold-dark);
-        font:700 16px JetBrains Mono,monospace;
+        font:700 var(--dn-fs-lg) JetBrains Mono,monospace;
         display:flex; align-items:center; justify-content:center;
       }
       .crs-art-main{flex:1; min-width:0}
-      .crs-art-title{font:500 14.5px Inter,system-ui; color:var(--text); margin-bottom:4px}
+      .crs-art-title{font:500 var(--dn-fs-md) Inter,system-ui; color:var(--text); margin-bottom:4px}
       .crs-art-meta{
         display:flex; flex-wrap:wrap; gap:6px; align-items:center;
-        font:400 11.5px Inter,system-ui; color:var(--text-3);
+        font:400 var(--dn-fs-sm) Inter,system-ui; color:var(--text-3);
       }
       .crs-art-sekcje{display:flex; flex-wrap:wrap; gap:4px; margin-top:8px}
       .crs-art-sek{
-        font:600 10px JetBrains Mono,monospace; color:var(--gold-dark);
-        background:rgba(150,118,42,0.08); padding:2px 7px; border-radius:99px;
+        font:600 var(--dn-fs-xs) JetBrains Mono,monospace; color:var(--gold-dark);
+        background:rgba(150,118,42,0.08); padding:2px 7px; border-radius:var(--dn-r-xl);
       }
-      .crs-art-sek-more{font:500 10px Inter,system-ui; color:var(--text-4); padding:2px 7px}
+      .crs-art-sek-more{font:500 var(--dn-fs-xs) Inter,system-ui; color:var(--text-4); padding:2px 7px}
       .crs-art-acts{display:flex; gap:5px; flex-wrap:wrap}
 
       .crs-art-md{
-        font:400 12.5px/1.6 JetBrains Mono,Consolas,monospace;
-        background:var(--surface); padding:18px; border-radius:8px;
+        font:400 var(--dn-fs-sm)/1.6 JetBrains Mono,Consolas,monospace;
+        background:var(--surface); padding:18px; border-radius:var(--dn-r-sm);
         white-space:pre-wrap; word-break:break-word; color:var(--text);
       }
 
@@ -4853,15 +4853,15 @@
     const s = document.createElement('style'); s.id = 'danaco-reanaliza-css';
     s.textContent = `
       #dc-reanaliza{display:none;padding:9px 16px;border-bottom:1px solid var(--border-subtle);
-        background:var(--gold-ghost,rgba(150,118,42,.06));font:500 11.5px var(--ff,Inter,system-ui);color:var(--text-2)}
+        background:var(--gold-ghost,rgba(150,118,42,.06));font:500 var(--dn-fs-sm) var(--ff,Inter,system-ui);color:var(--text-2)}
       #dc-reanaliza.on{display:block}
       #dc-reanaliza .rz-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-      #dc-reanaliza .rz-tag{display:inline-flex;align-items:center;gap:5px;font:700 9.5px var(--ff,Inter,system-ui);
+      #dc-reanaliza .rz-tag{display:inline-flex;align-items:center;gap:5px;font:700 var(--dn-fs-xs) var(--ff,Inter,system-ui);
         text-transform:uppercase;letter-spacing:.05em;color:var(--gold-dark);background:var(--card);
-        border:1px solid var(--border);padding:2px 7px;border-radius:99px}
-      #dc-reanaliza .rz-scope{font:600 11.5px var(--ff,Inter,system-ui);color:var(--text)}
+        border:1px solid var(--border);padding:2px 7px;border-radius:var(--dn-r-xl)}
+      #dc-reanaliza .rz-scope{font:600 var(--dn-fs-sm) var(--ff,Inter,system-ui);color:var(--text)}
       #dc-reanaliza .rz-zawroc{margin-left:auto;display:inline-flex;align-items:center;gap:6px;
-        font:600 11px var(--ff,Inter,system-ui);color:var(--text-3);font-variant-numeric:tabular-nums}
+        font:600 var(--dn-fs-xs) var(--ff,Inter,system-ui);color:var(--text-3);font-variant-numeric:tabular-nums}
       #dc-reanaliza .rz-zawroc b{color:var(--gold-dark)}
       #dc-reanaliza .rz-zawroc.crit b{color:var(--red,#C03030)}
       #dc-reanaliza .rz-pips{display:inline-flex;gap:2px}
@@ -4869,13 +4869,13 @@
       #dc-reanaliza .rz-pips i.on{background:var(--gold-dark)}
       #dc-reanaliza .rz-pips i.crit{background:var(--red,#C03030)}
       #dc-reanaliza .rz-guard{margin-top:6px;display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;
-        font:400 10.5px var(--ff,Inter,system-ui);color:var(--text-4)}
+        font:400 var(--dn-fs-xs) var(--ff,Inter,system-ui);color:var(--text-4)}
       #dc-reanaliza .rz-guard .rz-glbl{font-weight:700;color:var(--text-3);white-space:nowrap}
-      #dc-reanaliza .rz-sek{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:5px;
-        font:600 10px var(--ff,Inter,system-ui)}
+      #dc-reanaliza .rz-sek{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:var(--dn-r-xs);
+        font:600 var(--dn-fs-xs) var(--ff,Inter,system-ui)}
       #dc-reanaliza .rz-sek.guard{color:var(--red,#C03030);background:var(--red-ghost,rgba(192,48,48,.08))}
       #dc-reanaliza .rz-sek.write{color:var(--green,#2D6B4E);background:var(--green-ghost,rgba(45,107,78,.08))}
-      #dc-reanaliza .rz-status{margin-top:5px;font:400 10.5px var(--ff,Inter,system-ui);color:var(--text-3)}
+      #dc-reanaliza .rz-status{margin-top:5px;font:400 var(--dn-fs-xs) var(--ff,Inter,system-ui);color:var(--text-3)}
     `;
     document.head.appendChild(s);
   }

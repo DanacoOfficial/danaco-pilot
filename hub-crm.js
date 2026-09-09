@@ -133,8 +133,8 @@
       <div class="crm-card" style="background:linear-gradient(135deg,var(--gold-ghost),var(--card));padding:14px 18px">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
           <div>
-            <div style="font:600 11px/1.4 system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em">Wypełnienie sprawy</div>
-            <div style="font:500 16px/1.2 system-ui;color:var(--text);margin-top:2px">${wypelnione} z ${sekcje.length} sekcji · ${procent}%</div>
+            <div style="font:600 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em">Wypełnienie sprawy</div>
+            <div style="font:500 var(--dn-fs-lg)/1.2 system-ui;color:var(--text);margin-top:2px">${wypelnione} z ${sekcje.length} sekcji · ${procent}%</div>
           </div>
           <div style="display:flex;gap:6px">
             <button class="btn gold sm" onclick="openEksportModal()" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Eksportuj do Claude</button>
@@ -146,7 +146,7 @@
             const filled = n>0;
             const col = filled ? 'var(--green,#4a7a60)' : 'var(--text-4)';
             const bg = filled ? 'rgba(74,122,96,0.12)' : 'var(--surface)';
-            return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:${bg};border-radius:99px;font:500 11px/1.4 system-ui;color:${col}">${filled?'✓':'○'} ${lab}${filled?' · '+n:''}</span>`;
+            return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:${bg};border-radius:var(--dn-r-xl);font:500 var(--dn-fs-xs)/1.4 system-ui;color:${col}">${filled?'✓':'○'} ${lab}${filled?' · '+n:''}</span>`;
           }).join('')}
         </div>
       </div>
@@ -157,7 +157,7 @@
           <h3>Strona / uczestnik postępowania</h3>
           <button class="btn ghost sm" onclick="crmEdit('strona')">✎ Edytuj</button>
         </div>
-        <div style="margin-bottom:10px;font:400 12px/1.5 system-ui;color:var(--text-3);font-style:italic">Dane występującej w sprawie strony (Ty albo osoba, dla której prowadzisz sprawę). Używane do nagłówków pism procesowych — komparycja generowana automatycznie do DOCX.</div>
+        <div style="margin-bottom:10px;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);font-style:italic">Dane występującej w sprawie strony (Ty albo osoba, dla której prowadzisz sprawę). Używane do nagłówków pism procesowych — komparycja generowana automatycznie do DOCX.</div>
         <div class="crm-grid">
           <div><dt>Typ</dt><dd>${esc(kd.typ==='firma'?'Firma':'Osoba fizyczna')}</dd></div>
           <div><dt>${kd.typ==='firma'?'Nazwa firmy':'Imię i nazwisko'}</dt>
@@ -207,18 +207,18 @@
         const hasData = wym.length || pos.length || braki.length || (vc && vc.rekomendacja_akt);
         return '<div class="crm-card">'+
           '<div class="crm-card-h">'+
-            '<h3>Kompletność akt <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">Danaco Diagnostic · Inventarium causae</span></h3>'+
+            '<h3>Kompletność akt <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">Danaco Diagnostic · Inventarium causae</span></h3>'+
             '<span class="tag '+(stCls==='green'?'tag-active':stCls==='amber'?'tag-waiting':'tag-urgent')+'">'+pct+'%</span>'+
           '</div>'+
           (hasData ? (
-            '<div style="height:6px;background:var(--bg-2,#222);border-radius:3px;overflow:hidden;margin-bottom:14px"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--gold,#aa8748),var(--green,#4a7a60));transition:width .4s"></div></div>'+
+            '<div style="height:6px;background:var(--bg-2,#222);border-radius:var(--dn-r-xs);overflow:hidden;margin-bottom:14px"><div style="height:100%;width:'+pct+'%;background:linear-gradient(90deg,var(--gold,#aa8748),var(--green,#4a7a60));transition:width .4s"></div></div>'+
             '<div class="crm-grid" style="grid-template-columns:1fr 1fr;gap:14px">'+
               '<div><dt>Wymagane do pisma (' + wym.length + ')</dt>'+
-                '<dd>'+(wym.length ? '<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;line-height:1.5">'+wym.slice(0,8).map(x=>'<li>'+esc(typeof x==='string'?x:(x.label||x.opis||JSON.stringify(x)))+'</li>').join('')+'</ul>' : '—')+'</dd></div>'+
+                '<dd>'+(wym.length ? '<ul style="margin:4px 0 0;padding-left:18px;font-size:var(--dn-fs-sm);line-height:1.5">'+wym.slice(0,8).map(x=>'<li>'+esc(typeof x==='string'?x:(x.label||x.opis||JSON.stringify(x)))+'</li>').join('')+'</ul>' : '—')+'</dd></div>'+
               '<div><dt>Posiadane w aktach (' + pos.length + ')</dt>'+
-                '<dd>'+(pos.length ? '<ul style="margin:4px 0 0;padding-left:18px;font-size:12px;line-height:1.5">'+pos.slice(0,8).map(x=>'<li>'+esc(typeof x==='string'?x:(x.label||x.opis||JSON.stringify(x)))+'</li>').join('')+'</ul>' : '—')+'</dd></div>'+
+                '<dd>'+(pos.length ? '<ul style="margin:4px 0 0;padding-left:18px;font-size:var(--dn-fs-sm);line-height:1.5">'+pos.slice(0,8).map(x=>'<li>'+esc(typeof x==='string'?x:(x.label||x.opis||JSON.stringify(x)))+'</li>').join('')+'</ul>' : '—')+'</dd></div>'+
             '</div>'+
-            (braki.length ? '<div class="crm-note" style="margin-top:12px;background:rgba(160,64,64,0.08);border-left:3px solid var(--red,#a04040)"><strong>Braki akt ('+braki.length+'):</strong><ul style="margin:4px 0 0;padding-left:18px;font-size:12px">'+braki.slice(0,10).map(b=>'<li>'+esc(typeof b==='string'?b:(b.label||b.opis||JSON.stringify(b)))+'</li>').join('')+'</ul></div>' : '')+
+            (braki.length ? '<div class="crm-note" style="margin-top:12px;background:rgba(160,64,64,0.08);border-left:3px solid var(--red,#a04040)"><strong>Braki akt ('+braki.length+'):</strong><ul style="margin:4px 0 0;padding-left:18px;font-size:var(--dn-fs-sm)">'+braki.slice(0,10).map(b=>'<li>'+esc(typeof b==='string'?b:(b.label||b.opis||JSON.stringify(b)))+'</li>').join('')+'</ul></div>' : '')+
             ((vc && vc.rekomendacja_akt) ? '<div class="crm-note" style="margin-top:8px"><strong>Rekomendacja:</strong> '+esc(vc.rekomendacja_akt)+'</div>' : '')
           ) : (
             '<div class="crm-empty">Brak analizy kompletności akt. Uruchom <strong>Danaco Gate · Custos qualitatis — Karta kompletności</strong> w sekcji <em>Analiza prawna</em> → import odpowiedzi z Claude.ai zaktualizuje tę kartę automatycznie.</div>'
@@ -327,7 +327,7 @@
     if(!m){
       m = document.createElement('div');
       m.id = 'crm-edit-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
     }
     const inner = fields.map(f=>{
@@ -462,7 +462,7 @@
     if(!m){
       m = document.createElement('div');
       m.id = 'crm-export-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
     }
     const opts = Object.entries(EKSPORT_PRESETY).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
@@ -481,12 +481,12 @@
             <span>Dodatkowe instrukcje (opcjonalnie)</span>
             <textarea id="exp-extra" rows="3" placeholder="np. Skup się na ataku zarzutu wiarygodności świadka X..."></textarea>
           </label>
-          <div style="margin:14px 0;padding:12px;background:var(--gold-ghost);border-radius:6px;font:400 12px/1.5 system-ui">
+          <div style="margin:14px 0;padding:12px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui">
             <strong>Protokół:</strong> Claude zostanie poinstruowany, żeby odpowiedział w formacie markdown z sekcjami <code>## STAN_FAKTYCZNY</code>, <code>## ZARZUTY</code>, <code>## STRATEGIA</code> itp. Później wklejasz odpowiedź w <em>Importuj wynik</em>.
           </div>
           <label class="crm-field">
             <span>Podgląd promptu</span>
-            <textarea id="exp-preview" rows="14" style="font-family:'JetBrains Mono',monospace;font-size:12px"></textarea>
+            <textarea id="exp-preview" rows="14" style="font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-sm)"></textarea>
           </label>
         </div>
         <div class="crm-modal-foot" style="gap:8px;flex-wrap:wrap">
@@ -706,7 +706,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(old) old.remove();
     const m = document.createElement('div');
     m.id = 'crm-import-modal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 5);display:flex;align-items:center;justify-content:center;padding:20px';
     document.body.appendChild(m);
     m.innerHTML = `
       <div class="crm-modal-card" style="max-width:980px;width:100%;max-height:92vh;display:flex;flex-direction:column">
@@ -715,19 +715,19 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           <button class="crm-modal-x" onclick="document.getElementById('crm-import-modal').remove()">✕</button>
         </div>
         <div class="crm-modal-body" style="flex:1;overflow:auto">
-          <div style="padding:12px 16px;background:rgba(74,122,96,0.10);border-left:3px solid var(--green,#4a7a60);border-radius:6px;margin-bottom:14px;font:400 13px/1.5 system-ui">
+          <div style="padding:12px 16px;background:rgba(74,122,96,0.10);border-left:3px solid var(--green,#4a7a60);border-radius:var(--dn-r-xs);margin-bottom:14px;font:400 var(--dn-fs-base)/1.5 system-ui">
             <strong>Jak to działa:</strong> wklej (Ctrl+V) <strong>całość</strong> tego co Claude napisał — z dowolnym formatowaniem, z prologiem, z różnymi nazwami sekcji.
             Heurystyczny parser sam wykryje co jest co (Stan faktyczny / Kalendarium / Zarzuty / Orzecznictwo / Brief itd.) i zaproponuje import.
             Nie musisz pobierać pliku .md — wystarczy schowek.
           </div>
           <label class="crm-field">
             <span>Treść odpowiedzi Claude (Ctrl+V w pole)</span>
-            <textarea id="imp-input" rows="14" autofocus style="font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5" placeholder="Wklej tutaj odpowiedź Claude... (Ctrl+V)&#10;&#10;Parser rozumie różne formaty:&#10;## STAN_FAKTYCZNY     /  ## Stan faktyczny&#10;### Kalendarium       /  **KALENDARIUM:**&#10;1. Identyfikacja      /  IDENTYFIKACJA STRON"></textarea>
+            <textarea id="imp-input" rows="14" autofocus style="font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-sm);line-height:1.5" placeholder="Wklej tutaj odpowiedź Claude... (Ctrl+V)&#10;&#10;Parser rozumie różne formaty:&#10;## STAN_FAKTYCZNY     /  ## Stan faktyczny&#10;### Kalendarium       /  **KALENDARIUM:**&#10;1. Identyfikacja      /  IDENTYFIKACJA STRON"></textarea>
           </label>
           <div class="row" style="gap:8px;margin:10px 0;flex-wrap:wrap;align-items:center">
             <button class="btn ghost sm" id="imp-paste" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Wklej ze schowka</button>
             <button class="btn ghost sm" id="imp-parse" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Sparsuj</button>
-            <span id="imp-status" style="margin-left:auto;font:500 13px system-ui;color:var(--text-3)"></span>
+            <span id="imp-status" style="margin-left:auto;font:500 var(--dn-fs-base) system-ui;color:var(--text-3)"></span>
           </div>
           <div id="imp-preview"></div>
         </div>
@@ -810,9 +810,9 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     const entries = Object.entries(parsed.sections);
     if(!entries.length){
       target.innerHTML = `
-        <div style="padding:20px;background:rgba(160,64,64,0.08);border-left:3px solid var(--red,#a04040);border-radius:6px">
-          <div style="font:700 13px system-ui;color:var(--red,#a04040);margin-bottom:6px">⚠ Parser nie znalazł nazwanych sekcji</div>
-          <div style="font:400 12px/1.6 system-ui;color:var(--text-2)">
+        <div style="padding:20px;background:rgba(160,64,64,0.08);border-left:3px solid var(--red,#a04040);border-radius:var(--dn-r-xs)">
+          <div style="font:700 var(--dn-fs-base) system-ui;color:var(--red,#a04040);margin-bottom:6px">⚠ Parser nie znalazł nazwanych sekcji</div>
+          <div style="font:400 var(--dn-fs-sm)/1.6 system-ui;color:var(--text-2)">
             Heurystyka próbuje wykrywać nagłówki w różnych formach (## NAZWA, ### Nazwa, **NAZWA:**, "STAN FAKTYCZNY:", "1. Stan faktyczny"), ale nic nie wykryła.<br><br>
             <strong>Co zrobić?</strong>
             <ul style="margin:6px 0;padding-left:18px">
@@ -835,24 +835,24 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       const preview = body.split('\n').slice(0,4).join('\n');
       const more = body.split('\n').length > 4 ? `\n_... (+${body.split('\n').length-4} linii)_` : '';
       const badges = [];
-      if(dates) badges.push(`<span style="background:rgba(74,122,96,0.15);color:var(--green,#4a7a60);padding:2px 6px;border-radius:4px;font:600 10px system-ui">${dates} dat</span>`);
-      if(arts) badges.push(`<span style="background:rgba(170,135,72,0.15);color:var(--gold-dark,#8a6820);padding:2px 6px;border-radius:4px;font:600 10px system-ui">${arts} art.</span>`);
-      if(sygn) badges.push(`<span style="background:rgba(106,74,138,0.15);color:var(--purple,#6A4A8A);padding:2px 6px;border-radius:4px;font:600 10px system-ui">${sygn} sygn.</span>`);
-      if(dxx) badges.push(`<span style="background:rgba(74,106,138,0.15);color:var(--blue,#4A6A8A);padding:2px 6px;border-radius:4px;font:600 10px system-ui">${dxx} D-XX</span>`);
-      if(lists) badges.push(`<span style="background:rgba(160,160,160,0.15);color:var(--text-3);padding:2px 6px;border-radius:4px;font:600 10px system-ui">${lists} pozycji listy</span>`);
+      if(dates) badges.push(`<span style="background:rgba(74,122,96,0.15);color:var(--green,#4a7a60);padding:2px 6px;border-radius:var(--dn-r-xs);font:600 var(--dn-fs-xs) system-ui">${dates} dat</span>`);
+      if(arts) badges.push(`<span style="background:rgba(170,135,72,0.15);color:var(--gold-dark,#8a6820);padding:2px 6px;border-radius:var(--dn-r-xs);font:600 var(--dn-fs-xs) system-ui">${arts} art.</span>`);
+      if(sygn) badges.push(`<span style="background:rgba(106,74,138,0.15);color:var(--purple,#6A4A8A);padding:2px 6px;border-radius:var(--dn-r-xs);font:600 var(--dn-fs-xs) system-ui">${sygn} sygn.</span>`);
+      if(dxx) badges.push(`<span style="background:rgba(74,106,138,0.15);color:var(--blue,#4A6A8A);padding:2px 6px;border-radius:var(--dn-r-xs);font:600 var(--dn-fs-xs) system-ui">${dxx} D-XX</span>`);
+      if(lists) badges.push(`<span style="background:rgba(160,160,160,0.15);color:var(--text-3);padding:2px 6px;border-radius:var(--dn-r-xs);font:600 var(--dn-fs-xs) system-ui">${lists} pozycji listy</span>`);
       return `
-        <div style="margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--border-subtle);border-radius:8px">
+        <div style="margin:10px 0;padding:12px 14px;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-sm)">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:6px">
-            <div style="font:700 13px var(--ff-m);color:var(--gold-dark,#8a6820)">## ${esc(name)}</div>
+            <div style="font:700 var(--dn-fs-base) var(--ff-m);color:var(--gold-dark,#8a6820)">## ${esc(name)}</div>
             <div style="display:flex;gap:4px;flex-wrap:wrap">${badges.join('')}</div>
           </div>
-          <pre style="font:400 11px/1.5 'JetBrains Mono',monospace;padding:8px;background:var(--surface);border-radius:4px;max-height:140px;overflow:auto;margin:0;white-space:pre-wrap">${esc(preview)}${esc(more)}</pre>
+          <pre style="font:400 var(--dn-fs-xs)/1.5 'JetBrains Mono',monospace;padding:8px;background:var(--surface);border-radius:var(--dn-r-xs);max-height:140px;overflow:auto;margin:0;white-space:pre-wrap">${esc(preview)}${esc(more)}</pre>
         </div>`;
     }).join('');
     target.innerHTML = `
-      <div style="padding:12px 16px;background:rgba(74,122,96,0.12);border:1px solid var(--green,#4a7a60);border-radius:6px;margin-bottom:14px">
-        <div style="font:700 13px system-ui;color:var(--green,#4a7a60)">✓ Znaleziono ${entries.length} ${entries.length===1?'sekcję':'sekcji'} do zaimportowania</div>
-        <div style="font:400 11px system-ui;color:var(--text-3);margin-top:2px">Po imporcie zaktualizują się odpowiednie pola w vault.json i sekcje aplikacji.</div>
+      <div style="padding:12px 16px;background:rgba(74,122,96,0.12);border:1px solid var(--green,#4a7a60);border-radius:var(--dn-r-xs);margin-bottom:14px">
+        <div style="font:700 var(--dn-fs-base) system-ui;color:var(--green,#4a7a60)">✓ Znaleziono ${entries.length} ${entries.length===1?'sekcję':'sekcji'} do zaimportowania</div>
+        <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px">Po imporcie zaktualizują się odpowiednie pola w vault.json i sekcje aplikacji.</div>
       </div>
       ${stats}`;
   }
@@ -1715,40 +1715,40 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     const s = document.createElement('style');
     s.id = 'crm-styles';
     s.textContent = `
-      .crm-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 24px;margin:16px 0;box-shadow:var(--sh-1)}
+      .crm-card{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:20px 24px;margin:16px 0;box-shadow:var(--sh-1)}
       .crm-card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle)}
-      .crm-card-h h3{font:500 17px/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0}
+      .crm-card-h h3{font:500 var(--dn-fs-lg)/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0}
       .crm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px 24px}
       .crm-grid > div{display:flex;flex-direction:column;gap:3px;min-width:0}
-      .crm-grid dt{font:500 11px/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin:0}
-      .crm-grid dd{font:400 13px/1.5 system-ui;color:var(--text);margin:0;word-break:break-word}
+      .crm-grid dt{font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin:0}
+      .crm-grid dd{font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text);margin:0;word-break:break-word}
       .crm-grid dd.bold{font-weight:600}
-      .crm-grid dd.mono{font-family:'JetBrains Mono',monospace;font-size:12.5px}
-      .crm-note{margin-top:14px;padding:10px 14px;background:var(--gold-ghost);border-left:3px solid var(--gold);border-radius:0 4px 4px 0;font:400 13px/1.6 system-ui;color:var(--text)}
-      .crm-empty{padding:24px;text-align:center;color:var(--text-4);font:400 13px/1.5 system-ui}
-      .crm-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
-      .crm-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text-3);font:500 11px/1.4 system-ui;text-transform:uppercase;letter-spacing:0.04em}
+      .crm-grid dd.mono{font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-sm)}
+      .crm-note{margin-top:14px;padding:10px 14px;background:var(--gold-ghost);border-left:3px solid var(--gold);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text)}
+      .crm-empty{padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.5 system-ui}
+      .crm-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:var(--dn-fs-base)}
+      .crm-table th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);color:var(--text-3);font:500 var(--dn-fs-xs)/1.4 system-ui;text-transform:uppercase;letter-spacing:0.04em}
       .crm-table td{padding:8px 10px;border-bottom:1px solid var(--border-subtle);color:var(--text);vertical-align:top}
-      .crm-table td.mono{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-2)}
+      .crm-table td.mono{font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-sm);color:var(--text-2)}
       .crm-fin-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
-      .fin-kpi{padding:10px 14px;background:var(--gold-ghost);border-radius:6px}
-      .fin-lab{font:500 10px/1.4 system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}
-      .fin-val{font:600 17px/1.2 'JetBrains Mono',monospace;color:var(--text)}
-      .crm-modal-card{background:var(--card);border:1px solid var(--border);border-radius:12px;width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--sh-3)}
+      .fin-kpi{padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs)}
+      .fin-lab{font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px}
+      .fin-val{font:600 var(--dn-fs-lg)/1.2 'JetBrains Mono',monospace;color:var(--text)}
+      .crm-modal-card{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);width:100%;max-width:640px;max-height:90vh;display:flex;flex-direction:column;box-shadow:var(--sh-3)}
       .crm-modal-h{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--border)}
-      .crm-modal-h h3{font:500 18px/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0}
-      .crm-modal-x{font-size:20px;background:none;border:none;cursor:pointer;color:var(--text-3);padding:4px 10px;border-radius:6px}
+      .crm-modal-h h3{font:500 var(--dn-fs-lg)/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0}
+      .crm-modal-x{font-size:var(--dn-fs-xl);background:none;border:none;cursor:pointer;color:var(--text-3);padding:4px 10px;border-radius:var(--dn-r-xs)}
       .crm-modal-x:hover{background:var(--hover);color:var(--text)}
       .crm-modal-body{padding:18px 24px;overflow-y:auto;flex:1}
       .crm-modal-foot{padding:14px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px;background:var(--surface)}
       .crm-field{display:block;margin-bottom:14px}
-      .crm-field > span{display:block;font:500 12px/1.4 system-ui;color:var(--text-2);margin-bottom:4px}
-      .crm-field input, .crm-field select, .crm-field textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px/1.5 system-ui;color:var(--text);background:var(--card);font-family:inherit}
+      .crm-field > span{display:block;font:500 var(--dn-fs-sm)/1.4 system-ui;color:var(--text-2);margin-bottom:4px}
+      .crm-field input, .crm-field select, .crm-field textarea{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text);background:var(--card);font-family:inherit}
       .crm-field input:focus, .crm-field select:focus, .crm-field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
       .crm-field textarea{font-family:inherit;resize:vertical}
-      .imp-sec{margin:10px 0;border:1px solid var(--border);border-radius:6px;overflow:hidden}
-      .imp-sec-h{padding:8px 14px;background:var(--gold-ghost);font:600 12px/1.4 'JetBrains Mono',monospace;color:var(--gold-dark);border-bottom:1px solid var(--border)}
-      .imp-sec-body{padding:10px 14px;margin:0;font:400 12px/1.5 'JetBrains Mono',monospace;color:var(--text);white-space:pre-wrap;max-height:160px;overflow-y:auto;background:var(--surface)}
+      .imp-sec{margin:10px 0;border:1px solid var(--border);border-radius:var(--dn-r-xs);overflow:hidden}
+      .imp-sec-h{padding:8px 14px;background:var(--gold-ghost);font:600 var(--dn-fs-sm)/1.4 'JetBrains Mono',monospace;color:var(--gold-dark);border-bottom:1px solid var(--border)}
+      .imp-sec-body{padding:10px 14px;margin:0;font:400 var(--dn-fs-sm)/1.5 'JetBrains Mono',monospace;color:var(--text);white-space:pre-wrap;max-height:160px;overflow-y:auto;background:var(--surface)}
     `;
     document.head.appendChild(s);
   }
@@ -1861,9 +1861,9 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
 
     // ── Pasek workflow Agent-7 → 8 → 9 ──
     const workflowBar =
-      '<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;padding:12px;background:var(--surface,#1a1a1a);border:1px solid var(--border-subtle);border-radius:8px">'+
-        '<div style="flex:1;min-width:240px"><div style="font:700 11px system-ui;letter-spacing:1px;color:var(--text-4);text-transform:uppercase">Workflow pism · danaco-core-crs 7.0</div>'+
-          '<div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-top:2px">Danaco Studio · Konspektor (Redactor brevis) → AKCEPTACJA OPERATORA → Danaco Studio · Redaktor (Redactor plenus) → Danaco Gate · Audyt 0-9 (Custos qualitatis)</div></div>'+
+      '<div class="row" style="gap:8px;margin-bottom:14px;flex-wrap:wrap;padding:12px;background:var(--surface,#1a1a1a);border:1px solid var(--border-subtle);border-radius:var(--dn-r-sm)">'+
+        '<div style="flex:1;min-width:240px"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;color:var(--text-4);text-transform:uppercase">Workflow pism · danaco-core-crs 7.0</div>'+
+          '<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-top:2px">Danaco Studio · Konspektor (Redactor brevis) → AKCEPTACJA OPERATORA → Danaco Studio · Redaktor (Redactor plenus) → Danaco Gate · Audyt 0-9 (Custos qualitatis)</div></div>'+
         '<button class="btn gold sm" onclick="openProtokolExport(\'agent-7-brief\')" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Danaco Studio · Brief pisma</button>'+
         '<button class="btn ghost sm" '+(briefAccepted?'':'disabled style="opacity:0.4;cursor:not-allowed"')+' onclick="openProtokolExport(\'agent-8-redaktor\')" title="'+(briefAccepted?'Generuj właściwy tekst pisma':'Najpierw zaakceptuj brief Danaco Studio (Redactor brevis)')+'" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Danaco Styl · Redaktor</button>'+
         '<button class="btn ghost sm" '+(pisma.length?'':'disabled style="opacity:0.4;cursor:not-allowed"')+' onclick="openProtokolExport(\'agent-9-audyt\')" title="'+(pisma.length?'Audit Gate 0-6 dla najnowszego pisma':'Najpierw wygeneruj pismo (Danaco Styl · Redactor plenus)')+'" style="display:inline-flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>Danaco Gate · Audyt</button>'+
@@ -1903,21 +1903,21 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         for(const k of keys){ if(brief[k]!=null && brief[k]!=='' && !(Array.isArray(brief[k])&&!brief[k].length)){ v = brief[k]; break; } }
         if(v==null) return '';
         const body = Array.isArray(v)
-          ? '<ul style="margin:4px 0;padding-left:20px;font:400 12px/1.6 system-ui">'+v.map(x=>'<li>'+esc(typeof x==='string'?x:(x.opis||JSON.stringify(x)))+'</li>').join('')+'</ul>'
-          : '<div style="font:400 13px/1.6 system-ui;white-space:pre-wrap">'+esc(v)+'</div>';
-        return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:700 10px system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">'+esc(lab)+'</div>'+body+'</div>';
+          ? '<ul style="margin:4px 0;padding-left:20px;font:400 var(--dn-fs-sm)/1.6 system-ui">'+v.map(x=>'<li>'+esc(typeof x==='string'?x:(x.opis||JSON.stringify(x)))+'</li>').join('')+'</ul>'
+          : '<div style="font:400 var(--dn-fs-base)/1.6 system-ui;white-space:pre-wrap">'+esc(v)+'</div>';
+        return '<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--text-4);margin-bottom:4px">'+esc(lab)+'</div>'+body+'</div>';
       };
       briefSection =
         '<div class="crm-card" style="margin-bottom:14px;border-left:3px solid '+(briefAwaits?'var(--red,#a04040)':briefAccepted?'var(--green,#4a7a60)':'var(--gold,#aa8748)')+'">'+
           '<div class="crm-card-h">'+
-            '<h3>Brief pisma <span style="font-size:11px;color:var(--gold-dark);font-weight:500;margin-left:8px">Danaco Studio · Redactor brevis</span> <span style="font-size:11px;color:var(--text-4);font-weight:500;margin-left:8px">11 elementów</span></h3>'+
-            '<span style="color:'+stColor+';font-size:11px;font-weight:700;text-transform:uppercase">● '+stLabel+'</span>'+
+            '<h3>Brief pisma <span style="font-size:var(--dn-fs-xs);color:var(--gold-dark);font-weight:500;margin-left:8px">Danaco Studio · Redactor brevis</span> <span style="font-size:var(--dn-fs-xs);color:var(--text-4);font-weight:500;margin-left:8px">11 elementów</span></h3>'+
+            '<span style="color:'+stColor+';font-size:var(--dn-fs-xs);font-weight:700;text-transform:uppercase">● '+stLabel+'</span>'+
           '</div>'+
           BRIEF_FIELDS.map(f=>renderField(f[0],f[1])).join('')+
           (briefAwaits ?
-            '<div style="margin-top:14px;padding:14px;background:rgba(160,64,64,0.08);border-radius:6px;border:1px dashed var(--red,#a04040)">'+
-              '<div style="font:700 12px system-ui;color:var(--red,#a04040);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">⚠ Punkt kontrolny operatora</div>'+
-              '<div style="font:400 13px/1.5 system-ui;margin-bottom:10px">Brief wygenerowany przez Danaco Studio (Redactor brevis). Przed uruchomieniem Danaco Styl (Redactor plenus) MUSISZ zaakceptować ten brief lub odesłać do poprawki. Bez akceptacji Danaco Styl nie startuje.</div>'+
+            '<div style="margin-top:14px;padding:14px;background:rgba(160,64,64,0.08);border-radius:var(--dn-r-xs);border:1px dashed var(--red,#a04040)">'+
+              '<div style="font:700 var(--dn-fs-sm) system-ui;color:var(--red,#a04040);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">⚠ Punkt kontrolny operatora</div>'+
+              '<div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-bottom:10px">Brief wygenerowany przez Danaco Studio (Redactor brevis). Przed uruchomieniem Danaco Styl (Redactor plenus) MUSISZ zaakceptować ten brief lub odesłać do poprawki. Bez akceptacji Danaco Styl nie startuje.</div>'+
               '<div class="row" style="gap:8px">'+
                 '<button class="btn gold" onclick="crmAcceptBrief()">✓ Zaakceptuj brief i odblokuj Danaco Styl</button>'+
                 '<button class="btn ghost" onclick="crmRejectBrief()">↺ Odeślij do poprawki (Danaco Studio v2)</button>'+
@@ -1952,8 +1952,8 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           const konkluzja = aud.konkluzja || aud.PASS || aud.status || '';
           const overallPass = /^PASS|^ZALICZ/i.test(konkluzja+'') || passCount===7;
           audytBox =
-            '<div style="margin-top:10px;padding:10px;background:var(--surface);border-radius:6px;border:1px solid var(--border-subtle)">'+
-              '<div class="row between" style="margin-bottom:6px"><div style="font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:'+(overallPass?'var(--green)':'var(--red)')+'">Audyt Danaco Gate · Custos qualitatis · '+(overallPass?'PASS':'FAIL')+' · '+passCount+'/7 bramek</div><div style="font:400 11px system-ui;color:var(--text-3)">'+esc(aud.data||'')+'</div></div>'+
+            '<div style="margin-top:10px;padding:10px;background:var(--surface);border-radius:var(--dn-r-xs);border:1px solid var(--border-subtle)">'+
+              '<div class="row between" style="margin-bottom:6px"><div style="font:700 var(--dn-fs-xs) system-ui;letter-spacing:1px;text-transform:uppercase;color:'+(overallPass?'var(--green)':'var(--red)')+'">Audyt Danaco Gate · Custos qualitatis · '+(overallPass?'PASS':'FAIL')+' · '+passCount+'/7 bramek</div><div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">'+esc(aud.data||'')+'</div></div>'+
               '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px">'+
                 gates.map(g=>{
                   const val = (aud[g]||'').toString();
@@ -1961,27 +1961,27 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
                   const fail = /fail|nie zalicz|odrzu/i.test(val);
                   const col = ok?'var(--green,#4a7a60)':fail?'var(--red,#a04040)':'var(--text-4)';
                   const ic = ok?'✓':fail?'✗':'·';
-                  return '<div style="font:400 11px/1.4 system-ui;display:flex;gap:6px;align-items:flex-start"><span style="color:'+col+';font-weight:700">'+ic+'</span><span style="flex:1"><strong>'+esc(gateLabels[g])+':</strong> <span style="color:var(--text-3)">'+esc(val||'—')+'</span></span></div>';
+                  return '<div style="font:400 var(--dn-fs-xs)/1.4 system-ui;display:flex;gap:6px;align-items:flex-start"><span style="color:'+col+';font-weight:700">'+ic+'</span><span style="flex:1"><strong>'+esc(gateLabels[g])+':</strong> <span style="color:var(--text-3)">'+esc(val||'—')+'</span></span></div>';
                 }).join('')+
               '</div>'+
-              (konkluzja?'<div style="margin-top:8px;padding:8px;background:var(--bg-1,#0e0e0e);border-radius:4px;font:400 12px/1.5 system-ui;font-style:italic">'+esc(konkluzja)+'</div>':'')+
+              (konkluzja?'<div style="margin-top:8px;padding:8px;background:var(--bg-1,#0e0e0e);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui;font-style:italic">'+esc(konkluzja)+'</div>':'')+
             '</div>';
         }
         return `<div class="crm-card" style="margin:10px 0">
           <div class="crm-card-h">
             <div>
-              <h3 style="font-size:15px">${tytul}</h3>
-              <div style="font:400 12px system-ui;color:var(--text-3);margin-top:4px">${meta}</div>
+              <h3 style="font-size:var(--dn-fs-md)">${tytul}</h3>
+              <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:4px">${meta}</div>
             </div>
             <div class="row" style="gap:6px;align-items:center">
-              <span style="color:${stCol};font-size:11px;font-weight:600;text-transform:uppercase">● ${esc(p.status||'draft')}</span>
+              <span style="color:${stCol};font-size:var(--dn-fs-xs);font-weight:600;text-transform:uppercase">● ${esc(p.status||'draft')}</span>
               <a class="btn gold sm" href="/api/case/${encodeURIComponent(c.id)}/pismo/${encodeURIComponent(p.id)}/docx" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>DOCX</a>
               <a class="btn ghost sm" href="/api/case/${encodeURIComponent(c.id)}/pismo/${encodeURIComponent(p.id)}/docx_raw" target="_blank" rel="noopener">DOCX raw</a>
               <button class="nc-del" onclick="crmDelPismo('${esc(p.id)}')">×</button>
             </div>
           </div>
           ${audytBox}
-          ${p.tresc_md ? '<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--text-3);font:500 12px system-ui">Podgląd treści (markdown)</summary><pre style="font:400 12px JetBrains Mono,monospace;padding:12px;background:var(--surface);border-radius:6px;max-height:280px;overflow:auto;white-space:pre-wrap">'+esc(p.tresc_md)+'</pre></details>' : ''}
+          ${p.tresc_md ? '<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--text-3);font:500 var(--dn-fs-sm) system-ui">Podgląd treści (markdown)</summary><pre style="font:400 var(--dn-fs-sm) JetBrains Mono,monospace;padding:12px;background:var(--surface);border-radius:var(--dn-r-xs);max-height:280px;overflow:auto;white-space:pre-wrap">'+esc(p.tresc_md)+'</pre></details>' : ''}
         </div>`;
       }).join('');
     } else {
@@ -2070,16 +2070,16 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       const stCol = s.status==='zaimportowano'?'var(--green)':s.status==='wyslano'?'var(--amber)':'var(--text-3)';
       const dt = (s.data||'').replace('T',' ').slice(0,16);
       const sek = (s.sekcje_zaimportowane||[]).map(esc).join(', ');
-      const preset = s.preset ? '<div style="margin-top:4px;color:var(--gold-dark);font:500 12px system-ui">Preset: '+esc(s.preset)+'</div>' : '';
-      const instr = s.dodatkowe_instrukcje ? '<div class="crm-note" style="font:400 12px system-ui">Instrukcje: '+esc(s.dodatkowe_instrukcje)+'</div>' : '';
-      const importBody = sek ? '<div style="margin-top:6px;font:400 12px system-ui">Zaimportowane sekcje: <strong>'+sek+'</strong></div>' : '';
+      const preset = s.preset ? '<div style="margin-top:4px;color:var(--gold-dark);font:500 var(--dn-fs-sm) system-ui">Preset: '+esc(s.preset)+'</div>' : '';
+      const instr = s.dodatkowe_instrukcje ? '<div class="crm-note" style="font:400 var(--dn-fs-sm) system-ui">Instrukcje: '+esc(s.dodatkowe_instrukcje)+'</div>' : '';
+      const importBody = sek ? '<div style="margin-top:6px;font:400 var(--dn-fs-sm) system-ui">Zaimportowane sekcje: <strong>'+sek+'</strong></div>' : '';
       return `<div class="crm-card" style="margin:10px 0">
         <div class="crm-card-h">
           <div>
-            <h3 style="font-size:14px;font-family:'JetBrains Mono',monospace">${esc(dt)} · ${esc(s.id||'')}</h3>
+            <h3 style="font-size:var(--dn-fs-base);font-family:'JetBrains Mono',monospace">${esc(dt)} · ${esc(s.id||'')}</h3>
             ${preset}
           </div>
-          <span style="color:${stCol};font-size:11px;font-weight:600;text-transform:uppercase">● ${esc(s.status||'?')}</span>
+          <span style="color:${stCol};font-size:var(--dn-fs-xs);font-weight:600;text-transform:uppercase">● ${esc(s.status||'?')}</span>
         </div>
         ${instr}
         ${importBody}
@@ -2151,7 +2151,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     target.innerHTML = `
       <div class="row" style="gap:8px;margin-bottom:14px">
         <button class="btn gold sm" onclick="crmAddDziennik()">+ Wpis w dzienniku</button>
-        <span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">${dz.length} pozycji</span>
+        <span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">${dz.length} pozycji</span>
       </div>
       ${sorted.length ? renderDziennikTable(sorted) : '<div class="crm-empty">Brak wpisów. Pierwszy: kliknij <em>+ Wpis w dzienniku</em>. Każdy import wyniku z Claude także auto-loguje się tu.</div>'}
     `;
@@ -2162,7 +2162,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     return '<table class="crm-table"><thead><tr><th style="width:110px">Data</th><th style="width:220px">Czynność</th><th>Opis</th><th style="width:120px">Dokument</th><th></th></tr></thead><tbody>'
       + arr.map(d=>{
         const lab = TYPY[d.typ] || (d.typ || '—');
-        const docRef = d.dokument_id ? `<a href="#" onclick="window.scrollTo(0,0);return false" style="font:500 12px JetBrains Mono,monospace;color:var(--gold-dark)">${esc(d.dokument_id)}</a>` : '—';
+        const docRef = d.dokument_id ? `<a href="#" onclick="window.scrollTo(0,0);return false" style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--gold-dark)">${esc(d.dokument_id)}</a>` : '—';
         return `<tr>
           <td class="mono">${esc(d.data||'—')}</td>
           <td>${esc(lab)}</td>
@@ -2225,8 +2225,8 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       }
       target.innerHTML = `
         <div class="row between" style="margin-bottom:14px">
-          <div style="font:500 13px system-ui;color:var(--text-2)">Wszystkie zarządzenia ze wszystkich spraw (widok globalny)</div>
-          <div style="color:var(--text-3);font:400 12px system-ui">${otw} otwartych · ${wszystkie.length-otw} wykonanych</div>
+          <div style="font:500 var(--dn-fs-base) system-ui;color:var(--text-2)">Wszystkie zarządzenia ze wszystkich spraw (widok globalny)</div>
+          <div style="color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">${otw} otwartych · ${wszystkie.length-otw} wykonanych</div>
         </div>
         <table class="crm-table"><thead><tr><th style="width:36px"></th><th style="width:110px">Termin</th><th style="width:120px">Sygnatura</th><th>Treść</th><th style="width:80px">Dni</th></tr></thead><tbody>` +
         wszystkie.slice(0, 100).map(t=>{
@@ -2236,7 +2236,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           return `<tr style="${line};cursor:pointer" onclick="openCase('${esc(t._caseId)}')">
             <td><input type="checkbox" ${t.zakonczone?'checked':''} disabled></td>
             <td class="mono">${esc(t.deadline||'—')}</td>
-            <td class="mono" style="font-size:11px">${esc(t._sygnatura||'—')}</td>
+            <td class="mono" style="font-size:var(--dn-fs-xs)">${esc(t._sygnatura||'—')}</td>
             <td>${esc(t.tytul || t.tresc || '')}</td>
             <td style="color:${dCol};font-weight:600">${dni===null?'—':dni<0?'+'+Math.abs(dni)+' po':dni===0?'dziś':dni+' dni'}</td>
           </tr>`;
@@ -2296,10 +2296,10 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       </div>
 
       <div class="row" style="margin:18px 0 10px;align-items:center">
-        <div style="font:600 13px system-ui;color:var(--text-2)">Zarządzenia (${sorted.length})</div>
-        <span style="margin-left:auto;color:var(--text-3);font:400 12px system-ui">${otw} otwartych · ${sorted.length-otw} wykonanych</span>
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text-2)">Zarządzenia (${sorted.length})</div>
+        <span style="margin-left:auto;color:var(--text-3);font:400 var(--dn-fs-sm) system-ui">${otw} otwartych · ${sorted.length-otw} wykonanych</span>
       </div>
-      ${sorted.length ? renderTodoTable(sorted, today) : '<div class="crm-empty" style="padding:24px;text-align:center;color:var(--text-4);background:var(--card);border:1px dashed var(--border);border-radius:10px">Brak zarządzeń — dodaj pierwsze wypełniając formularz powyżej.</div>'}
+      ${sorted.length ? renderTodoTable(sorted, today) : '<div class="crm-empty" style="padding:24px;text-align:center;color:var(--text-4);background:var(--card);border:1px dashed var(--border);border-radius:var(--dn-r-md)">Brak zarządzeń — dodaj pierwsze wypełniając formularz powyżej.</div>'}
     `;
     injectZarzStyles();
   };
@@ -2312,14 +2312,14 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const prCol = t.priorytet==='wysoki'?'var(--red)':t.priorytet==='sredni'?'var(--amber)':'var(--text-3)';
         const lineThrough = t.zakonczone ? 'text-decoration:line-through;opacity:0.55' : '';
         const tytul = t.tytul || (t.tresc||'').slice(0,80);
-        const trescDodatkowa = t.tytul && t.tresc ? `<div style="font:400 12px/1.45 system-ui;color:var(--text-3);margin-top:3px">${esc(t.tresc)}</div>` : '';
-        const przypBadge = t.przypomnienie ? `<span class="mono" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--gold-dark)" title="Przypomnienie na ${esc(t.przypomnienie)}"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${esc(t.przypomnienie)}</span>` : '<span style="color:var(--text-4);font-size:11px">—</span>';
+        const trescDodatkowa = t.tytul && t.tresc ? `<div style="font:400 var(--dn-fs-sm)/1.45 system-ui;color:var(--text-3);margin-top:3px">${esc(t.tresc)}</div>` : '';
+        const przypBadge = t.przypomnienie ? `<span class="mono" style="display:inline-flex;align-items:center;gap:3px;font-size:var(--dn-fs-xs);color:var(--gold-dark)" title="Przypomnienie na ${esc(t.przypomnienie)}"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${esc(t.przypomnienie)}</span>` : '<span style="color:var(--text-4);font-size:var(--dn-fs-xs)">—</span>';
         return `<tr style="${lineThrough}">
           <td><input type="checkbox" ${t.zakonczone?'checked':''} onchange="crmToggleTodo('${esc(t.id)}', this.checked)" title="Oznacz jako wykonane"></td>
           <td class="mono">${esc(t.deadline||'—')}</td>
           <td>${przypBadge}</td>
-          <td><span style="color:${prCol};font-size:11px;font-weight:600;text-transform:uppercase">● ${esc(t.priorytet||'sredni')}</span></td>
-          <td><div style="font:500 13px/1.4 system-ui">${esc(tytul)}</div>${trescDodatkowa}</td>
+          <td><span style="color:${prCol};font-size:var(--dn-fs-xs);font-weight:600;text-transform:uppercase">● ${esc(t.priorytet||'sredni')}</span></td>
+          <td><div style="font:500 var(--dn-fs-base)/1.4 system-ui">${esc(tytul)}</div>${trescDodatkowa}</td>
           <td style="color:${dCol};font-weight:600">${dni===null?'—':dni<0?'+'+Math.abs(dni)+' po':dni===0?'dziś':dni+' dni'}</td>
           <td>
             <button class="crm-zarz-act" onclick="crmEditTodo('${esc(t.id)}')" title="Edytuj">✎</button>
@@ -2416,23 +2416,23 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     s.textContent = `
       .crm-zarz-form{
         background:var(--card); border:1px solid var(--border);
-        border-radius:12px; padding:16px 18px; margin-bottom:8px;
+        border-radius:var(--dn-r-md); padding:16px 18px; margin-bottom:8px;
       }
       .crm-zarz-form-h{
         display:flex; align-items:center; gap:8px; margin-bottom:12px;
-        font:600 13px 'Inter',system-ui; color:var(--gold-dark);
+        font:600 var(--dn-fs-base) 'Inter',system-ui; color:var(--gold-dark);
         text-transform:uppercase; letter-spacing:0.08em;
       }
       .crm-zarz-form-h-ic{
         display:inline-flex; align-items:center; justify-content:center;
-        width:22px; height:22px; border-radius:6px;
-        background:var(--gold); color:#fff; font:700 14px monospace;
+        width:22px; height:22px; border-radius:var(--dn-r-xs);
+        background:var(--gold); color:#fff; font:700 var(--dn-fs-base) monospace;
       }
       .crm-zarz-table tr:hover{background:var(--hover)}
       .crm-zarz-act{
-        background:transparent; border:1px solid transparent; border-radius:5px;
-        width:28px; height:28px; font-size:13px; cursor:pointer;
-        color:var(--text-2); transition:all 0.12s;
+        background:transparent; border:1px solid transparent; border-radius:var(--dn-r-xs);
+        width:28px; height:28px; font-size:var(--dn-fs-base); cursor:pointer;
+        color:var(--text-2); transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
         display:inline-flex; align-items:center; justify-content:center;
       }
       .crm-zarz-act:hover{background:var(--hover); border-color:var(--border)}
@@ -2524,7 +2524,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(!m){
       m = document.createElement('div');
       m.id = 'crm-term-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
     }
     const presety = TERMINY_PRESET.map(t=>`<option value="${t.k}" data-dni="${t.dni}">${esc(t.lab)} (+${t.dni} dni)</option>`).join('');
@@ -2535,7 +2535,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
           <button class="crm-modal-x" onclick="document.getElementById('crm-term-modal').remove()">✕</button>
         </div>
         <div class="crm-modal-body">
-          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:6px;font:400 12px/1.5 system-ui">
+          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui">
             Termin liczony zgodnie z art. 165 § 1 KPC / art. 122 § 5 KPK / art. 83 PPSA — jeśli koniec wypada w dzień ustawowo wolny (sob/nd/święto), przesuwa się na pierwszy dzień roboczy.
           </div>
           <label class="crm-field">
@@ -2550,7 +2550,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
             <span>lub liczba dni (nadpisuje preset)</span>
             <input id="ter-dni" type="number" min="1" max="365" value="">
           </label>
-          <div id="ter-wynik" style="margin-top:14px;padding:14px;background:var(--card);border:1px solid var(--gold);border-radius:8px;font:400 14px/1.6 system-ui">Wpisz datę i wybierz termin →</div>
+          <div id="ter-wynik" style="margin-top:14px;padding:14px;background:var(--card);border:1px solid var(--gold);border-radius:var(--dn-r-sm);font:400 var(--dn-fs-base)/1.6 system-ui">Wpisz datę i wybierz termin →</div>
         </div>
         <div class="crm-modal-foot">
           <button class="btn ghost" onclick="document.getElementById('crm-term-modal').remove()">Zamknij</button>
@@ -2571,9 +2571,9 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       const przesun = dniRob ? ' (przesunięty z dnia wolnego)' : '';
       const labPreset = preset.selectedOptions[0].textContent;
       document.getElementById('ter-wynik').innerHTML = `
-        <div style="font:600 16px/1.4 'JetBrains Mono',monospace;color:var(--gold-dark)">${isoK}${przesun}</div>
-        <div style="margin-top:6px;font:400 13px/1.5 system-ui;color:var(--text-2)">${labPreset}</div>
-        <div style="margin-top:4px;font:400 12px system-ui;color:var(--text-3)">Start: ${dStr} · +${dni} dni kalendarzowych</div>`;
+        <div style="font:600 var(--dn-fs-lg)/1.4 'JetBrains Mono',monospace;color:var(--gold-dark)">${isoK}${przesun}</div>
+        <div style="margin-top:6px;font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text-2)">${labPreset}</div>
+        <div style="margin-top:4px;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">Start: ${dStr} · +${dni} dni kalendarzowych</div>`;
       m.dataset.deadline = isoK;
       m.dataset.label = labPreset.replace(/\s*\(\+\d+\s+dni\)\s*$/,'');
     }
@@ -2630,7 +2630,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(!m){
       m = document.createElement('div');
       m.id = 'crm-konflikt-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
       m.onclick = (ev)=>{ if(ev.target===m) m.remove(); };
       document.body.appendChild(m);
     }
@@ -2647,11 +2647,11 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(m) m.remove();
     m = document.createElement('div');
     m.id = 'crm-jump';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.30);z-index:9500;display:flex;align-items:flex-start;justify-content:center;padding-top:80px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.30);z-index:calc(var(--dn-warstwa-dymek) + 2);display:flex;align-items:flex-start;justify-content:center;padding-top:80px';
     m.onclick = (ev)=>{ if(ev.target===m) m.remove(); };
     m.innerHTML = `
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;width:100%;max-width:640px;box-shadow:var(--sh-3)">
-        <input id="jump-input" type="text" placeholder="Szukaj sprawy: sygnatura, strona, sąd..." style="width:100%;padding:14px 18px;border:none;border-bottom:1px solid var(--border);background:transparent;font:500 16px system-ui;color:var(--text);outline:none">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);width:100%;max-width:640px;box-shadow:var(--sh-3)">
+        <input id="jump-input" type="text" placeholder="Szukaj sprawy: sygnatura, strona, sąd..." style="width:100%;padding:14px 18px;border:none;border-bottom:1px solid var(--border);background:transparent;font:500 var(--dn-fs-lg) system-ui;color:var(--text);outline:none">
         <div id="jump-list" style="max-height:50vh;overflow-y:auto"></div>
       </div>`;
     document.body.appendChild(m);
@@ -2667,8 +2667,8 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const sygn = vc.sygnatura && vc.sygnatura.indexOf('uzupe')<0 ? vc.sygnatura : '(brak sygnatury)';
         const id = vc.id || vc.folder;
         return `<button class="jump-item" data-id="${esc(id)}" data-idx="${i}" style="display:block;width:100%;text-align:left;padding:10px 18px;background:none;border:none;border-bottom:1px solid var(--border-subtle);cursor:pointer">
-          <div style="font:600 13px JetBrains Mono,monospace;color:var(--text)">${esc(sygn)}</div>
-          <div style="font:400 12px system-ui;color:var(--text-3);margin-top:2px">${esc(vc.klient||'—')} · ${esc(vc.rodzaj||'—')}</div>
+          <div style="font:600 var(--dn-fs-base) JetBrains Mono,monospace;color:var(--text)">${esc(sygn)}</div>
+          <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:2px">${esc(vc.klient||'—')} · ${esc(vc.rodzaj||'—')}</div>
         </button>`;
       }).join('') || '<div style="padding:20px;text-align:center;color:var(--text-4)">Brak wyników</div>';
       list.querySelectorAll('.jump-item').forEach(btn=>{
@@ -2755,7 +2755,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         star.className = 'doc-star';
         star.title = isKluczowy ? 'Odznacz jako kluczowy' : 'Oznacz jako kluczowy ★';
         star.innerHTML = isKluczowy ? '★' : '☆';
-        star.style.cssText = 'position:absolute;top:10px;right:14px;background:none;border:none;cursor:pointer;font-size:20px;line-height:1;color:'+(isKluczowy?'var(--gold-dark)':'var(--text-4)')+';padding:4px 6px;border-radius:4px;z-index:5';
+        star.style.cssText = 'position:absolute;top:10px;right:14px;background:none;border:none;cursor:pointer;font-size:var(--dn-fs-xl);line-height:1;color:'+(isKluczowy?'var(--gold-dark)':'var(--text-4)')+';padding:4px 6px;border-radius:var(--dn-r-xs);z-index:calc(var(--dn-warstwa-tresc) + 4)';
         star.onmouseover = ()=>{ star.style.background='var(--gold-ghost)'; };
         star.onmouseout = ()=>{ star.style.background='none'; };
         star.onclick = (ev)=>crmToggleKluczowy(docId, ev);
@@ -2841,7 +2841,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(!badge){
       badge = document.createElement('div');
       badge.id = 'outbox-badge';
-      badge.style.cssText = 'margin-top:8px;padding:10px 14px;background:linear-gradient(135deg,rgba(74,122,96,0.16),rgba(74,122,96,0.04));border:1px solid rgba(74,122,96,0.35);border-radius:8px;cursor:pointer;display:none;align-items:center;gap:10px;font:500 13px/1.4 system-ui;color:var(--text)';
+      badge.style.cssText = 'margin-top:8px;padding:10px 14px;background:linear-gradient(135deg,rgba(74,122,96,0.16),rgba(74,122,96,0.04));border:1px solid rgba(74,122,96,0.35);border-radius:var(--dn-r-sm);cursor:pointer;display:none;align-items:center;gap:10px;font:500 var(--dn-fs-base)/1.4 system-ui;color:var(--text)';
       badge.onclick = openOutboxModal;
       hdr.appendChild(badge);
     }
@@ -2853,7 +2853,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         <span style="display:inline-flex;align-items:center;color:var(--green,#4a7a60)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
         <div style="flex:1">
           <div style="font-weight:700;color:var(--green,#4a7a60)">${claudeHints.length} ${claudeHints.length===1?'nowy artefakt':'nowych artefaktów'} z Claude.ai</div>
-          <div style="font:400 11px system-ui;color:var(--text-3);margin-top:2px">Ostatni: <code>${esc(last.name)}</code> · ${esc(dt)}</div>
+          <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px">Ostatni: <code>${esc(last.name)}</code> · ${esc(dt)}</div>
         </div>
         <span class="btn gold sm" style="pointer-events:none">Pokaż i zaimportuj →</span>`;
     } else if(fresh.length){
@@ -2863,7 +2863,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       badge.style.borderColor = 'var(--border)';
       badge.innerHTML = `
         <span style="display:inline-flex;align-items:center;color:var(--text-3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
-        <div style="flex:1;font:400 12px system-ui;color:var(--text-3)">${fresh.length} nowych plików w Pobrane (możesz przejrzeć — kliknij)</div>
+        <div style="flex:1;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">${fresh.length} nowych plików w Pobrane (możesz przejrzeć — kliknij)</div>
         <span class="btn ghost sm" style="pointer-events:none">Pokaż listę</span>`;
     } else {
       badge.style.display = 'none';
@@ -2880,7 +2880,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       if(m) m.remove();
       m = document.createElement('div');
       m.id = 'crm-outbox-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 5);display:flex;align-items:center;justify-content:center;padding:20px';
       document.body.appendChild(m);
       const files = data.files || [];
       const seen = getOutboxSeen();
@@ -2888,17 +2888,17 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
         const isFresh = f.mtime_epoch > seen;
         const isClaude = f.hint_claude || /^(danaco|sprawa|analiza|strategia|brief|audyt|compas|ratio|pismo)/i.test(f.name);
         const freshMark = isFresh ? '<span style="color:var(--green,#4a7a60);font-weight:700">● NOWY</span>' : '';
-        const claudeMark = isClaude ? '<span style="font-size:11px;color:var(--gold-dark);font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Claude</span>' : '';
+        const claudeMark = isClaude ? '<span style="font-size:var(--dn-fs-xs);color:var(--gold-dark);font-weight:600;text-transform:uppercase;letter-spacing:0.04em">Claude</span>' : '';
         const dt = (f.mtime||'').slice(0,16).replace('T',' ');
         return `<div style="padding:12px 14px;border-bottom:1px solid var(--border-subtle);display:flex;gap:12px;align-items:flex-start">
           <div style="flex:1;min-width:0">
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px">
-              <code style="font:500 13px JetBrains Mono,monospace;color:var(--text)">${esc(f.name)}</code>
+              <code style="font:500 var(--dn-fs-base) JetBrains Mono,monospace;color:var(--text)">${esc(f.name)}</code>
               ${freshMark}
               ${claudeMark}
             </div>
-            <div style="font:400 11px system-ui;color:var(--text-3)">${esc(dt)} · ${esc(String(f.size_kb))} KB · ${esc(f.ext)}</div>
-            ${f.preview ? '<div style="margin-top:6px;padding:8px;background:var(--surface,#f7f5f0);border-radius:4px;font:400 11px JetBrains Mono,monospace;color:var(--text-2);white-space:pre-wrap;max-height:60px;overflow:hidden">'+esc(f.preview.slice(0,200))+(f.preview.length>200?'…':'')+'</div>' : ''}
+            <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">${esc(dt)} · ${esc(String(f.size_kb))} KB · ${esc(f.ext)}</div>
+            ${f.preview ? '<div style="margin-top:6px;padding:8px;background:var(--surface,#f7f5f0);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--text-2);white-space:pre-wrap;max-height:60px;overflow:hidden">'+esc(f.preview.slice(0,200))+(f.preview.length>200?'…':'')+'</div>' : ''}
           </div>
           <button class="btn gold sm" onclick="crmImportOutboxFile('${esc(f.name).replace(/'/g,'\\\'')}')" style="display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Importuj do sprawy</button>
         </div>`;
@@ -2910,7 +2910,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
             <button class="crm-modal-x" onclick="document.getElementById('crm-outbox-modal').remove()">✕</button>
           </div>
           <div class="crm-modal-body" style="flex:1;overflow:auto">
-            <div style="padding:10px 14px;background:rgba(74,122,96,0.10);border-left:3px solid var(--green,#4a7a60);border-radius:6px;margin-bottom:14px;font:400 13px/1.5 system-ui">
+            <div style="padding:10px 14px;background:rgba(74,122,96,0.10);border-left:3px solid var(--green,#4a7a60);border-radius:var(--dn-r-xs);margin-bottom:14px;font:400 var(--dn-fs-base)/1.5 system-ui">
               <strong>Jak to działa:</strong> w Claude.ai poproś o odpowiedź jako <strong>artefakt typu markdown</strong>.
               Po wygenerowaniu kliknij przycisk pobierania w panelu artefaktu Claude (zazwyczaj ikona ).
               Plik trafi do <code>${esc(data.dir||'')}</code>. Tu pojawi się w sekundę.
@@ -2921,7 +2921,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
               <input type="file" id="crm-file-picker" accept=".md,.markdown,.txt,.json" style="display:none">
               <button class="btn ghost sm" onclick="document.getElementById('crm-file-picker').click()">Wybierz plik z dysku</button>
               <button class="btn ghost sm" onclick="crmMarkOutboxSeen()">✓ Oznacz wszystkie jako widziane</button>
-              <span style="margin-left:auto;font:400 12px system-ui;color:var(--text-3)">${files.length} ${files.length===1?'plik':'plików'} w folderze</span>
+              <span style="margin-left:auto;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">${files.length} ${files.length===1?'plik':'plików'} w folderze</span>
             </div>
             ${files.length ? rows : '<div class="crm-empty">Brak plików .md/.txt/.json w folderze <code>'+esc(data.dir||'')+'</code></div>'}
           </div>
@@ -3029,13 +3029,13 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       if(overlay) return overlay;
       overlay = document.createElement('div');
       overlay.id = 'md-drop-overlay';
-      overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(13,13,13,0.88);display:none;align-items:center;justify-content:center;pointer-events:none;backdrop-filter:blur(4px)';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:calc(var(--dn-warstwa-powiadomienie) + 4);background:rgba(13,13,13,0.88);display:none;align-items:center;justify-content:center;pointer-events:none;backdrop-filter:blur(4px)';
       overlay.innerHTML = `
-        <div style="border:3px dashed var(--gold,#aa8748);border-radius:16px;padding:60px 80px;background:rgba(170,135,72,0.08);text-align:center;max-width:560px">
+        <div style="border:3px dashed var(--gold,#aa8748);border-radius:var(--dn-r-lg);padding:60px 80px;background:rgba(170,135,72,0.08);text-align:center;max-width:560px">
           <div style="margin-bottom:18px;line-height:1;display:flex;justify-content:center"><svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="var(--gold,#aa8748)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></div>
-          <div style="font:700 22px/1.3 var(--ff-s,Georgia);color:var(--gold,#aa8748);margin-bottom:10px">Upuść plik .md tutaj</div>
-          <div style="font:400 14px/1.6 system-ui;color:var(--text-2)">Odpowiedź z Claude.ai zostanie automatycznie sparsowana i wpisana do vault aktualnej sprawy.</div>
-          <div style="font:400 12px system-ui;color:var(--text-4);margin-top:14px">Akceptowane formaty: <code>.md</code> · <code>.txt</code> · <code>.markdown</code></div>
+          <div style="font:700 var(--dn-fs-xl)/1.3 var(--ff-s,Georgia);color:var(--gold,#aa8748);margin-bottom:10px">Upuść plik .md tutaj</div>
+          <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2)">Odpowiedź z Claude.ai zostanie automatycznie sparsowana i wpisana do vault aktualnej sprawy.</div>
+          <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-4);margin-top:14px">Akceptowane formaty: <code>.md</code> · <code>.txt</code> · <code>.markdown</code></div>
         </div>`;
       document.body.appendChild(overlay);
       return overlay;
@@ -3181,7 +3181,7 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(!bell){
       bell = document.createElement('div');
       bell.id = 'crm-bell-badge';
-      bell.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:8000;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border:1px solid var(--gold-dark);border-radius:99px;box-shadow:0 4px 16px rgba(0,0,0,0.12);cursor:pointer;font:500 13px Inter,system-ui;color:var(--text);transition:all 0.2s';
+      bell.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:calc(var(--dn-warstwa-okno) + 8);display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border:1px solid var(--gold-dark);border-radius:var(--dn-r-xl);box-shadow:0 4px 16px rgba(0,0,0,0.12);cursor:pointer;font:500 var(--dn-fs-base) Inter,system-ui;color:var(--text);transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s, filter 0.2s';
       bell.onclick = () => crmPokazPowiadomienia();
       bell.onmouseover = () => { bell.style.transform = 'translateY(-2px)'; bell.style.boxShadow = '0 8px 24px rgba(170,135,72,0.30)'; };
       bell.onmouseout = () => { bell.style.transform = ''; bell.style.boxShadow = '0 4px 16px rgba(0,0,0,0.12)'; };
@@ -3208,23 +3208,23 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     if(existing) existing.remove();
     const m = document.createElement('div');
     m.id = 'crm-pow-modal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:9100;display:flex;align-items:center;justify-content:center;padding:24px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:var(--dn-warstwa-dymek);display:flex;align-items:center;justify-content:center;padding:24px';
     m.onclick = (ev) => { if(ev.target === m) m.remove(); };
     m.innerHTML = `
-      <div style="background:var(--card);border-radius:14px;max-width:680px;width:100%;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
+      <div style="background:var(--card);border-radius:var(--dn-r-lg);max-width:680px;width:100%;max-height:80vh;overflow:hidden;display:flex;flex-direction:column">
         <div style="padding:18px 22px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
-          <h3 style="margin:0;font:500 18px 'Cormorant Garamond',Georgia,serif;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Aktywne przypomnienia (${aktywne.length})</h3>
-          <button onclick="document.getElementById('crm-pow-modal').remove()" style="background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--text-3);width:32px;height:32px;border-radius:6px">✕</button>
+          <h3 style="margin:0;font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Aktywne przypomnienia (${aktywne.length})</h3>
+          <button onclick="document.getElementById('crm-pow-modal').remove()" style="background:transparent;border:none;font-size:var(--dn-fs-xl);cursor:pointer;color:var(--text-3);width:32px;height:32px;border-radius:var(--dn-r-xs)">✕</button>
         </div>
         <div style="overflow-y:auto;padding:14px 22px;flex:1">
           ${aktywne.length ? aktywne.map(a => `
-            <div style="padding:12px 14px;border:1px solid var(--border);border-radius:8px;margin-bottom:10px;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='var(--hover)';this.style.borderColor='var(--gold)'" onmouseout="this.style.background='';this.style.borderColor='var(--border)'" onclick="document.getElementById('crm-pow-modal').remove();if(typeof openCase==='function')openCase('${esc(a.caseId)}');setTimeout(()=>switchCaseTab('${a.typ==='zarzadzenie'?'todo-sprawy':'notatki-sprawy'}'),300)">
+            <div style="padding:12px 14px;border:1px solid var(--border);border-radius:var(--dn-r-sm);margin-bottom:10px;cursor:pointer;transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s" onmouseover="this.style.background='var(--hover)';this.style.borderColor='var(--gold)'" onmouseout="this.style.background='';this.style.borderColor='var(--border)'" onclick="document.getElementById('crm-pow-modal').remove();if(typeof openCase==='function')openCase('${esc(a.caseId)}');setTimeout(()=>switchCaseTab('${a.typ==='zarzadzenie'?'todo-sprawy':'notatki-sprawy'}'),300)">
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-                <span style="font-size:18px">${a.typ==='zarzadzenie'?'':'✎'}</span>
+                <span style="font-size:var(--dn-fs-lg)">${a.typ==='zarzadzenie'?'':'✎'}</span>
                 <strong style="flex:1">${esc(a.tytul)}</strong>
-                <span class="mono" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--gold-dark)"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${esc(a.data)}</span>
+                <span class="mono" style="display:inline-flex;align-items:center;gap:3px;font-size:var(--dn-fs-xs);color:var(--gold-dark)"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>${esc(a.data)}</span>
               </div>
-              <div style="font:400 12px system-ui;color:var(--text-3)">
+              <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">
                 ${a.typ==='zarzadzenie'?'Zarządzenie':'Notatka'} · sprawa <strong>${esc(a.sygn)}</strong>${a.deadline?' · termin '+esc(a.deadline):''}
               </div>
             </div>
@@ -3426,17 +3426,17 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
     const s = document.createElement('style'); s.id = 'wokanda-css';
     s.textContent = `
       #wokanda-root .wk-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;
-        padding:12px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-1)}
-      #wokanda-root .wk-count{font:600 13px var(--ff,Inter,system-ui);color:var(--text)}
+        padding:12px 18px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);box-shadow:var(--sh-1)}
+      #wokanda-root .wk-count{font:600 var(--dn-fs-base) var(--ff,Inter,system-ui);color:var(--text)}
       #wokanda-root .wk-count .num{color:var(--gold-dark);font-weight:700}
-      #wokanda-root .wk-tgrp{display:flex;align-items:center;gap:8px;font:500 12px var(--ff,Inter,system-ui);color:var(--text-3)}
-      #wokanda-root .wk-tgrp button{font:600 12px var(--ff,Inter,system-ui);padding:6px 12px;border-radius:7px;
-        border:1px solid var(--border);background:var(--surface);color:var(--text-3);cursor:pointer;transition:all .12s}
+      #wokanda-root .wk-tgrp{display:flex;align-items:center;gap:8px;font:500 var(--dn-fs-sm) var(--ff,Inter,system-ui);color:var(--text-3)}
+      #wokanda-root .wk-tgrp button{font:600 var(--dn-fs-sm) var(--ff,Inter,system-ui);padding:6px 12px;border-radius:var(--dn-r-sm);
+        border:1px solid var(--border);background:var(--surface);color:var(--text-3);cursor:pointer;transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s, opacity .12s, transform .12s, filter .12s}
       #wokanda-root .wk-tgrp button.active{background:var(--forest-2,#1a4d2e);color:#fff;border-color:var(--forest-2,#1a4d2e)}
-      #wokanda-root .wk-src{margin-left:auto;font:400 11px var(--ff,Inter,system-ui);color:var(--text-4)}
-      #wokanda-root .wk-tablewrap{background:var(--card);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-1);overflow:hidden}
-      #wokanda-root table.wk-tab{width:100%;border-collapse:collapse;font:400 13px var(--ff,Inter,system-ui)}
-      #wokanda-root table.wk-tab thead th{text-align:left;font:600 11px var(--ff,Inter,system-ui);letter-spacing:.04em;
+      #wokanda-root .wk-src{margin-left:auto;font:400 var(--dn-fs-xs) var(--ff,Inter,system-ui);color:var(--text-4)}
+      #wokanda-root .wk-tablewrap{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);box-shadow:var(--sh-1);overflow:hidden}
+      #wokanda-root table.wk-tab{width:100%;border-collapse:collapse;font:400 var(--dn-fs-base) var(--ff,Inter,system-ui)}
+      #wokanda-root table.wk-tab thead th{text-align:left;font:600 var(--dn-fs-xs) var(--ff,Inter,system-ui);letter-spacing:.04em;
         text-transform:uppercase;color:var(--text-3);padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface);white-space:nowrap}
       #wokanda-root table.wk-tab thead th.wk-sortable{cursor:pointer;user-select:none}
       #wokanda-root table.wk-tab thead th .wk-arrow{margin-left:4px;color:var(--gold-dark)}
@@ -3444,18 +3444,18 @@ Wnieść apelację w wariancie A. Centralnym zarzutem jest obraza art. 410 KPK p
       #wokanda-root table.wk-tab tbody tr{cursor:pointer;transition:background .12s}
       #wokanda-root table.wk-tab tbody tr:hover{background:var(--hover,rgba(150,118,42,.06))}
       #wokanda-root table.wk-tab tbody tr:last-child td{border-bottom:none}
-      #wokanda-root .wk-sygn{font:600 13px var(--ff,Inter,system-ui);color:var(--text)}
-      #wokanda-root .wk-etap{font-size:12px;color:var(--text-3)}
-      #wokanda-root .wk-term-dni{font-size:11px;color:var(--text-4);margin-left:6px}
-      #wokanda-root .wk-sig{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+      #wokanda-root .wk-sygn{font:600 var(--dn-fs-base) var(--ff,Inter,system-ui);color:var(--text)}
+      #wokanda-root .wk-etap{font-size:var(--dn-fs-sm);color:var(--text-3)}
+      #wokanda-root .wk-term-dni{font-size:var(--dn-fs-xs);color:var(--text-4);margin-left:6px}
+      #wokanda-root .wk-sig{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:var(--dn-fs-sm)}
       #wokanda-root .wk-sig .dot{width:11px;height:11px;border-radius:50%;display:inline-block}
       #wokanda-root .wk-sig-red   .dot{background:var(--red,#C03030)}
       #wokanda-root .wk-sig-amber .dot{background:var(--amber,#C9A227)}
       #wokanda-root .wk-sig-green .dot{background:var(--green,#2D6B4E)}
       #wokanda-root .wk-sig-gray  .dot{background:var(--text-ghost,#b9b4a8)}
-      #wokanda-root .wk-stag{display:inline-flex;align-items:center;gap:5px;font:600 12px var(--ff,Inter,system-ui);
-        color:var(--gold-dark);background:var(--gold-ghost,rgba(150,118,42,.08));padding:3px 9px;border-radius:99px}
-      #wokanda-root .wk-empty{padding:48px 24px;text-align:center;color:var(--text-4);font:400 14px var(--ff,Inter,system-ui)}
+      #wokanda-root .wk-stag{display:inline-flex;align-items:center;gap:5px;font:600 var(--dn-fs-sm) var(--ff,Inter,system-ui);
+        color:var(--gold-dark);background:var(--gold-ghost,rgba(150,118,42,.08));padding:3px 9px;border-radius:var(--dn-r-xl)}
+      #wokanda-root .wk-empty{padding:48px 24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) var(--ff,Inter,system-ui)}
     `;
     document.head.appendChild(s);
   }

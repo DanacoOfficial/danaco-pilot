@@ -970,7 +970,7 @@
     st.id = 'ea-tablice-styl';
     st.textContent = [
       // panel RUCHOMY i SKALOWALNY (floating): pozycja/rozmiar utrwalane w localStorage
-      '#ea-tablice-panel{position:fixed;z-index:60;box-sizing:border-box;',
+      '#ea-tablice-panel{position:fixed;z-index:var(--dp-warstwa-przyklejone);box-sizing:border-box;',
       '  width:600px;height:80vh;min-width:320px;min-height:240px;max-width:96vw;max-height:94vh;',
       '  overflow:hidden;resize:both;background:var(--sidebar-bg);',
       '  border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);box-shadow:var(--sh-2);',
@@ -1060,7 +1060,7 @@
       '  box-shadow:0 0 0 2px var(--gold-ghost)}',
       '.ea-tab-btn{display:inline-flex;align-items:center;gap:5px;font-family:var(--ff);font-size:var(--dp-fs-2xs);',
       '  font-weight:var(--dp-waga-mocna);color:var(--text-2);background:var(--card);border:1px solid var(--border);',
-      '  border-radius:var(--dp-r-mikro);padding:5px 9px;cursor:pointer;transition:all .15s var(--ease)}',
+      '  border-radius:var(--dp-r-mikro);padding:5px 9px;cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}',
       '.ea-tab-btn:hover{background:var(--hover);border-color:var(--gold-light)}',
       // Stopień krycia nieaktywności: .5 → .45, jedyny, jaki zna
       // 03-standard-css.md §4. Reguła najechania (0,2,0) stała WYŻEJ i wygrywała

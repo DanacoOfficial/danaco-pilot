@@ -23,40 +23,40 @@
     const s = document.createElement('style'); s.id = 'zadania-redesign-css';
     s.textContent = `
       #zadania .zd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 24px}
-      #zadania .zd-kpi{background:var(--card);border:1px solid var(--border-subtle);border-left:3px solid var(--gold);border-radius:13px;padding:16px 20px}
-      #zadania .zd-kpi .n{font:600 28px var(--ff-s,inherit);color:var(--text);line-height:1}
-      #zadania .zd-kpi .l{font:500 11px var(--ff,inherit);text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-top:7px}
+      #zadania .zd-kpi{background:var(--card);border:1px solid var(--border-subtle);border-left:3px solid var(--gold);border-radius:var(--dn-r-lg);padding:16px 20px}
+      #zadania .zd-kpi .n{font:600 var(--dn-fs-2xl) var(--ff-s,inherit);color:var(--text);line-height:1}
+      #zadania .zd-kpi .l{font:500 var(--dn-fs-xs) var(--ff,inherit);text-transform:uppercase;letter-spacing:.06em;color:var(--text-3);margin-top:7px}
       #zadania .zd-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
       @media(max-width:1100px){#zadania .zd-cols{grid-template-columns:1fr}}
-      #zadania .zd-card{background:var(--card);border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden}
+      #zadania .zd-card{background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-lg);overflow:hidden}
       #zadania .zd-card.full{grid-column:1 / -1}
       #zadania .zd-chead{display:flex;align-items:center;gap:10px;padding:15px 20px;border-bottom:1px solid var(--border-subtle)}
-      #zadania .zd-chead .t{font:600 14px var(--ff,inherit);color:var(--text)}
-      #zadania .zd-chead .c{font:600 11px var(--ff,inherit);color:var(--gold-dark);background:var(--gold-ghost);border-radius:99px;padding:2px 9px;margin-left:auto}
+      #zadania .zd-chead .t{font:600 var(--dn-fs-base) var(--ff,inherit);color:var(--text)}
+      #zadania .zd-chead .c{font:600 var(--dn-fs-xs) var(--ff,inherit);color:var(--gold-dark);background:var(--gold-ghost);border-radius:var(--dn-r-xl);padding:2px 9px;margin-left:auto}
       #zadania .zd-body{padding:4px 0;max-height:460px;overflow:auto}
       #zadania .zd-item{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:11px 20px;cursor:pointer;transition:background .12s;border-bottom:1px solid var(--border-subtle)}
       #zadania .zd-item:last-child{border-bottom:none}
       #zadania .zd-item:hover{background:var(--surface)}
       #zadania .zd-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
       #zadania .zd-main{min-width:0}
-      #zadania .zd-tt{font:500 13.5px/1.4 var(--ff,inherit);color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-      #zadania .zd-sub{font:400 11.5px var(--ff,inherit);color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #zadania .zd-tt{font:500 var(--dn-fs-base)/1.4 var(--ff,inherit);color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+      #zadania .zd-sub{font:400 var(--dn-fs-sm) var(--ff,inherit);color:var(--text-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       #zadania .zd-rt{display:flex;flex-direction:row;align-items:center;gap:8px;flex-shrink:0}
-      #zadania .zd-addbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border-subtle);border-radius:13px;padding:14px 16px;margin:0 0 18px}
-      #zadania .zd-inp{font:400 13px var(--ff,inherit);color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 12px;outline:none}
+      #zadania .zd-addbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-lg);padding:14px 16px;margin:0 0 18px}
+      #zadania .zd-inp{font:400 var(--dn-fs-base) var(--ff,inherit);color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:var(--dn-r-sm);padding:9px 12px;outline:none}
       #zadania .zd-inp:focus{border-color:var(--gold)}
       #zadania .zd-inp-grow{flex:1;min-width:200px}
-      #zadania .zd-add{font:600 12.5px var(--ff,inherit);color:#fff;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:9px;padding:10px 16px;cursor:pointer;transition:all .15s;white-space:nowrap}
+      #zadania .zd-add{font:600 var(--dn-fs-sm) var(--ff,inherit);color:#fff;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:var(--dn-r-sm);padding:10px 16px;cursor:pointer;transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s, transform .15s, filter .15s;white-space:nowrap}
       #zadania .zd-add:hover{transform:translateY(-1px);box-shadow:var(--sh-2)}
       #zadania .zd-acts{display:flex;gap:4px}
-      #zadania .zd-act{width:26px;height:26px;border-radius:7px;border:1px solid var(--border);background:var(--card);color:var(--text-3);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .12s}
+      #zadania .zd-act{width:26px;height:26px;border-radius:var(--dn-r-sm);border:1px solid var(--border);background:var(--card);color:var(--text-3);font-size:var(--dn-fs-sm);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition: background-color .12s, border-color .12s, color .12s, box-shadow .12s, opacity .12s, transform .12s, filter .12s}
       #zadania .zd-act:hover{border-color:var(--gold);color:var(--text)}
       #zadania .zd-act.del:hover{border-color:var(--red);color:var(--red)}
       #zadania .zd-item.done .zd-tt{text-decoration:line-through;color:var(--text-3)}
-      #zadania .zd-chip{font:600 11px var(--ff,inherit);padding:4px 10px;border-radius:99px;white-space:nowrap;background:var(--surface);color:var(--text-3)}
+      #zadania .zd-chip{font:600 var(--dn-fs-xs) var(--ff,inherit);padding:4px 10px;border-radius:var(--dn-r-xl);white-space:nowrap;background:var(--surface);color:var(--text-3)}
       #zadania .zd-chip.crit{background:rgba(160,64,64,.12);color:var(--red)} #zadania .zd-chip.soon{background:rgba(138,104,32,.12);color:var(--amber)} #zadania .zd-chip.past{background:rgba(160,64,64,.18);color:var(--red)}
-      #zadania .zd-godz{font:600 12px var(--ff-m,inherit);color:var(--text-2)}
-      #zadania .zd-empty{padding:30px 20px;text-align:center;color:var(--text-4);font:400 13px var(--ff,inherit)}
+      #zadania .zd-godz{font:600 var(--dn-fs-sm) var(--ff-m,inherit);color:var(--text-2)}
+      #zadania .zd-empty{padding:30px 20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) var(--ff,inherit)}
     `;
     document.head.appendChild(s);
   }

@@ -101,16 +101,16 @@
     if(m) m.remove();
     m = document.createElement('div');
     m.id = 'zlecenia-modal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 5);display:flex;align-items:center;justify-content:center;padding:20px';
     m.onclick = e => { if(e.target===m) m.remove(); };
-    m.innerHTML = '<div style="background:var(--card,#fff);border-radius:14px;max-width:980px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">'
+    m.innerHTML = '<div style="background:var(--card,#fff);border-radius:var(--dn-r-lg);max-width:980px;width:100%;max-height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border-subtle,#eee)">'
-      + '<h3 style="margin:0;font:500 18px Cormorant Garamond,Georgia,serif;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>Zlecenia do Claude</h3>'
+      + '<h3 style="margin:0;font:500 var(--dn-fs-lg) Cormorant Garamond,Georgia,serif;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>Zlecenia do Claude</h3>'
       + '<div style="display:flex;gap:8px;align-items:center">'
-      + '<button class="btn gold sm" id="zl-pobierz" style="font:600 12px system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Pobierz zaległe wyniki</button>'
-      + '<button onclick="document.getElementById(\'zlecenia-modal\').remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-3)">✕</button>'
+      + '<button class="btn gold sm" id="zl-pobierz" style="font:600 var(--dn-fs-sm) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Pobierz zaległe wyniki</button>'
+      + '<button onclick="document.getElementById(\'zlecenia-modal\').remove()" style="background:none;border:none;font-size:var(--dn-fs-lg);cursor:pointer;color:var(--text-3)">✕</button>'
       + '</div></div>'
-      + '<div id="zl-body" style="flex:1;overflow-y:auto;padding:16px 22px;font:400 13px system-ui">Ładowanie…</div></div>';
+      + '<div id="zl-body" style="flex:1;overflow-y:auto;padding:16px 22px;font:400 var(--dn-fs-base) system-ui">Ładowanie…</div></div>';
     document.body.appendChild(m);
     document.getElementById('zl-pobierz').onclick = window.pobierzZalegle;
 
@@ -143,7 +143,7 @@
           return '<tr style="border-bottom:1px solid var(--border-subtle,#eee)">'
             + '<td style="padding:7px 10px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text-3)">'+esc(kiedy)+'</td>'
             + '<td style="padding:7px 10px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(j.case_folder||'')+'">'+esc(j.sygnatura || j.case_folder || '—')+'</td>'
-            + '<td style="padding:7px 10px"><code style="background:var(--gold-ghost,#f6efe0);padding:1px 6px;border-radius:3px;font:500 12px monospace">'+esc(j.preset||'?')+'</code></td>'
+            + '<td style="padding:7px 10px"><code style="background:var(--gold-ghost,#f6efe0);padding:1px 6px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) monospace">'+esc(j.preset||'?')+'</code></td>'
             + '<td style="padding:7px 10px;font-weight:600;color:'+kolor+'">'+esc(label)+'</td>'
             + '</tr>';
         }).join('');
@@ -151,11 +151,11 @@
       const aktywne = inbox.filter(j => ['NOWE','PRZETWARZANE','CZEKA_NA_OPERATORA'].includes((j.status||'').toUpperCase())).length;
 
       document.getElementById('zl-body').innerHTML =
-        '<div style="margin-bottom:12px;padding:10px 14px;background:var(--gold-ghost,#f7f0e0);border-radius:8px;font:500 12px system-ui;color:var(--text-2)">'
+        '<div style="margin-bottom:12px;padding:10px 14px;background:var(--gold-ghost,#f7f0e0);border-radius:var(--dn-r-sm);font:500 var(--dn-fs-sm) system-ui;color:var(--text-2)">'
         + 'W kolejce / w toku: <strong>' + aktywne + '</strong> · wszystkich zleceń (7 dni): <strong>' + inbox.length + '</strong> · zaległych plików wynikowych do pobrania: <strong>' + (zal.liczba||0) + '</strong>'
-        + '<div style="font:400 11px system-ui;color:var(--text-3);margin-top:4px">Zanim zlecisz coś ponownie — sprawdź, czy nie wisi już w kolejce poniżej. Domknięte zlecenia starsze niż 7 dni trafiają do archiwum skrzynki.</div></div>'
+        + '<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:4px">Zanim zlecisz coś ponownie — sprawdź, czy nie wisi już w kolejce poniżej. Domknięte zlecenia starsze niż 7 dni trafiają do archiwum skrzynki.</div></div>'
         + (wiersze
-          ? '<table style="width:100%;border-collapse:collapse;font:400 13px system-ui"><thead><tr style="text-align:left;color:var(--text-3);font:600 11px system-ui;text-transform:uppercase;letter-spacing:.5px">'
+          ? '<table style="width:100%;border-collapse:collapse;font:400 var(--dn-fs-base) system-ui"><thead><tr style="text-align:left;color:var(--text-3);font:600 var(--dn-fs-xs) system-ui;text-transform:uppercase;letter-spacing:.5px">'
             + '<th style="padding:7px 10px">Kiedy</th><th style="padding:7px 10px">Sprawa</th><th style="padding:7px 10px">Zlecenie</th><th style="padding:7px 10px">Status</th></tr></thead><tbody>'
             + wiersze + '</tbody></table>'
           : '<div style="padding:30px;text-align:center;color:var(--text-3)">Skrzynka pusta — żadne zlecenie nie czeka.</div>');
@@ -271,7 +271,7 @@
       '<div class="cv-meta-item"><dt>'+esc(label)+'</dt>'
       + (htmlList.length ? htmlList.join('') : '<dd style="color:var(--text-4)">—</dd>')
       + '</div>';
-    const sub = t => t ? '<div style="font:400 11.5px system-ui;color:var(--text-3);margin-top:1px">'+t+'</div>' : '';
+    const sub = t => t ? '<div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:1px">'+t+'</div>' : '';
     const wpis = inner => '<dd style="margin-bottom:7px">'+inner+'</dd>';
 
     const terminHtml = t => {
@@ -410,7 +410,7 @@
     if(m) m.remove();
     m = document.createElement('div');
     m.id = 'ewidencja-modal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 5);display:flex;align-items:center;justify-content:center;padding:20px';
     m.onclick = e => { if(e.target===m) m.remove(); };
 
     // Układ wiersza: stała siatka kolumn per kategoria (równe pola w pionie),
@@ -420,40 +420,40 @@
     const wierszHtml = (kat, wpis) => {
       const inputs = kat.pola.map(p =>
         '<input type="'+(p.typ||'text')+'" data-p="'+p.p+'" placeholder="'+esc(p.ph)+'" value="'+esc((wpis&&wpis[p.p])||(kat.pola.length===1&&typeof wpis==='string'?wpis:'' )||'')+'" '
-        + 'style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border,#ddd);border-radius:6px;font:400 13px system-ui;background:var(--surface,#fafafa);color:var(--text,#222)">'
+        + 'style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border,#ddd);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;background:var(--surface,#fafafa);color:var(--text,#222)">'
       ).join('');
       return '<div class="ew-row" style="display:grid;grid-template-columns:'+gridFor(kat)+';gap:8px;margin-bottom:6px;align-items:center">'+inputs
-        + '<button onclick="this.parentElement.remove()" title="Usuń pozycję" style="background:none;border:none;color:var(--red,#a04040);cursor:pointer;font-size:15px;padding:0;line-height:1">✕</button></div>';
+        + '<button onclick="this.parentElement.remove()" title="Usuń pozycję" style="background:none;border:none;color:var(--red,#a04040);cursor:pointer;font-size:var(--dn-fs-md);padding:0;line-height:1">✕</button></div>';
     };
 
     // Nagłówki kolumn kategorii (etykiety pól) — w tej samej siatce co wiersze,
     // żeby wszystko trzymało pion (to one „prowadzą" układ, nie placeholdery).
     const naglowkiKolumn = kat => kat.pola.length < 2 ? '' :
       '<div style="display:grid;grid-template-columns:'+gridFor(kat)+';gap:8px;margin-bottom:3px">'
-      + kat.pola.map(p => '<span style="font:600 10px system-ui;color:var(--text-4);text-transform:uppercase;letter-spacing:.6px;padding-left:2px">'+esc(p.naglowek||p.ph.split('(')[0])+'</span>').join('')
+      + kat.pola.map(p => '<span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-4);text-transform:uppercase;letter-spacing:.6px;padding-left:2px">'+esc(p.naglowek||p.ph.split('(')[0])+'</span>').join('')
       + '<span></span></div>';
 
     const sekcje = EW_SCHEMA.map(kat => {
       const wpisy = (ew[kat.k]||[]);
-      return '<div class="ew-kat" data-k="'+kat.k+'" style="margin-bottom:18px;padding:12px 14px;background:var(--surface,#fafafa);border:1px solid var(--border-subtle,#eee);border-radius:8px">'
+      return '<div class="ew-kat" data-k="'+kat.k+'" style="margin-bottom:18px;padding:12px 14px;background:var(--surface,#fafafa);border:1px solid var(--border-subtle,#eee);border-radius:var(--dn-r-sm)">'
         + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
-        + '<span style="font:700 11px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:1px">'+esc(kat.label)+'</span>'
-        + '<button class="ew-add" data-k="'+kat.k+'" style="background:var(--gold-ghost,#f6efe0);border:1px solid var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:5px;padding:2px 10px;cursor:pointer;font:600 11px system-ui">+ Dodaj</button></div>'
+        + '<span style="font:700 var(--dn-fs-xs) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:1px">'+esc(kat.label)+'</span>'
+        + '<button class="ew-add" data-k="'+kat.k+'" style="background:var(--gold-ghost,#f6efe0);border:1px solid var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:var(--dn-r-xs);padding:2px 10px;cursor:pointer;font:600 var(--dn-fs-xs) system-ui">+ Dodaj</button></div>'
         + naglowkiKolumn(kat)
         + '<div class="ew-rows">'+ wpisy.map(w => wierszHtml(kat, w)).join('') +'</div>'
         + '</div>';
     }).join('');
 
-    m.innerHTML = '<div style="background:var(--card,#fff);border-radius:14px;max-width:960px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">'
+    m.innerHTML = '<div style="background:var(--card,#fff);border-radius:var(--dn-r-lg);max-width:960px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.3);overflow:hidden">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border-subtle,#eee)">'
-      + '<h3 style="margin:0;font:500 18px Cormorant Garamond,Georgia,serif;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Ewidencja sprawy</h3>'
-      + '<button onclick="document.getElementById(\'ewidencja-modal\').remove()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-3)">✕</button></div>'
+      + '<h3 style="margin:0;font:500 var(--dn-fs-lg) Cormorant Garamond,Georgia,serif;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Ewidencja sprawy</h3>'
+      + '<button onclick="document.getElementById(\'ewidencja-modal\').remove()" style="background:none;border:none;font-size:var(--dn-fs-lg);cursor:pointer;color:var(--text-3)">✕</button></div>'
       + '<div style="flex:1;overflow-y:auto;padding:18px 22px" id="ew-body">'
-      + '<div style="font:400 12px system-ui;color:var(--text-3);margin-bottom:14px">Każdą pozycję możesz rozbudować w dół — kolejne sygnatury, organy, przedmioty i terminy równoległych postępowań (I instancja, II instancja, prokuratura, posiedzenie skargowe itd.).</div>'
-      + '<div style="margin-bottom:18px;padding:12px 14px;background:var(--gold-ghost,#f6efe0);border:1px solid var(--gold,#aa8748);border-radius:8px">'
-      + '<div style="font:700 11px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Podtytuł banera</div>'
-      + '<input id="ew-podtytul" type="text" value="'+esc(c.podtytul || (c._vault_raw||{}).podtytul || '')+'" placeholder="puste = automat: Przedmiot · przeciwko: strona przeciwna" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border,#ddd);border-radius:6px;font:400 13px system-ui;background:var(--card,#fff);color:var(--text,#222)">'
-      + '<div style="font:400 11px system-ui;color:var(--text-3);margin-top:4px">Linia pod sygnaturą w banerze sprawy. Zostaw puste, aby budowała się automatycznie z Przedmiotu i Strony przeciwnej.</div></div>'
+      + '<div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-bottom:14px">Każdą pozycję możesz rozbudować w dół — kolejne sygnatury, organy, przedmioty i terminy równoległych postępowań (I instancja, II instancja, prokuratura, posiedzenie skargowe itd.).</div>'
+      + '<div style="margin-bottom:18px;padding:12px 14px;background:var(--gold-ghost,#f6efe0);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-sm)">'
+      + '<div style="font:700 var(--dn-fs-xs) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Podtytuł banera</div>'
+      + '<input id="ew-podtytul" type="text" value="'+esc(c.podtytul || (c._vault_raw||{}).podtytul || '')+'" placeholder="puste = automat: Przedmiot · przeciwko: strona przeciwna" style="width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--border,#ddd);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;background:var(--card,#fff);color:var(--text,#222)">'
+      + '<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:4px">Linia pod sygnaturą w banerze sprawy. Zostaw puste, aby budowała się automatycznie z Przedmiotu i Strony przeciwnej.</div></div>'
       + sekcje + '</div>'
       + '<div style="flex:0 0 auto;display:flex;gap:8px;justify-content:flex-end;padding:14px 22px;border-top:1px solid var(--border-subtle,#eee);background:var(--surface,#fafafa)">'
       + '<button class="btn ghost" onclick="document.getElementById(\'ewidencja-modal\').remove()">Anuluj</button>'

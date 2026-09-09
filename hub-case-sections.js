@@ -150,7 +150,7 @@
   // Każda zakładka ma "preset" promptu — opisuje co Claude ma zrobić.
   // Klik → openEksportModal który już istnieje w hub-crm.js + pre-ustawiamy preset.
   function ClaudeBtn(label, preset, instrukcja){
-    return `<button class="claude-btn" data-preset="${esc(preset)}" data-instrukcja="${esc(instrukcja||'')}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:8px;cursor:pointer;font:600 13px system-ui;box-shadow:0 2px 6px rgba(0,0,0,0.10)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> ${esc(label)}</button>`;
+    return `<button class="claude-btn" data-preset="${esc(preset)}" data-instrukcja="${esc(instrukcja||'')}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-sm);cursor:pointer;font:600 var(--dn-fs-base) system-ui;box-shadow:0 2px 6px rgba(0,0,0,0.10)"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> ${esc(label)}</button>`;
   }
   function attachClaudeBtns(root){
     if(!root) return;
@@ -204,7 +204,7 @@
     }
     const col = status === 'PASS' ? 'var(--forest-2,#1A4D2E)'
       : (status === 'FAIL' ? 'var(--red,#a04040)' : 'var(--text-4,#9aa)');
-    return `<span style="display:inline-block;padding:2px 8px;margin:2px;border:1px solid ${col};color:${col};border-radius:10px;font:600 10px 'JetBrains Mono',monospace" title="${esc(String(status||'?'))}">${esc(g.replace('gate_',''))} ${status==='PASS'?'✓':(status==='FAIL'?'✗':'·')}</span>`;
+    return `<span style="display:inline-block;padding:2px 8px;margin:2px;border:1px solid ${col};color:${col};border-radius:var(--dn-r-md);font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace" title="${esc(String(status||'?'))}">${esc(g.replace('gate_',''))} ${status==='PASS'?'✓':(status==='FAIL'?'✗':'·')}</span>`;
   }
   function enhancePulpitSprawy(){
     try {
@@ -239,16 +239,16 @@
       if(!zone){
         zone = document.createElement('div');
         zone.className = 'silnik-stan-zone';
-        zone.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border-subtle,#ededeb);border-radius:14px;padding:16px 20px;margin:14px 0';
+        zone.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border-subtle,#ededeb);border-radius:var(--dn-r-lg);padding:16px 20px;margin:14px 0';
         sec.insertBefore(zone, sec.firstElementChild ? sec.firstElementChild.nextSibling : null);
       }
       const _cf = (c && c.folder) || (vc.folder || '');
 
       if(czekaBriefTeraz){
         zone.innerHTML = `
-          <div style="display:flex;align-items:center;gap:14px;padding:2px 0;background:var(--gold-ghost,#fdf6e3);border-radius:8px">
-            <div style="flex:1;font:600 13px system-ui;color:var(--amber,#8a6820);padding:8px 12px;display:flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><polyline points="9 12 11 14 15 10"/></svg><span>Punkt kontrolny: brief pisma czeka na Twoją akceptację${vc.inbox && vc.inbox.od ? ' (od ' + esc(String(vc.inbox.od).replace('T',' ').slice(0,16)) + ')' : ''}.</span></div>
-            <button class="silnik-akcept-brief" style="padding:8px 14px;margin-right:10px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:8px;cursor:pointer;font:600 12px system-ui">✓ Akceptuję brief — kontynuuj pismo</button>
+          <div style="display:flex;align-items:center;gap:14px;padding:2px 0;background:var(--gold-ghost,#fdf6e3);border-radius:var(--dn-r-sm)">
+            <div style="flex:1;font:600 var(--dn-fs-base) system-ui;color:var(--amber,#8a6820);padding:8px 12px;display:flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><polyline points="9 12 11 14 15 10"/></svg><span>Punkt kontrolny: brief pisma czeka na Twoją akceptację${vc.inbox && vc.inbox.od ? ' (od ' + esc(String(vc.inbox.od).replace('T',' ').slice(0,16)) + ')' : ''}.</span></div>
+            <button class="silnik-akcept-brief" style="padding:8px 14px;margin-right:10px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-sm);cursor:pointer;font:600 var(--dn-fs-sm) system-ui">✓ Akceptuję brief — kontynuuj pismo</button>
           </div>
         `;
         const btn = zone.querySelector('.silnik-akcept-brief');
@@ -282,14 +282,14 @@
       const lista = dozwolone.length ? dozwolone : ['ZATWIERDZ'];
       const btnyHtml = lista.map((dec,i) => {
         const prim = i === 0;
-        return `<button class="silnik-dec-btn" data-dec="${esc(dec)}" style="padding:9px 15px;background:${prim?'var(--forest-2,#1A4D2E)':'var(--surface,#f7f5f0)'};color:${prim?'var(--text-inv,#fff)':'var(--text-2,#5a564c)'};border:1px solid ${prim?'var(--forest-2,#1A4D2E)':'var(--border,#ddd6c8)'};border-radius:8px;cursor:pointer;font:600 12px system-ui">${esc(OPIS_DEC[dec]||dec)}</button>`;
+        return `<button class="silnik-dec-btn" data-dec="${esc(dec)}" style="padding:9px 15px;background:${prim?'var(--forest-2,#1A4D2E)':'var(--surface,#f7f5f0)'};color:${prim?'var(--text-inv,#fff)':'var(--text-2,#5a564c)'};border:1px solid ${prim?'var(--forest-2,#1A4D2E)':'var(--border,#ddd6c8)'};border-radius:var(--dn-r-sm);cursor:pointer;font:600 var(--dn-fs-sm) system-ui">${esc(OPIS_DEC[dec]||dec)}</button>`;
       }).join('');
       zone.innerHTML = `
-        <div style="background:var(--gold-ghost,#fdf6e3);border-radius:8px;padding:13px 15px">
-          <div style="display:flex;align-items:center;gap:8px;font:700 13px system-ui;color:var(--amber,#8a6820);margin-bottom:6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 6h6l-3-6z"/><path d="M19 7l-3 6h6l-3-6z"/><path d="M8 21h8"/></svg>Punkt kontrolny: ${esc(tytul)}</div>
-          ${d.co ? `<div style="font:400 12.5px/1.6 system-ui;color:var(--text-2,#5a564c);margin-bottom:8px">${esc(d.co)}</div>` : ''}
-          <div style="font:400 11px system-ui;color:var(--text-4);margin-bottom:10px">${d.zrodlo?('Źródło: '+esc(d.zrodlo)):''}${punkt?(d.zrodlo?' · ':'')+esc(punkt):''}</div>
-          <input type="text" class="silnik-dec-uzas" placeholder="Uzasadnienie decyzji (opcjonalnie)…" style="width:100%;box-sizing:border-box;margin-bottom:10px;background:var(--surface,#faf8f3);color:var(--text);border:1px solid var(--border,#ddd6c8);border-radius:7px;padding:9px 12px;font:400 13px system-ui">
+        <div style="background:var(--gold-ghost,#fdf6e3);border-radius:var(--dn-r-sm);padding:13px 15px">
+          <div style="display:flex;align-items:center;gap:8px;font:700 var(--dn-fs-base) system-ui;color:var(--amber,#8a6820);margin-bottom:6px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-3 6h6l-3-6z"/><path d="M19 7l-3 6h6l-3-6z"/><path d="M8 21h8"/></svg>Punkt kontrolny: ${esc(tytul)}</div>
+          ${d.co ? `<div style="font:400 var(--dn-fs-sm)/1.6 system-ui;color:var(--text-2,#5a564c);margin-bottom:8px">${esc(d.co)}</div>` : ''}
+          <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4);margin-bottom:10px">${d.zrodlo?('Źródło: '+esc(d.zrodlo)):''}${punkt?(d.zrodlo?' · ':'')+esc(punkt):''}</div>
+          <input type="text" class="silnik-dec-uzas" placeholder="Uzasadnienie decyzji (opcjonalnie)…" style="width:100%;box-sizing:border-box;margin-bottom:10px;background:var(--surface,#faf8f3);color:var(--text);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-sm);padding:9px 12px;font:400 var(--dn-fs-base) system-ui">
           <div style="display:flex;gap:8px;flex-wrap:wrap">${btnyHtml}</div>
         </div>
       `;
@@ -326,9 +326,9 @@
       zone.innerHTML = `
         <div class="card-head">
           <div class="card-title"><span class="ct-ic"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>Aktualny stan sprawy</div>
-          <span style="font:400 11px system-ui;color:var(--text-4)" id="stan-sprawy-data"></span>
+          <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)" id="stan-sprawy-data"></span>
         </div>
-        <div class="card-body" id="stan-sprawy-tresc" style="min-height:60px;white-space:pre-wrap;font:400 13.5px/1.75 system-ui;color:var(--text)">Ładowanie…</div>
+        <div class="card-body" id="stan-sprawy-tresc" style="min-height:60px;white-space:pre-wrap;font:400 var(--dn-fs-base)/1.75 system-ui;color:var(--text)">Ładowanie…</div>
       `;
     }
     loadStanSprawy();
@@ -371,7 +371,7 @@
       let t = e(raw2);
       t = t
         .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
-        .replace(/`([^`]+)`/g,'<code style="background:var(--gold-ghost,#f6efe0);padding:1px 5px;border-radius:3px;font:500 12px monospace">$1</code>')
+        .replace(/`([^`]+)`/g,'<code style="background:var(--gold-ghost,#f6efe0);padding:1px 5px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) monospace">$1</code>')
         .replace(/^\s*[-•]\s+(.+)$/gm,'<div style="display:flex;gap:8px;margin:3px 0"><span style="color:var(--gold,#aa8748);flex-shrink:0">▸</span><span>$1</span></div>');
       return t.split(/\n{2,}/).map(b=>{
         b=b.trim(); if(!b) return '';
@@ -383,12 +383,12 @@
     return sections.map(({head, body})=>{
       const content = renderBody(body);
       if(!head && !content) return '';
-      if(!head) return '<div style="font:400 13.5px/1.7 system-ui;color:var(--text);margin-bottom:8px">'+content+'</div>';
+      if(!head) return '<div style="font:400 var(--dn-fs-base)/1.7 system-ui;color:var(--text);margin-bottom:8px">'+content+'</div>';
       const col = sectionColor(head) || 'var(--gold-dark,#8a6a33)';
       const borderCol = sectionColor(head) || 'var(--gold,#aa8748)';
-      return `<div style="border-left:3px solid ${borderCol};padding:10px 14px;margin:10px 0;background:var(--surface,#f8f7f4);border-radius:0 8px 8px 0">
-        <div style="font:700 10.5px system-ui;color:${col};text-transform:uppercase;letter-spacing:1.2px;margin-bottom:${content?'6px':'0'}">${e(head)}</div>
-        ${content ? '<div style="font:400 13.5px/1.65 system-ui;color:var(--text)">'+content+'</div>' : ''}
+      return `<div style="border-left:3px solid ${borderCol};padding:10px 14px;margin:10px 0;background:var(--surface,#f8f7f4);border-radius:0 var(--dn-r-sm) var(--dn-r-sm) 0">
+        <div style="font:700 var(--dn-fs-xs) system-ui;color:${col};text-transform:uppercase;letter-spacing:1.2px;margin-bottom:${content?'6px':'0'}">${e(head)}</div>
+        ${content ? '<div style="font:400 var(--dn-fs-base)/1.65 system-ui;color:var(--text)">'+content+'</div>' : ''}
       </div>`;
     }).join('');
   }
@@ -604,11 +604,11 @@ Konkretnie i merytorycznie, bez ogólników.`;
     if(!sec.querySelector('.akta-claude-zone')){
       const zone = document.createElement('div');
       zone.className = 'akta-claude-zone';
-      zone.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:14px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap';
+      zone.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:16px 20px;margin:14px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap';
       zone.innerHTML = `
         <div style="flex:1;min-width:240px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:3px">Analiza wszystkich akt przez Claude</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Claude czyta wszystkie dokumenty sprawy i tworzy streszczenia + ekstrakcję kluczowych faktów. Wyniki trafią automatycznie do Mapy sprawy i Karty kontrolnej.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:3px">Analiza wszystkich akt przez Claude</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Claude czyta wszystkie dokumenty sprawy i tworzy streszczenia + ekstrakcję kluczowych faktów. Wyniki trafią automatycznie do Mapy sprawy i Karty kontrolnej.</div>
         </div>
         ${ClaudeBtn('Danaco Diagnostic · Inventarium causae — analiza akt', 'agent-1-mapa',
           'Działasz jako Agent-1 (Inventarium causae) reżimu danaco-core-crs. Masz dostęp do silnika i akt przez MCP danaco-core (katalog główny spraw) — NIE oczekuj treści w prompcie, SAM ją odczytaj. BOOTSTRAP: engine_bootstrap + engine_status. ODCZYT (obowiązkowy): hub_akta_lista katalogu sprawy → dla KAŻDEGO dokumentu tools_pdf_tekst, przeczytaj CAŁĄ treść (skany → run_intake/odczyt wizualny) — ZAKAZ streszczania z nazwy pliku. Na dowód odczytu przy każdym D-XX podaj dosłowny cytat (8-20 słów) z wnętrza; plik nieodczytany oznacz [NIE ODCZYTANO]. Dopiero potem: dla każdego dokumentu streszczenie (do 3 zdań oparte na treści) + kluczowe fakty z pinpointami D-XX/k.NN. DODATKOWO SYNTEZA MIĘDZYDOKUMENTOWA: zestaw treść różnych dokumentów i wyprowadź wnioski niewidoczne w żadnym z osobna (sprzeczności, rozbieżności dat/kwot, fakty przyznane vs kwestionowane, twierdzenia bez dowodu) — min. 5 powiązań ze skutkiem prawnym. LEX przez lex_master_lookup/lex_artykul/lex_wzmocnij. Zwróć w formacie ## DOWODY (D-XX | nazwa | rola dowodowa | „cytat-dowód" | streszczenie), ## STAN_FAKTYCZNY (YYYY-MM-DD | fakt | pinpoint D-XX), ## SYNTEZA_MIEDZYDOKUMENTOWA (Dok.A+Dok.B → wniosek → skutek prawny → podstawa), ## ENTITY_TRACKING, ## TIMELINE_AS_PROOF.')}
@@ -658,7 +658,7 @@ Konkretnie i merytorycznie, bez ogólników.`;
         btn.className = 'doc-claude-mini';
         btn.title = a.tytul;
         btn.innerHTML = a.ikona;
-        btn.style.cssText = 'position:absolute;top:10px;right:' + a.right + 'px;background:none;border:1px solid var(--border);border-radius:6px;padding:4px 8px;cursor:pointer;font-size:14px;color:var(--text-2);z-index:5';
+        btn.style.cssText = 'position:absolute;top:10px;right:' + a.right + 'px;background:none;border:1px solid var(--border);border-radius:var(--dn-r-xs);padding:4px 8px;cursor:pointer;font-size:var(--dn-fs-base);color:var(--text-2);z-index:calc(var(--dn-warstwa-tresc) + 4)';
         btn.onmouseover = () => { btn.style.background='var(--gold-ghost)'; };
         btn.onmouseout = () => { btn.style.background='none'; };
         btn.onclick = (ev) => { ev.stopPropagation(); zlecDokument(docId, a.akcja); };
@@ -681,31 +681,31 @@ Konkretnie i merytorycznie, bez ogólników.`;
 
     sec.innerHTML = `
       <div class="section-label">Pisma procesowe — sprawa ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:10px;padding:18px 22px;margin:16px 0">
-        <div style="font:600 14px system-ui;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>Przygotuj pismo procesowe</div>
-        <div style="font:400 13px/1.5 system-ui;color:var(--text-2);margin-bottom:12px">Opisz jakie pismo Claude ma przygotować dla tej sprawy (rodzaj pisma, kluczowe zarzuty/żądania, kontekst). Zlecenie trafia do skrzynki Danaco Most — Claude przygotuje <b>brief</b> i zatrzyma się do Twojej akceptacji (punkt kontrolny). Brief i pismo odbierzesz w panelu „Briefy i pisma od Claude" poniżej.</div>
-        <textarea id="pismo-instrukcja" placeholder="np. Apelacja od wyroku I instancji z 22.04.2026 — kluczowe zarzuty: art. 410 KPK (pominięcie zaświadczenia mBank D-11), art. 201 KPK (wadliwa opinia biegłego). Strategia A — uchylenie i uniewinnienie." style="width:100%;min-height:90px;padding:10px 14px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui;resize:vertical;background:var(--card)"></textarea>
+      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-md);padding:18px 22px;margin:16px 0">
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:6px;display:flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>Przygotuj pismo procesowe</div>
+        <div style="font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text-2);margin-bottom:12px">Opisz jakie pismo Claude ma przygotować dla tej sprawy (rodzaj pisma, kluczowe zarzuty/żądania, kontekst). Zlecenie trafia do skrzynki Danaco Most — Claude przygotuje <b>brief</b> i zatrzyma się do Twojej akceptacji (punkt kontrolny). Brief i pismo odbierzesz w panelu „Briefy i pisma od Claude" poniżej.</div>
+        <textarea id="pismo-instrukcja" placeholder="np. Apelacja od wyroku I instancji z 22.04.2026 — kluczowe zarzuty: art. 410 KPK (pominięcie zaświadczenia mBank D-11), art. 201 KPK (wadliwa opinia biegłego). Strategia A — uchylenie i uniewinnienie." style="width:100%;min-height:90px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;resize:vertical;background:var(--card)"></textarea>
         <div style="margin-top:10px">
-          <button class="claude-btn-pismo" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:8px;cursor:pointer;font:600 13px system-ui"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wywołaj Claude do przygotowania pisma</button>
+          <button class="claude-btn-pismo" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-sm);cursor:pointer;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wywołaj Claude do przygotowania pisma</button>
         </div>
       </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px">
-        <div style="font:600 14px system-ui;color:var(--text);margin-bottom:14px">Pisma wytworzone w sprawie (${pisma.length})</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px">
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:14px">Pisma wytworzone w sprawie (${pisma.length})</div>
         ${pisma.length ? pisma.slice().reverse().map(p => {
           const tytul = esc(p.tytul || p.typ || 'Pismo procesowe');
           const data = esc(p.data || '');
           const status = esc(p.status || 'draft');
-          return `<div style="padding:14px;border:1px solid var(--border-subtle);border-radius:8px;margin:8px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
+          return `<div style="padding:14px;border:1px solid var(--border-subtle);border-radius:var(--dn-r-sm);margin:8px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap">
             <div style="flex:1;min-width:200px">
-              <div style="font:600 14px system-ui;color:var(--text)">${tytul}</div>
-              <div style="font:400 12px system-ui;color:var(--text-3);margin-top:4px">${data} · ${status}${p.zrodlo?' · '+esc(p.zrodlo):''}</div>
+              <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">${tytul}</div>
+              <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:4px">${data} · ${status}${p.zrodlo?' · '+esc(p.zrodlo):''}</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
               <a class="btn gold sm" href="/api/case/${encodeURIComponent(c.id)}/pismo/${encodeURIComponent(p.id)}/docx" target="_blank">DOCX</a>
               <button class="btn ghost sm" onclick="window.__caseDelPismo&&window.__caseDelPismo('${esc(p.id)}')">Usuń</button>
             </div>
           </div>`;
-        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak pism. Użyj przycisku powyżej żeby Claude przygotował pismo.</div>'}
+        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak pism. Użyj przycisku powyżej żeby Claude przygotował pismo.</div>'}
       </div>
     `;
     const btnP = sec.querySelector('.claude-btn-pismo');
@@ -734,28 +734,28 @@ Konkretnie i merytorycznie, bez ogólników.`;
     if(!panel){
       panel = document.createElement('div');
       panel.id = 'pisma-briefy-panel';
-      panel.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0';
+      panel.style.cssText = 'background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0';
       sec.appendChild(panel);
     }
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
-        <div style="font:600 14px system-ui;color:var(--text)">Briefy i pisma od Claude</div>
-        <button onclick="window.__pismaBriefyOdswiez&&window.__pismaBriefyOdswiez()" style="border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font:400 12px system-ui;background:none">↻ Odśwież</button>
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">Briefy i pisma od Claude</div>
+        <button onclick="window.__pismaBriefyOdswiez&&window.__pismaBriefyOdswiez()" style="border:1px solid var(--border);border-radius:var(--dn-r-xs);padding:6px 12px;cursor:pointer;font:400 var(--dn-fs-sm) system-ui;background:none">↻ Odśwież</button>
       </div>
-      <div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-bottom:10px">Kliknij dokument, aby otworzyć go w trybie przeglądu: zaznacz fragment i kliknij „Oznacz korektę" albo dopisuj własne uwagi wprost w treści — Twoje adnotacje zostaną przekazane Claude jako wiążące korekty.</div>
-      <div id="pisma-briefy-lista" style="font:400 13px system-ui;color:var(--text-3)">Ładowanie…</div>
-      <div id="pisma-brief-edytor" style="display:none;margin-top:12px;border:2px solid var(--gold,#aa8748);border-radius:10px;background:var(--surface)">
+      <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-bottom:10px">Kliknij dokument, aby otworzyć go w trybie przeglądu: zaznacz fragment i kliknij „Oznacz korektę" albo dopisuj własne uwagi wprost w treści — Twoje adnotacje zostaną przekazane Claude jako wiążące korekty.</div>
+      <div id="pisma-briefy-lista" style="font:400 var(--dn-fs-base) system-ui;color:var(--text-3)">Ładowanie…</div>
+      <div id="pisma-brief-edytor" style="display:none;margin-top:12px;border:2px solid var(--gold,#aa8748);border-radius:var(--dn-r-md);background:var(--surface)">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--border)">
-          <div id="pisma-brief-tytul" style="font:600 13px system-ui;color:var(--gold-dark)"></div>
+          <div id="pisma-brief-tytul" style="font:600 var(--dn-fs-base) system-ui;color:var(--gold-dark)"></div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button onclick="window.__briefOznaczKorekte()" style="background:var(--red,#a04040);color:var(--text-inv,#fff);border:none;border-radius:6px;padding:7px 12px;cursor:pointer;font:600 12px system-ui">Oznacz korektę (zaznaczenie)</button>
-            <button onclick="window.__briefAkceptuj()" style="background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:6px;padding:7px 12px;cursor:pointer;font:600 12px system-ui">✓ Akceptuję brief → pismo</button>
-            <button onclick="window.__briefWyslijKorekty()" style="background:var(--steel,#4A7090);color:var(--text-inv,#fff);border:none;border-radius:6px;padding:7px 12px;cursor:pointer;font:600 12px system-ui">Wyślij korekty do Claude</button>
-            <button onclick="document.getElementById('pisma-brief-edytor').style.display='none'" style="background:none;border:1px solid var(--border);border-radius:6px;padding:7px 10px;cursor:pointer;font:400 12px system-ui">✕</button>
+            <button onclick="window.__briefOznaczKorekte()" style="background:var(--red,#a04040);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-xs);padding:7px 12px;cursor:pointer;font:600 var(--dn-fs-sm) system-ui">Oznacz korektę (zaznaczenie)</button>
+            <button onclick="window.__briefAkceptuj()" style="background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-xs);padding:7px 12px;cursor:pointer;font:600 var(--dn-fs-sm) system-ui">✓ Akceptuję brief → pismo</button>
+            <button onclick="window.__briefWyslijKorekty()" style="background:var(--steel,#4A7090);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-xs);padding:7px 12px;cursor:pointer;font:600 var(--dn-fs-sm) system-ui">Wyślij korekty do Claude</button>
+            <button onclick="document.getElementById('pisma-brief-edytor').style.display='none'" style="background:none;border:1px solid var(--border);border-radius:var(--dn-r-xs);padding:7px 10px;cursor:pointer;font:400 var(--dn-fs-sm) system-ui">✕</button>
           </div>
         </div>
-        <div style="padding:4px 14px 0;font:400 11px system-ui;color:var(--text-3)">Wpisywany tekst i oznaczenia w kolorze czerwonym = korekty operatora. Treść oryginału możesz swobodnie adnotować — oryginalny plik pozostaje nienaruszony.</div>
-        <div id="pisma-brief-tresc" contenteditable="true" spellcheck="false" style="padding:14px 18px;max-height:560px;overflow:auto;font:400 13px/1.7 system-ui;color:var(--text);white-space:pre-wrap;outline:none"></div>
+        <div style="padding:4px 14px 0;font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">Wpisywany tekst i oznaczenia w kolorze czerwonym = korekty operatora. Treść oryginału możesz swobodnie adnotować — oryginalny plik pozostaje nienaruszony.</div>
+        <div id="pisma-brief-tresc" contenteditable="true" spellcheck="false" style="padding:14px 18px;max-height:560px;overflow:auto;font:400 var(--dn-fs-base)/1.7 system-ui;color:var(--text);white-space:pre-wrap;outline:none"></div>
       </div>
     `;
     loadBriefyPismaLista();
@@ -786,27 +786,27 @@ Konkretnie i merytorycznie, bez ogólników.`;
           : _ic('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>');
         const label = esc(a.title || a.preset_label || a.agent || 'Opracowanie');
         const dataStr = (a.data_utworzenia||'').slice(0,16).replace('T',' ');
-        const wersja = a.wersja ? `<span style="background:var(--gold-light,#f5eed4);color:var(--gold-dark,#7a5c1e);border-radius:4px;padding:1px 6px;font:600 10px system-ui">v${a.wersja}</span>` : '';
-        const mdBtn = a.plik_md ? `<button onclick="window.__briefOtworz('${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:5px;padding:3px 9px;font:600 11px system-ui;cursor:pointer">Podgląd</button>` : '';
-        const docxBtn = a.plik_docx ? `<a href="${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_docx)}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:5px;padding:3px 9px;font:500 11px system-ui;text-decoration:none;display:inline-block">DOCX</a>` : '';
+        const wersja = a.wersja ? `<span style="background:var(--gold-light,#f5eed4);color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:1px 6px;font:600 var(--dn-fs-xs) system-ui">v${a.wersja}</span>` : '';
+        const mdBtn = a.plik_md ? `<button onclick="window.__briefOtworz('${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;cursor:pointer">Podgląd</button>` : '';
+        const docxBtn = a.plik_docx ? `<a href="${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_docx)}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:var(--dn-r-xs);padding:3px 9px;font:500 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">DOCX</a>` : '';
         // Preferuj realny zapisany PDF (a.plik_pdf) serwowany przez /artefakt-file —
         // działa bez LibreOffice i obejmuje artefakty PDF-only. Dopiero w fallbacku
         // (jest tylko DOCX) użyj konwersji on-demand /artefakt-pdf?p=<docx>.
         const pdfHref = a.plik_pdf
           ? `${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_pdf)}`
           : (a.plik_docx ? `${API}/api/case/${cid}/artefakt-pdf?p=${encodeURIComponent(a.plik_docx)}` : '');
-        const pdfBtn  = pdfHref ? `<a href="${pdfHref}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:5px;padding:3px 9px;font:500 11px system-ui;text-decoration:none;display:inline-block">PDF</a>` : '';
+        const pdfBtn  = pdfHref ? `<a href="${pdfHref}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:var(--dn-r-xs);padding:3px 9px;font:500 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">PDF</a>` : '';
         // audyt v2 #19: eksporty silnika mają plik_*=None i wypełnioną sciezka
         // (_zrodlo='silnik') → przycisk podglądu z /canvas-file?f=<basename>.
         const _basename19 = (p) => String(p||'').replace(/\\/g,'/').split('/').pop();
         const canvasName = (!a.plik_md && !a.plik_docx && !a.plik_pdf && (a.sciezka || a._zrodlo === 'silnik')) ? _basename19(a.sciezka) : '';
-        const canvasBtn = canvasName ? `<a href="${API}/api/case/${cid}/canvas-file?f=${encodeURIComponent(canvasName)}" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:5px;padding:3px 9px;font:600 11px system-ui;text-decoration:none;display:inline-block">Podgląd</a>` : '';
+        const canvasBtn = canvasName ? `<a href="${API}/api/case/${cid}/canvas-file?f=${encodeURIComponent(canvasName)}" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">Podgląd</a>` : '';
         const delStem = esc(a.plik_md||a.plik_docx||a.plik_pdf||a.sciezka||'');
-        const delBtn  = delStem ? `<button onclick="window.__briefArtefaktUsun&&window.__briefArtefaktUsun('${delStem}');return false" title="Usuń artefakt" style="border:1px solid rgba(160,64,64,.3);background:transparent;color:var(--red,#a04040);border-radius:5px;padding:3px 7px;font:500 11px system-ui;cursor:pointer"><svg viewBox='0 0 24 24' width='12' height='12' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3 6 5 6 21 6'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg></button>` : '';
-        return `<div style="padding:11px 14px;border-left:3px solid var(--gold,#aa8748);background:var(--surface);border-radius:0 8px 8px 0;margin:6px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        const delBtn  = delStem ? `<button onclick="window.__briefArtefaktUsun&&window.__briefArtefaktUsun('${delStem}');return false" title="Usuń artefakt" style="border:1px solid rgba(160,64,64,.3);background:transparent;color:var(--red,#a04040);border-radius:var(--dn-r-xs);padding:3px 7px;font:500 var(--dn-fs-xs) system-ui;cursor:pointer"><svg viewBox='0 0 24 24' width='12' height='12' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3 6 5 6 21 6'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg></button>` : '';
+        return `<div style="padding:11px 14px;border-left:3px solid var(--gold,#aa8748);background:var(--surface);border-radius:0 var(--dn-r-sm) var(--dn-r-sm) 0;margin:6px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div style="min-width:0;flex:1">
-            <div style="font:600 13px var(--ff,system-ui);color:var(--text);margin-bottom:4px">${ikona}${label}</div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${wersja}<span style="font:400 11px system-ui;color:var(--text-4)">${esc(a.agent||'')}</span>${dataStr ? `<span style="font:400 11px system-ui;color:var(--text-4)">· ${dataStr}</span>` : ''}</div>
+            <div style="font:600 var(--dn-fs-base) var(--ff,system-ui);color:var(--text);margin-bottom:4px">${ikona}${label}</div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${wersja}<span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">${esc(a.agent||'')}</span>${dataStr ? `<span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">· ${dataStr}</span>` : ''}</div>
           </div>
           <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">${mdBtn}${docxBtn}${pdfBtn}${canvasBtn}${delBtn}</div>
         </div>`;
@@ -940,28 +940,28 @@ Konkretnie i merytorycznie, bez ogólników.`;
     const rek = _maTresc(rekR) ? _naTekst(rekR) : '';
     sec.innerHTML = `
       <div class="section-label">Mapa sprawy — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-md);padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:240px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:4px">Mapa sprawy — Danaco Diagnostic</div>
-          <div style="font:500 11px/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Inventarium causae</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Wywołuje Danaco Diagnostic silnika danaco-core-crs 7.0: identyfikacja stron · kalendarium · entity tracking · timeline as proof · stan faktyczny z pinpointami.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:4px">Mapa sprawy — Danaco Diagnostic</div>
+          <div style="font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Inventarium causae</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Wywołuje Danaco Diagnostic silnika danaco-core-crs 7.0: identyfikacja stron · kalendarium · entity tracking · timeline as proof · stan faktyczny z pinpointami.</div>
         </div>
         ${ClaudeBtn('Danaco Diagnostic · Inventarium causae — Mapa sprawy', 'agent-1-mapa',
           'Wykonaj pełną MAPĘ SPRAWY zgodnie z protokołem Agent-1 Inventarium causae (danaco-core-crs 7.0). Zwróć sekcje: ## IDENTYFIKACJA, ## STAN_FAKTYCZNY (lista YYYY-MM-DD | fakt | D-XX), ## KALENDARIUM, ## ENTITY_TRACKING, ## TIMELINE_AS_PROOF, ## ZARZUTY (numerowane z podstawą prawną), ## DOWODY KLUCZOWE, ## REKOMENDACJA.')}
       </div>
-      ${sf.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Stan faktyczny (${sf.length})</h3>
-        <table style="width:100%;border-collapse:collapse">${sf.map(x => `<tr><td style="padding:6px 10px;border-bottom:1px solid var(--border-subtle);font:500 12px 'JetBrains Mono',monospace;color:var(--text-3);white-space:nowrap;width:110px">${esc(x.data||'—')}</td><td style="padding:6px 10px;border-bottom:1px solid var(--border-subtle);font-size:13px">${esc(x.fakt||'')}${x.pinpoint?' <span style="color:var(--gold-dark);font-weight:600;font-size:11px;font-family:JetBrains Mono,monospace">'+esc(x.pinpoint)+'</span>':''}</td></tr>`).join('')}</table>
+      ${sf.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Stan faktyczny (${sf.length})</h3>
+        <table style="width:100%;border-collapse:collapse">${sf.map(x => `<tr><td style="padding:6px 10px;border-bottom:1px solid var(--border-subtle);font:500 var(--dn-fs-sm) 'JetBrains Mono',monospace;color:var(--text-3);white-space:nowrap;width:110px">${esc(x.data||'—')}</td><td style="padding:6px 10px;border-bottom:1px solid var(--border-subtle);font-size:var(--dn-fs-base)">${esc(x.fakt||'')}${x.pinpoint?' <span style="color:var(--gold-dark);font-weight:600;font-size:var(--dn-fs-xs);font-family:JetBrains Mono,monospace">'+esc(x.pinpoint)+'</span>':''}</td></tr>`).join('')}</table>
       </div>` : ''}
-      ${zar.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Zarzuty (${zar.length})</h3>
-        ${zar.map(z => `<div style="padding:12px 14px;background:var(--gold-ghost);border-left:3px solid var(--gold);border-radius:0 4px 4px 0;margin:8px 0"><div style="font:600 12px system-ui;color:var(--gold-dark);margin-bottom:3px">Zarzut ${esc(String(z.nr||'?'))}${z.podstawa?' · '+esc(z.podstawa):''}</div><div style="font:400 13px system-ui">${esc(z.tresc||'')}</div></div>`).join('')}
+      ${zar.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Zarzuty (${zar.length})</h3>
+        ${zar.map(z => `<div style="padding:12px 14px;background:var(--gold-ghost);border-left:3px solid var(--gold);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0"><div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark);margin-bottom:3px">Zarzut ${esc(String(z.nr||'?'))}${z.podstawa?' · '+esc(z.podstawa):''}</div><div style="font:400 var(--dn-fs-base) system-ui">${esc(z.tresc||'')}</div></div>`).join('')}
       </div>` : ''}
-      ${rek ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Rekomendacja</h3>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text)">${esc(rek)}</div>
+      ${rek ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Rekomendacja</h3>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text)">${esc(rek)}</div>
       </div>` : ''}
-      ${!sf.length && !zar.length && !rek ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 13px system-ui">Mapa sprawy pusta. Wywołaj Claude przyciskiem powyżej, pobierz artefakt z Pobrane, zaimportuj.</div>' : ''}
+      ${!sf.length && !zar.length && !rek ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Mapa sprawy pusta. Wywołaj Claude przyciskiem powyżej, pobierz artefakt z Pobrane, zaimportuj.</div>' : ''}
     `;
     attachClaudeBtns(sec);
   }
@@ -978,24 +978,24 @@ Konkretnie i merytorycznie, bez ogólników.`;
     const braki = (vc && vc.braki_akt) || [];
     sec.innerHTML = `
       <div class="section-label">Karta kontrolna teczki — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-md);padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:240px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:4px">Karta kontrolna — Danaco Gate</div>
-          <div style="font:500 11px/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Custos qualitatis · danaco-core-crs</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Claude sprawdza kompletność akt, identyfikuje braki, listuje dowody zabezpieczone i pisma w drodze. Wynik trafia tutaj automatycznie.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:4px">Karta kontrolna — Danaco Gate</div>
+          <div style="font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Custos qualitatis · danaco-core-crs</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Claude sprawdza kompletność akt, identyfikuje braki, listuje dowody zabezpieczone i pisma w drodze. Wynik trafia tutaj automatycznie.</div>
         </div>
         ${ClaudeBtn('Danaco Gate · Custos qualitatis — Karta kontrolna', 'agent-1-karta',
           'Wykonaj KARTĘ KONTROLNĄ TECZKI zgodnie z Agent-1 (danaco-core-crs). Zwróć sekcje: ## KARTA_KOMPLETNOSC (ocena stanu akt — 11 elementów obligatoryjnych), ## BRAKI_AKT (lista co brakuje + konkretna ścieżka uzupełnienia), ## DOWODY_ZABEZPIECZONE, ## PISMA_W_DRODZE, ## REKOMENDACJA_AKT.')}
       </div>
-      ${kk ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Ocena kompletności</h3>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text);white-space:pre-wrap">${esc(kk)}</div>
+      ${kk ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Ocena kompletności</h3>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text);white-space:pre-wrap">${esc(kk)}</div>
       </div>` : ''}
-      ${braki.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px;color:var(--red,#a04040)">⚠ Braki akt (${braki.length})</h3>
-        <ul style="margin:0;padding-left:20px;font:400 13px/1.6 system-ui">${braki.map(b => `<li style="margin-bottom:6px">${esc(typeof b === 'string' ? b : (b.opis||b.nazwa||JSON.stringify(b)))}</li>`).join('')}</ul>
+      ${braki.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px;color:var(--red,#a04040)">⚠ Braki akt (${braki.length})</h3>
+        <ul style="margin:0;padding-left:20px;font:400 var(--dn-fs-base)/1.6 system-ui">${braki.map(b => `<li style="margin-bottom:6px">${esc(typeof b === 'string' ? b : (b.opis||b.nazwa||JSON.stringify(b)))}</li>`).join('')}</ul>
       </div>` : ''}
-      ${!kk && !braki.length ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 13px system-ui">Karta kontrolna pusta. Wywołaj Claude przyciskiem powyżej.</div>' : ''}
+      ${!kk && !braki.length ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Karta kontrolna pusta. Wywołaj Claude przyciskiem powyżej.</div>' : ''}
     `;
     attachClaudeBtns(sec);
   }
@@ -1057,45 +1057,45 @@ Konkretnie i merytorycznie, bez ogólników.`;
     const linie = (vc && vc.linie_orzecznicze) || [];
 
     target.innerHTML = `
-      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-md);padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:240px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:4px">Materiały LEX — Danaco Lex</div>
-          <div style="font:500 11px/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Inquisitor iuris</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Claude wyszukuje w bazie danaco-lex (4301 tez SN/SA, 60 linii orzeczniczych, 768 komentarzy doktrynalnych, 53 ustawy) materiały relewantne dla tej sprawy.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:4px">Materiały LEX — Danaco Lex</div>
+          <div style="font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Inquisitor iuris</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Claude wyszukuje w bazie danaco-lex (4301 tez SN/SA, 60 linii orzeczniczych, 768 komentarzy doktrynalnych, 53 ustawy) materiały relewantne dla tej sprawy.</div>
         </div>
         ${ClaudeBtn('Danaco Lex · Inquisitor iuris — nawigator', 'agent-3-lex',
           'Wykonaj WYSZUKIWANIE LEX zgodnie z Agent-3 Inquisitor iuris (danaco-core-crs 7.0). Bazując na zarzutach i podstawach prawnych w sprawie, wywołaj nawigator LEX z progami rygoru (pokaz_artykul / wzmocnij / znajdz_linie_orzecznicze / pokaz_komentarz). Zwróć sekcje: ## PRZEPISY_BAZOWE (lista artykułów z treścią), ## ORZECZNICTWO (lista sygnatura | sąd | data | teza), ## LINIE_ORZECZNICZE (z naciskiem na linie!), ## KOMENTARZE (doktryna), ## LEX_TRACE (log wywołań nawigatora — Gate 3 zwaliduje progi).')}
       </div>
-      ${orz.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Orzecznictwo (${orz.length})</h3>
-        ${orz.map(o => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px 'JetBrains Mono',monospace;color:var(--gold-dark)">${esc(o.sygnatura||'')}${o.sad?' · '+esc(o.sad):''}${o.data?' · '+esc(o.data):''}</div>${o.teza?'<div style="font:400 13px/1.5 system-ui;margin-top:4px;color:var(--text-2)">'+esc(o.teza)+'</div>':''}</div>`).join('')}
+      ${orz.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Orzecznictwo (${orz.length})</h3>
+        ${orz.map(o => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) 'JetBrains Mono',monospace;color:var(--gold-dark)">${esc(o.sygnatura||'')}${o.sad?' · '+esc(o.sad):''}${o.data?' · '+esc(o.data):''}</div>${o.teza?'<div style="font:400 var(--dn-fs-base)/1.5 system-ui;margin-top:4px;color:var(--text-2)">'+esc(o.teza)+'</div>':''}</div>`).join('')}
       </div>` : ''}
-      ${przepisy.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Przepisy bazowe (${przepisy.length})</h3>
-        ${przepisy.map(p => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px 'JetBrains Mono',monospace;color:var(--gold-dark)">${esc(typeof p === 'string' ? p : (p.artykul||p.podstawa||''))}</div>${p.tresc?'<div style="font:400 12px/1.5 system-ui;margin-top:4px;color:var(--text-2);white-space:pre-wrap">'+esc(p.tresc)+'</div>':''}</div>`).join('')}
+      ${przepisy.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Przepisy bazowe (${przepisy.length})</h3>
+        ${przepisy.map(p => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) 'JetBrains Mono',monospace;color:var(--gold-dark)">${esc(typeof p === 'string' ? p : (p.artykul||p.podstawa||''))}</div>${p.tresc?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin-top:4px;color:var(--text-2);white-space:pre-wrap">'+esc(p.tresc)+'</div>':''}</div>`).join('')}
       </div>` : ''}
-      ${linie.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Linie orzecznicze (${linie.length})</h3>
-        ${linie.map(l => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px system-ui">${esc(l.nazwa||'—')}</div>${l.sygnatura_zalozycielska?'<div style="font:500 12px JetBrains Mono,monospace;color:var(--gold-dark);margin-top:3px">założycielska: '+esc(l.sygnatura_zalozycielska)+'</div>':''}${l.podtrzymujace?'<div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">podtrzymujące: '+esc(l.podtrzymujace)+'</div>':''}</div>`).join('')}
+      ${linie.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Linie orzecznicze (${linie.length})</h3>
+        ${linie.map(l => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) system-ui">${esc(l.nazwa||'—')}</div>${l.sygnatura_zalozycielska?'<div style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--gold-dark);margin-top:3px">założycielska: '+esc(l.sygnatura_zalozycielska)+'</div>':''}${l.podtrzymujace?'<div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">podtrzymujące: '+esc(l.podtrzymujace)+'</div>':''}</div>`).join('')}
       </div>` : ''}
-      ${komentarze.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Komentarze doktrynalne (${komentarze.length})</h3>
-        ${komentarze.map(k => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 13px system-ui">${esc(k.tytul||'—')}</div>${k.autor?'<div style="font:400 11px system-ui;color:var(--text-3);margin-top:3px">'+esc(k.autor)+(k.zrodlo?' · '+esc(k.zrodlo):'')+'</div>':''}${k.fragment?'<div style="font:400 12px/1.5 system-ui;margin-top:4px;color:var(--text-2);font-style:italic">"'+esc(k.fragment)+'"</div>':''}</div>`).join('')}
+      ${komentarze.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Komentarze doktrynalne (${komentarze.length})</h3>
+        ${komentarze.map(k => `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:600 var(--dn-fs-base) system-ui">${esc(k.tytul||'—')}</div>${k.autor?'<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:3px">'+esc(k.autor)+(k.zrodlo?' · '+esc(k.zrodlo):'')+'</div>':''}${k.fragment?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;margin-top:4px;color:var(--text-2);font-style:italic">"'+esc(k.fragment)+'"</div>':''}</div>`).join('')}
       </div>` : ''}
-      ${!orz.length && !przepisy.length && !linie.length && !komentarze.length ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak materiałów LEX. Wywołaj Claude przyciskiem powyżej.</div>' : ''}
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:14px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      ${!orz.length && !przepisy.length && !linie.length && !komentarze.length ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak materiałów LEX. Wywołaj Claude przyciskiem powyżej.</div>' : ''}
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:16px 20px;margin:14px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
         <div style="flex:1;min-width:260px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:3px">Wykaz LEX dla sprawy (Claude)</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Claude przeszukuje bazę Danaco LEX pod kątem tej sprawy i zwraca wykaz: przepisy, orzecznictwo, linie orzecznicze, komentarze — z prowenancją (LEX trace). Wynik zasila tę sekcję i artefakty.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:3px">Wykaz LEX dla sprawy (Claude)</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Claude przeszukuje bazę Danaco LEX pod kątem tej sprawy i zwraca wykaz: przepisy, orzecznictwo, linie orzecznicze, komentarze — z prowenancją (LEX trace). Wynik zasila tę sekcję i artefakty.</div>
         </div>
-        <button onclick="window.__lexZlecWykaz&&window.__lexZlecWykaz()" style="background:var(--gold,#aa8748);color:#fff;border:none;border-radius:8px;padding:9px 16px;cursor:pointer;font:600 12px system-ui">Dobierz wykaz LEX</button>
+        <button onclick="window.__lexZlecWykaz&&window.__lexZlecWykaz()" style="background:var(--gold,#aa8748);color:#fff;border:none;border-radius:var(--dn-r-sm);padding:9px 16px;cursor:pointer;font:600 var(--dn-fs-sm) system-ui">Dobierz wykaz LEX</button>
       </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin:14px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:16px 20px;margin:14px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
         <div style="flex:1;min-width:260px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:3px">Oceń moje materiały LEX (Claude)</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Claude analizuje materiały wgrane do biblioteki LEX (sekcja Danaco LEX), przygotowuje ocenę zwrotną (przydatność, aktualność, wiarygodność), a materiały ocenione jako dobre utrwala na stałe w macierzy sprawy (rejestr + artefakty). W uwagach możesz wskazać konkretne pliki.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:3px">Oceń moje materiały LEX (Claude)</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Claude analizuje materiały wgrane do biblioteki LEX (sekcja Danaco LEX), przygotowuje ocenę zwrotną (przydatność, aktualność, wiarygodność), a materiały ocenione jako dobre utrwala na stałe w macierzy sprawy (rejestr + artefakty). W uwagach możesz wskazać konkretne pliki.</div>
         </div>
-        <button onclick="window.__lexZlecOcena&&window.__lexZlecOcena()" style="background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:8px;padding:9px 16px;cursor:pointer;font:600 12px system-ui">Oceń i wepnij do sprawy</button>
+        <button onclick="window.__lexZlecOcena&&window.__lexZlecOcena()" style="background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-sm);padding:9px 16px;cursor:pointer;font:600 var(--dn-fs-sm) system-ui">Oceń i wepnij do sprawy</button>
       </div>
     `;
     attachClaudeBtns(target);
@@ -1148,58 +1148,58 @@ Konkretnie i merytorycznie, bez ogólników.`;
 
     sec.innerHTML = `
       <div class="section-label">Analiza prawna — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:10px;padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="background:var(--gold-ghost,#f7f5f0);border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-md);padding:16px 20px;margin:16px 0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div style="flex:1;min-width:240px">
-          <div style="font:600 14px system-ui;color:var(--text);margin-bottom:4px">Analiza prawna — Danaco Ratio / Danaco Flow</div>
-          <div style="font:500 11px/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Subsumptor evidens · Subsumptor inveniens · danaco-core-crs</div>
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-3)">Subsumpcja prima facie (Danaco Ratio · Subsumptor evidens), argumentacja nieoczywista (Danaco Flow · Subsumptor inveniens), warianty PVP A/B/C, ryzyka, synteza strategiczna Danaco Orchestrator.</div>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:4px">Analiza prawna — Danaco Ratio / Danaco Flow</div>
+          <div style="font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);margin-bottom:4px">Subsumptor evidens · Subsumptor inveniens · danaco-core-crs</div>
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">Subsumpcja prima facie (Danaco Ratio · Subsumptor evidens), argumentacja nieoczywista (Danaco Flow · Subsumptor inveniens), warianty PVP A/B/C, ryzyka, synteza strategiczna Danaco Orchestrator.</div>
         </div>
         ${ClaudeBtn('Danaco Ratio · Subsumptor evidens — subsumpcja klasyczna (PVP A/B/C)', 'agent-4-subsumpcja-klasyczna',
           'Wykonaj SUBSUMPCJĘ PRIMA FACIE zgodnie z Agent-4 Subsumptor evidens (danaco-core-crs 7.0). Każda teza w 5-elementowej kotwicy: NORMA + PRÓG_UZNANIA + FAKT + DOWÓD (D-XX) + SKUTEK_PRAWNY. Trzy warianty PVP A/B/C z prawdopodobieństwami sukcesu. Zwróć sekcje: ## SUBSUMPCJA_KOTWICE, ## STRATEGIA (### Wariant A / B / C), ## RYZYKA (per wariant), ## KANDYDACI_ARMATY (1-2 dla Orchestratora), ## REKOMENDACJA.')}
       </div>
-      ${subs ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Subsumpcja (kotwica 5-elementowa)</h3>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text);white-space:pre-wrap">${esc(_naTekst(subs))}</div>
+      ${subs ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Subsumpcja (kotwica 5-elementowa)</h3>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text);white-space:pre-wrap">${esc(_naTekst(subs))}</div>
       </div>` : ''}
-      ${strat.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Strategia procesowa (${strat.length})</h3>
-        ${strat.map(s => `<div style="padding:14px 16px;background:var(--gold-ghost);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;margin:10px 0"><div style="font:600 13px system-ui;color:var(--gold-dark);margin-bottom:6px">${esc(s.wariant||s.nazwa||'—')}${s.prawdopodobienstwo?' · p='+esc(s.prawdopodobienstwo):''}</div>${s.cel?'<div style="font:500 13px system-ui;margin-bottom:6px">'+esc(s.cel)+'</div>':''}${s.kroki && s.kroki.length ? '<ul style="margin:0;padding-left:18px;font:400 12px/1.5 system-ui">'+s.kroki.map(k => '<li>'+esc(k)+'</li>').join('')+'</ul>' : ''}</div>`).join('')}
+      ${strat.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Strategia procesowa (${strat.length})</h3>
+        ${strat.map(s => `<div style="padding:14px 16px;background:var(--gold-ghost);border-left:3px solid var(--gold);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:10px 0"><div style="font:600 var(--dn-fs-base) system-ui;color:var(--gold-dark);margin-bottom:6px">${esc(s.wariant||s.nazwa||'—')}${s.prawdopodobienstwo?' · p='+esc(s.prawdopodobienstwo):''}</div>${s.cel?'<div style="font:500 var(--dn-fs-base) system-ui;margin-bottom:6px">'+esc(s.cel)+'</div>':''}${s.kroki && s.kroki.length ? '<ul style="margin:0;padding-left:18px;font:400 var(--dn-fs-sm)/1.5 system-ui">'+s.kroki.map(k => '<li>'+esc(k)+'</li>').join('')+'</ul>' : ''}</div>`).join('')}
       </div>` : ''}
-      ${ryzyka.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Ryzyka procesowe (${ryzyka.length})</h3>
-        ${ryzyka.map(r => { const col = r.poziom==='wysokie'?'var(--red,#a04040)':r.poziom==='średnie'||r.poziom==='srednie'?'var(--amber,#8a6820)':'var(--green,#4a7a60)'; return `<div style="padding:10px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 4px 4px 0;margin:6px 0"><div style="font:600 11px system-ui;color:${col};text-transform:uppercase;margin-bottom:3px">${esc(r.poziom||'?')}</div><div style="font:400 13px system-ui">${esc(r.opis||'')}</div></div>`; }).join('')}
+      ${ryzyka.length ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:12px">Ryzyka procesowe (${ryzyka.length})</h3>
+        ${ryzyka.map(r => { const col = r.poziom==='wysokie'?'var(--red,#a04040)':r.poziom==='średnie'||r.poziom==='srednie'?'var(--amber,#8a6820)':'var(--green,#4a7a60)'; return `<div style="padding:10px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:6px 0"><div style="font:600 var(--dn-fs-xs) system-ui;color:${col};text-transform:uppercase;margin-bottom:3px">${esc(r.poziom||'?')}</div><div style="font:400 var(--dn-fs-base) system-ui">${esc(r.opis||'')}</div></div>`; }).join('')}
       </div>` : ''}
-      ${synteza ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Synteza strategiczna <span style="font-size:11px;color:var(--gold-dark);font-weight:500">Danaco Orchestrator · Advocatus principalis</span></h3>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text);white-space:pre-wrap">${esc(_naTekst(synteza))}</div>
+      ${synteza ? `<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin-bottom:8px">Synteza strategiczna <span style="font-size:var(--dn-fs-xs);color:var(--gold-dark);font-weight:500">Danaco Orchestrator · Advocatus principalis</span></h3>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text);white-space:pre-wrap">${esc(_naTekst(synteza))}</div>
       </div>` : ''}
-      ${!subs && !strat.length && !ryzyka.length && !synteza ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak analizy prawnej. Wywołaj Claude przyciskiem powyżej.</div>' : ''}
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
+      ${!subs && !strat.length && !ryzyka.length && !synteza ? '<div style="padding:32px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak analizy prawnej. Wywołaj Claude przyciskiem powyżej.</div>' : ''}
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
-          <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin:0">Opracowania Claude (artefakty sprawy)</h3>
+          <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin:0">Opracowania Claude (artefakty sprawy)</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn sm" onclick="window.__analizaZlecPelna&&window.__analizaZlecPelna()" style="background:var(--gold,#aa8748);color:#fff;border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font:500 12px system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Pełna analiza prawna (Claude)</button>
-            <button class="btn sm" onclick="window.__analizaZlecDelta&&window.__analizaZlecDelta()" title="Sprawa już analizowana — Claude liczy wyłącznie deltę nowych dokumentów/faktów i regeneruje artefakty (mapa, karta, analiza, memorandum, stan sprawy) + nota zmian" style="background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:6px;padding:6px 14px;cursor:pointer;font:500 12px system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Aktualizacja analizy (delta)</button>
-            <button class="btn ghost sm" onclick="window.__analizaArtefaktyOdswiez&&window.__analizaArtefaktyOdswiez()" style="border:1px solid var(--border);border-radius:6px;padding:6px 12px;cursor:pointer;font:400 12px system-ui;background:none">↻ Odśwież</button>
+            <button class="btn sm" onclick="window.__analizaZlecPelna&&window.__analizaZlecPelna()" style="background:var(--gold,#aa8748);color:#fff;border:none;border-radius:var(--dn-r-xs);padding:6px 14px;cursor:pointer;font:500 var(--dn-fs-sm) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Pełna analiza prawna (Claude)</button>
+            <button class="btn sm" onclick="window.__analizaZlecDelta&&window.__analizaZlecDelta()" title="Sprawa już analizowana — Claude liczy wyłącznie deltę nowych dokumentów/faktów i regeneruje artefakty (mapa, karta, analiza, memorandum, stan sprawy) + nota zmian" style="background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border:none;border-radius:var(--dn-r-xs);padding:6px 14px;cursor:pointer;font:500 var(--dn-fs-sm) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Aktualizacja analizy (delta)</button>
+            <button class="btn ghost sm" onclick="window.__analizaArtefaktyOdswiez&&window.__analizaArtefaktyOdswiez()" style="border:1px solid var(--border);border-radius:var(--dn-r-xs);padding:6px 12px;cursor:pointer;font:400 var(--dn-fs-sm) system-ui;background:none">↻ Odśwież</button>
           </div>
         </div>
-        <div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-bottom:10px">Dokumenty wygenerowane przez silnik danaco-core-crs w szablonie „Danaco Core — Analiza prawna" (md / DOCX / PDF). Kliknij tytuł, aby otworzyć podgląd.</div>
-        <div id="analiza-artefakty-lista" style="font:400 13px system-ui;color:var(--text-3)">Ładowanie artefaktów…</div>
-        <div id="analiza-artefakt-podglad" style="display:none;margin-top:12px;border:1px solid var(--gold,#aa8748);border-radius:8px;background:var(--surface);padding:18px 22px;max-height:520px;overflow:auto">
+        <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-bottom:10px">Dokumenty wygenerowane przez silnik danaco-core-crs w szablonie „Danaco Core — Analiza prawna" (md / DOCX / PDF). Kliknij tytuł, aby otworzyć podgląd.</div>
+        <div id="analiza-artefakty-lista" style="font:400 var(--dn-fs-base) system-ui;color:var(--text-3)">Ładowanie artefaktów…</div>
+        <div id="analiza-artefakt-podglad" style="display:none;margin-top:12px;border:1px solid var(--gold,#aa8748);border-radius:var(--dn-r-sm);background:var(--surface);padding:18px 22px;max-height:520px;overflow:auto">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <div id="analiza-artefakt-tytul" style="font:600 14px system-ui;color:var(--gold-dark)"></div>
-            <button onclick="document.getElementById('analiza-artefakt-podglad').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--text-3)">×</button>
+            <div id="analiza-artefakt-tytul" style="font:600 var(--dn-fs-base) system-ui;color:var(--gold-dark)"></div>
+            <button onclick="document.getElementById('analiza-artefakt-podglad').style.display='none'" style="background:none;border:none;cursor:pointer;font-size:var(--dn-fs-lg);color:var(--text-3)">×</button>
           </div>
-          <div id="analiza-artefakt-tresc" style="font:400 13px/1.7 system-ui;color:var(--text);white-space:pre-wrap"></div>
+          <div id="analiza-artefakt-tresc" style="font:400 var(--dn-fs-base)/1.7 system-ui;color:var(--text);white-space:pre-wrap"></div>
         </div>
       </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <h3 style="font:500 16px 'Cormorant Garamond',Georgia,serif;margin:0 0 6px">Zlecenie indywidualne dla Claude</h3>
-        <div style="font:400 12px/1.5 system-ui;color:var(--text-3);margin-bottom:10px">Wpisz własne polecenie lub uwagi do wykonania na tej sprawie. Claude wykona je narzędziami silnika (LEX, rejestr, akta), a wynik zapisze jako artefakt „Analiza prawna" powyżej.</div>
-        <textarea id="analiza-wolne-tresc" rows="3" placeholder="Np.: Zbadaj dopuszczalność zażalenia na postanowienie z 12.05 i przygotuj zestaw zarzutów…" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px;font:400 13px system-ui;resize:vertical;background:var(--surface);color:var(--text)"></textarea>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;margin:0 0 6px">Zlecenie indywidualne dla Claude</h3>
+        <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3);margin-bottom:10px">Wpisz własne polecenie lub uwagi do wykonania na tej sprawie. Claude wykona je narzędziami silnika (LEX, rejestr, akta), a wynik zapisze jako artefakt „Analiza prawna" powyżej.</div>
+        <textarea id="analiza-wolne-tresc" rows="3" placeholder="Np.: Zbadaj dopuszczalność zażalenia na postanowienie z 12.05 i przygotuj zestaw zarzutów…" style="width:100%;border:1px solid var(--border);border-radius:var(--dn-r-sm);padding:10px;font:400 var(--dn-fs-base) system-ui;resize:vertical;background:var(--surface);color:var(--text)"></textarea>
         <div style="margin-top:8px;display:flex;gap:10px;align-items:center">
-          <button onclick="window.__analizaZlecWolne&&window.__analizaZlecWolne()" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:8px 16px;cursor:pointer;font:500 13px system-ui"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wyślij zlecenie do Claude</button>
-          <span style="font:400 11px system-ui;color:var(--text-3)">trafia do skrzynki Danaco Most (preset „zlecenie"); wynik pojawi się w artefaktach</span>
+          <button onclick="window.__analizaZlecWolne&&window.__analizaZlecWolne()" style="background:#7c3aed;color:#fff;border:none;border-radius:var(--dn-r-xs);padding:8px 16px;cursor:pointer;font:500 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>Wyślij zlecenie do Claude</button>
+          <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)">trafia do skrzynki Danaco Most (preset „zlecenie"); wynik pojawi się w artefaktach</span>
         </div>
       </div>
     `;
@@ -1225,27 +1225,27 @@ Konkretnie i merytorycznie, bez ogólników.`;
       el.innerHTML = items.map(a => {
         const label = esc(a.title || a.preset_label || a.agent || 'Analiza');
         const dataStr = (a.data_utworzenia||'').slice(0,16).replace('T',' ');
-        const wersja = a.wersja ? `<span style="background:var(--gold-light,#f5eed4);color:var(--gold-dark,#7a5c1e);border-radius:4px;padding:1px 6px;font:600 10px system-ui">v${a.wersja}</span>` : '';
-        const mdBtn = a.plik_md ? `<button onclick="window.__analizaArtefaktOtworz('${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:5px;padding:3px 9px;font:600 11px system-ui;cursor:pointer">Podgląd</button>` : '';
-        const docxBtn = a.plik_docx ? `<a href="${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_docx)}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:5px;padding:3px 9px;font:500 11px system-ui;text-decoration:none;display:inline-block">DOCX</a>` : '';
+        const wersja = a.wersja ? `<span style="background:var(--gold-light,#f5eed4);color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:1px 6px;font:600 var(--dn-fs-xs) system-ui">v${a.wersja}</span>` : '';
+        const mdBtn = a.plik_md ? `<button onclick="window.__analizaArtefaktOtworz('${esc(a.plik_md)}','${esc((a.title||a.agent||'').replace(/'/g,''))}');return false" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;cursor:pointer">Podgląd</button>` : '';
+        const docxBtn = a.plik_docx ? `<a href="${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_docx)}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:var(--dn-r-xs);padding:3px 9px;font:500 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">DOCX</a>` : '';
         // Preferuj realny zapisany PDF (a.plik_pdf) serwowany przez /artefakt-file —
         // działa bez LibreOffice i obejmuje artefakty PDF-only. Dopiero w fallbacku
         // (jest tylko DOCX) użyj konwersji on-demand /artefakt-pdf?p=<docx>.
         const pdfHref = a.plik_pdf
           ? `${API}/api/case/${cid}/artefakt-file?p=${encodeURIComponent(a.plik_pdf)}`
           : (a.plik_docx ? `${API}/api/case/${cid}/artefakt-pdf?p=${encodeURIComponent(a.plik_docx)}` : '');
-        const pdfBtn  = pdfHref ? `<a href="${pdfHref}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:5px;padding:3px 9px;font:500 11px system-ui;text-decoration:none;display:inline-block">PDF</a>` : '';
+        const pdfBtn  = pdfHref ? `<a href="${pdfHref}" style="border:1px solid var(--border,#ddd);background:transparent;color:var(--text-2);border-radius:var(--dn-r-xs);padding:3px 9px;font:500 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">PDF</a>` : '';
         // audyt v2 #19: eksporty silnika mają plik_*=None i wypełnioną sciezka
         // (_zrodlo='silnik') → przycisk podglądu z /canvas-file?f=<basename>.
         const _basename19 = (p) => String(p||'').replace(/\\/g,'/').split('/').pop();
         const canvasName = (!a.plik_md && !a.plik_docx && !a.plik_pdf && (a.sciezka || a._zrodlo === 'silnik')) ? _basename19(a.sciezka) : '';
-        const canvasBtn = canvasName ? `<a href="${API}/api/case/${cid}/canvas-file?f=${encodeURIComponent(canvasName)}" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:5px;padding:3px 9px;font:600 11px system-ui;text-decoration:none;display:inline-block">Podgląd</a>` : '';
+        const canvasBtn = canvasName ? `<a href="${API}/api/case/${cid}/canvas-file?f=${encodeURIComponent(canvasName)}" style="border:1px solid var(--gold,#aa8748);background:transparent;color:var(--gold-dark,#7a5c1e);border-radius:var(--dn-r-xs);padding:3px 9px;font:600 var(--dn-fs-xs) system-ui;text-decoration:none;display:inline-block">Podgląd</a>` : '';
         const delStem = esc(a.plik_md||a.plik_docx||a.plik_pdf||a.sciezka||'');
-        const delBtn  = delStem ? `<button onclick="window.__analizaArtefaktUsun&&window.__analizaArtefaktUsun('${delStem}');return false" title="Usuń artefakt" style="border:1px solid rgba(160,64,64,.3);background:transparent;color:var(--red,#a04040);border-radius:5px;padding:3px 7px;font:500 11px system-ui;cursor:pointer"><svg viewBox='0 0 24 24' width='12' height='12' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3 6 5 6 21 6'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg></button>` : '';
-        return `<div style="padding:11px 14px;border-left:3px solid var(--gold,#aa8748);background:var(--surface);border-radius:0 8px 8px 0;margin:6px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        const delBtn  = delStem ? `<button onclick="window.__analizaArtefaktUsun&&window.__analizaArtefaktUsun('${delStem}');return false" title="Usuń artefakt" style="border:1px solid rgba(160,64,64,.3);background:transparent;color:var(--red,#a04040);border-radius:var(--dn-r-xs);padding:3px 7px;font:500 var(--dn-fs-xs) system-ui;cursor:pointer"><svg viewBox='0 0 24 24' width='12' height='12' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='3 6 5 6 21 6'/><path d='M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/></svg></button>` : '';
+        return `<div style="padding:11px 14px;border-left:3px solid var(--gold,#aa8748);background:var(--surface);border-radius:0 var(--dn-r-sm) var(--dn-r-sm) 0;margin:6px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
           <div style="min-width:0;flex:1">
-            <div style="font:600 13px var(--ff,system-ui);color:var(--text);margin-bottom:4px">${label}</div>
-            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${wersja}<span style="font:400 11px system-ui;color:var(--text-4)">${esc(a.agent||'')}</span>${dataStr ? `<span style="font:400 11px system-ui;color:var(--text-4)">· ${dataStr}</span>` : ''}</div>
+            <div style="font:600 var(--dn-fs-base) var(--ff,system-ui);color:var(--text);margin-bottom:4px">${label}</div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${wersja}<span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">${esc(a.agent||'')}</span>${dataStr ? `<span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">· ${dataStr}</span>` : ''}</div>
           </div>
           <div style="display:flex;gap:5px;align-items:center;flex-shrink:0">${mdBtn}${docxBtn}${pdfBtn}${canvasBtn}${delBtn}</div>
         </div>`;
@@ -1360,10 +1360,10 @@ Konkretnie i merytorycznie, bez ogólników.`;
 
     sec.innerHTML = `
       <div class="section-label">Zarządzenia wewnętrzne — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
         <div style="display:grid;grid-template-columns:1fr 140px 110px;gap:10px;margin-bottom:10px">
-          <input id="zarz-tytul" type="text" placeholder="Tytuł zarządzenia (np. 'Przygotować apelację do 26.05')" style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui">
-          <select id="zarz-priorytet" style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui">
+          <input id="zarz-tytul" type="text" placeholder="Tytuł zarządzenia (np. 'Przygotować apelację do 26.05')" style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
+          <select id="zarz-priorytet" style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
             <option value="krytyczny">Krytyczny</option>
             <option value="wysoki" selected>Wysoki</option>
             <option value="normalny">Normalny</option>
@@ -1371,14 +1371,14 @@ Konkretnie i merytorycznie, bez ogólników.`;
           </select>
           <button class="btn gold sm" id="zarz-add">+ Dodaj</button>
         </div>
-        <textarea id="zarz-tresc" placeholder="Treść / kontekst (opcjonalnie)" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui;min-height:60px;resize:vertical"></textarea>
+        <textarea id="zarz-tresc" placeholder="Treść / kontekst (opcjonalnie)" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;min-height:60px;resize:vertical"></textarea>
       </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px">
-        <div style="font:600 14px system-ui;color:var(--text);margin-bottom:14px">Lista (${zarz.length})</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px">
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:14px">Lista (${zarz.length})</div>
         ${zarz.length ? zarz.slice().reverse().map(z => {
           const col = z.priorytet==='krytyczny'?'var(--red,#a04040)':z.priorytet==='wysoki'?'var(--amber,#8a6820)':'var(--text-3)';
-          return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 6px 6px 0;margin:8px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px"><div style="flex:1"><div style="font:600 13px system-ui;color:var(--text)">${esc(z.tytul||'')}</div>${z.tresc?'<div style="font:400 12px/1.5 system-ui;color:var(--text-2);margin-top:4px">'+esc(z.tresc)+'</div>':''}<div style="font:400 11px system-ui;color:var(--text-3);margin-top:4px">${esc(z.data||'')} · ${esc(z.priorytet||'')}</div></div><button class="btn ghost sm" onclick="window.__caseDelZarz&&window.__caseDelZarz('${esc(z.id)}')">×</button></div>`;
-        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak zarządzeń.</div>'}
+          return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:14px"><div style="flex:1"><div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">${esc(z.tytul||'')}</div>${z.tresc?'<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2);margin-top:4px">'+esc(z.tresc)+'</div>':''}<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:4px">${esc(z.data||'')} · ${esc(z.priorytet||'')}</div></div><button class="btn ghost sm" onclick="window.__caseDelZarz&&window.__caseDelZarz('${esc(z.id)}')">×</button></div>`;
+        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak zarządzeń.</div>'}
       </div>
     `;
     const btnA = document.getElementById('zarz-add');
@@ -1424,21 +1424,21 @@ Konkretnie i merytorycznie, bez ogólników.`;
 
     sec.innerHTML = `
       <div class="section-label">Notatki — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <input id="not-tytul" type="text" placeholder="Tytuł (opcjonalnie)" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui;margin-bottom:10px">
-        <textarea id="not-tresc" placeholder="Treść notatki..." style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px/1.5 system-ui;min-height:120px;resize:vertical"></textarea>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <input id="not-tytul" type="text" placeholder="Tytuł (opcjonalnie)" style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;margin-bottom:10px">
+        <textarea id="not-tresc" placeholder="Treść notatki..." style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base)/1.5 system-ui;min-height:120px;resize:vertical"></textarea>
         <div style="margin-top:10px"><button class="btn gold sm" id="not-add">+ Dodaj notatkę</button></div>
       </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px">
-        <div style="font:600 14px system-ui;color:var(--text);margin-bottom:14px">Lista (${notatki.length})</div>
-        ${notatki.length ? notatki.slice().reverse().map(n => `<div style="padding:14px 16px;border:1px solid var(--border-subtle);border-radius:8px;margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:flex-start">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px">
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:14px">Lista (${notatki.length})</div>
+        ${notatki.length ? notatki.slice().reverse().map(n => `<div style="padding:14px 16px;border:1px solid var(--border-subtle);border-radius:var(--dn-r-sm);margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:flex-start">
           <div style="flex:1">
-            ${n.tytul ? '<div style="font:600 13px system-ui;color:var(--text);margin-bottom:6px">'+esc(n.tytul)+'</div>' : ''}
-            <div style="font:400 13px/1.6 system-ui;color:var(--text-2);white-space:pre-wrap">${esc(typeof n.tresc === 'string' ? n.tresc : (n.tresc?JSON.stringify(n.tresc):''))}</div>
-            <div style="font:400 11px system-ui;color:var(--text-3);margin-top:6px">${esc((n.data||'').replace('T',' ').slice(0,16))}${n._zrodlo?' · '+esc(n._zrodlo):''}</div>
+            ${n.tytul ? '<div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:6px">'+esc(n.tytul)+'</div>' : ''}
+            <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2);white-space:pre-wrap">${esc(typeof n.tresc === 'string' ? n.tresc : (n.tresc?JSON.stringify(n.tresc):''))}</div>
+            <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:6px">${esc((n.data||'').replace('T',' ').slice(0,16))}${n._zrodlo?' · '+esc(n._zrodlo):''}</div>
           </div>
           <button class="btn ghost sm" onclick="window.__caseDelNot&&window.__caseDelNot('${esc(n.id)}')">×</button>
-        </div>`).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak notatek.</div>'}
+        </div>`).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak notatek.</div>'}
       </div>
     `;
     const btn = document.getElementById('not-add');
@@ -1513,10 +1513,10 @@ Konkretnie i merytorycznie, bez ogólników.`;
 
     sec.innerHTML = `
       <div class="section-label">Terminarz — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
         <div style="display:grid;grid-template-columns:130px 160px 1fr 110px;gap:10px">
-          <input id="ter-data" type="date" style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui">
-          <select id="ter-rodzaj" style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui">
+          <input id="ter-data" type="date" style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
+          <select id="ter-rodzaj" style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
             <option value="rozprawa">Rozprawa</option>
             <option value="posiedzenie">Posiedzenie</option>
             <option value="pismo">Termin pisma</option>
@@ -1526,14 +1526,14 @@ Konkretnie i merytorycznie, bez ogólników.`;
             <option value="skarga">Skarga</option>
             <option value="inne">Inne</option>
           </select>
-          <input id="ter-opis" type="text" placeholder="Opis terminu (np. 'Apelacja do SA Katowice za pośr. SO B-B')" style="padding:10px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui">
+          <input id="ter-opis" type="text" placeholder="Opis terminu (np. 'Apelacja do SA Katowice za pośr. SO B-B')" style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
           <button class="btn gold sm" id="ter-add">+ Dodaj</button>
         </div>
       </div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
-          <div style="font:600 14px system-ui;color:var(--text)">Daty krytyczne (${sortedVisible.length})${hiddenCount?' <span style="font:400 11px system-ui;color:var(--text-4)">· '+hiddenCount+' przeterminowanych ukrytych</span>':''}</div>
-          <button onclick="window.__termClaudePrompt&&window.__termClaudePrompt()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a4d2e,#0c1f14);color:#fff;border:none;border-radius:7px;padding:7px 14px;cursor:pointer;font:600 11.5px system-ui;white-space:nowrap"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Claude: przegląd terminarza</button>
+          <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">Daty krytyczne (${sortedVisible.length})${hiddenCount?' <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">· '+hiddenCount+' przeterminowanych ukrytych</span>':''}</div>
+          <button onclick="window.__termClaudePrompt&&window.__termClaudePrompt()" style="display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#1a4d2e,#0c1f14);color:#fff;border:none;border-radius:var(--dn-r-sm);padding:7px 14px;cursor:pointer;font:600 var(--dn-fs-sm) system-ui;white-space:nowrap"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Claude: przegląd terminarza</button>
         </div>
         ${sortedVisible.length ? sortedVisible.map(t => {
           // Pola silnika (sync_vault) miewają inne nazwy niż ręczne wpisy — czytaj z fallbackiem.
@@ -1551,25 +1551,25 @@ Konkretnie i merytorycznie, bez ogólników.`;
           const isSilnik = !t.id;
           const delKey = t.id || ('k|'+tData+'|'+tRodzaj+'|'+tOpis);
           const delBtn = isSilnik ? '' : `<button class="btn ghost sm" onclick="window.__caseDelTer&&window.__caseDelTer('${esc(delKey)}')">×</button>`;
-          return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 6px 6px 0;margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:center"><div style="display:flex;gap:14px;align-items:center;flex:1"><div style="font:600 13px 'JetBrains Mono',monospace;color:var(--text);min-width:100px">${esc(tData||'—')}</div><div style="font:500 11px system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;min-width:90px">${esc(tRodzaj||'—')}</div><div style="font:400 13px system-ui;flex:1">${esc(tOpis)}</div></div><div style="font:600 12px system-ui;color:${col};min-width:90px;text-align:right">${status}</div>${delBtn}</div>`;
-        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak nadchodzących terminów. Dodaj ręcznie albo skorzystaj z przycisku Claude powyżej.</div>'}
+          return `<div style="padding:12px 14px;border-left:3px solid ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:center"><div style="display:flex;gap:14px;align-items:center;flex:1"><div style="font:600 var(--dn-fs-base) 'JetBrains Mono',monospace;color:var(--text);min-width:100px">${esc(tData||'—')}</div><div style="font:500 var(--dn-fs-xs) system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;min-width:90px">${esc(tRodzaj||'—')}</div><div style="font:400 var(--dn-fs-base) system-ui;flex:1">${esc(tOpis)}</div></div><div style="font:600 var(--dn-fs-sm) system-ui;color:${col};min-width:90px;text-align:right">${status}</div>${delBtn}</div>`;
+        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak nadchodzących terminów. Dodaj ręcznie albo skorzystaj z przycisku Claude powyżej.</div>'}
       </div>
       ${derivedVisible.length ? `
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin-top:14px">
-        <div style="font:600 14px system-ui;color:var(--text);margin-bottom:6px">Terminy pochodne (${derivedVisible.length})</div>
-        <div style="font:400 11px system-ui;color:var(--text-4);margin-bottom:14px">Wyciągnięte z zarządzeń, przypomnień i ustawień sprawy. Edytuj w macierzystej sekcji (Zarządzenia / Edytuj dane sprawy).</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin-top:14px">
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:6px">Terminy pochodne (${derivedVisible.length})</div>
+        <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4);margin-bottom:14px">Wyciągnięte z zarządzeń, przypomnień i ustawień sprawy. Edytuj w macierzystej sekcji (Zarządzenia / Edytuj dane sprawy).</div>
         ${derivedVisible.map(t => {
           const dni = Math.ceil((window.__locD(t.data) - today)/86400000);
           const col = dni<=3?'var(--red,#a04040)':dni<=7?'var(--red,#a04040)':dni<=30?'var(--amber,#8a6820)':'var(--text-3)';
           const status = dni===0?'DZIŚ':dni===1?'jutro':'za '+dni+' dni';
           const srcLabel = t._src==='todo'?'zarządzenie silnika':t._src==='zarzadzenie'?'zarządzenie':t._src==='case_termin'?'termin sprawy':t._src;
-          return `<div style="padding:12px 14px;border-left:3px dashed ${col};background:var(--surface);border-radius:0 6px 6px 0;margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:center;opacity:.92">
+          return `<div style="padding:12px 14px;border-left:3px dashed ${col};background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin:8px 0;display:flex;justify-content:space-between;gap:14px;align-items:center;opacity:.92">
             <div style="display:flex;gap:14px;align-items:center;flex:1">
-              <div style="font:600 13px 'JetBrains Mono',monospace;color:var(--text);min-width:100px">${esc(t.data)}</div>
-              <div style="font:500 11px system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;min-width:120px">${esc(t.rodzaj)}</div>
-              <div style="font:400 13px system-ui;flex:1">${esc(t.opis)}<div style="font:400 10px system-ui;color:var(--text-4);margin-top:2px">źródło: ${esc(srcLabel)}${t._ref?' · '+esc(t._ref):''}</div></div>
+              <div style="font:600 var(--dn-fs-base) 'JetBrains Mono',monospace;color:var(--text);min-width:100px">${esc(t.data)}</div>
+              <div style="font:500 var(--dn-fs-xs) system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.04em;min-width:120px">${esc(t.rodzaj)}</div>
+              <div style="font:400 var(--dn-fs-base) system-ui;flex:1">${esc(t.opis)}<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4);margin-top:2px">źródło: ${esc(srcLabel)}${t._ref?' · '+esc(t._ref):''}</div></div>
             </div>
-            <div style="font:600 12px system-ui;color:${col};min-width:90px;text-align:right">${status}</div>
+            <div style="font:600 var(--dn-fs-sm) system-ui;color:${col};min-width:90px;text-align:right">${status}</div>
           </div>`;
         }).join('')}
       </div>` : ''}
@@ -1639,13 +1639,13 @@ Prowadź terminarz wg kalendarza: kiedy pojawią się nowe pisma lub protokoły 
       const old = document.getElementById('ter-claude-modal'); if(old) old.remove();
       const m = document.createElement('div');
       m.id = 'ter-claude-modal';
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100001;display:flex;align-items:center;justify-content:center;padding:20px';
-      m.innerHTML = `<div style="background:var(--card,#fff);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:680px;width:100%;padding:24px">
-        <div style="font:700 15px system-ui;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Przegląd terminarza — Claude Desktop</div>
-        <textarea readonly style="width:100%;height:300px;padding:12px;border:1px solid var(--border,#ddd);border-radius:8px;font:400 12px/1.6 monospace;resize:vertical;box-sizing:border-box">${prompt.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:calc(var(--dn-warstwa-powiadomienie) + 6);display:flex;align-items:center;justify-content:center;padding:20px';
+      m.innerHTML = `<div style="background:var(--card,#fff);border-radius:var(--dn-r-lg);box-shadow:0 20px 60px rgba(0,0,0,.3);max-width:680px;width:100%;padding:24px">
+        <div style="font:700 var(--dn-fs-md) system-ui;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>Przegląd terminarza — Claude Desktop</div>
+        <textarea readonly style="width:100%;height:300px;padding:12px;border:1px solid var(--border,#ddd);border-radius:var(--dn-r-sm);font:400 var(--dn-fs-sm)/1.6 monospace;resize:vertical;box-sizing:border-box">${prompt.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</textarea>
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px">
-          <button onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest('[id]').querySelector('textarea').value);this.textContent='✓ Skopiowano!'" style="display:inline-flex;align-items:center;gap:7px;background:#1a4d2e;color:#fff;border:none;border-radius:7px;padding:9px 18px;cursor:pointer;font:600 13px system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Kopiuj</button>
-          <button onclick="document.getElementById('ter-claude-modal').remove()" style="background:none;border:1px solid var(--border,#ddd);border-radius:7px;padding:9px 18px;cursor:pointer;font:600 13px system-ui">Zamknij</button>
+          <button onclick="navigator.clipboard&&navigator.clipboard.writeText(this.closest('[id]').querySelector('textarea').value);this.textContent='✓ Skopiowano!'" style="display:inline-flex;align-items:center;gap:7px;background:#1a4d2e;color:#fff;border:none;border-radius:var(--dn-r-sm);padding:9px 18px;cursor:pointer;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Kopiuj</button>
+          <button onclick="document.getElementById('ter-claude-modal').remove()" style="background:none;border:1px solid var(--border,#ddd);border-radius:var(--dn-r-sm);padding:9px 18px;cursor:pointer;font:600 var(--dn-fs-base) system-ui">Zamknij</button>
         </div>
       </div>`;
       document.body.appendChild(m);
@@ -1686,14 +1686,14 @@ Prowadź terminarz wg kalendarza: kiedy pojawią się nowe pisma lub protokoły 
 
     sec.innerHTML = `
       <div class="section-label">Historia sprawy — ${esc(c.sygnatura||c.folder)}</div>
-      <div style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 22px;margin:14px 0">
-        <div style="font:600 14px system-ui;color:var(--text);margin-bottom:14px">Wszystkie zmiany (${events.length})</div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:18px 22px;margin:14px 0">
+        <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:14px">Wszystkie zmiany (${events.length})</div>
         ${events.length ? events.map(e => {
           const dt = (e.data||'').replace('T',' ').slice(0,16);
           const colors = {Claude:'var(--gold-dark,#8a6a30)',Pismo:'var(--forest-2,#1A4D2E)',Termin:'var(--amber,#8a6820)','Zarządzenie':'var(--red,#a04040)',Notatka:'var(--text-3)',Reindex:'var(--text-4)','Aktualizacja':'var(--text-3)'};
           const col = colors[e.typ] || 'var(--text-3)';
-          return `<div style="padding:10px 14px;border-left:3px solid ${col};margin:6px 0;background:var(--surface);border-radius:0 4px 4px 0"><div style="display:flex;gap:10px;align-items:baseline"><span style="font:500 12px 'JetBrains Mono',monospace;color:var(--text-3);white-space:nowrap;min-width:130px">${esc(dt)}</span><span style="font:600 11px system-ui;color:${col};text-transform:uppercase;letter-spacing:0.04em;min-width:90px">${esc(e.typ)}</span><span style="font:400 13px system-ui;color:var(--text);flex:1">${esc(e.opis||'')}</span></div></div>`;
-        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px system-ui">Brak historii. Każda akcja (import z Claude, dodanie zarządzenia, terminu, notatki) pojawi się tutaj automatycznie.</div>'}
+          return `<div style="padding:10px 14px;border-left:3px solid ${col};margin:6px 0;background:var(--surface);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0"><div style="display:flex;gap:10px;align-items:baseline"><span style="font:500 var(--dn-fs-sm) 'JetBrains Mono',monospace;color:var(--text-3);white-space:nowrap;min-width:130px">${esc(dt)}</span><span style="font:600 var(--dn-fs-xs) system-ui;color:${col};text-transform:uppercase;letter-spacing:0.04em;min-width:90px">${esc(e.typ)}</span><span style="font:400 var(--dn-fs-base) system-ui;color:var(--text);flex:1">${esc(e.opis||'')}</span></div></div>`;
+        }).join('') : '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak historii. Każda akcja (import z Claude, dodanie zarządzenia, terminu, notatki) pojawi się tutaj automatycznie.</div>'}
       </div>
     `;
   }

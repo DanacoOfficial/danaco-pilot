@@ -483,7 +483,7 @@
   .dcu-plakietka{display:inline-flex;align-items:center;gap:6px;max-width:100%;
     border:1px solid var(--border,#E8E6E2);background:var(--gold-ghost,#F7F5F0);
     color:var(--text,#1A1A24);border-radius:var(--dp-r-kontrolka);padding:3px 8px;
-    font:500 12px/1.4 var(--ff,'Inter',sans-serif);cursor:pointer;
+    font:500 var(--dn-fs-sm)/1.4 var(--ff,'Inter',sans-serif);cursor:pointer;
     transition:border-color .15s,box-shadow .15s}
   .dcu-plakietka:hover{border-color:var(--gold,#B5A17C);
     box-shadow:0 0 0 3px rgba(181,161,124,.12)}
@@ -491,17 +491,17 @@
   .dcu-plakietka .dcu-ik svg{width:100%;height:100%}
   .dcu-nazwa{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .dcu-info{color:var(--text-3,#6E6E7A);font-weight:400}
-  .dcu-tryb{border-radius:var(--dp-r-mikro);padding:1px 6px;font:700 10px/1.5 var(--ff,'Inter',sans-serif);
+  .dcu-tryb{border-radius:var(--dp-r-mikro);padding:1px 6px;font:700 var(--dn-fs-xs)/1.5 var(--ff,'Inter',sans-serif);
     letter-spacing:.4px}
   .dcu-tryb.ro{background:var(--card,#fff);color:var(--text-3,#6E6E7A);
     border:1px solid var(--border,#E8E6E2)}
   .dcu-tryb.rw{background:var(--forest,#0C1F14);color:var(--gold-light,#E0D0A8)}
-  .dcu-uwaga{color:#A15C2F;font:400 11px/1.4 var(--ff,'Inter',sans-serif)}
-  .dcu-menu{position:fixed;z-index:99999;min-width:230px;
+  .dcu-uwaga{color:#A15C2F;font:400 var(--dn-fs-xs)/1.4 var(--ff,'Inter',sans-serif)}
+  .dcu-menu{position:fixed;z-index:calc(var(--dn-warstwa-powiadomienie) + 4);min-width:230px;
     background:var(--card,#fff);border:1px solid var(--border,#E8E6E2);
     border-radius:var(--dp-r-karta);box-shadow:0 12px 32px rgba(12,31,20,.18);
-    padding:6px;font:400 13px/1.5 var(--ff,'Inter',sans-serif);color:var(--text,#1A1A24)}
-  .dcu-menu .dcu-tytul{padding:6px 10px 4px;font-weight:600;font-size:12px;
+    padding:6px;font:400 var(--dn-fs-base)/1.5 var(--ff,'Inter',sans-serif);color:var(--text,#1A1A24)}
+  .dcu-menu .dcu-tytul{padding:6px 10px 4px;font-weight:600;font-size:var(--dn-fs-sm);
     color:var(--text-3,#6E6E7A);border-bottom:1px solid var(--border,#E8E6E2);
     margin-bottom:4px;word-break:break-all}
   .dcu-menu button{display:flex;width:100%;text-align:left;gap:8px;align-items:center;
@@ -509,7 +509,7 @@
     color:inherit;font:inherit}
   .dcu-menu button:hover{background:var(--gold-ghost,#F7F5F0);color:var(--gold-dark,#8A7A58)}
   .dcu-menu button:disabled{opacity:.45;cursor:default}
-  .dcu-menu .dcu-stopka{padding:5px 10px 3px;font-size:11px;color:var(--text-3,#6E6E7A);
+  .dcu-menu .dcu-stopka{padding:5px 10px 3px;font-size:var(--dn-fs-xs);color:var(--text-3,#6E6E7A);
     border-top:1px solid var(--border,#E8E6E2);margin-top:4px}
   `;
   document.head.appendChild(css);

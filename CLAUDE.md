@@ -16,11 +16,17 @@ decyzji Operatora o subdomenie).
 Nazwa `*.redesign.js` nie oznacza warstwy żywej ani wersji — pięć plików nosi ten
 przyrostek z przyczyn historycznych, pozostałe dwadzieścia osiem ładuje się tak samo.
 
-**Paleta obowiązująca pochodzi z `assets/mostek-tokeny.css`, nie z arkusza w powłoce.**
-Blok `:root` w `DanacoHub.redesign.html` jest nadpisywany przez mostek w całości —
-zmiana barwy w tym bloku nie daje żadnego skutku na ekranie (ustalenie `K-03` audytu
-frontendu z 2026-09-09). Jedynym źródłem tokenów jest `assets/tokens.css`
-w przestrzeni `--dn-*`, dostarczany do warstw przez mostek.
+**Barwy, skale i kroje mają jedno źródło: `assets/tokens.css`** (przestrzeń `--dn-*`).
+Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css`,
+ładowany po arkuszu powłoki. Powłoki nie mają własnych bloków `:root` — do 2026-09-09
+`DanacoHub.redesign.html` niósł 48 deklaracji palety, których mostek nie przepuszczał
+na ekran (ustalenie `K-03`); zostały usunięte, a wszystko, co niosły, przejął mostek.
+Barwę zmieniać w `tokens.css`, przypisanie nazw — w mostku, nigdy w powłoce.
+
+Kontrola zamknięcia systemu: `python3 narzedzia/kontrola-tokenow.py` — dla każdej
+warstwy odejmuje nazwy zdefiniowane od użytych; różnica ma być pusta.
+Normalizacja wartości wpisanych wprost do skal: `narzedzia/normalizuj-skale.py`.
+Zrzuty porównawcze przed zmianą i po niej: `narzedzia/zrzuty-kontrolne.py`.
 
 ## Pochodzenie i zakres adaptacji
 To środowisko jest adaptacją zatwierdzonej przez Operatora aplikacji Hub

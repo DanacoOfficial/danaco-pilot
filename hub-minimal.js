@@ -46,20 +46,20 @@
       const active = isClaudeOnly();
       const card = document.createElement('div');
       card.className = 'danaco-minimal-toggle';
-      card.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border,#e8e6e2);border-radius:8px;padding:18px 22px;margin:16px 0;max-width:780px';
+      card.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border,#e8e6e2);border-radius:var(--dn-r-sm);padding:18px 22px;margin:16px 0;max-width:780px';
       card.innerHTML = `
-        <div style="font:600 14px/1.4 system-ui;color:var(--text);margin-bottom:8px">Tryb interfejsu aplikacji</div>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text-2);margin-bottom:14px">
+        <div style="font:600 var(--dn-fs-base)/1.4 system-ui;color:var(--text);margin-bottom:8px">Tryb interfejsu aplikacji</div>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2);margin-bottom:14px">
           <strong>Tryb pełny (domyślny):</strong> wszystkie sekcje aplikacji — zarządzenia, notatki, terminy, kalendarz, biblioteka, skaner, analityka, pisma manualne.<br>
           <strong>Tryb CLAUDE-ONLY (opt-in):</strong> ogranicza UI tylko do sekcji bezpośrednio łączących się z Claude.ai (Mapa, Karta, Analiza, Memorandum, Pisma procesowe, Materiały LEX) oraz mostu eksport/import/outbox. Ukrywa narzędzia manualne ale ich nie usuwa.
         </div>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
           ${active
-            ? '<button class="btn gold sm" id="danaco-minimal-disable">Wyłącz tryb Claude-Only (pokaż wszystko)</button><span style="font:500 12px system-ui;color:var(--gold-dark,#aa8748)">✓ Tryb CLAUDE-ONLY aktywny</span>'
-            : '<button class="btn ghost sm" id="danaco-minimal-enable">Włącz tryb Claude-Only (uprość UI)</button><span style="font:500 12px system-ui;color:var(--green,#4a7a60)">✓ Tryb pełny aktywny</span>'
+            ? '<button class="btn gold sm" id="danaco-minimal-disable">Wyłącz tryb Claude-Only (pokaż wszystko)</button><span style="font:500 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#aa8748)">✓ Tryb CLAUDE-ONLY aktywny</span>'
+            : '<button class="btn ghost sm" id="danaco-minimal-enable">Włącz tryb Claude-Only (uprość UI)</button><span style="font:500 var(--dn-fs-sm) system-ui;color:var(--green,#4a7a60)">✓ Tryb pełny aktywny</span>'
           }
         </div>
-        <div style="font:400 11px system-ui;color:var(--text-4)">Przełączenie wymaga F5. Stan zapisany w <code>localStorage.danaco_minimal</code>.</div>
+        <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">Przełączenie wymaga F5. Stan zapisany w <code>localStorage.danaco_minimal</code>.</div>
       `;
       ust.insertBefore(card, ust.firstChild);
       const enableBtn = document.getElementById('danaco-minimal-enable');
@@ -169,11 +169,11 @@
       /* ── KPI: zmniejszone fonty w boxach Pulpit sprawy ── */
       /* Oryginał: kpi-value 36px / kpi-label 11px / kpi-sub 12px
          User: "wielkosc fontu jest zbyt duza" → zmniejszamy do ~24px */
-      .kpi-value{ font-size:24px !important; letter-spacing:-0.4px !important; font-weight:400 !important; }
-      .kpi-value.small{ font-size:18px !important; }
-      .kpi-value .pct{ font-size:14px !important; }
-      .kpi-label{ font-size:10px !important; letter-spacing:1.2px !important; margin-bottom:8px !important; }
-      .kpi-sub{ font-size:11px !important; margin-top:6px !important; line-height:1.4 !important; }
+      .kpi-value{ font-size:var(--dn-fs-2xl) !important; letter-spacing:-0.4px !important; font-weight:400 !important; }
+      .kpi-value.small{ font-size:var(--dn-fs-lg) !important; }
+      .kpi-value .pct{ font-size:var(--dn-fs-base) !important; }
+      .kpi-label{ font-size:var(--dn-fs-xs) !important; letter-spacing:1.2px !important; margin-bottom:8px !important; }
+      .kpi-sub{ font-size:var(--dn-fs-xs) !important; margin-top:6px !important; line-height:1.4 !important; }
 
       /* ── AKTA SPRAWY: prosta biblioteka, bez filtrów kategorii ── */
       /* Kategoryzacja jest autogenerowana z nazwy pliku przez ekstraktor
@@ -284,9 +284,9 @@
         // Pipeline placeholder → komunikat o instrukcji
         const pipe = document.getElementById('ps-pipeline');
         if(pipe){
-          pipe.innerHTML = `<div style="padding:16px;background:var(--gold-ghost,#f7f5f0);border-left:3px solid var(--gold,#aa8748);border-radius:0 6px 6px 0;font:400 13px/1.6 system-ui;color:var(--text-2)">
+          pipe.innerHTML = `<div style="padding:16px;background:var(--gold-ghost,#f7f5f0);border-left:3px solid var(--gold,#aa8748);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2)">
             <strong>Most do Claude.ai aktywny.</strong> Pełna analiza sprawy (Mapa · Etapy · Strategia · Orzecznictwo · Pisma · Audyt) wypełni się automatycznie po imporcie artefaktu od Claude'a.<br>
-            <span style="color:var(--text-3);font-size:12px;margin-top:6px;display:inline-block">Użyj: Eksportuj kontekst → wklej w Claude.ai → Pobierz artefakt</span>
+            <span style="color:var(--text-3);font-size:var(--dn-fs-sm);margin-top:6px;display:inline-block">Użyj: Eksportuj kontekst → wklej w Claude.ai → Pobierz artefakt</span>
           </div>`;
         }
         // Usuń manualne narzędzia (przyciski jeśli się pojawią)
@@ -373,7 +373,7 @@
           // ps-pipeline (placeholder Claude'a)
           const pipe = document.getElementById('ps-pipeline');
           if(pipe){
-            pipe.innerHTML = `<div style="padding:16px;background:var(--gold-ghost,#f7f5f0);border-left:3px solid var(--gold,#aa8748);border-radius:0 6px 6px 0;font:400 13px/1.6 system-ui;color:var(--text-2)">
+            pipe.innerHTML = `<div style="padding:16px;background:var(--gold-ghost,#f7f5f0);border-left:3px solid var(--gold,#aa8748);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2)">
               <strong>Most do Claude.ai aktywny.</strong> Pełna analiza sprawy wypełni się automatycznie po imporcie artefaktu od Claude'a.
             </div>`;
           }
@@ -388,10 +388,10 @@
               ter.innerHTML = przyszle.slice(0,5).map(t => {
                 const dni = Math.ceil((window.__locD(t.data) - today)/86400000);
                 const col = dni<=3?'var(--red,#a04040)':dni<=7?'var(--red,#a04040)':dni<=30?'var(--amber,#8a6820)':'var(--text-3)';
-                return `<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:500 13px system-ui">${(t.opis||t.rodzaj||'termin').toString().slice(0,80)}</div><div style="font:400 11px system-ui;color:${col};margin-top:2px">${t.data} · ${dni} dni</div></div>`;
+                return `<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:500 var(--dn-fs-base) system-ui">${(t.opis||t.rodzaj||'termin').toString().slice(0,80)}</div><div style="font:400 var(--dn-fs-xs) system-ui;color:${col};margin-top:2px">${t.data} · ${dni} dni</div></div>`;
               }).join('');
             } else {
-              ter.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 13px/1.5 system-ui">Brak terminów. Dodaj w zakładce <em>Terminarz</em>.</div>';
+              ter.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.5 system-ui">Brak terminów. Dodaj w zakładce <em>Terminarz</em>.</div>';
             }
           }
 
@@ -442,13 +442,13 @@
             const notatki = (vc && vc.notatki_sprawy) || [];
             if(notatki.length){
               notList.innerHTML = notatki.slice().reverse().slice(0,4).map(n => {
-                const tytul = n.tytul ? '<div style="font:600 13px system-ui;color:var(--text);margin-bottom:3px">'+String(n.tytul).slice(0,60)+'</div>' : '';
+                const tytul = n.tytul ? '<div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:3px">'+String(n.tytul).slice(0,60)+'</div>' : '';
                 const tresc = typeof n.tresc === 'string' ? n.tresc.slice(0,120) : '';
                 const data = (n.data||'').replace('T',' ').slice(0,16);
-                return `<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)">${tytul}<div style="font:400 12px/1.5 system-ui;color:var(--text-2)">${tresc.replace(/[<>&]/g,'')}</div><div style="font:400 11px system-ui;color:var(--text-3);margin-top:3px">${data}</div></div>`;
+                return `<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)">${tytul}<div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2)">${tresc.replace(/[<>&]/g,'')}</div><div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:3px">${data}</div></div>`;
               }).join('');
             } else {
-              notList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 13px/1.5 system-ui">Brak notatek. Dodaj w zakładce <em>Notatki</em>.</div>';
+              notList.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.5 system-ui">Brak notatek. Dodaj w zakładce <em>Notatki</em>.</div>';
             }
           }
         } catch(e){ console.warn('[DANACO claude-only] __clearPulpitSprawy override', e); }
@@ -550,10 +550,10 @@
       if(ust.querySelector('.danaco-claude-only-toggle')) return;
       const card = document.createElement('div');
       card.className = 'danaco-claude-only-toggle';
-      card.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border,#e8e6e2);border-radius:8px;padding:18px 22px;margin:16px 0;max-width:780px';
+      card.style.cssText = 'background:var(--card,#fff);border:1px solid var(--border,#e8e6e2);border-radius:var(--dn-r-sm);padding:18px 22px;margin:16px 0;max-width:780px';
       card.innerHTML = `
-        <div style="font:600 14px/1.4 system-ui;color:var(--text);margin-bottom:8px">Tryb interfejsu</div>
-        <div style="font:400 13px/1.6 system-ui;color:var(--text-2);margin-bottom:14px">
+        <div style="font:600 var(--dn-fs-base)/1.4 system-ui;color:var(--text);margin-bottom:8px">Tryb interfejsu</div>
+        <div style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-2);margin-bottom:14px">
           <strong>Tryb CLAUDE-ONLY</strong> ogranicza aplikację do sekcji, które albo łączą się z Claude.ai (most: eksport / import / outbox),
           albo są zasilane parserem jego odpowiedzi (Mapa · Etapy · Strategia · Orzecznictwo · Pisma · Audyt · Sesje).
           Wszystkie ręczne narzędzia (CRM, Dziennik, Zadania, Kalkulator, Terminarz, Kalendarz, Notatki, Biblioteka, Skaner, Analityka itd.)
@@ -561,9 +561,9 @@
         </div>
         <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
           <button class="btn gold sm" id="danaco-claude-only-disable">Przywróć pełen tryb (wszystkie sekcje)</button>
-          <span style="font:500 12px system-ui;color:var(--green,#4a7a60)">✓ Tryb CLAUDE-ONLY jest AKTYWNY</span>
+          <span style="font:500 var(--dn-fs-sm) system-ui;color:var(--green,#4a7a60)">✓ Tryb CLAUDE-ONLY jest AKTYWNY</span>
         </div>
-        <div style="margin-top:10px;font:400 11px system-ui;color:var(--text-4)">Przełączenie wymaga F5. Stan w localStorage <code>danaco_minimal</code>.</div>
+        <div style="margin-top:10px;font:400 var(--dn-fs-xs) system-ui;color:var(--text-4)">Przełączenie wymaga F5. Stan w localStorage <code>danaco_minimal</code>.</div>
       `;
       ust.insertBefore(card, ust.firstChild);
       document.getElementById('danaco-claude-only-disable').onclick = () => {
@@ -583,9 +583,9 @@
   function showBanner(){
     try { if(sessionStorage.getItem('danaco_claude_only_banner')) return; } catch(_){}
     const b = document.createElement('div');
-    b.style.cssText = 'position:fixed;bottom:20px;right:20px;background:var(--card,#fff);border:1px solid var(--gold,#aa8748);border-left:4px solid var(--gold-dark,#8a6a30);border-radius:8px;padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,0.12);max-width:380px;z-index:99998;font:400 13px/1.5 system-ui';
+    b.style.cssText = 'position:fixed;bottom:20px;right:20px;background:var(--card,#fff);border:1px solid var(--gold,#aa8748);border-left:4px solid var(--gold-dark,#8a6a30);border-radius:var(--dn-r-sm);padding:14px 18px;box-shadow:0 8px 24px rgba(0,0,0,0.12);max-width:380px;z-index:calc(var(--dn-warstwa-powiadomienie) + 3);font:400 var(--dn-fs-base)/1.5 system-ui';
     b.innerHTML = `
-      <div style="font:600 14px system-ui;color:var(--text);margin-bottom:4px">Tryb CLAUDE-ONLY aktywny</div>
+      <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text);margin-bottom:4px">Tryb CLAUDE-ONLY aktywny</div>
       <div style="color:var(--text-2);margin-bottom:10px">Widoczne tylko sekcje współpracujące z Claude.ai (most + zakładki zasilane parserem).</div>
       <div style="display:flex;gap:8px">
         <button class="btn ghost sm" onclick="this.closest('div[style*=fixed]').remove();try{sessionStorage.setItem('danaco_claude_only_banner','1')}catch(_){}">Rozumiem</button>
@@ -743,7 +743,7 @@
                 <div class="viewer-section">
                   <div class="viewer-sh">Podgląd dokumentu (PDF)</div>
                   <div class="viewer-content" style="padding:0">
-                    <iframe src="${esc(url)}" style="width:100%;height:70vh;border:1px solid var(--border,#e8e6e2);border-radius:6px;background:#fff" title="${esc(d.nazwa||'')}"></iframe>
+                    <iframe src="${esc(url)}" style="width:100%;height:70vh;border:1px solid var(--border,#e8e6e2);border-radius:var(--dn-r-xs);background:#fff" title="${esc(d.nazwa||'')}"></iframe>
                   </div>
                 </div>`;
             } else if(isImg){
@@ -751,14 +751,14 @@
                 <div class="viewer-section">
                   <div class="viewer-sh">Podgląd obrazu</div>
                   <div class="viewer-content" style="text-align:center;padding:0">
-                    <img src="${esc(url)}" alt="${esc(d.nazwa||'')}" style="max-width:100%;max-height:70vh;border-radius:6px;border:1px solid var(--border,#e8e6e2)">
+                    <img src="${esc(url)}" alt="${esc(d.nazwa||'')}" style="max-width:100%;max-height:70vh;border-radius:var(--dn-r-xs);border:1px solid var(--border,#e8e6e2)">
                   </div>
                 </div>`;
             } else {
               previewHtml = `
                 <div class="viewer-section">
                   <div class="viewer-sh">Podgląd</div>
-                  <div class="viewer-content" style="font:400 13px/1.6 system-ui;color:var(--text-3,#6e6e7a);font-style:italic">
+                  <div class="viewer-content" style="font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3,#6e6e7a);font-style:italic">
                     Format ${esc(ext)} nie obsługuje podglądu inline w przeglądarce. Klik „Otwórz oryginał" otworzy plik w natywnej aplikacji (Word / inny).
                   </div>
                 </div>`;
@@ -768,14 +768,14 @@
               <div class="viewer-section">
                 <div class="viewer-sh">Akcje</div>
                 <div class="viewer-content" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-                  <a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border-radius:8px;text-decoration:none;font:600 13px system-ui">
+                  <a href="${esc(url)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border-radius:var(--dn-r-sm);text-decoration:none;font:600 var(--dn-fs-base) system-ui">
                     Otwórz oryginał (${esc(ext)}) w nowej karcie
                   </a>
-                  <a href="${esc(url)}" download="${esc(d.nazwa||'')}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:none;border:1px solid var(--border,#e8e6e2);color:var(--text);border-radius:8px;text-decoration:none;font:500 13px system-ui">
+                  <a href="${esc(url)}" download="${esc(d.nazwa||'')}" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:none;border:1px solid var(--border,#e8e6e2);color:var(--text);border-radius:var(--dn-r-sm);text-decoration:none;font:500 var(--dn-fs-base) system-ui">
                     Pobierz
                   </a>
-                  <button onclick="if(typeof crmToggleKluczowy==='function')crmToggleKluczowy('${esc(id)}', event)" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:none;border:1px solid var(--border,#e8e6e2);border-radius:8px;cursor:pointer;font:500 13px system-ui;color:${starCol}" title="${esc(starLab)}">
-                    <span style="font-size:18px">${star}</span> ${esc(starLab)}
+                  <button onclick="if(typeof crmToggleKluczowy==='function')crmToggleKluczowy('${esc(id)}', event)" style="display:inline-flex;align-items:center;gap:6px;padding:10px 16px;background:none;border:1px solid var(--border,#e8e6e2);border-radius:var(--dn-r-sm);cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:${starCol}" title="${esc(starLab)}">
+                    <span style="font-size:var(--dn-fs-lg)">${star}</span> ${esc(starLab)}
                   </button>
                 </div>
               </div>

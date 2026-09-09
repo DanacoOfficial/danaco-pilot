@@ -73,7 +73,70 @@
   --ff:   var(--dn-ff-bazowa, 'Inter',system-ui,sans-serif);
   --ff-s: var(--dn-ff-naglowek, 'Cormorant Garamond',Georgia,serif);
   --ff-m: var(--dn-ff-mono, 'JetBrains Mono',Consolas,monospace);
-  --ease: var(--dn-ease, cubic-bezier(0.4,0,0.2,1));
+  --ease:     var(--dn-ease, cubic-bezier(0.4,0,0.2,1));
+  --ease-out: var(--dn-ease-wyjscie, cubic-bezier(0,0,0.2,1));
+
+  /* ── Promienie ──
+     Kanon ma sześć stopni; aplikacja miała czterdzieści wartości i kolizję
+     --r-sm (8 px w bloku :root powłoki, 6 px w bloku niżej — wygrywał drugi).
+     Stopnie schodzą na skalę: przyciski i kontrolki dostają 8 px. */
+  --r-s:  var(--dn-r-sm, 8px);
+  --r-sm: var(--dn-r-sm, 8px);
+  --r-md: var(--dn-r-md, 10px);
+  --r-lg: var(--dn-r-lg, 14px);
+
+  /* ── Cienie strukturalne powłoki ── */
+  --sh-card-hover: var(--dn-cien-3, 0 8px 24px rgba(18,22,31,0.10));
+  --sh-sidebar:    2px 0 16px rgba(18,22,31,0.02);
+  --bshadow:       var(--dn-cien-2, 0 2px 8px rgba(18,22,31,0.06));
+  --bshadow-lift:  var(--dn-cien-3, 0 8px 24px rgba(18,22,31,0.10));
+
+  /* ── Nazwy dotąd bez definicji w warstwie Hub ──
+     Każda z nich stała w kodzie jako var(--nazwa, wartość-zapasowa): sama
+     deklaracja była odrzucana, a na ekranie zostawała barwa wpisana wprost
+     w komponencie, poza systemem. Pomiar przed zmianą: 15 takich nazw. */
+  --accent:        var(--dn-akcent, #C9A24B);
+  --success:       var(--dn-sukces-fg, #1F7A50);
+  --error:         var(--dn-blad-fg, #B23A34);
+  --warn:          var(--dn-ostrz-fg, #8A6212);
+  --warning:       var(--dn-ostrz-fg, #8A6212);
+  --green-ghost:   var(--dn-sukces-bg, #E7F4EE);
+  --red-ghost:     var(--dn-blad-bg, #FBECEB);
+  --text-ghost:    var(--dn-tekst-3, #6E7A93);
+  --line:          var(--dn-obrys, #E2E6EE);
+  --card-bg:       var(--dn-panel, #FFFFFF);
+  --border-strong: var(--dn-obrys-mocny, #CBD2DF);
+  /* Tło bloku kodu i wydruku maszynowego — ciemne w obu motywach, celowo. */
+  --bg-1:          var(--dn-granat-900, #0B1120);
+  --bg-2:          var(--dn-granat-700, #16223C);
+
+  /* ── Nazwy przeniesione z bloku :root powłoki ──
+     Kanon nie ma rodziny fioletu; --purple zostaje wartością własną
+     do czasu, aż dostanie rolę semantyczną. */
+  --steel:  var(--dn-info, #3B6FB0);
+  --blue:   var(--dn-info-txt, #2E5C94);
+  --purple: #6A4A8A;
+}
+
+/* ────────────────────────────────────────────────────────────
+   ŻETONY MODUŁU W WARSTWIE HUB
+   Cztery pliki ładowane przez powłokę Huba (hub-czat.js,
+   hub-czat-ustawienia.js, czat-udostepnienia.js, eadmin-link.js)
+   sięgają po promienie i tło z przestrzeni --dp-*, którą definiuje
+   wyłącznie dokument E-Admina. W Hubie deklaracje były odrzucane:
+   border-radius: var(--dp-r-kontrolka) dawało 0, a ten sam element
+   w E-Adminie miał promień właściwy.
+   Selektor (0,2,0) obejmuje każdy dokument BEZ atrybutu modułu,
+   czyli Hub i terminal; dokument Pilota czyta zetony.css.
+   ──────────────────────────────────────────────────────────── */
+html:not([data-modul="pilot"]){
+  --dp-tlo:         var(--dn-tlo, #F7F8FA);
+  --dp-r-mikro:     var(--dn-r-xs, 4px);
+  --dp-r-kontrolka: var(--dn-r-sm, 8px);
+  --dp-r-karta:     var(--dn-r-md, 10px);
+  --dp-r-lg:        var(--dn-r-lg, 14px);
+  --dp-r-okno:      var(--dn-r-xl, 20px);
+  --dp-r-kolo:      var(--dn-r-pill, 999px);
 }
 
 /* ────────────────────────────────────────────────────────────
@@ -126,6 +189,14 @@ html[data-theme="dark"]{
   --sh-2:    var(--dn-cien-2, 0 3px 10px rgba(0,0,0,0.38));
   --sh-3:    var(--dn-cien-3, 0 10px 30px rgba(0,0,0,0.48));
   --sh-gold: var(--dn-cien-zloto, 0 4px 20px rgba(217,185,104,0.18));
+
+  /* Nazwy spoza mapy głównej — te, które nie idą przez token semantyczny
+     i nie przełączają się same. Reszta (--success, --error, --warn,
+     --line, --card-bg, --text-ghost) czerpie z --dn-* i zmienia się z motywem. */
+  --sh-sidebar:    2px 0 16px rgba(0,0,0,0.28);
+  --steel:  var(--dn-info-dk, #5B9BD8);
+  --blue:   var(--dn-info-dk, #5B9BD8);
+  --purple: #A98BC8;
 }
 
 /* ════════════════════════════════════════════════════════════

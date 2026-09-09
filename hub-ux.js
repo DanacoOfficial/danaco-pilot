@@ -30,7 +30,7 @@
   textarea:focus-visible, select:focus-visible, [contenteditable]:focus-visible {
     outline: 2px solid var(--gold, #aa8748);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: var(--dn-r-xs);
   }
 
   /* Karty i listy — subtelna elewacja na hover */
@@ -43,7 +43,7 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
     background: color-mix(in srgb, var(--gold, #aa8748) 38%, transparent);
-    border-radius: 8px; border: 2px solid transparent; background-clip: content-box;
+    border-radius: var(--dn-r-sm); border: 2px solid transparent; background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: color-mix(in srgb, var(--gold, #aa8748) 62%, transparent);
@@ -52,12 +52,12 @@
 
   /* Pastylka LIVE (synchronizacja danych) */
   #danaco-live-pill {
-    position: fixed; right: 14px; bottom: 12px; z-index: 99990;
+    position: fixed; right: 14px; bottom: 12px; z-index: calc(var(--dn-warstwa-powiadomienie) + 2);
     display: flex; align-items: center; gap: 7px;
-    padding: 5px 12px; border-radius: 999px;
+    padding: 5px 12px; border-radius: var(--dn-r-pill);
     background: var(--card, #fff); border: 1px solid var(--border, #ddd6c8);
     box-shadow: 0 4px 18px rgba(40,35,25,.12);
-    font: 500 11px/1 system-ui; color: var(--text-3, #6e6e7a);
+    font: 500 var(--dn-fs-xs)/1 system-ui; color: var(--text-3, #6e6e7a);
     opacity: 0; transform: translateY(6px);
     transition: opacity .25s ease, transform .25s ease;
     pointer-events: none;
@@ -75,7 +75,7 @@
 
   /* Cienka linia postępu mutacji u góry ekranu */
   #danaco-mut-bar {
-    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 99999;
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: calc(var(--dn-warstwa-powiadomienie) + 4);
     background: linear-gradient(90deg, transparent, var(--gold, #aa8748), transparent);
     background-size: 40% 100%; background-repeat: no-repeat;
     animation: danaco-mut-sun 1s linear infinite;

@@ -276,8 +276,8 @@
     const r = STATE.integralnosc; if(!r) return;
     function block(title, items, fmt){
       if(!items.length) return '';
-      return `<h4 style="margin:14px 0 6px;font:600 13px system-ui">${esc(title)} (${items.length})</h4>
-        <ul style="font:400 12px system-ui;color:var(--text-2);padding-left:20px;max-height:200px;overflow:auto">
+      return `<h4 style="margin:14px 0 6px;font:600 var(--dn-fs-base) system-ui">${esc(title)} (${items.length})</h4>
+        <ul style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-2);padding-left:20px;max-height:200px;overflow:auto">
           ${items.slice(0,30).map(it => `<li>${fmt(it)}</li>`).join('')}
           ${items.length>30 ? `<li style="color:var(--text-4)">+${items.length-30} więcej…</li>` : ''}
         </ul>`;
@@ -428,7 +428,7 @@
 
       body.innerHTML = `
         <div class="poz-card-desc">Biometryczna autentykacja (face IR / fingerprint / PIN) przez <strong>WebAuthn</strong> — przeglądarka wywołuje natywny Windows Hello prompt. Chroni dane klientów (tajemnica adwokacka, art. 6 ust. 1 PoA).</div>
-        <div style="margin:10px 0;padding:8px 12px;background:${supported?'rgba(74,122,96,0.10)':'rgba(160,64,64,0.10)'};border-left:3px solid ${supported?'var(--green)':'var(--red)'};border-radius:4px;font:400 12px/1.5 system-ui;color:${supported?'var(--green)':'var(--red)'}">
+        <div style="margin:10px 0;padding:8px 12px;background:${supported?'rgba(74,122,96,0.10)':'rgba(160,64,64,0.10)'};border-left:3px solid ${supported?'var(--green)':'var(--red)'};border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 system-ui;color:${supported?'var(--green)':'var(--red)'}">
           ${supported ? '✓ Przeglądarka wspiera WebAuthn' : '✗ Przeglądarka nie wspiera WebAuthn (wymaga Chrome/Edge/Firefox)'}
         </div>
 
@@ -439,12 +439,12 @@
           </div>
         ` : `
           <div style="margin:10px 0">
-            <div style="font:600 11px Inter,system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">Zarejestrowane (${credList.length}):</div>
-            <table style="width:100%;font:400 12px system-ui;border-collapse:collapse">
+            <div style="font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">Zarejestrowane (${credList.length}):</div>
+            <table style="width:100%;font:400 var(--dn-fs-sm) system-ui;border-collapse:collapse">
               ${credList.map(c => `
                 <tr style="border-bottom:1px dashed var(--border-subtle)">
-                  <td style="padding:5px 0"><strong>${esc(c.label)}</strong> <span class="mono" style="font-size:10.5px;color:var(--text-4)">${esc(c.credential_id_short)}</span></td>
-                  <td style="padding:5px 0;text-align:right;color:var(--text-3);font-size:11px">${esc(fmtDate(c.registered_at))}</td>
+                  <td style="padding:5px 0"><strong>${esc(c.label)}</strong> <span class="mono" style="font-size:var(--dn-fs-xs);color:var(--text-4)">${esc(c.credential_id_short)}</span></td>
+                  <td style="padding:5px 0;text-align:right;color:var(--text-3);font-size:var(--dn-fs-xs)">${esc(fmtDate(c.registered_at))}</td>
                   <td style="padding:5px 0;text-align:right">
                     <button class="btn ghost sm poz-danger" onclick="window.pozDeleteHelloCred('${esc(c.credential_id_short)}', '${esc(c.label)}')"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
                   </td>
@@ -466,9 +466,9 @@
 
         <!-- ─── PIN ZAPASOWY ─── -->
         <div style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--border-subtle)">
-          <div style="font:600 11px Inter,system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">PIN zapasowy (fallback)</div>
+          <div style="font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px">PIN zapasowy (fallback)</div>
           ${waStatus.pin_set ? `
-            <div style="font:400 12.5px/1.5 system-ui;color:var(--text-2);margin-bottom:6px">
+            <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2);margin-bottom:6px">
               ✓ PIN ustawiony${waStatus.pin_set_at?' · '+esc(fmtDate(waStatus.pin_set_at)):''}${waStatus.pin_last_used?' · ostatnio użyty: '+esc(fmtDate(waStatus.pin_last_used)):''}
             </div>
             <div class="poz-actions">
@@ -476,7 +476,7 @@
               <button class="btn ghost sm poz-danger" onclick="window.pozDeletePin()"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Usuń PIN</button>
             </div>
           ` : `
-            <div style="font:400 12.5px/1.5 system-ui;color:var(--text-2);margin-bottom:8px">
+            <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2);margin-bottom:8px">
               Gdy Windows Hello nie działa (np. inny komputer bez Hello / awaria kamery) — PIN umożliwia odblokowanie. Min 4 znaki.
             </div>
             <div class="poz-actions">
@@ -485,7 +485,7 @@
           `}
         </div>
 
-        <div style="margin-top:12px;font:400 11.5px/1.5 system-ui;color:var(--text-3)">
+        <div style="margin-top:12px;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-3)">
           ℹ Wymaga Windows 10/11 z włączonym Hello (Settings → Sign-in options) + przeglądarka Chrome/Edge/Firefox.<br>
           Jeśli brak kamery IR / czytnika linii papilarnych — system zaproponuje PIN systemowy lub użyj PIN-u zapasowego (powyżej).
         </div>
@@ -708,7 +708,7 @@
     const perm = supported ? Notification.permission : 'unsupported';
     body.innerHTML = `
       <div class="poz-card-desc">Powiadomienia systemowe (desktop) dla terminów i zadań.</div>
-      <div style="margin:10px 0;font:400 13px system-ui">
+      <div style="margin:10px 0;font:400 var(--dn-fs-base) system-ui">
         Status powiadomień: <strong>${perm}</strong>
         ${perm === 'granted' ? '<span style="color:var(--green)">✓ Włączone</span>' :
           perm === 'denied' ? '<span style="color:var(--red)">✗ Zablokowane (zmień w ustawieniach przeglądarki)</span>' :
@@ -792,13 +792,13 @@
     if(existing) existing.remove();
     const m = document.createElement('div');
     m.id = 'poz-modal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:9100;display:flex;align-items:center;justify-content:center;padding:24px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:var(--dn-warstwa-dymek);display:flex;align-items:center;justify-content:center;padding:24px';
     m.onclick = (e) => { if(e.target === m) m.remove(); };
     m.innerHTML = `
-      <div style="background:var(--card);border-radius:12px;max-width:760px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 12px 36px rgba(0,0,0,0.2)">
+      <div style="background:var(--card);border-radius:var(--dn-r-md);max-width:760px;width:100%;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 12px 36px rgba(0,0,0,0.2)">
         <div style="padding:16px 22px;border-bottom:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center">
-          <h3 style="margin:0;font:500 17px 'Cormorant Garamond',Georgia,serif">${esc(title)}</h3>
-          <button onclick="document.getElementById('poz-modal').remove()" style="background:transparent;border:none;font-size:20px;cursor:pointer;color:var(--text-3)">✕</button>
+          <h3 style="margin:0;font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif">${esc(title)}</h3>
+          <button onclick="document.getElementById('poz-modal').remove()" style="background:transparent;border:none;font-size:var(--dn-fs-xl);cursor:pointer;color:var(--text-3)">✕</button>
         </div>
         <div style="padding:18px 22px;overflow:auto;flex:1">${html}</div>
       </div>`;
@@ -812,36 +812,36 @@
     s.id = 'poz-styles';
     s.textContent = `
       .poz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-top:12px;align-items:stretch}
-      .poz-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-      .poz-card-head{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--gold-ghost);border-bottom:1px solid var(--border);font:600 14px Inter,system-ui;color:var(--text)}
+      .poz-card{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);overflow:hidden;display:flex;flex-direction:column}
+      .poz-card-head{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--gold-ghost);border-bottom:1px solid var(--border);font:600 var(--dn-fs-base) Inter,system-ui;color:var(--text)}
       .poz-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex-shrink:0;color:var(--gold-dark)}.poz-ic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-      .poz-card-head h3{margin:0;font:600 14px Inter,system-ui;color:var(--text)}
-      .poz-card-body{padding:14px 18px;font:400 13px/1.55 Inter,system-ui;color:var(--text);flex:1}
-      .poz-card-desc{color:var(--text-3);font-size:12px;line-height:1.5;margin-bottom:10px}
+      .poz-card-head h3{margin:0;font:600 var(--dn-fs-base) Inter,system-ui;color:var(--text)}
+      .poz-card-body{padding:14px 18px;font:400 var(--dn-fs-base)/1.55 Inter,system-ui;color:var(--text);flex:1}
+      .poz-card-desc{color:var(--text-3);font-size:var(--dn-fs-sm);line-height:1.5;margin-bottom:10px}
       .poz-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-      .poz-actions .btn{font-size:12px}
+      .poz-actions .btn{font-size:var(--dn-fs-sm)}
       .poz-loading{padding:18px;text-align:center;color:var(--text-4);font-style:italic}
-      .poz-empty{padding:14px;text-align:center;color:var(--text-4);font-size:12px;background:var(--surface);border-radius:6px}
-      .poz-error{padding:14px;background:rgba(160,64,64,0.08);border-left:3px solid var(--red);color:var(--red);border-radius:6px;font-size:12px}
-      .poz-stats-tbl,.poz-backup-tbl,.poz-integ-tbl,.poz-kosz-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+      .poz-empty{padding:14px;text-align:center;color:var(--text-4);font-size:var(--dn-fs-sm);background:var(--surface);border-radius:var(--dn-r-xs)}
+      .poz-error{padding:14px;background:rgba(160,64,64,0.08);border-left:3px solid var(--red);color:var(--red);border-radius:var(--dn-r-xs);font-size:var(--dn-fs-sm)}
+      .poz-stats-tbl,.poz-backup-tbl,.poz-integ-tbl,.poz-kosz-tbl{width:100%;border-collapse:collapse;font-size:var(--dn-fs-sm)}
       .poz-stats-tbl td{padding:4px 8px;border-bottom:1px dashed var(--border-subtle)}
       .poz-stats-tbl td:last-child{text-align:right;font-weight:500;font-family:'JetBrains Mono',monospace}
       .poz-stats-tbl .poz-divider{border-bottom:1px solid var(--border)}
-      .poz-backup-tbl th,.poz-integ-tbl td,.poz-kosz-tbl th{padding:5px 8px;text-align:left;font-weight:600;color:var(--text-3);border-bottom:1px solid var(--border-subtle);font-size:11px;text-transform:uppercase;letter-spacing:0.04em}
+      .poz-backup-tbl th,.poz-integ-tbl td,.poz-kosz-tbl th{padding:5px 8px;text-align:left;font-weight:600;color:var(--text-3);border-bottom:1px solid var(--border-subtle);font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:0.04em}
       .poz-backup-tbl td,.poz-kosz-tbl td{padding:6px 8px;border-bottom:1px solid var(--border-subtle)}
       .poz-backup-tbl tbody tr:hover,.poz-kosz-tbl tbody tr:hover{background:var(--gold-ghost)}
       .poz-integ-tbl tr td:last-child{text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700}
-      .poz-status-ok{display:inline-block;padding:6px 12px;background:rgba(74,122,96,0.12);color:var(--green);border-radius:99px;font:600 12px system-ui}
-      .poz-status-bad{display:inline-block;padding:6px 12px;background:rgba(160,64,64,0.12);color:var(--red);border-radius:99px;font:600 12px system-ui}
+      .poz-status-ok{display:inline-block;padding:6px 12px;background:rgba(74,122,96,0.12);color:var(--green);border-radius:var(--dn-r-xl);font:600 var(--dn-fs-sm) system-ui}
+      .poz-status-bad{display:inline-block;padding:6px 12px;background:rgba(160,64,64,0.12);color:var(--red);border-radius:var(--dn-r-xl);font:600 var(--dn-fs-sm) system-ui}
       .poz-integ-status{margin:10px 0;text-align:center}
-      .poz-link{color:var(--gold-dark);cursor:pointer;font:500 12px Inter,system-ui;text-decoration:underline;margin-top:6px;display:inline-block;background:none;border:none;padding:0}
+      .poz-link{color:var(--gold-dark);cursor:pointer;font:500 var(--dn-fs-sm) Inter,system-ui;text-decoration:underline;margin-top:6px;display:inline-block;background:none;border:none;padding:0}
       .poz-link:hover{color:var(--gold)}
-      .poz-thresh{display:block;font:600 11px Inter,system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px}
-      .poz-thresh-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+      .poz-thresh{display:block;font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px}
+      .poz-thresh-row{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--dn-fs-sm)}
       .poz-thresh-row label{cursor:pointer;display:flex;gap:5px;align-items:center}
       .btn.poz-danger:hover{background:rgba(160,64,64,0.10);color:var(--red);border-color:rgba(160,64,64,0.30)}
       button[disabled]{opacity:0.5;cursor:not-allowed}
-      .mono{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+      .mono{font-family:'JetBrains Mono',monospace;font-size:var(--dn-fs-sm)}
     `;
     document.head.appendChild(s);
   }

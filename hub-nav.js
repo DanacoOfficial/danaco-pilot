@@ -15,7 +15,7 @@ function __danacoBanner(text, color, autoHide){
   if(!el){
     el = document.createElement('div');
     el.id = '__danaco_banner';
-    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99999;padding:10px 18px;font:600 13px/1.4 system-ui,sans-serif;text-align:center;border-bottom:2px solid #000';
+    el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:calc(var(--dn-warstwa-powiadomienie) + 4);padding:10px 18px;font:600 var(--dn-fs-base)/1.4 system-ui,sans-serif;text-align:center;border-bottom:2px solid #000';
     document.body.appendChild(el);
   }
   el.textContent = text;
@@ -27,11 +27,11 @@ function __danacoBanner(text, color, autoHide){
 function __placeholderHTML(sectionLabel, caseName){
   return `
     <div class="section-label">${sectionLabel}</div>
-    <div style="background:var(--gold-ghost);border:1px solid var(--border);border-radius:8px;padding:48px 32px;margin:24px 0;text-align:center">
-      <div style="font:600 14px/1.4 system-ui,sans-serif;color:var(--gold-dark);margin-bottom:8px;letter-spacing:0.04em;text-transform:uppercase">Brak danych w tej sekcji</div>
-      <div style="font:500 22px/1.4 'Cormorant Garamond',Georgia,serif;color:var(--text);margin-bottom:14px">Sprawa: <em>${caseName||'—'}</em></div>
-      <div style="font:400 14px/1.6 system-ui,sans-serif;color:var(--text-2);max-width:540px;margin:0 auto">Sekcja <strong>${sectionLabel}</strong> wypełni się po rozmowie z Claude.ai i imporcie wyniku do aplikacji.</div>
-      <div style="font:400 13px/1.6 system-ui,sans-serif;color:var(--text-3);margin-top:18px">W nagłówku sprawy kliknij <strong style="color:var(--gold-dark)">Eksportuj kontekst do Claude.ai</strong>, porozmawiaj o sprawie, potem wklej odpowiedź przez <strong style="color:var(--gold-dark)">Importuj wynik z Claude</strong>.</div>
+    <div style="background:var(--gold-ghost);border:1px solid var(--border);border-radius:var(--dn-r-sm);padding:48px 32px;margin:24px 0;text-align:center">
+      <div style="font:600 var(--dn-fs-base)/1.4 system-ui,sans-serif;color:var(--gold-dark);margin-bottom:8px;letter-spacing:0.04em;text-transform:uppercase">Brak danych w tej sekcji</div>
+      <div style="font:500 var(--dn-fs-xl)/1.4 'Cormorant Garamond',Georgia,serif;color:var(--text);margin-bottom:14px">Sprawa: <em>${caseName||'—'}</em></div>
+      <div style="font:400 var(--dn-fs-base)/1.6 system-ui,sans-serif;color:var(--text-2);max-width:540px;margin:0 auto">Sekcja <strong>${sectionLabel}</strong> wypełni się po rozmowie z Claude.ai i imporcie wyniku do aplikacji.</div>
+      <div style="font:400 var(--dn-fs-base)/1.6 system-ui,sans-serif;color:var(--text-3);margin-top:18px">W nagłówku sprawy kliknij <strong style="color:var(--gold-dark)">Eksportuj kontekst do Claude.ai</strong>, porozmawiaj o sprawie, potem wklej odpowiedź przez <strong style="color:var(--gold-dark)">Importuj wynik z Claude</strong>.</div>
     </div>`;
 }
 
@@ -77,10 +77,10 @@ function __clearPulpitSprawy(caseObj){
         'konsultacja':'Konsultacja Claude','notatka':'Notatka','inne':'· Inne'
       };
       pipe.innerHTML = '<div style="padding:4px 0">' +
-        ostatnie.map(d=>`<div style="display:flex;gap:12px;padding:8px 4px;border-bottom:1px solid var(--border-subtle)"><span style="font:500 12px JetBrains Mono,monospace;color:var(--text-3);white-space:nowrap">${d.data||'—'}</span><span style="font:500 12px system-ui;color:var(--gold-dark);min-width:140px">${TYPY[d.typ]||d.typ||'—'}</span><span style="font:400 13px system-ui;color:var(--text)">${(d.opis||'').replace(/[<>&]/g,'')}</span></div>`).join('') +
+        ostatnie.map(d=>`<div style="display:flex;gap:12px;padding:8px 4px;border-bottom:1px solid var(--border-subtle)"><span style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--text-3);white-space:nowrap">${d.data||'—'}</span><span style="font:500 var(--dn-fs-sm) system-ui;color:var(--gold-dark);min-width:140px">${TYPY[d.typ]||d.typ||'—'}</span><span style="font:400 var(--dn-fs-base) system-ui;color:var(--text)">${(d.opis||'').replace(/[<>&]/g,'')}</span></div>`).join('') +
         '</div>';
     } else {
-      pipe.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak wpisów w dzienniku.<br><a onclick="goTab(\'dziennik\');return false" href="#" style="color:var(--gold-dark);font-weight:600">Otwórz dziennik czynności</a></div>';
+      pipe.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak wpisów w dzienniku.<br><a onclick="goTab(\'dziennik\');return false" href="#" style="color:var(--gold-dark);font-weight:600">Otwórz dziennik czynności</a></div>';
     }
   }
 
@@ -99,13 +99,13 @@ function __clearPulpitSprawy(caseObj){
         const ext = (d.ext||'').replace('.','').toUpperCase().slice(0,4);
         const size = d.rozmiar_kb ? (d.rozmiar_kb > 1024 ? (d.rozmiar_kb/1024).toFixed(1)+' MB' : Math.round(d.rozmiar_kb)+' KB') : '';
         return `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border-subtle);align-items:center">
-          <span style="font:600 10px JetBrains Mono,monospace;color:var(--gold-dark);background:var(--gold-ghost);padding:3px 6px;border-radius:4px;min-width:36px;text-align:center">${(ext||'DOC').replace(/[<>&]/g,'')}</span>
-          <span style="flex:1;font:500 12px/1.4 system-ui;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(d.nazwa||'').replace(/[<>&]/g,'')}</span>
-          <span style="font:400 11px system-ui;color:var(--text-3);white-space:nowrap">${(d.data_modyfikacji||'').slice(0,10)} · ${size}</span>
+          <span style="font:600 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--gold-dark);background:var(--gold-ghost);padding:3px 6px;border-radius:var(--dn-r-xs);min-width:36px;text-align:center">${(ext||'DOC').replace(/[<>&]/g,'')}</span>
+          <span style="flex:1;font:500 var(--dn-fs-sm)/1.4 system-ui;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(d.nazwa||'').replace(/[<>&]/g,'')}</span>
+          <span style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);white-space:nowrap">${(d.data_modyfikacji||'').slice(0,10)} · ${size}</span>
         </div>`;
       }).join('');
     } else {
-      docsList.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak dokumentów w aktach.<br><a onclick="switchCaseTab(\'akta\');return false" href="#" style="color:var(--gold-dark);font-weight:600">Otwórz akta sprawy</a></div>';
+      docsList.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak dokumentów w aktach.<br><a onclick="switchCaseTab(\'akta\');return false" href="#" style="color:var(--gold-dark);font-weight:600">Otwórz akta sprawy</a></div>';
     }
   }
 
@@ -118,13 +118,13 @@ function __clearPulpitSprawy(caseObj){
       ntList.innerHTML = ost.map(n=>{
         const tresc = (typeof n.tresc === 'string' ? n.tresc : (n.tresc||'')).slice(0,160);
         return `<div style="padding:10px 0;border-bottom:1px solid var(--border-subtle)">
-          ${n.tytul ? '<div style="font:600 12px system-ui;color:var(--text);margin-bottom:3px">'+(n.tytul||'').replace(/[<>&]/g,'')+'</div>' : ''}
-          <div style="font:400 12px/1.5 system-ui;color:var(--text-2)">${(tresc||'').replace(/[<>&]/g,'')}${(typeof n.tresc === 'string' && n.tresc.length > 160) ? '…' : ''}</div>
-          <div style="font:400 10px system-ui;color:var(--text-4);margin-top:3px">${(n.data||'').replace('T',' ').slice(0,16)}</div>
+          ${n.tytul ? '<div style="font:600 var(--dn-fs-sm) system-ui;color:var(--text);margin-bottom:3px">'+(n.tytul||'').replace(/[<>&]/g,'')+'</div>' : ''}
+          <div style="font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2)">${(tresc||'').replace(/[<>&]/g,'')}${(typeof n.tresc === 'string' && n.tresc.length > 160) ? '…' : ''}</div>
+          <div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-4);margin-top:3px">${(n.data||'').replace('T',' ').slice(0,16)}</div>
         </div>`;
       }).join('');
     } else {
-      ntList.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak notatek dla tej sprawy.<br><a onclick="switchCaseTab(\'notatki-sprawy\');return false" href="#" style="color:var(--gold-dark);font-weight:600">✎ Dodaj notatkę</a></div>';
+      ntList.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak notatek dla tej sprawy.<br><a onclick="switchCaseTab(\'notatki-sprawy\');return false" href="#" style="color:var(--gold-dark);font-weight:600">✎ Dodaj notatkę</a></div>';
     }
   }
 
@@ -138,10 +138,10 @@ function __clearPulpitSprawy(caseObj){
       ter.innerHTML = przyszle.map(t=>{
         const dni = Math.round((new Date(String(t.data).slice(0,10).replace(/-/g,'/'))-today)/86400000);
         const col = dni<=3?'var(--red)':dni<=7?'var(--red)':dni<=30?'var(--amber)':'var(--text-3)';
-        return `<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:500 13px system-ui;color:var(--text)">${(t.opis||t.rodzaj||'termin').replace(/[<>&]/g,'')}</div><div style="font:400 11px system-ui;color:${col};margin-top:2px">${t.data} · ${dni} dni</div></div>`;
+        return `<div style="padding:8px 0;border-bottom:1px solid var(--border-subtle)"><div style="font:500 var(--dn-fs-base) system-ui;color:var(--text)">${(t.opis||t.rodzaj||'termin').replace(/[<>&]/g,'')}</div><div style="font:400 var(--dn-fs-xs) system-ui;color:${col};margin-top:2px">${t.data} · ${dni} dni</div></div>`;
       }).join('');
     } else {
-      ter.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak terminów dla tej sprawy.<br><a onclick="if(typeof goTab===\'function\')goTab(\'terminy\');return false" href="#" style="color:var(--gold-dark);font-weight:600">Otwórz kalkulator terminów</a></div>';
+      ter.innerHTML='<div style="padding:20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak terminów dla tej sprawy.<br><a onclick="if(typeof goTab===\'function\')goTab(\'terminy\');return false" href="#" style="color:var(--gold-dark);font-weight:600">Otwórz kalkulator terminów</a></div>';
     }
   }
 
@@ -200,14 +200,14 @@ function __clearPulpitKancelarii(){
   const urg = document.getElementById('pulpit-urgency');
   if(urg){
     if(typeof CASES !== 'undefined' && CASES.length){
-      urg.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak ustalonych terminów krytycznych.<br><span style="font-size:12px">Terminy pojawią się po analizie spraw (Etap pipeline).</span></div>';
+      urg.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak ustalonych terminów krytycznych.<br><span style="font-size:var(--dn-fs-sm)">Terminy pojawią się po analizie spraw (Etap pipeline).</span></div>';
     } else {
-      urg.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak pilnych pozycji.</div>';
+      urg.innerHTML = '<div style="padding:18px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak pilnych pozycji.</div>';
     }
   }
   // Terminarz globalny
   const tl = document.getElementById('terminy-list');
-  if(tl) tl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak zarejestrowanych terminów.<br><span style="font-size:12px">Terminy zostaną dodane po analizie akt poszczególnych spraw.</span></div>';
+  if(tl) tl.innerHTML = '<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak zarejestrowanych terminów.<br><span style="font-size:var(--dn-fs-sm)">Terminy zostaną dodane po analizie akt poszczególnych spraw.</span></div>';
 }
 
 function __sanitizeGlobalMock(){
@@ -242,7 +242,7 @@ function __sanitizeGlobalMock(){
         if(txt.includes('rozkład')){
           const total=CASES.length||1;
           const rows=Object.entries(rez).sort((a,b)=>b[1]-a[1]).map(([k,v])=>
-            '<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--border-subtle,var(--border-subtle))"><span style="font-size:13px;color:var(--text-2,var(--text-2))">'+k+'</span><span style="font:600 13px JetBrains Mono,monospace;color:var(--text,var(--text))">'+v+' ('+Math.round(v/total*100)+'%)</span></div>'
+            '<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--border-subtle,var(--border-subtle))"><span style="font-size:var(--dn-fs-base);color:var(--text-2,var(--text-2))">'+k+'</span><span style="font:600 var(--dn-fs-base) JetBrains Mono,monospace;color:var(--text,var(--text))">'+v+' ('+Math.round(v/total*100)+'%)</span></div>'
           ).join('');
           const body=card.querySelector('.an-card-body, .card-body') || card;
           // zachowaj nagłówek, podmień tylko wiersze
@@ -258,7 +258,7 @@ function __sanitizeGlobalMock(){
           card.innerHTML='';
           if(head) card.appendChild(head);
           const ph=document.createElement('div');
-          ph.style.cssText='padding:24px;text-align:center;color:var(--text-4);font:400 12px/1.6 system-ui';
+          ph.style.cssText='padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-sm)/1.6 system-ui';
           ph.textContent='Dane pojawią się po analizie spraw.';
           card.appendChild(ph);
         }
@@ -313,10 +313,10 @@ function __sanitizeGlobalMock(){
           card.innerHTML='';
           if(head) card.appendChild(head);
           const list = (typeof DOCS!=='undefined'?DOCS.slice(0,5):[]).map(d=>
-            '<div class="an-list-item" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span class="l" style="font-size:13px;color:var(--text)">'+(d.nazwa||'—').slice(0,48)+'</span><span class="v" style="font:500 12px JetBrains Mono,monospace;color:var(--text-3)">'+(d.data||'—')+'</span></div>'
+            '<div class="an-list-item" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border-subtle)"><span class="l" style="font-size:var(--dn-fs-base);color:var(--text)">'+(d.nazwa||'—').slice(0,48)+'</span><span class="v" style="font:500 var(--dn-fs-sm) JetBrains Mono,monospace;color:var(--text-3)">'+(d.data||'—')+'</span></div>'
           ).join('');
           const d=document.createElement('div');
-          d.innerHTML = list || '<div style="padding:20px;text-align:center;color:var(--text-4);font:400 12px system-ui">Brak dokumentów.</div>';
+          d.innerHTML = list || '<div style="padding:20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui">Brak dokumentów.</div>';
           card.appendChild(d);
         }
       });
@@ -476,8 +476,8 @@ function __updateCounters(){
           sec.className = 'viewer-section __danaco_orig_link';
           sec.innerHTML = '<div class="viewer-sh">Dokument źródłowy</div>'+
             '<div class="viewer-content" style="display:flex;align-items:center;gap:12px">'+
-            '<a href="'+d.url+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border-radius:8px;text-decoration:none;font:600 13px system-ui"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Otwórz oryginał ('+(d.ext||'plik')+')</a>'+
-            '<span style="font:400 12px system-ui;color:var(--text-3)">'+(d.nazwa||'')+'</span>'+
+            '<a href="'+d.url+'" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;background:var(--forest-2,#1A4D2E);color:var(--text-inv,#fff);border-radius:var(--dn-r-sm);text-decoration:none;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Otwórz oryginał ('+(d.ext||'plik')+')</a>'+
+            '<span style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)">'+(d.nazwa||'')+'</span>'+
             '</div>';
           body.insertBefore(sec, body.firstChild);
         }
@@ -550,7 +550,7 @@ function __updateCounters(){
   }
   if(typeof window.renderTerminy==='function'){
     const _origRT=window.renderTerminy;
-    window.renderTerminy=function(){ const r=_origRT.apply(this,arguments); try{ if(typeof renderTerminyLive==='function'){ renderTerminyLive(); } else { const tl=document.getElementById('terminy-list'); if(tl) tl.innerHTML='<div style="padding:24px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui">Brak zarejestrowanych terminów.</div>'; } }catch(e){} return r; };
+    window.renderTerminy=function(){ const r=_origRT.apply(this,arguments); try{ if(typeof renderTerminyLive==='function'){ renderTerminyLive(); } else { const tl=document.getElementById('terminy-list'); if(tl) tl.innerHTML='<div style="padding:24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui">Brak zarejestrowanych terminów.</div>'; } }catch(e){} return r; };
   }
 
   if(typeof window.setActiveCase==='function'){
@@ -664,7 +664,7 @@ window.__renderSidebarCases = function(){
     });
   }
   if(!arr.length){
-    list.innerHTML = '<div style="padding:12px 10px;font-size:11px;color:var(--text-4)">Lista spraw się ładuje…</div>';
+    list.innerHTML = '<div style="padding:12px 10px;font-size:var(--dn-fs-xs);color:var(--text-4)">Lista spraw się ładuje…</div>';
     return;
   }
   // Partycja: aktywne vs archiwum; priorytetowe (★) na górze listy aktywnych
@@ -676,7 +676,7 @@ window.__renderSidebarCases = function(){
   function renderItem(c, isArch){
     const hasSygn = c.sygnatura && String(c.sygnatura).indexOf('uzupe')<0;
     const prioStar = __sbPrio(c) ? '<span style="color:var(--gold,#aa8748);margin-right:4px">★</span>' : '';
-    const piIco = __sbPI(c) ? ' <span title="Doręczenia przez Portal Informacyjny" style="font-size:10px">PI</span>' : '';
+    const piIco = __sbPI(c) ? ' <span title="Doręczenia przez Portal Informacyjny" style="font-size:var(--dn-fs-xs)">PI</span>' : '';
     const top = (hasSygn ? c.sygnatura : (c.klient||c.folder||'—'));
     const strPrzeciw = (c.strona_przeciw && !/nieustalony/i.test(c.strona_przeciw)) ? c.strona_przeciw : '';
     const bot = hasSygn ? strPrzeciw : ((c.rodzaj||'').split('·')[0].trim());
@@ -686,16 +686,16 @@ window.__renderSidebarCases = function(){
     const baseColor = isArch ? 'var(--text-3,#888)' : 'var(--text)';
     const subColor  = isArch ? 'var(--text-4,#aaa)' : 'var(--text-4)';
     const opacity   = isArch ? '0.7' : '1';
-    const archChip  = isArch ? '<span style="display:inline-block;font:600 9px JetBrains Mono,monospace;color:var(--gold-dark,#aa8748);background:var(--gold-ghost,#f7f0e0);padding:1px 6px;border-radius:3px;margin-right:6px;vertical-align:middle;letter-spacing:.5px">ARCH</span>' : '';
-    return '<button class="sb-case-item" style="display:block;width:100%;text-align:left;padding:8px 12px;margin:1px 0;background:none;border:none;border-radius:7px;cursor:pointer;overflow:hidden;opacity:'+opacity+'" onclick="openCase(\''+safeId+'\')" title="'+titleAttr+'" onmouseover="this.style.background=\'var(--gold-ghost)\';this.style.opacity=\'1\'" onmouseout="this.style.background=\'none\';this.style.opacity=\''+opacity+'\'">'
-      +'<span style="display:block;font-size:12.5px;font-weight:600;color:'+baseColor+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4">'+archChip+prioStar+top+piIco+'</span>'
-      +(bot ? '<span style="display:block;font-size:11px;font-weight:400;color:'+subColor+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;margin-top:1px">'+bot+'</span>' : '')
+    const archChip  = isArch ? '<span style="display:inline-block;font:600 var(--dn-fs-xs) JetBrains Mono,monospace;color:var(--gold-dark,#aa8748);background:var(--gold-ghost,#f7f0e0);padding:1px 6px;border-radius:var(--dn-r-xs);margin-right:6px;vertical-align:middle;letter-spacing:.5px">ARCH</span>' : '';
+    return '<button class="sb-case-item" style="display:block;width:100%;text-align:left;padding:8px 12px;margin:1px 0;background:none;border:none;border-radius:var(--dn-r-sm);cursor:pointer;overflow:hidden;opacity:'+opacity+'" onclick="openCase(\''+safeId+'\')" title="'+titleAttr+'" onmouseover="this.style.background=\'var(--gold-ghost)\';this.style.opacity=\'1\'" onmouseout="this.style.background=\'none\';this.style.opacity=\''+opacity+'\'">'
+      +'<span style="display:block;font-size:var(--dn-fs-sm);font-weight:600;color:'+baseColor+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4">'+archChip+prioStar+top+piIco+'</span>'
+      +(bot ? '<span style="display:block;font-size:var(--dn-fs-xs);font-weight:400;color:'+subColor+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35;margin-top:1px">'+bot+'</span>' : '')
       +'</button>';
   }
 
   const htmlActive = active.map(c => renderItem(c, false)).join('');
   const htmlArch   = archive.length
-    ? '<div style="padding:14px 12px 6px 12px;font:600 10px system-ui;color:var(--text-4,#aaa);letter-spacing:1.2px;text-transform:uppercase;border-top:1px solid var(--border-subtle);margin-top:8px">Archiwum · '+archive.length+'</div>'
+    ? '<div style="padding:14px 12px 6px 12px;font:600 var(--dn-fs-xs) system-ui;color:var(--text-4,#aaa);letter-spacing:1.2px;text-transform:uppercase;border-top:1px solid var(--border-subtle);margin-top:8px">Archiwum · '+archive.length+'</div>'
       + archive.map(c => renderItem(c, true)).join('')
     : '';
   list.innerHTML = htmlActive + htmlArch;
@@ -797,8 +797,16 @@ window.__toggleTheme = function(){
 function __applyTheme(t){
   if(t === 'dark') document.documentElement.setAttribute('data-theme','dark');
   else document.documentElement.setAttribute('data-theme','light'); // jawny motyw jasny — tokeny --dn-* nie mogą spaść na prefers-color-scheme
+  // Przełącznik nazywa DZIAŁANIE, nie stan: „Tryb jasny" przy włączonym trybie
+  // jasnym nie mówiło, co się stanie po kliknięciu (ustalenie D-12 audytu).
+  const dzialanie = (t === 'dark') ? 'Włącz tryb jasny' : 'Włącz tryb ciemny';
   const txt = document.getElementById('tt-text');
-  if(txt) txt.textContent = (t === 'dark') ? 'Tryb ciemny' : 'Tryb jasny';
+  if(txt) txt.textContent = dzialanie;
+  document.querySelectorAll('.theme-toggle, #theme-btn').forEach(el => {
+    el.setAttribute('title', dzialanie);
+    el.setAttribute('aria-label', dzialanie);
+    el.setAttribute('aria-pressed', String(t === 'dark'));
+  });
 }
 (function initTheme(){
   let saved = 'light';
@@ -973,10 +981,10 @@ window.renderZarz=function(){
   list.innerHTML=arr.map(z=>{
     const cn=__caseNameById(z.caseId);
     const pc=z.prio==='crit'?'prio-crit':z.prio==='high'?'prio-high':'';
-    const pl=z.prio==='crit'?'<span style="color:var(--red);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">● Krytyczny</span>':z.prio==='high'?'<span style="color:var(--amber);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:0.05em">● Wysoki</span>':'';
+    const pl=z.prio==='crit'?'<span style="color:var(--red);font-weight:600;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:0.05em">● Krytyczny</span>':z.prio==='high'?'<span style="color:var(--amber);font-weight:600;font-size:var(--dn-fs-xs);text-transform:uppercase;letter-spacing:0.05em">● Wysoki</span>':'';
     // Badge źródła: vault = z akt (silnik/sprawa), local = ręczne
     const srcBadge = z._src==='vault'
-      ? '<span style="color:var(--gold-dark);font-weight:600;font-size:9px;letter-spacing:0.05em;text-transform:uppercase" title="Zarządzenie ze sprawy (vault) — '+(z._kind==='todo'?'silnik/zadanie':'ręczne w sprawie')+'">SPRAWA</span>'
+      ? '<span style="color:var(--gold-dark);font-weight:600;font-size:var(--dn-fs-xs);letter-spacing:0.05em;text-transform:uppercase" title="Zarządzenie ze sprawy (vault) — '+(z._kind==='todo'?'silnik/zadanie':'ręczne w sprawie')+'">SPRAWA</span>'
       : '';
     // Akcje: local → usuń (localStorage); vault → checkbox wykonane + ✎ edytuj + usuń + ↗ otwórz (przez /merge)
     const safeCaseId = String(z.caseId||'').replace(/'/g,"\\'");
@@ -997,7 +1005,7 @@ window.renderZarz=function(){
           + openArr;
       }
     }
-    const deadlineLine = z.deadline ? '<div style="font:400 11px system-ui;color:var(--text-3);margin-top:4px">Termin: '+esc(z.deadline)+'</div>' : '';
+    const deadlineLine = z.deadline ? '<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:4px">Termin: '+esc(z.deadline)+'</div>' : '';
     return '<div class="note-card '+pc+'"><div class="nc-head"><div class="row" style="gap:8px;align-items:center"><span class="nc-case">'+(cn||'Ogólne')+'</span>'+pl+' '+srcBadge+'</div><div class="row" style="gap:8px;align-items:center"><span class="nc-date">'+esc(z.data||'')+'</span>'+actBtn+'</div></div><div class="nc-title">'+esc(z.tytul)+'</div>'+(z.tresc?'<div class="nc-body" style="white-space:pre-wrap">'+esc(z.tresc)+'</div>':'')+deadlineLine+'</div>';
   }).join('');
 };
@@ -1062,7 +1070,7 @@ window.renderPisma=function(){
   list.innerHTML=arr.map(o=>{
     const cn=__caseNameById(o.caseId);
     const stc=o.status==='gotowe'?'var(--green)':o.status==='w toku'?'var(--amber)':'var(--text-4)';
-    return '<div class="note-card"><div class="nc-head"><div class="row" style="gap:8px;align-items:center"><span class="nc-case">'+(cn||'Ogólne')+'</span><span style="font-size:10px;color:'+stc+';font-weight:600;text-transform:uppercase;letter-spacing:0.04em">● '+o.status+'</span></div><div class="row" style="gap:8px;align-items:center"><span class="nc-date">'+o.data+'</span><button class="nc-del" onclick="delPismo(\''+o.id+'\')" title="Usuń">×</button></div></div><div class="nc-title">'+o.tytul.replace(/</g,'&lt;')+' <span style="font-weight:400;color:var(--text-4);font-size:12px">· '+o.rodzaj+'</span></div><div style="margin-top:8px"><button class="btn ghost sm" onclick="editPismo(\''+o.id+'\')">✎ Edytuj</button></div></div>';
+    return '<div class="note-card"><div class="nc-head"><div class="row" style="gap:8px;align-items:center"><span class="nc-case">'+(cn||'Ogólne')+'</span><span style="font-size:var(--dn-fs-xs);color:'+stc+';font-weight:600;text-transform:uppercase;letter-spacing:0.04em">● '+o.status+'</span></div><div class="row" style="gap:8px;align-items:center"><span class="nc-date">'+o.data+'</span><button class="nc-del" onclick="delPismo(\''+o.id+'\')" title="Usuń">×</button></div></div><div class="nc-title">'+o.tytul.replace(/</g,'&lt;')+' <span style="font-weight:400;color:var(--text-4);font-size:var(--dn-fs-sm)">· '+o.rodzaj+'</span></div><div style="margin-top:8px"><button class="btn ghost sm" onclick="editPismo(\''+o.id+'\')">✎ Edytuj</button></div></div>';
   }).join('');
 };
 
@@ -1124,7 +1132,7 @@ window.renderWzory=function(){
     const fileBadge=o.fileName?'<span class="nc-date">'+o.fileName+(o.rozmiar?' · '+o.rozmiar+' KB':'')+'</span>':'';
     const canUse=o.tresc?'<button class="btn gold sm" onclick="uzyjWzor(\''+o.id+'\')">Użyj wzoru →</button>':'';
     const canEdit=o.tresc?'<button class="btn ghost sm" onclick="editWzor(\''+o.id+'\')">✎ Edytuj</button>':'';
-    return '<div class="note-card"><div class="nc-head"><div class="row" style="gap:8px;align-items:center"><span class="nc-case">'+o.kategoria+'</span>'+fileBadge+'</div><button class="nc-del" onclick="delWzor(\''+o.id+'\')" title="Usuń">×</button></div><div class="nc-title">'+o.nazwa.replace(/</g,'&lt;')+' <span style="font-weight:400;color:var(--text-4);font-size:11px">· '+o.ext.toUpperCase()+'</span></div><div class="row" style="gap:8px;margin-top:8px">'+canUse+canEdit+'</div></div>';
+    return '<div class="note-card"><div class="nc-head"><div class="row" style="gap:8px;align-items:center"><span class="nc-case">'+o.kategoria+'</span>'+fileBadge+'</div><button class="nc-del" onclick="delWzor(\''+o.id+'\')" title="Usuń">×</button></div><div class="nc-title">'+o.nazwa.replace(/</g,'&lt;')+' <span style="font-weight:400;color:var(--text-4);font-size:var(--dn-fs-xs)">· '+o.ext.toUpperCase()+'</span></div><div class="row" style="gap:8px;margin-top:8px">'+canUse+canEdit+'</div></div>';
   }).join('');
 };
 
@@ -1234,13 +1242,13 @@ window.__termRenderDocsPicker = function(){
   const docs = vc.dokumenty || [];
   if(!docs.length){
     wrap.style.display='block';
-    list.innerHTML='<div style="padding:8px;color:var(--text-4);font:400 12px/1.4 system-ui">Brak dokumentów w aktach tej sprawy.</div>';
+    list.innerHTML='<div style="padding:8px;color:var(--text-4);font:400 var(--dn-fs-sm)/1.4 system-ui">Brak dokumentów w aktach tej sprawy.</div>';
     return;
   }
   wrap.style.display='block';
   list.innerHTML = docs.map(d => {
     const lbl = (d.nazwa||'').slice(0,42) + ((d.nazwa||'').length>42?'…':'');
-    return `<label class="term-doc-chip" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--card);border:1px solid var(--border);border-radius:6px;cursor:pointer;font:400 12px 'Inter',system-ui;color:var(--text-2)">
+    return `<label class="term-doc-chip" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-xs);cursor:pointer;font:400 var(--dn-fs-sm) 'Inter',system-ui;color:var(--text-2)">
       <input type="checkbox" class="term-doc-cb" value="${d.id}" style="margin:0">
       <span style="font-weight:600;font-family:'JetBrains Mono',monospace;color:var(--gold-dark)">${d.id}</span>
       <span>${lbl.replace(/</g,'&lt;')}</span>
@@ -1359,7 +1367,7 @@ window.editTermin = function(id){
   ].map(([v,l]) => `<option value="${v}" ${t.type===v?'selected':''}>${l}</option>`).join('');
 
   // Lista dokumentów aktualnie przypisanej sprawy (do checkboxów)
-  let docsHtml = '<div style="padding:10px;color:var(--text-4);font:400 12px system-ui;text-align:center">Wybierz sprawę żeby zobaczyć jej dokumenty.</div>';
+  let docsHtml = '<div style="padding:10px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center">Wybierz sprawę żeby zobaczyć jej dokumenty.</div>';
   if(t.caseId){
     const c = cases.find(x => x.id === t.caseId || x.folder === t.caseId);
     if(c){
@@ -1370,19 +1378,19 @@ window.editTermin = function(id){
         docsHtml = docs.map(d => {
           const lbl = (d.nazwa||'').slice(0,55);
           const checked = sel.has(d.id) ? 'checked' : '';
-          return `<label class="term-edit-doc-row" style="display:flex;gap:10px;align-items:center;padding:6px 10px;cursor:pointer;border-radius:5px;font:400 12px 'Inter',system-ui"><input type="checkbox" class="term-edit-doc-cb" value="${d.id}" ${checked}><span style="font:600 11px 'JetBrains Mono',monospace;color:var(--gold-dark);min-width:48px">${d.id}</span><span>${lbl.replace(/</g,'&lt;')}</span></label>`;
+          return `<label class="term-edit-doc-row" style="display:flex;gap:10px;align-items:center;padding:6px 10px;cursor:pointer;border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm) 'Inter',system-ui"><input type="checkbox" class="term-edit-doc-cb" value="${d.id}" ${checked}><span style="font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace;color:var(--gold-dark);min-width:48px">${d.id}</span><span>${lbl.replace(/</g,'&lt;')}</span></label>`;
         }).join('');
       } else {
-        docsHtml = '<div style="padding:10px;color:var(--text-4);font:400 12px system-ui;text-align:center">Brak dokumentów w aktach.</div>';
+        docsHtml = '<div style="padding:10px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center">Brak dokumentów w aktach.</div>';
       }
     }
   }
 
-  const html = `<div id="__term-edit-modal" style="position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px" onclick="if(event.target===this){document.getElementById('__term-edit-modal').remove()}">
-    <div style="background:var(--card);border-radius:14px;max-width:680px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.30);overflow:hidden">
+  const html = `<div id="__term-edit-modal" style="position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:calc(var(--dn-warstwa-dymek) + 4);display:flex;align-items:center;justify-content:center;padding:24px" onclick="if(event.target===this){document.getElementById('__term-edit-modal').remove()}">
+    <div style="background:var(--card);border-radius:var(--dn-r-lg);max-width:680px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.30);overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border-subtle)">
-        <h3 style="font:500 18px 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0">✎ Edycja terminu</h3>
-        <button onclick="document.getElementById('__term-edit-modal').remove()" style="background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--text-3);width:32px;height:32px;border-radius:6px">✕</button>
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0">✎ Edycja terminu</h3>
+        <button onclick="document.getElementById('__term-edit-modal').remove()" style="background:transparent;border:none;font-size:var(--dn-fs-lg);cursor:pointer;color:var(--text-3);width:32px;height:32px;border-radius:var(--dn-r-xs)">✕</button>
       </div>
       <div style="padding:18px 22px;display:flex;flex-direction:column;gap:12px">
         <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px">
@@ -1393,7 +1401,7 @@ window.editTermin = function(id){
         <div><label class="fld-label">Sprawa</label><select id="__te-case" class="fld-select">${caseOpts}</select></div>
         <div>
           <label class="fld-label">Powiązane dokumenty (z aktualnej sprawy)</label>
-          <div id="__te-docs-list" style="max-height:200px;overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--surface)">${docsHtml}</div>
+          <div id="__te-docs-list" style="max-height:200px;overflow-y:auto;padding:6px;border:1px solid var(--border);border-radius:var(--dn-r-sm);background:var(--surface)">${docsHtml}</div>
         </div>
       </div>
       <div style="display:flex;gap:8px;padding:14px 22px;justify-content:flex-end;background:var(--surface);border-top:1px solid var(--border-subtle)">
@@ -1409,16 +1417,16 @@ window.editTermin = function(id){
     const caseId = ev.target.value || '';
     const c = cases.find(x => x.id === caseId || x.folder === caseId);
     const list = document.getElementById('__te-docs-list');
-    if(!c){ list.innerHTML = '<div style="padding:10px;color:var(--text-4);font:400 12px system-ui;text-align:center">Brak sprawy / brak przypisania.</div>'; return; }
+    if(!c){ list.innerHTML = '<div style="padding:10px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center">Brak sprawy / brak przypisania.</div>'; return; }
     const vc = (window.__VAULT_BY_FOLDER||{})[c.folder] || {};
     const docs = vc.dokumenty || [];
     if(!docs.length){
-      list.innerHTML = '<div style="padding:10px;color:var(--text-4);font:400 12px system-ui;text-align:center">Brak dokumentów w aktach.</div>';
+      list.innerHTML = '<div style="padding:10px;color:var(--text-4);font:400 var(--dn-fs-sm) system-ui;text-align:center">Brak dokumentów w aktach.</div>';
       return;
     }
     list.innerHTML = docs.map(d => {
       const lbl = (d.nazwa||'').slice(0,55);
-      return `<label class="term-edit-doc-row" style="display:flex;gap:10px;align-items:center;padding:6px 10px;cursor:pointer;border-radius:5px;font:400 12px 'Inter',system-ui"><input type="checkbox" class="term-edit-doc-cb" value="${d.id}"><span style="font:600 11px 'JetBrains Mono',monospace;color:var(--gold-dark);min-width:48px">${d.id}</span><span>${lbl.replace(/</g,'&lt;')}</span></label>`;
+      return `<label class="term-edit-doc-row" style="display:flex;gap:10px;align-items:center;padding:6px 10px;cursor:pointer;border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm) 'Inter',system-ui"><input type="checkbox" class="term-edit-doc-cb" value="${d.id}"><span style="font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace;color:var(--gold-dark);min-width:48px">${d.id}</span><span>${lbl.replace(/</g,'&lt;')}</span></label>`;
     }).join('');
   });
 };
@@ -1464,15 +1472,15 @@ window.editTerminDokumenty = function(id){
   const rows = docs.map(d => {
     const lbl = (d.nazwa||'').slice(0,60);
     const checked = selected.has(d.id) ? 'checked' : '';
-    return `<label class="term-edit-row" style="display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer;border-radius:6px"><input type="checkbox" class="term-edit-cb" value="${d.id}" ${checked}><span style="font:600 11px 'JetBrains Mono',monospace;color:var(--gold-dark);min-width:50px">${d.id}</span><span style="font:400 13px 'Inter',system-ui;color:var(--text-2)">${lbl.replace(/</g,'&lt;')}</span></label>`;
+    return `<label class="term-edit-row" style="display:flex;gap:10px;align-items:center;padding:8px 10px;cursor:pointer;border-radius:var(--dn-r-xs)"><input type="checkbox" class="term-edit-cb" value="${d.id}" ${checked}><span style="font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace;color:var(--gold-dark);min-width:50px">${d.id}</span><span style="font:400 var(--dn-fs-base) 'Inter',system-ui;color:var(--text-2)">${lbl.replace(/</g,'&lt;')}</span></label>`;
   }).join('') || '<div style="padding:14px;color:var(--text-4);text-align:center">Brak dokumentów w aktach tej sprawy.</div>';
-  const html = `<div id="__term-edit-modal" style="position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px" onclick="if(event.target===this){document.getElementById('__term-edit-modal').remove()}">
-    <div style="background:var(--card);border-radius:14px;max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.30);overflow:hidden">
+  const html = `<div id="__term-edit-modal" style="position:fixed;inset:0;background:rgba(12,31,20,0.45);z-index:calc(var(--dn-warstwa-dymek) + 4);display:flex;align-items:center;justify-content:center;padding:24px" onclick="if(event.target===this){document.getElementById('__term-edit-modal').remove()}">
+    <div style="background:var(--card);border-radius:var(--dn-r-lg);max-width:600px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.30);overflow:hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--border-subtle)">
-        <h3 style="font:500 17px 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0">Powiązanie z dokumentami</h3>
-        <button onclick="document.getElementById('__term-edit-modal').remove()" style="background:transparent;border:none;font-size:18px;cursor:pointer;color:var(--text-3);width:32px;height:32px;border-radius:6px">✕</button>
+        <h3 style="font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0">Powiązanie z dokumentami</h3>
+        <button onclick="document.getElementById('__term-edit-modal').remove()" style="background:transparent;border:none;font-size:var(--dn-fs-lg);cursor:pointer;color:var(--text-3);width:32px;height:32px;border-radius:var(--dn-r-xs)">✕</button>
       </div>
-      <div style="padding:8px 22px;font:400 12px 'Inter',system-ui;color:var(--text-3);background:var(--surface);border-bottom:1px solid var(--border-subtle)">${(t.nazwa||'').replace(/</g,'&lt;')} · ${t.date} · ${(c.sygnatura||c.klient||c.folder).slice(0,60)}</div>
+      <div style="padding:8px 22px;font:400 var(--dn-fs-sm) 'Inter',system-ui;color:var(--text-3);background:var(--surface);border-bottom:1px solid var(--border-subtle)">${(t.nazwa||'').replace(/</g,'&lt;')} · ${t.date} · ${(c.sygnatura||c.klient||c.folder).slice(0,60)}</div>
       <div style="padding:14px 22px;max-height:50vh;overflow-y:auto">${rows}</div>
       <div style="display:flex;gap:8px;padding:14px 22px;justify-content:flex-end;background:var(--surface);border-top:1px solid var(--border-subtle)">
         <button class="btn ghost sm" onclick="document.getElementById('__term-edit-modal').remove()">Anuluj</button>
@@ -1773,21 +1781,21 @@ window.renderTerminyLive=function(){
     const docs = (t.dokumenty||[]).map(docId => {
       const d = __lookupDoc(caseFolder, docId);
       if(!d){
-        return `<span class="term-doc-chip-r" style="background:rgba(0,0,0,0.04);color:var(--text-4);padding:2px 8px;border-radius:99px;font:600 10px 'JetBrains Mono',monospace" title="Dokument ${docId} nie znaleziony">${docId}</span>`;
+        return `<span class="term-doc-chip-r" style="background:rgba(0,0,0,0.04);color:var(--text-4);padding:2px 8px;border-radius:var(--dn-r-xl);font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace" title="Dokument ${docId} nie znaleziony">${docId}</span>`;
       }
       const rel = (d.sciezka_wzgledna||'').split('/').map(encodeURIComponent).join('/');
       const url = '/pliki/' + encodeURIComponent(caseFolder) + '/' + rel;
       const lbl = (d.nazwa||'').slice(0,28);
-      return `<a class="term-doc-chip-r" href="${url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;background:var(--gold-ghost);color:var(--gold-dark);padding:2px 9px;border-radius:99px;font:500 11px 'Inter',system-ui;text-decoration:none;border:1px solid var(--gold)" title="${(d.nazwa||'').replace(/"/g,'&quot;')} — kliknij aby otworzyć"><span style="font-family:'JetBrains Mono',monospace;font-weight:700">${docId}</span><span>${lbl.replace(/</g,'&lt;')}${(d.nazwa||'').length>28?'…':''}</span></a>`;
+      return `<a class="term-doc-chip-r" href="${url}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:5px;background:var(--gold-ghost);color:var(--gold-dark);padding:2px 9px;border-radius:var(--dn-r-xl);font:500 var(--dn-fs-xs) 'Inter',system-ui;text-decoration:none;border:1px solid var(--gold)" title="${(d.nazwa||'').replace(/"/g,'&quot;')} — kliknij aby otworzyć"><span style="font-family:'JetBrains Mono',monospace;font-weight:700">${docId}</span><span>${lbl.replace(/</g,'&lt;')}${(d.nazwa||'').length>28?'…':''}</span></a>`;
     }).join(' ');
-    const docsLine = docs ? `<div class="urgency-docs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center"><span style="font:500 10px 'Inter',system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em">powiązane:</span> ${docs}</div>` : '';
+    const docsLine = docs ? `<div class="urgency-docs" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center"><span style="font:500 var(--dn-fs-xs) 'Inter',system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em">powiązane:</span> ${docs}</div>` : '';
 
     const srcBadge = t._src==='vault'
-      ? '<span style="color:var(--gold-dark);font-weight:600;font-size:10px;letter-spacing:0.06em;text-transform:uppercase" title="Termin zaindeksowany z akt sprawy">AKTA</span>'
+      ? '<span style="color:var(--gold-dark);font-weight:600;font-size:var(--dn-fs-xs);letter-spacing:0.06em;text-transform:uppercase" title="Termin zaindeksowany z akt sprawy">AKTA</span>'
       : '';
     const doneBadge = isDone
-      ? '<span style="color:var(--green);font-weight:700;font-size:10px;letter-spacing:0.06em;text-transform:uppercase">✓ wykonany</span>'
-      : isPast ? '<span style="color:var(--text-4);font-weight:600;font-size:10px;letter-spacing:0.06em;text-transform:uppercase">⊘ przeszły</span>' : '';
+      ? '<span style="color:var(--green);font-weight:700;font-size:var(--dn-fs-xs);letter-spacing:0.06em;text-transform:uppercase">✓ wykonany</span>'
+      : isPast ? '<span style="color:var(--text-4);font-weight:600;font-size:var(--dn-fs-xs);letter-spacing:0.06em;text-transform:uppercase">⊘ przeszły</span>' : '';
 
     // Checkbox status — działa dla obu źródeł (local przez status, vault przez localStorage Set)
     const doneCb = `<label class="term-row-done" title="${isDone?'Oznacz jako nie-wykonane':'Oznacz jako wykonane'}"><input type="checkbox" ${isDone?'checked':''} onclick="event.stopPropagation();toggleTerminDone('${t.id}')"></label>`;
@@ -1880,7 +1888,7 @@ window.renderMat=function(){
     var body=rows.length?rows.map(function(r){
       var cls=r.pct>=75?'over':(r.pct<40?'under':'');
       return '<div class="bars-row" style="grid-template-columns:160px 1fr 60px"><div class="bars-label">'+esc(r.label)+'</div><div class="bars-track"><div class="bars-fill '+cls+'" style="width:'+r.pct+'%"></div></div><div class="bars-value"><strong>'+r.val+'</strong></div></div>';
-    }).join(''):'<div style="padding:16px;color:var(--text-4);font:400 13px system-ui">Brak danych.</div>';
+    }).join(''):'<div style="padding:16px;color:var(--text-4);font:400 var(--dn-fs-base) system-ui">Brak danych.</div>';
     return '<div class="card"><div class="card-head"><div class="card-title">'+title+'</div></div><div class="card-body"><div class="bars-wrap" style="padding:0;border:none;box-shadow:none;background:transparent">'+body+'</div></div></div>';
   }
   function listCard(title,items){

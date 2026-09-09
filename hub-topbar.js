@@ -534,7 +534,7 @@
           <button class="icon-btn" style="width:32px;height:32px" onclick="document.getElementById('new-case-modal').classList.remove('open')">✕</button>
         </div>
         <div class="nc-body">
-          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:6px;font:400 12px/1.5 var(--ff)">
+          <div style="margin-bottom:14px;padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.5 var(--ff)">
             Utworzymy folder w „Katalog spraw procesowych" i dodamy sprawę do vault.json. Zachowana konwencja nazewnictwa: <code>Strona - Sygnatura - Przeciwnik - Typ sprawy</code>.
           </div>
           <label class="nc-field"><span>Strona / uczestnik</span>
@@ -570,7 +570,7 @@
           <label class="nc-field"><span>Notatka startowa</span>
             <textarea id="nc-notatka" rows="3"></textarea>
           </label>
-          <div id="nc-preview" style="margin-top:14px;padding:10px 14px;background:var(--card);border:1px solid var(--gold);border-radius:6px;font:400 12px var(--ff);color:var(--text-2)">
+          <div id="nc-preview" style="margin-top:14px;padding:10px 14px;background:var(--card);border:1px solid var(--gold);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm) var(--ff);color:var(--text-2)">
             <strong>Nazwa folderu:</strong> <span id="nc-folder-name" class="mono" style="font-family:var(--ff-m);color:var(--gold-dark)">—</span>
           </div>
         </div>

@@ -198,7 +198,7 @@ input,select,textarea{font-family:inherit;color:inherit}
 .ea-select:focus,.ea-rozmowy select:focus{border-color:var(--dp-fokus)}
 .ea-select:disabled,.ea-rozmowy select:disabled{background-color:var(--dp-wglebienie);color:var(--dp-tekst-3);cursor:not-allowed}
 .ea-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--dp-r-kontrolka);
-  font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);letter-spacing:0.02em;transition:all .18s var(--ease);
+  font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);letter-spacing:0.02em;transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), opacity .18s var(--ease), transform .18s var(--ease), filter .18s var(--ease);
   /* P1-26 + KROK 1 PILOT — akcja główna na atramencie marki.
      --dp-tekst-na-dzialaniu na --dp-dzialanie = 11,88:1 (pomiar
      z kontrasty.json, próg AA 4,5:1). Poprzednio granat Huba
@@ -265,7 +265,7 @@ a.ea-btn{text-decoration:none}
 #ea-sesje-lista{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:4px}
 .ea-sesja-wiersz{display:flex;flex-direction:column;gap:3px;text-align:left;
   background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);
-  padding:9px 11px;cursor:pointer;transition:all .15s var(--ease)}
+  padding:9px 11px;cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-sesja-wiersz:hover{border-color:var(--gold);background:var(--gold-ghost)}
 .ea-sesja-wiersz:disabled{opacity:.5;cursor:wait}
 .ea-sesja-tytul{font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text);
@@ -317,7 +317,7 @@ a.ea-btn{text-decoration:none}
   padding:4px 10px;min-height:24px;
   font:var(--dp-waga-mocna) var(--dp-fs-2xs)/1 var(--ff);letter-spacing:.02em;
   color:var(--text-3);cursor:pointer;
-  transition:all .15s var(--ease)}
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-czyn-filtr:hover{background:var(--gold-ghost);color:var(--gold-dark)}
 /* Stan bieżący chipa nie może wisieć na samej barwie (04-komponenty.md, wymóg wspólny nr 3).
    Drugim nośnikiem jest ptaszek z ::before oraz obrys w pełnym bursztynie, trzecim aria-pressed
@@ -348,7 +348,7 @@ a.ea-btn{text-decoration:none}
 
 .ea-plik-wiersz{display:block;width:100%;text-align:left;background:var(--card);
   border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 11px;margin-bottom:6px;
-  cursor:pointer;transition:all .15s var(--ease)}
+  cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-plik-wiersz:hover{border-color:var(--gold);background:var(--gold-ghost)}
 .ea-plik-gora{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ea-plik-rel{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--text);
@@ -373,7 +373,7 @@ a.ea-btn{text-decoration:none}
      o jej wysokości. Ze skali systemu bierzemy stopień najbliższy dawnym 1,4:
      --dp-lh-naglowka 1,25 (Δ −1,7 px), a nie --dp-lh-bazowa 1,6 (Δ +2,2 px) —
      ta druga rozepchnęłaby świeżo uporządkowany pasek uprawnień. */
-  line-height:var(--dp-lh-naglowka);white-space:nowrap;display:flex;align-items:center;gap:5px;transition:all .15s var(--ease)}
+  line-height:var(--dp-lh-naglowka);white-space:nowrap;display:flex;align-items:center;gap:5px;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-upr-pig:hover{background:var(--gold-ghost);color:var(--gold-dark)}
 /* Ten sam brak drugiego nośnika co w filtrze wyżej. Reguły .ea-upr-pig, .ea-upr-grupa i .ea-
    upr-profil nie mają dziś kodu, który by je tworzył — doprowadzone do zgodności, nie usunięte;
@@ -419,7 +419,7 @@ a.ea-btn{text-decoration:none}
 .ea-sciezka-wiersz input:focus{border-color:var(--dp-fokus)}
 .ea-korzenie{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
 .ea-korzen{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-srednia);padding:3px 8px;border-radius:var(--dp-r-pigulka);
-  background:var(--surface);border:1px solid var(--border);color:var(--text-3);transition:all .15s var(--ease)}
+  background:var(--surface);border:1px solid var(--border);color:var(--text-3);transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-korzen:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-ghost)}
 .ea-drzewo{max-height:260px;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:var(--dp-r-kontrolka);
   background:var(--surface);font-family:var(--ff-m);font-size:var(--dp-fs-2xs)}
@@ -473,7 +473,7 @@ a.ea-btn{text-decoration:none}
 
 .ea-profile{display:flex;flex-direction:column;gap:7px}
 .ea-profil{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);
-  border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 12px;transition:all .15s var(--ease)}
+  border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 12px;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-profil:hover{border-color:var(--gold);box-shadow:var(--sh-gold);transform:translateY(-1px)}
 .ea-profil .ik{width:30px;height:30px;border-radius:var(--dp-r-kontrolka);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .ea-profil.pelny .ik{background:var(--dp-dzialanie);color:var(--dp-tekst-na-dzialaniu)}
@@ -702,7 +702,7 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 .ea-pasek-stanu-wnetrze{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 15px}
 .ea-tryb-btn{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:var(--dp-r-pigulka);
   border:1px solid var(--border);background:var(--card);color:var(--text-3);font-size:var(--dp-fs-2xs);
-  font-weight:var(--dp-waga-mocna);cursor:pointer;transition:all .15s var(--ease)}
+  font-weight:var(--dp-waga-mocna);cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-tryb-btn:hover{border-color:var(--gold);color:var(--gold-dark)}
 /* Blok myślenia schodzi z fioletu na powierzchnię neutralną: fiolet byłby szóstą rodziną
    barwną, zakazaną przez 02-tokeny.md §5. Odrębność niosą obrys po lewej, kursywa, mniejszy
@@ -763,15 +763,15 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 .ea-kompozytor-stopka .prawa .ea-btn.ea-wyslij{height:40px;padding:0 18px;box-shadow:var(--sh-2);
   border-radius:var(--dp-r-kontrolka) 0 0 var(--dp-r-kontrolka)}
 .ea-kompozytor-stopka .prawa .ea-btn.ea-grot{height:40px;margin-left:-8px;padding:0 9px!important;box-shadow:var(--sh-2);
-  border-radius:0 var(--dp-r-kontrolka) var(--dp-r-kontrolka) 0;border-left-color:rgba(255,255,255,.28)}
+  border-radius:0 var(--dp-r-kontrolka) var(--dp-r-kontrolka) 0;border-left-color:var(--dp-obrys-mocny)}
 .ea-kompozytor-stopka .prawa .ea-btn.ea-wyslij:hover,.ea-kompozytor-stopka .prawa .ea-btn.ea-grot:hover{transform:none}
 
 /* FAZA C1 FALA 1 — ikony nagłówka, popovery, dziennik, załączniki */
 .ea-ikona-btn{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);
-  background:var(--surface);color:var(--text-2);font-size:var(--dp-fs-md);display:inline-flex;align-items:center;justify-content:center;transition:all .15s var(--ease)}
+  background:var(--surface);color:var(--text-2);font-size:var(--dp-fs-md);display:inline-flex;align-items:center;justify-content:center;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-ikona-btn:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--gold-dark)}
 .ea-uzycie{display:inline-flex;align-items:center;gap:5px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);
-  color:var(--gold-dark);background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:var(--dp-r-pigulka);padding:5px 11px;transition:all .15s var(--ease)}
+  color:var(--gold-dark);background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:var(--dp-r-pigulka);padding:5px 11px;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 /* Najechanie na chip niosło samą ciemniejszą plamę dobraną do dawnego złota. Tło zostaje na
    żetonie, a różnicę niosą obrys w pełnym bursztynie i pociemnienie napisu — dwa nośniki
    zamiast jednej plamy. Szczegóły: 10-decyzje-eadmin-html.md §29. */
@@ -857,7 +857,7 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 .ea-dz-none{color:var(--text-4)}
 .ea-dz-przerw{color:var(--red)}
 
-.ea-spinacz{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);background:var(--surface);font-size:var(--dp-fs-base);color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;transition:all .15s var(--ease)}
+.ea-spinacz{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);background:var(--surface);font-size:var(--dp-fs-base);color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-spinacz:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--gold-dark)}
 .ea-zalaczniki{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ea-zal-chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:var(--dp-r-pigulka);padding:4px 6px 4px 11px;font-size:var(--dp-fs-2xs);color:var(--gold-dark);font-weight:var(--dp-waga-mocna)}
@@ -867,7 +867,7 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 .ea-zal-chip button:hover{background:var(--dp-blad-tlo)}
 .ea-pobrania{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ea-pobrania:empty{display:none}
-.ea-pobierz-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-pigulka);padding:4px 12px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--forest-2);text-decoration:none;transition:all .15s var(--ease)}
+.ea-pobierz-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-pigulka);padding:4px 12px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--forest-2);text-decoration:none;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-pobierz-chip:hover{border-color:var(--forest-light);background:var(--gold-ghost);transform:translateY(-1px)}
 .ea-pobierz-chip .ik{font-size:var(--dp-fs-xs)}
 .ea-pobierz-chip .nz{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -900,13 +900,13 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
   border:1px solid var(--gold);border-radius:var(--dp-r-mikro);padding:1px 5px;max-width:150px;background:var(--card)}
 .ea-karta-nowa{width:28px;height:28px;flex-shrink:0;margin-bottom:3px;border-radius:var(--dp-r-mikro);border:1px solid var(--border);
   background:var(--card);color:var(--gold-dark);font-size:var(--dp-fs-md);font-weight:var(--dp-waga-mocna);line-height:1;
-  display:inline-flex;align-items:center;justify-content:center;transition:all .15s var(--ease)}
+  display:inline-flex;align-items:center;justify-content:center;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-karta-nowa:hover{border-color:var(--gold);background:var(--gold-ghost)}
 
 /* G1: mikrofon (mowa na tekst) */
 .ea-mikrofon{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);background:var(--surface);
   font-size:var(--dp-fs-sm);color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;position:relative;
-  transition:all .15s var(--ease)}
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-mikrofon:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--gold-dark)}
 .ea-mikrofon .kropka{display:none}
 .ea-mikrofon.nagrywa{border-color:var(--dp-blad);color:var(--dp-blad);background:var(--dp-blad-tlo)}
@@ -951,7 +951,7 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 /* G6: przycisk cofania zmian biegu */
 .ea-cofnij{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:5px 12px;border-radius:var(--dp-r-pigulka);
   font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--steel);background:var(--card);border:1px solid var(--border);
-  transition:all .15s var(--ease)}
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 /* Przycisk w odmianie drugorzędnej: najechanie bierze --dp-powierzchnia-2, a wyróżnienie niesie
    obrys marki; wcześniej tło było dobrane do zmiennej bez roli. Krycie nieaktywności 0.45,
    jedyny stopień znany 03-standard-css.md §4. Szczegóły: 10-decyzje-eadmin-html.md §32. */
@@ -1028,7 +1028,7 @@ body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
 .ea-schowek-poz .podglad{font-size:var(--dp-fs-xs);color:var(--text-2);line-height:var(--dp-lh-bazowa);white-space:pre-wrap;word-break:break-word;
   max-height:130px;overflow:auto;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dp-r-kontrolka);padding:8px 10px}
 .ea-schowek-mini{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--dp-r-pigulka);font-size:var(--dp-fs-2xs);
-  font-weight:var(--dp-waga-mocna);color:var(--text-3);background:var(--card);border:1px solid var(--border);transition:all .15s var(--ease)}
+  font-weight:var(--dp-waga-mocna);color:var(--text-3);background:var(--card);border:1px solid var(--border);transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
 .ea-schowek-mini:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-ghost)}
 .ea-schowek-mini.odepnij:hover{border-color:var(--dp-blad);color:var(--dp-blad);background:var(--dp-blad-tlo)}
 .ea-schowek-mini svg{flex-shrink:0}

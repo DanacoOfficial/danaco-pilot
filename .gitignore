@@ -46,6 +46,9 @@ assets/podglady/
 assets/cache/
 assets/_tmp/
 
+# ── Zrzuty kontrolne porównań wizualnych (wytwarzane narzędziem) ──
+_zrzuty-kontrolne/
+
 # ── Backupy i archiwa ──
 _backups/
 _old_backups/
@@ -62,6 +65,10 @@ _server.log
 _most_watcher.log
 _poczta_*.log
 _logrotate.state
+
+# ── Zależności i wynik budowy (odtwarzalne z package-lock.json) ──
+node_modules/
+dist/
 
 # ── Cache/artefakty Pythona ──
 __pycache__/

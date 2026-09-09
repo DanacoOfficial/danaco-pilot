@@ -44,7 +44,7 @@
     function pokazDymek(tekst, kolor) {
       var d = document.createElement('div');
       d.textContent = tekst;
-      d.style.cssText = 'position:fixed;z-index:1500;background:' + (kolor || 'var(--dp-dymek-blad-tlo,#7a1f1f)')
+      d.style.cssText = 'position:fixed;z-index:var(--dp-warstwa-nakladka);background:' + (kolor || 'var(--dp-dymek-blad-tlo,#7a1f1f)')
         + ';color:var(--dp-dymek-tekst,#fff);padding:8px 14px;border-radius:var(--dp-r-kontrolka);font-size:var(--dp-fs-xs);'
         + 'box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:420px;line-height:var(--dp-lh-bazowa)';
       var r = btn.getBoundingClientRect();
@@ -60,7 +60,7 @@
     function pokazBladStary(tekst) {
       var d = document.createElement('div');
       d.textContent = '\uD83C\uDF99 ' + tekst;
-      d.style.cssText = 'position:fixed;z-index:1500;background:var(--dp-dymek-blad-tlo,#7a1f1f);color:var(--dp-dymek-tekst,#fff);'
+      d.style.cssText = 'position:fixed;z-index:var(--dp-warstwa-nakladka);background:var(--dp-dymek-blad-tlo,#7a1f1f);color:var(--dp-dymek-tekst,#fff);'
         + 'padding:8px 14px;border-radius:var(--dp-r-kontrolka);font-size:var(--dp-fs-xs);box-shadow:0 6px 18px rgba(0,0,0,.35);'
         + 'max-width:420px;line-height:var(--dp-lh-bazowa)';
       var r = btn.getBoundingClientRect();

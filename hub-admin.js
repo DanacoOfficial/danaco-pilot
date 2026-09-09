@@ -61,26 +61,26 @@
       #danaco-admin-root{margin-top:34px}
       #danaco-admin-root .adm-sep{height:1px;background:var(--border,#E5E1D8);margin:0 0 26px}
       #danaco-admin-root .adm-head{margin-bottom:18px}
-      #danaco-admin-root .adm-tytul{font:600 24px/1.2 var(--ff-s,'Cormorant Garamond',serif);color:var(--forest,#0C1F14);margin:4px 0 6px}
-      #danaco-admin-root .adm-opis{font:400 13px/1.6 var(--ff,Inter,system-ui);color:var(--text-3);max-width:860px;margin:0}
+      #danaco-admin-root .adm-tytul{font:600 var(--dn-fs-2xl)/1.2 var(--ff-s,'Cormorant Garamond',serif);color:var(--forest,#0C1F14);margin:4px 0 6px}
+      #danaco-admin-root .adm-opis{font:400 var(--dn-fs-base)/1.6 var(--ff,Inter,system-ui);color:var(--text-3);max-width:860px;margin:0}
       #danaco-admin-root .adm-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
       @media (max-width:1100px){#danaco-admin-root .adm-grid{grid-template-columns:1fr}}
       #danaco-admin-root .adm-span2{grid-column:1/-1}
-      #danaco-admin-root .card-label{font:600 11px/1 var(--ff,Inter,system-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dark,#8A7A58);margin-bottom:14px}
-      #danaco-admin-root textarea.adm-mono{width:100%;min-height:260px;resize:vertical;font:400 12.5px/1.55 var(--ff-m,'JetBrains Mono',monospace);color:var(--text);background:var(--card,#FFFFFF);border:1px solid var(--border,#E5E1D8);border-radius:var(--r-s,8px);padding:12px 14px;box-sizing:border-box}
+      #danaco-admin-root .card-label{font:600 var(--dn-fs-xs)/1 var(--ff,Inter,system-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-dark,#8A7A58);margin-bottom:14px}
+      #danaco-admin-root textarea.adm-mono{width:100%;min-height:260px;resize:vertical;font:400 var(--dn-fs-sm)/1.55 var(--ff-m,'JetBrains Mono',monospace);color:var(--text);background:var(--card,#FFFFFF);border:1px solid var(--border,#E5E1D8);border-radius:var(--r-s,8px);padding:12px 14px;box-sizing:border-box}
       #danaco-admin-root textarea.adm-mono:focus{outline:none;border-color:var(--gold,#B5A17C)}
-      #danaco-admin-root .adm-nota{font:400 12px/1.5 var(--ff,Inter,system-ui);color:var(--text-3);background:color-mix(in srgb, var(--gold,#B5A17C) 8%, transparent);border:1px solid color-mix(in srgb, var(--gold,#B5A17C) 30%, transparent);border-radius:var(--r-s,8px);padding:9px 12px;margin:12px 0 0}
-      #danaco-admin-root .adm-meta{font:400 11.5px/1.4 var(--ff,Inter,system-ui);color:var(--text-4);margin-top:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-      #danaco-admin-root table.adm-tab{width:100%;border-collapse:collapse;font:400 12.5px/1.45 var(--ff,Inter,system-ui);color:var(--text-2)}
-      #danaco-admin-root table.adm-tab th{font:600 10.5px/1 var(--ff,Inter,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text-4);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border,#E5E1D8);white-space:nowrap}
+      #danaco-admin-root .adm-nota{font:400 var(--dn-fs-sm)/1.5 var(--ff,Inter,system-ui);color:var(--text-3);background:color-mix(in srgb, var(--gold,#B5A17C) 8%, transparent);border:1px solid color-mix(in srgb, var(--gold,#B5A17C) 30%, transparent);border-radius:var(--r-s,8px);padding:9px 12px;margin:12px 0 0}
+      #danaco-admin-root .adm-meta{font:400 var(--dn-fs-sm)/1.4 var(--ff,Inter,system-ui);color:var(--text-4);margin-top:6px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+      #danaco-admin-root table.adm-tab{width:100%;border-collapse:collapse;font:400 var(--dn-fs-sm)/1.45 var(--ff,Inter,system-ui);color:var(--text-2)}
+      #danaco-admin-root table.adm-tab th{font:600 var(--dn-fs-xs)/1 var(--ff,Inter,system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--text-4);text-align:left;padding:8px 10px;border-bottom:1px solid var(--border,#E5E1D8);white-space:nowrap}
       #danaco-admin-root table.adm-tab td{padding:8px 10px;border-bottom:1px solid var(--border,#E5E1D8);vertical-align:top}
       #danaco-admin-root table.adm-tab tr:last-child td{border-bottom:0}
-      #danaco-admin-root .adm-mono-c{font-family:var(--ff-m,'JetBrains Mono',monospace);font-size:12px}
-      #danaco-admin-root .adm-pusty{padding:20px 6px;color:var(--text-3);font:400 13px/1.5 var(--ff,Inter,system-ui);text-align:center}
-      #danaco-admin-root .adm-kosz-btn{font:500 11.5px/1 var(--ff,Inter,system-ui);color:var(--gold-dark,#8A7A58);background:none;border:1px solid var(--border,#E5E1D8);border-radius:var(--r-s,8px);padding:6px 10px;cursor:pointer;white-space:nowrap}
+      #danaco-admin-root .adm-mono-c{font-family:var(--ff-m,'JetBrains Mono',monospace);font-size:var(--dn-fs-sm)}
+      #danaco-admin-root .adm-pusty{padding:20px 6px;color:var(--text-3);font:400 var(--dn-fs-base)/1.5 var(--ff,Inter,system-ui);text-align:center}
+      #danaco-admin-root .adm-kosz-btn{font:500 var(--dn-fs-sm)/1 var(--ff,Inter,system-ui);color:var(--gold-dark,#8A7A58);background:none;border:1px solid var(--border,#E5E1D8);border-radius:var(--r-s,8px);padding:6px 10px;cursor:pointer;white-space:nowrap}
       #danaco-admin-root .adm-kosz-btn:hover{border-color:var(--gold,#B5A17C);color:var(--forest,#0C1F14)}
       #danaco-admin-root .adm-scroll{max-height:420px;overflow:auto}
-      #danaco-admin-root .adm-chip{display:inline-block;font:600 10.5px/1 var(--ff,Inter,system-ui);letter-spacing:.05em;color:var(--gold-dark,#8A7A58);border:1px solid color-mix(in srgb, var(--gold,#B5A17C) 45%, transparent);border-radius:999px;padding:4px 9px;text-transform:uppercase}
+      #danaco-admin-root .adm-chip{display:inline-block;font:600 var(--dn-fs-xs)/1 var(--ff,Inter,system-ui);letter-spacing:.05em;color:var(--gold-dark,#8A7A58);border:1px solid color-mix(in srgb, var(--gold,#B5A17C) 45%, transparent);border-radius:var(--dn-r-pill);padding:4px 9px;text-transform:uppercase}
     `;
     document.head.appendChild(s);
   }

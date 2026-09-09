@@ -9,8 +9,8 @@
     '#pulpit-sprawy .sprawa-grid{position:relative}',
     /* Resize handle */
     '.__rh{position:absolute;top:0;bottom:0;width:20px;transform:translateX(-50%);',
-    'cursor:col-resize;z-index:7000;display:flex;align-items:stretch;justify-content:center}',
-    '.__rh-bar{width:3px;border-radius:2px;pointer-events:none;',
+    'cursor:col-resize;z-index:calc(var(--dn-warstwa-okno) + 7);display:flex;align-items:stretch;justify-content:center}',
+    '.__rh-bar{width:3px;border-radius:var(--dn-r-xs);pointer-events:none;',
     'background:rgba(170,135,72,.35);transition:background .12s,width .12s}',
     '.__rh:hover .__rh-bar,.__rh.act .__rh-bar{background:var(--gold,#aa8748);width:5px}',
     /* Drag reorder — grab tylko na card-head TŁE, nie na przyciskach */

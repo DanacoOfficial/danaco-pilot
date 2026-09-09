@@ -59,12 +59,12 @@
     let t = esc(String(s||'').trim());
     t = t
       .replace(/^#{1,4}\s*(.+)$/gm,
-        '<div style="font:600 12px system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 4px">$1</div>')
+        '<div style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33);text-transform:uppercase;letter-spacing:.8px;margin:10px 0 4px">$1</div>')
       // "**Etykieta:** wartość" → wyróżniona etykieta
-      .replace(/\*\*([^*]+):\*\*/g, '<span style="font:600 12px system-ui;color:var(--gold-dark,#8a6a33)">$1:</span>')
+      .replace(/\*\*([^*]+):\*\*/g, '<span style="font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark,#8a6a33)">$1:</span>')
       .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
       .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-      .replace(/`([^`]+)`/g, '<code style="background:var(--gold-ghost,#f6efe0);padding:1px 5px;border-radius:3px;font:500 12px monospace">$1</code>')
+      .replace(/`([^`]+)`/g, '<code style="background:var(--gold-ghost,#f6efe0);padding:1px 5px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) monospace">$1</code>')
       .replace(/^\s*[-•]\s+(.+)$/gm, '<div style="display:flex;gap:8px;margin:2px 0"><span style="color:var(--gold,#aa8748)">▸</span><span>$1</span></div>');
     // akapity
     return t.split(/\n{2,}/).map(b => {
@@ -661,7 +661,7 @@
     const top  = Math.max(8, Math.min(window.innerHeight - H - 8, y));
     const m = document.createElement('div');
     m.className = 'docs-link-menu';
-    m.style.cssText = `position:fixed;top:${top}px;left:${left}px;z-index:9500;background:var(--card);border:1px solid var(--gold);border-radius:10px;box-shadow:0 12px 36px rgba(0,0,0,0.20);padding:10px;min-width:300px;font:400 13px Inter,system-ui`;
+    m.style.cssText = `position:fixed;top:${top}px;left:${left}px;z-index:calc(var(--dn-warstwa-dymek) + 2);background:var(--card);border:1px solid var(--gold);border-radius:var(--dn-r-md);box-shadow:0 12px 36px rgba(0,0,0,0.20);padding:10px;min-width:300px;font:400 var(--dn-fs-base) Inter,system-ui`;
     const opts = [
       { typ: 'zalacznik_do', ic: '', lbl: 'Załącznik do',
         desc: 'Plik zostanie wcięty pod dokumentem nadrzędnym' },
@@ -674,18 +674,18 @@
     ];
     m.innerHTML = `
       <div style="padding:6px 10px 10px;border-bottom:1px solid var(--border-subtle);margin-bottom:8px">
-        <div style="font:600 11px Inter,system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Typ powiązania</div>
-        <div style="font:400 12px Inter,system-ui;color:var(--text-2);line-height:1.4">
+        <div style="font:600 var(--dn-fs-xs) Inter,system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Typ powiązania</div>
+        <div style="font:400 var(--dn-fs-sm) Inter,system-ui;color:var(--text-2);line-height:1.4">
           <strong>${esc(source.nazwa.slice(0,50))}</strong><br>
           <span style="color:var(--text-3)">→</span> <strong>${esc(targetDoc.nazwa.slice(0,50))}</strong>
         </div>
       </div>
       ${opts.map(o => `
-        <button class="docs-link-menu-btn" data-typ="${esc(o.typ)}" style="width:100%;text-align:left;padding:8px 10px;background:transparent;border:1px solid transparent;border-radius:6px;cursor:pointer;font:400 13px Inter,system-ui;color:var(--text);display:flex;gap:10px;align-items:flex-start;margin-bottom:2px">
-          <span style="font-size:18px;line-height:1;width:24px;text-align:center;flex-shrink:0">${o.ic}</span>
+        <button class="docs-link-menu-btn" data-typ="${esc(o.typ)}" style="width:100%;text-align:left;padding:8px 10px;background:transparent;border:1px solid transparent;border-radius:var(--dn-r-xs);cursor:pointer;font:400 var(--dn-fs-base) Inter,system-ui;color:var(--text);display:flex;gap:10px;align-items:flex-start;margin-bottom:2px">
+          <span style="font-size:var(--dn-fs-lg);line-height:1;width:24px;text-align:center;flex-shrink:0">${o.ic}</span>
           <span style="flex:1">
-            <span style="font:500 13px Inter,system-ui">${esc(o.lbl)}</span>
-            <span style="display:block;font:400 11px Inter,system-ui;color:var(--text-3);margin-top:2px">${esc(o.desc)}</span>
+            <span style="font:500 var(--dn-fs-base) Inter,system-ui">${esc(o.lbl)}</span>
+            <span style="display:block;font:400 var(--dn-fs-xs) Inter,system-ui;color:var(--text-3);margin-top:2px">${esc(o.desc)}</span>
           </span>
         </button>
       `).join('')}
@@ -966,12 +966,12 @@
             const lDoc = STATE.docs.find(x => x.id === l.id && x.case_folder === d.case_folder);
             const t = TYP_LABELS[l.typ] || TYP_LABELS.zwiazany;
             return lDoc
-              ? `<span class="docs-row-linki-pill" title="${esc(t.lbl + ': ' + lDoc.nazwa)}"><span style="opacity:.7">${t.ic}</span> ${esc(lDoc.id)} <em style="font-size:10px;color:var(--text-4)">${esc(t.lbl)}</em></span>`
+              ? `<span class="docs-row-linki-pill" title="${esc(t.lbl + ': ' + lDoc.nazwa)}"><span style="opacity:.7">${t.ic}</span> ${esc(lDoc.id)} <em style="font-size:var(--dn-fs-xs);color:var(--text-4)">${esc(t.lbl)}</em></span>`
               : `<span class="docs-row-linki-pill docs-row-linki-pill-broken" title="Powiązanie zerwane: dokument ${esc(l.id)} nie istnieje">⊘ ${esc(l.id)}</span>`;
           }).join('') : ''}
           ${linkiPrzych.length ? `<span class="docs-row-linki-lbl" style="margin-left:${linkiWych.length?'8px':'0'}">↩ Zwrotnie:</span>` + linkiPrzych.map(r => {
             const lbl = TYP_REVERSE[r.typ] || 'powiązany z';
-            return `<span class="docs-row-linki-pill docs-row-linki-pill-rev" title="${esc(lbl + ': ' + r.srcDoc.nazwa)}">${esc(r.srcDoc.id)} <em style="font-size:10px;color:var(--text-4)">${esc(lbl)}</em></span>`;
+            return `<span class="docs-row-linki-pill docs-row-linki-pill-rev" title="${esc(lbl + ': ' + r.srcDoc.nazwa)}">${esc(r.srcDoc.id)} <em style="font-size:var(--dn-fs-xs);color:var(--text-4)">${esc(lbl)}</em></span>`;
           }).join('') : ''}
         </div>`
       : '';
@@ -1135,7 +1135,7 @@
             </div>
 
             <label class="fld-label" style="margin-top:12px">Notatka prywatna (nie idzie do Claude przez auto-eksport)</label>
-            <textarea id="__docs-meta-uwaga" class="fld-input" style="min-height:90px;font:400 13px/1.5 'Inter',system-ui;resize:vertical" placeholder="Notatka kancelaryjna, obserwacje, przypomnienia…">${esc(d.uwaga_prywatna || d.uwaga || '')}</textarea>
+            <textarea id="__docs-meta-uwaga" class="fld-input" style="min-height:90px;font:400 var(--dn-fs-base)/1.5 'Inter',system-ui;resize:vertical" placeholder="Notatka kancelaryjna, obserwacje, przypomnienia…">${esc(d.uwaga_prywatna || d.uwaga || '')}</textarea>
 
             <div class="text-3 f-sm" style="margin-top:10px">
               ${d.deadline ? `Deadline jest <strong>publikowany w Terminarzu</strong> (auto-sync) — usuń datę by wycofać termin.` : 'Wpisz datę deadline aby automatycznie pojawiła się w sekcji Terminarz tej sprawy.'}
@@ -1157,9 +1157,9 @@
                     return `<div class="docs-links-row">
                       <label style="display:flex;gap:8px;align-items:center;flex:1;cursor:pointer">
                         <input type="checkbox" class="docs-link-cb" data-doc-id="${esc(x.id)}" ${checked}>
-                        <span><strong>${esc(x.id)}</strong> · ${esc(x.nazwa.slice(0,55))} <em style="color:var(--text-4);font-size:11px">[${esc(catN2)}]</em></span>
+                        <span><strong>${esc(x.id)}</strong> · ${esc(x.nazwa.slice(0,55))} <em style="color:var(--text-4);font-size:var(--dn-fs-xs)">[${esc(catN2)}]</em></span>
                       </label>
-                      <select class="docs-link-typ fld-select" data-doc-id="${esc(x.id)}" style="width:auto;min-width:160px;font-size:11px;padding:4px 6px" ${checked?'':'disabled'}>
+                      <select class="docs-link-typ fld-select" data-doc-id="${esc(x.id)}" style="width:auto;min-width:160px;font-size:var(--dn-fs-xs);padding:4px 6px" ${checked?'':'disabled'}>
                         <option value="zwiazany" ${currentTyp==='zwiazany'?'selected':''}>w związku z</option>
                         <option value="odpowiedz_na" ${currentTyp==='odpowiedz_na'?'selected':''}>↩ odpowiedź na</option>
                         <option value="zalacznik_do" ${currentTyp==='zalacznik_do'?'selected':''}>załącznik do</option>
@@ -1430,26 +1430,26 @@
     const el = document.createElement('div');
     el.id = id;
     el.innerHTML = `
-      <div style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9900;display:flex;align-items:center;justify-content:center">
-        <div style="background:var(--card);border-radius:18px;padding:32px 36px;min-width:420px;max-width:560px;box-shadow:0 8px 40px rgba(0,0,0,.35);border:1px solid var(--border)">
-          <div style="font:700 17px var(--ff-s);color:var(--text);margin-bottom:6px">Przetwarzanie OCR</div>
-          <div id="__ocr-pm-sub" style="font:400 12.5px var(--ff);color:var(--text-3);margin-bottom:20px">Inicjalizacja…</div>
-          <div style="background:var(--surface);border-radius:99px;height:10px;overflow:hidden;margin-bottom:16px">
-            <div id="__ocr-pm-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-dark));border-radius:99px;transition:width .3s ease"></div>
+      <div style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:calc(var(--dn-warstwa-dymek) + 3);display:flex;align-items:center;justify-content:center">
+        <div style="background:var(--card);border-radius:var(--dn-r-xl);padding:32px 36px;min-width:420px;max-width:560px;box-shadow:0 8px 40px rgba(0,0,0,.35);border:1px solid var(--border)">
+          <div style="font:700 var(--dn-fs-lg) var(--ff-s);color:var(--text);margin-bottom:6px">Przetwarzanie OCR</div>
+          <div id="__ocr-pm-sub" style="font:400 var(--dn-fs-sm) var(--ff);color:var(--text-3);margin-bottom:20px">Inicjalizacja…</div>
+          <div style="background:var(--surface);border-radius:var(--dn-r-xl);height:10px;overflow:hidden;margin-bottom:16px">
+            <div id="__ocr-pm-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-dark));border-radius:var(--dn-r-xl);transition:width .3s ease"></div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
             <div>
-              <span id="__ocr-pm-cnt" style="font:700 24px var(--ff-s);color:var(--gold-dark)">0</span>
-              <span id="__ocr-pm-tot" style="font:400 13px var(--ff);color:var(--text-3)"> / ${total}</span>
+              <span id="__ocr-pm-cnt" style="font:700 var(--dn-fs-2xl) var(--ff-s);color:var(--gold-dark)">0</span>
+              <span id="__ocr-pm-tot" style="font:400 var(--dn-fs-base) var(--ff);color:var(--text-3)"> / ${total}</span>
             </div>
             <div style="text-align:right">
-              <span id="__ocr-pm-ok" style="font:600 12.5px var(--ff);color:var(--green,#22c55e)">✓ 0</span>
+              <span id="__ocr-pm-ok" style="font:600 var(--dn-fs-sm) var(--ff);color:var(--green,#22c55e)">✓ 0</span>
               <span style="color:var(--border);margin:0 6px">|</span>
-              <span id="__ocr-pm-fail" style="font:600 12.5px var(--ff);color:var(--amber)">✗ 0</span>
+              <span id="__ocr-pm-fail" style="font:600 var(--dn-fs-sm) var(--ff);color:var(--amber)">✗ 0</span>
             </div>
           </div>
-          <div id="__ocr-pm-file" style="font:400 11.5px var(--ff);color:var(--text-4);min-height:16px;margin-bottom:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div>
-          <button id="__ocr-pm-cancel" style="width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text-2);font:600 13px var(--ff);cursor:pointer;transition:all .14s">Anuluj</button>
+          <div id="__ocr-pm-file" style="font:400 var(--dn-fs-sm) var(--ff);color:var(--text-4);min-height:16px;margin-bottom:20px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis"></div>
+          <button id="__ocr-pm-cancel" style="width:100%;padding:11px;border-radius:var(--dn-r-md);border:1px solid var(--border);background:var(--surface);color:var(--text-2);font:600 var(--dn-fs-base) var(--ff);cursor:pointer;transition: background-color .14s, border-color .14s, color .14s, box-shadow .14s, opacity .14s, transform .14s, filter .14s">Anuluj</button>
         </div>
       </div>`;
     document.body.appendChild(el);
@@ -1963,7 +1963,7 @@
           <div class="docs-modal-sub">${esc(d.nazwa)} ${d.case_sygn ? '· '+esc(d.case_sygn) : ''}</div>
           <div class="docs-modal-body">
             <label class="fld-label">Streszczenie (wkleisz tu odpowiedź Claude.ai lub wpisz ręcznie)</label>
-            <textarea id="__docs-summary-text" class="fld-input" style="min-height:220px;font:400 13px/1.55 'Inter',system-ui;resize:vertical">${esc(d.streszczenie || '')}</textarea>
+            <textarea id="__docs-summary-text" class="fld-input" style="min-height:220px;font:400 var(--dn-fs-base)/1.55 'Inter',system-ui;resize:vertical">${esc(d.streszczenie || '')}</textarea>
             <div class="text-3 f-sm" style="margin-top:8px">Dla dokumentów z akt sprawy zapis idzie do <code>vault.cases[].dokumenty[].streszczenie</code> (deep-merge). Dla uploadów skanera — do <code>metadane.streszczenie</code>.</div>
           </div>
           <div class="docs-modal-foot">
@@ -2248,7 +2248,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
                 <button class="btn gold sm" id="__docs-batch-wczytaj" style="display:inline-flex;align-items:center;gap:7px"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Wczytaj wynik Claude (artefakt streszczeń)</button>
                 <span class="text-3 f-sm" style="align-self:center">albo wklej odpowiedź ręcznie poniżej</span>
               </div>
-              <textarea id="__docs-batch-response" class="fld-input" style="min-height:280px;font:400 12px/1.55 'JetBrains Mono',Consolas,monospace;resize:vertical" placeholder="Treść z separatorami == DOK ID: X == — wczytana z artefaktu Claude albo wklejona ręcznie. Aplikacja podzieli ją i przypisze streszczenie do każdego pliku…"></textarea>
+              <textarea id="__docs-batch-response" class="fld-input" style="min-height:280px;font:400 var(--dn-fs-sm)/1.55 'JetBrains Mono',Consolas,monospace;resize:vertical" placeholder="Treść z separatorami == DOK ID: X == — wczytana z artefaktu Claude albo wklejona ręcznie. Aplikacja podzieli ją i przypisze streszczenie do każdego pliku…"></textarea>
               <div id="__docs-batch-preview" class="docs-batch-preview" style="display:none"></div>
             </div>
           </div>
@@ -2614,58 +2614,58 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     if(document.getElementById('docs-redesign-css')) return;
     const s = document.createElement('style'); s.id = 'docs-redesign-css';
     s.textContent = `
-      #akta .sec-head{background:var(--card);border-radius:14px;padding:24px 30px;margin-bottom:18px;box-shadow:var(--sh-1);border-left:4px solid var(--gold)}
-      #akta .section-label{font-size:11px;font-weight:500;color:var(--text-4);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
+      #akta .sec-head{background:var(--card);border-radius:var(--dn-r-lg);padding:24px 30px;margin-bottom:18px;box-shadow:var(--sh-1);border-left:4px solid var(--gold)}
+      #akta .section-label{font-size:var(--dn-fs-xs);font-weight:500;color:var(--text-4);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px}
       #akta .sh-row{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
-      #akta .sec-title{font-family:var(--ff-s);font-size:28px;font-weight:600;color:var(--text);line-height:1.1;margin:0 0 6px}
-      #akta .sec-desc{font-size:14px;color:var(--text-3);line-height:1.6;max-width:640px;margin:0}
+      #akta .sec-title{font-family:var(--ff-s);font-size:var(--dn-fs-2xl);font-weight:600;color:var(--text);line-height:1.1;margin:0 0 6px}
+      #akta .sec-desc{font-size:var(--dn-fs-base);color:var(--text-3);line-height:1.6;max-width:640px;margin:0}
       #akta .m2-head-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
-      #akta .m2-count{text-align:center;padding:10px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px}
-      #akta .m2-count-v{font-family:var(--ff-s);font-size:30px;font-weight:600;color:var(--gold-dark);line-height:1}
-      #akta .m2-count-l{font-size:10.5px;color:var(--text-4);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
-      #akta .m2-tbtn{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:9px;font:600 12.5px var(--ff);border:1px solid var(--border);background:var(--card);color:var(--text-2);transition:all .15s var(--ease);cursor:pointer;text-decoration:none}
+      #akta .m2-count{text-align:center;padding:10px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--dn-r-md)}
+      #akta .m2-count-v{font-family:var(--ff-s);font-size:var(--dn-fs-3xl);font-weight:600;color:var(--gold-dark);line-height:1}
+      #akta .m2-count-l{font-size:var(--dn-fs-xs);color:var(--text-4);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+      #akta .m2-tbtn{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:var(--dn-r-sm);font:600 var(--dn-fs-sm) var(--ff);border:1px solid var(--border);background:var(--card);color:var(--text-2);transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease);cursor:pointer;text-decoration:none}
       #akta .m2-tbtn:hover{border-color:var(--gold);color:var(--text)}
       #akta .m2-tbtn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));color:#fff;border-color:var(--gold-dark)}
       #akta .m2-layout{display:grid;grid-template-columns:264px 1fr;gap:18px;align-items:start}
       @media(max-width:1080px){#akta .m2-layout{grid-template-columns:1fr}}
       #akta .m2-aside{display:flex;flex-direction:column;gap:14px;position:sticky;top:16px}
       @media(max-width:1080px){#akta .m2-aside{position:static}}
-      #akta .card{background:var(--card);border:1px solid var(--border-subtle);border-radius:14px;box-shadow:var(--sh-1)}
+      #akta .card{background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-lg);box-shadow:var(--sh-1)}
       #akta .m2-tree{padding:8px}
-      #akta .m2-tree-h{font:600 10.5px/1 var(--ff);text-transform:uppercase;letter-spacing:1.6px;color:var(--text-4);padding:10px 12px 8px}
-      #akta .m2-tree-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:9px;font:500 13px var(--ff);color:var(--text-2);text-align:left;transition:all .14s var(--ease);cursor:pointer;border:none;background:none}
+      #akta .m2-tree-h{font:600 var(--dn-fs-xs)/1 var(--ff);text-transform:uppercase;letter-spacing:1.6px;color:var(--text-4);padding:10px 12px 8px}
+      #akta .m2-tree-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:var(--dn-r-sm);font:500 var(--dn-fs-base) var(--ff);color:var(--text-2);text-align:left;transition: background-color .14s var(--ease), border-color .14s var(--ease), color .14s var(--ease), box-shadow .14s var(--ease), opacity .14s var(--ease), transform .14s var(--ease), filter .14s var(--ease);cursor:pointer;border:none;background:none}
       #akta .m2-tree-item .ti-ic{width:18px;height:18px;display:flex;flex-shrink:0;color:var(--text-3)}#akta .m2-tree-item .ti-ic svg{width:17px;height:17px}
       #akta .m2-tree-item .ti-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #akta .m2-tree-item:hover{background:var(--hover);color:var(--text)}
       #akta .m2-tree-item.active{background:var(--gold-ghost);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px rgba(150,118,42,.22)}
       #akta .m2-tree-item.active .ti-ic{color:var(--gold-dark)}
-      #akta .m2-tree-item .ti-cnt{margin-left:auto;font:700 11px var(--ff);color:var(--text-3);background:rgba(0,0,0,.04);padding:2px 8px;border-radius:99px;font-variant-numeric:tabular-nums}
+      #akta .m2-tree-item .ti-cnt{margin-left:auto;font:700 var(--dn-fs-xs) var(--ff);color:var(--text-3);background:rgba(0,0,0,.04);padding:2px 8px;border-radius:var(--dn-r-xl);font-variant-numeric:tabular-nums}
       #akta .m2-tree-item.active .ti-cnt{background:var(--card);color:var(--gold-dark)}
-      #akta .m2-tree-empty{font:400 12px var(--ff);color:var(--text-4);padding:10px 12px}
+      #akta .m2-tree-empty{font:400 var(--dn-fs-sm) var(--ff);color:var(--text-4);padding:10px 12px}
       #akta .m2-mini{padding:16px 18px}
-      #akta .m2-mini-h{font:600 11px/1 var(--ff);text-transform:uppercase;letter-spacing:1.4px;color:var(--text-4);margin-bottom:12px}
-      #akta .m2-mini-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font:400 12.5px var(--ff);color:var(--text-2);border-bottom:1px solid var(--border-subtle)}
+      #akta .m2-mini-h{font:600 var(--dn-fs-xs)/1 var(--ff);text-transform:uppercase;letter-spacing:1.4px;color:var(--text-4);margin-bottom:12px}
+      #akta .m2-mini-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font:400 var(--dn-fs-sm) var(--ff);color:var(--text-2);border-bottom:1px solid var(--border-subtle)}
       #akta .m2-mini-row:last-child{border-bottom:none}
-      #akta .m2-mini-row b{font:700 13px var(--ff);color:var(--text);font-variant-numeric:tabular-nums}
+      #akta .m2-mini-row b{font:700 var(--dn-fs-base) var(--ff);color:var(--text);font-variant-numeric:tabular-nums}
       #akta .m2-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}
       #akta .spr-filters{display:flex;gap:6px;flex-wrap:wrap}
-      #akta .spr-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);font:500 12.5px/1 var(--ff);color:var(--text-3);cursor:pointer;transition:all .14s}
+      #akta .spr-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:var(--dn-r-sm);border:1px solid var(--border);background:var(--card);font:500 var(--dn-fs-sm)/1 var(--ff);color:var(--text-3);cursor:pointer;transition: background-color .14s, border-color .14s, color .14s, box-shadow .14s, opacity .14s, transform .14s, filter .14s}
       #akta .spr-chip:hover{border-color:var(--gold);color:var(--text)}
       #akta .spr-chip.active{background:var(--text);color:var(--text-inv);border-color:var(--text)}
       #akta .spr-chip .c{font-weight:700;opacity:.7}
-      #akta .m2-search{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:9px 14px;min-width:240px;flex:1;max-width:380px}
+      #akta .m2-search{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);padding:9px 14px;min-width:240px;flex:1;max-width:380px}
       #akta .m2-search svg{width:16px;height:16px;stroke:var(--text-4);flex-shrink:0}
-      #akta .m2-search input{flex:1;border:none;outline:none;background:transparent;font:400 13.5px var(--ff);color:var(--text);min-width:0}
+      #akta .m2-search input{flex:1;border:none;outline:none;background:transparent;font:400 var(--dn-fs-base) var(--ff);color:var(--text);min-width:0}
       #akta .m2-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 18px}
-      #akta .m2-toolbar-count{font:400 13px var(--ff);color:var(--text-4)}
-      #akta .m2-toolbar-count b{font:700 15px var(--ff);color:var(--gold-dark);font-variant-numeric:tabular-nums}
+      #akta .m2-toolbar-count{font:400 var(--dn-fs-base) var(--ff);color:var(--text-4)}
+      #akta .m2-toolbar-count b{font:700 var(--dn-fs-md) var(--ff);color:var(--gold-dark);font-variant-numeric:tabular-nums}
       #akta .m2-toolbar-acts{display:flex;gap:8px;flex-wrap:wrap}
-      #akta .m2-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:10px;font:600 12.5px var(--ff);border:1px solid var(--border);background:var(--card);color:var(--text-2);cursor:pointer;transition:all .15s var(--ease)}
+      #akta .m2-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:var(--dn-r-md);font:600 var(--dn-fs-sm) var(--ff);border:1px solid var(--border);background:var(--card);color:var(--text-2);cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
       #akta .m2-btn svg{width:15px;height:15px;stroke:currentColor}
       #akta .m2-btn:hover{border-color:var(--gold);color:var(--text);box-shadow:var(--sh-2);transform:translateY(-1px)}
       #akta .m2-btn-ocrall.has-missing{border-color:var(--amber);color:var(--amber)}
       #akta .m2-btn-ocrall:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
-      #akta .m2-ocr-badge{font:700 11px var(--ff);background:var(--amber);color:#fff;border-radius:99px;padding:1px 7px;margin-left:2px;font-variant-numeric:tabular-nums}
+      #akta .m2-ocr-badge{font:700 var(--dn-fs-xs) var(--ff);background:var(--amber);color:#fff;border-radius:var(--dn-r-xl);padding:1px 7px;margin-left:2px;font-variant-numeric:tabular-nums}
       .docs-toolbar .btn{display:inline-flex;align-items:center;gap:7px}
       .docs-toolbar .btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
       .docs-toolbar .btn-ocrall.has-missing{border-color:var(--amber)!important;color:var(--amber)!important}
@@ -2675,15 +2675,15 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       .docs-act svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
       .docs-act-ai,.docs-act-ai svg{stroke:var(--gold-dark);color:var(--gold-dark)}
       #akta .m2-bar-right{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:240px}
-      #akta .m2-sort{padding:9px 12px;border-radius:10px;border:1px solid var(--border);background:var(--card);font:500 12.5px var(--ff);color:var(--text-2);cursor:pointer}
+      #akta .m2-sort{padding:9px 12px;border-radius:var(--dn-r-md);border:1px solid var(--border);background:var(--card);font:500 var(--dn-fs-sm) var(--ff);color:var(--text-2);cursor:pointer}
       #akta .doc-acts{display:flex;gap:6px;opacity:1}
-      #akta .doc-act{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--card);color:var(--text-2);cursor:pointer;transition:all .14s;padding:0}
+      #akta .doc-act{width:36px;height:36px;border-radius:var(--dn-r-sm);display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--card);color:var(--text-2);cursor:pointer;transition: background-color .14s, border-color .14s, color .14s, box-shadow .14s, opacity .14s, transform .14s, filter .14s;padding:0}
       #akta .doc-act svg{width:17px;height:17px}
       #akta .doc-row[draggable="true"]{cursor:grab}
       #akta .doc-row.dragging{opacity:.45}
-      #akta .docs-loadmore{display:block;width:100%;margin:16px 0 6px;padding:13px;border:1px dashed var(--border);border-radius:11px;background:var(--surface);color:var(--gold-dark);font:600 13px var(--ff);cursor:pointer;transition:all .14s}
+      #akta .docs-loadmore{display:block;width:100%;margin:16px 0 6px;padding:13px;border:1px dashed var(--border);border-radius:var(--dn-r-md);background:var(--surface);color:var(--gold-dark);font:600 var(--dn-fs-base) var(--ff);cursor:pointer;transition: background-color .14s, border-color .14s, color .14s, box-shadow .14s, opacity .14s, transform .14s, filter .14s}
       #akta .docs-loadmore:hover{border-color:var(--gold);background:var(--gold-ghost)}
-      #akta .docs-listend{text-align:center;padding:16px;color:var(--text-4);font:400 11.5px var(--ff)}
+      #akta .docs-listend{text-align:center;padding:16px;color:var(--text-4);font:400 var(--dn-fs-sm) var(--ff)}
       #akta .m2-tree-item.drop-target{background:var(--gold-ghost);box-shadow:inset 0 0 0 2px var(--gold);color:var(--text)}
       #akta .docs-list-wrap{max-height:calc(100vh - 150px);overflow-y:auto;padding-right:8px}
       #akta .docs-split-active .docs-list-wrap{height:calc(100vh - 72px);max-height:none}
@@ -2695,39 +2695,39 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       @media(max-width:1080px){#akta .docs-split-active{grid-template-columns:1fr}}
       #akta .docs-split-active .docs-list-wrap > .doc-daysep:first-child{margin-top:2px}
       #akta .doc-list{display:flex;flex-direction:column;gap:10px}
-      #akta .doc-daysep{font:600 10px/1 var(--ff);text-transform:uppercase;letter-spacing:1.5px;color:var(--text-4);margin:18px 2px 10px;display:flex;align-items:center;gap:10px}
+      #akta .doc-daysep{font:600 var(--dn-fs-xs)/1 var(--ff);text-transform:uppercase;letter-spacing:1.5px;color:var(--text-4);margin:18px 2px 10px;display:flex;align-items:center;gap:10px}
       #akta .doc-daysep::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
-      #akta .doc-row{display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--border-subtle);border-radius:12px;padding:14px 18px;box-shadow:var(--sh-1);cursor:pointer;transition:all .16s var(--ease)}
+      #akta .doc-row{display:grid;grid-template-columns:40px 1fr auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-md);padding:14px 18px;box-shadow:var(--sh-1);cursor:pointer;transition: background-color .16s var(--ease), border-color .16s var(--ease), color .16s var(--ease), box-shadow .16s var(--ease), opacity .16s var(--ease), transform .16s var(--ease), filter .16s var(--ease)}
       #akta .doc-row:hover{box-shadow:var(--sh-card-hover);transform:translateY(-1px);border-color:var(--border)}
       #akta .doc-row.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),var(--sh-card-hover)}
-      #akta .doc-ic{width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center}
+      #akta .doc-ic{width:40px;height:40px;border-radius:var(--dn-r-md);background:var(--surface);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:center}
       #akta .doc-ic svg{width:19px;height:19px;stroke:var(--gold-dark)}
       #akta .doc-main{min-width:0}
-      #akta .doc-name{font:600 14px/1.3 var(--ff);color:var(--text);display:flex;align-items:center;gap:9px;flex-wrap:wrap;overflow:hidden;text-overflow:ellipsis}
-      #akta .doc-meta{display:flex;gap:12px;margin-top:5px;flex-wrap:wrap;align-items:center;font:400 11.5px var(--ff);color:var(--text-4)}
-      #akta .doc-meta .mono{font-family:var(--ff-m);font-weight:600;color:var(--text-3);font-size:11px}
-      #akta .doc-karty{font:600 11px var(--ff-m);color:var(--steel);background:rgba(74,112,144,.10);padding:3px 8px;border-radius:6px}
+      #akta .doc-name{font:600 var(--dn-fs-base)/1.3 var(--ff);color:var(--text);display:flex;align-items:center;gap:9px;flex-wrap:wrap;overflow:hidden;text-overflow:ellipsis}
+      #akta .doc-meta{display:flex;gap:12px;margin-top:5px;flex-wrap:wrap;align-items:center;font:400 var(--dn-fs-sm) var(--ff);color:var(--text-4)}
+      #akta .doc-meta .mono{font-family:var(--ff-m);font-weight:600;color:var(--text-3);font-size:var(--dn-fs-xs)}
+      #akta .doc-karty{font:600 var(--dn-fs-xs) var(--ff-m);color:var(--steel);background:rgba(74,112,144,.10);padding:3px 8px;border-radius:var(--dn-r-xs)}
       #akta .doc-end{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
-      #akta .doc-typ{font:600 10px/1 var(--ff);text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;background:var(--surface);color:var(--text-3)}
+      #akta .doc-typ{font:600 var(--dn-fs-xs)/1 var(--ff);text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:var(--dn-r-xl);background:var(--surface);color:var(--text-3)}
       #akta .doc-typ.wlasne{background:var(--gold-ghost);color:var(--gold-dark)}
       #akta .doc-typ.przeciw{background:rgba(160,64,64,.12);color:var(--red)}
       #akta .doc-typ.sad{background:rgba(74,112,144,.12);color:var(--steel)}
       #akta .doc-typ.zalaczniki{background:rgba(138,104,32,.12);color:var(--amber)}
       #akta .doc-typ.lex{background:rgba(74,122,96,.12);color:var(--green)}
-      #akta .ocr-badge{display:inline-flex;align-items:center;gap:5px;font:600 10px var(--ff);color:var(--green);background:rgba(74,122,96,.10);padding:3px 8px;border-radius:6px}
+      #akta .ocr-badge{display:inline-flex;align-items:center;gap:5px;font:600 var(--dn-fs-xs) var(--ff);color:var(--green);background:rgba(74,122,96,.10);padding:3px 8px;border-radius:var(--dn-r-xs)}
       #akta .ocr-badge.no{color:var(--text-4);background:var(--surface)}
       #akta .ocr-badge svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.4}
-      #akta .doc-empty-ref{padding:50px 20px;text-align:center;font:400 14px var(--ff);color:var(--text-4)}
-      #akta .docs-preview-pane{position:sticky;top:14px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:var(--sh-2);overflow:hidden;height:calc(100vh - 72px)}
+      #akta .doc-empty-ref{padding:50px 20px;text-align:center;font:400 var(--dn-fs-base) var(--ff);color:var(--text-4)}
+      #akta .docs-preview-pane{position:sticky;top:14px;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-lg);box-shadow:var(--sh-2);overflow:hidden;height:calc(100vh - 72px)}
       #akta .docs-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border-subtle)}
-      #akta .docs-preview-title{font:600 13px/1.3 var(--ff);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      #akta .docs-preview-title{font:600 var(--dn-fs-base)/1.3 var(--ff);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       #akta .docs-preview-acts{display:flex;gap:6px;flex-shrink:0}
       #akta .docs-preview-iframe{width:100%;flex:1;border:none;background:#f5f5f5;min-height:calc(100vh - 180px)}
       #akta .docs-preview-img-wrap{flex:1;overflow:auto;background:var(--surface);text-align:center;min-height:calc(100vh - 180px)}
       #akta .docs-preview-img{max-width:100%;height:auto;display:inline-block}
       #akta .docs-preview-ocr{border-top:1px solid var(--border-subtle);padding:8px 14px;max-height:180px;overflow:auto}
-      #akta .docs-preview-ocr summary{font:600 11px var(--ff);color:var(--gold-dark);cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
-      #akta .docs-preview-ocr pre{font:400 11.5px/1.5 var(--ff-m);color:var(--text-2);white-space:pre-wrap;margin-top:8px}
+      #akta .docs-preview-ocr summary{font:600 var(--dn-fs-xs) var(--ff);color:var(--gold-dark);cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+      #akta .docs-preview-ocr pre{font:400 var(--dn-fs-sm)/1.5 var(--ff-m);color:var(--text-2);white-space:pre-wrap;margin-top:8px}
     `;
     document.head.appendChild(s);
   }
@@ -2813,7 +2813,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
   async function mountForCase(caseFolder, hostId){
     const host = document.getElementById(hostId);
     if(!host){ console.warn('[docs] mountForCase: brak hosta', hostId); return; }
-    if(!caseFolder){ host.innerHTML = '<div style="padding:32px;text-align:center;color:var(--text-3);font:400 13px system-ui">Wybierz sprawę aby zobaczyć jej akta</div>'; return; }
+    if(!caseFolder){ host.innerHTML = '<div style="padding:32px;text-align:center;color:var(--text-3);font:400 var(--dn-fs-base) system-ui">Wybierz sprawę aby zobaczyć jej akta</div>'; return; }
 
     // 1) Załaduj dane jeśli jeszcze nie ma (lub w trakcie nawigacji case→case)
     if(!STATE.docs.length){
@@ -2957,9 +2957,9 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
     s.textContent = `
       #akta.docs-drag::before{
         content:'Upuść tutaj pliki aby wgrać do repo'; position:fixed; inset:0;
-        z-index:1000; background:rgba(181,161,124,0.18); border:3px dashed var(--gold);
+        z-index:var(--dn-warstwa-nakladka); background:rgba(181,161,124,0.18); border:3px dashed var(--gold);
         display:flex; align-items:center; justify-content:center;
-        font:600 22px 'Cormorant Garamond',Georgia,serif; color:var(--gold-dark);
+        font:600 var(--dn-fs-xl) 'Cormorant Garamond',Georgia,serif; color:var(--gold-dark);
         pointer-events:none;
       }
       .docs-toolbar{
@@ -2968,8 +2968,8 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       .docs-toolbar-spacer{flex:1}
       .docs-search-wrap{flex:0 0 360px; max-width:100%}
       .docs-search{
-        width:100%; padding:8px 14px; border:1px solid var(--border); border-radius:8px;
-        font:400 13px 'Inter',system-ui; background:var(--card); color:var(--text);
+        width:100%; padding:8px 14px; border:1px solid var(--border); border-radius:var(--dn-r-sm);
+        font:400 var(--dn-fs-base) 'Inter',system-ui; background:var(--card); color:var(--text);
       }
       .docs-search:focus{outline:none; border-color:var(--gold)}
 
@@ -2984,7 +2984,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       /* Sticky: przykleja się do góry viewportu podczas scrollowania długiej listy dokumentów.
          Wewnętrzny scroll uruchamia się dopiero gdy lista spraw nie mieści się w wysokości okna. */
       .docs-nav{
-        background:var(--card); border:1px solid var(--border); border-radius:10px;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md);
         padding:12px 8px;
         position:sticky; top:20px;
         max-height:calc(100vh - 40px); overflow-y:auto;
@@ -2992,29 +2992,29 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       @media (max-width:1100px){ .docs-nav{position:static; max-height:none} }
       .docs-nav-section{display:flex; flex-direction:column; gap:2px; margin-bottom:14px}
       .docs-nav-label{
-        font:600 10px/1.4 'Inter',system-ui; color:var(--gold-dark);
+        font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui; color:var(--gold-dark);
         text-transform:uppercase; letter-spacing:0.15em;
         padding:14px 12px 6px; display:flex; align-items:center; gap:8px;
       }
       .docs-nav-label::after{content:''; flex:1; height:1px; background:linear-gradient(90deg,rgba(150,118,42,0.25),transparent)}
       /* Lista spraw rośnie do końca panelu nav — wewnętrzny scroll dziedziczy z .docs-nav */
       .docs-nav-cases{display:flex; flex-direction:column; gap:2px}
-      .docs-nav-empty{padding:14px; font:400 12px 'Inter',system-ui; color:var(--text-4); text-align:center}
+      .docs-nav-empty{padding:14px; font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-4); text-align:center}
       .docs-nav-row{
-        display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:7px;
-        cursor:pointer; transition:all 0.12s; background:transparent; border:none; width:100%; text-align:left;
-        font:500 13px/1.3 'Inter',system-ui; color:var(--text-2);
+        display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:var(--dn-r-sm);
+        cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s; background:transparent; border:none; width:100%; text-align:left;
+        font:500 var(--dn-fs-base)/1.3 'Inter',system-ui; color:var(--text-2);
       }
       .docs-nav-row:hover{background:var(--hover); color:var(--text)}
       .docs-nav-row.active{background:var(--gold-ghost); color:var(--text); font-weight:600}
       .docs-nav-row.active .docs-nav-cnt{background:var(--gold); color:#fff}
-      .docs-nav-ic{font-size:14px; flex-shrink:0; width:20px; text-align:center}
+      .docs-nav-ic{font-size:var(--dn-fs-base); flex-shrink:0; width:20px; text-align:center}
       .docs-nav-lbl{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
       .docs-nav-cnt{
-        font:700 11px 'JetBrains Mono',monospace; color:var(--text-3);
-        background:rgba(0,0,0,0.04); padding:2px 8px; border-radius:99px; min-width:24px; text-align:center;
+        font:700 var(--dn-fs-xs) 'JetBrains Mono',monospace; color:var(--text-3);
+        background:rgba(0,0,0,0.04); padding:2px 8px; border-radius:var(--dn-r-xl); min-width:24px; text-align:center;
       }
-      .docs-nav-case .docs-nav-lbl{font-size:12px}
+      .docs-nav-case .docs-nav-lbl{font-size:var(--dn-fs-sm)}
 
       /* ─── MAIN ─── */
       .docs-main{display:flex; flex-direction:column; gap:14px}
@@ -3023,29 +3023,29 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
         padding:8px 4px; border-bottom:1px solid var(--border-subtle); margin-bottom:6px; flex-wrap:wrap;
       }
       .docs-main-head-left{flex:1; min-width:200px}
-      .docs-main-title{font:600 18px 'Cormorant Garamond',Georgia,serif; color:var(--text)}
-      .docs-main-sub{font:400 12px 'Inter',system-ui; color:var(--text-3); margin-top:3px}
+      .docs-main-title{font:600 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif; color:var(--text)}
+      .docs-main-sub{font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-3); margin-top:3px}
       .docs-scope-acts{display:flex; gap:8px}
 
       /* ── Batch streszczeń ── */
       .docs-batch-step{padding:6px 0}
       .docs-batch-step-h{
-        font:600 14px 'Inter',system-ui; color:var(--text); margin-bottom:6px;
+        font:600 var(--dn-fs-base) 'Inter',system-ui; color:var(--text); margin-bottom:6px;
         display:flex; align-items:center; gap:10px;
       }
       .docs-batch-step-num{
         display:inline-flex; align-items:center; justify-content:center;
         width:26px; height:26px; border-radius:50%; background:var(--gold-ghost);
-        color:var(--gold-dark); font:700 13px 'Inter',system-ui;
+        color:var(--gold-dark); font:700 var(--dn-fs-base) 'Inter',system-ui;
       }
       .docs-batch-sep{height:1px; background:var(--border-subtle); margin:18px 0}
       .docs-batch-preview{
         margin-top:12px; padding:12px 14px; background:var(--surface);
-        border-radius:8px; border-left:3px solid var(--gold);
+        border-radius:var(--dn-r-sm); border-left:3px solid var(--gold);
       }
       .docs-batch-preview-stats{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px}
       .docs-batch-stat{
-        font:600 12px 'JetBrains Mono',monospace; padding:3px 10px; border-radius:99px;
+        font:600 var(--dn-fs-sm) 'JetBrains Mono',monospace; padding:3px 10px; border-radius:var(--dn-r-xl);
       }
       .docs-batch-stat.ok{background:rgba(74,122,96,0.10); color:var(--green)}
       .docs-batch-stat.warn{background:rgba(138,104,32,0.10); color:var(--amber)}
@@ -3053,37 +3053,37 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       .docs-batch-preview-list{display:flex; flex-direction:column; gap:4px; max-height:200px; overflow-y:auto}
       .docs-batch-preview-item{
         display:grid; grid-template-columns:80px 1fr 80px; gap:10px; align-items:center;
-        font:400 12px 'Inter',system-ui; padding:4px 0;
+        font:400 var(--dn-fs-sm) 'Inter',system-ui; padding:4px 0;
       }
-      .docs-batch-preview-id{font:600 11px 'JetBrains Mono',monospace; color:var(--gold-dark)}
+      .docs-batch-preview-id{font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace; color:var(--gold-dark)}
       .docs-batch-preview-name{color:var(--text-2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-      .docs-batch-preview-len{font:500 11px 'JetBrains Mono',monospace; color:var(--text-3); text-align:right}
-      .docs-batch-preview-more{font:400 11px 'Inter',system-ui; color:var(--text-3); text-align:center; padding:4px}
+      .docs-batch-preview-len{font:500 var(--dn-fs-xs) 'JetBrains Mono',monospace; color:var(--text-3); text-align:right}
+      .docs-batch-preview-more{font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3); text-align:center; padding:4px}
       .docs-batch-preview-warn{margin-top:10px; padding:8px 10px; background:rgba(138,104,32,0.06);
-        border-radius:6px; font:400 11px 'Inter',system-ui; color:var(--amber)}
+        border-radius:var(--dn-r-xs); font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--amber)}
       .docs-batch-preview-info{margin-top:8px; padding:8px 10px; background:rgba(74,112,144,0.05);
-        border-radius:6px; font:400 11px 'Inter',system-ui; color:var(--text-3)}
+        border-radius:var(--dn-r-xs); font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3)}
 
       .docs-cats{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px}
       .docs-cat{
-        padding:6px 12px; border-radius:7px; background:var(--surface); border:1px solid var(--border-subtle);
-        font:500 12px 'Inter',system-ui; color:var(--text-2); cursor:pointer; transition:all 0.12s;
+        padding:6px 12px; border-radius:var(--dn-r-sm); background:var(--surface); border:1px solid var(--border-subtle);
+        font:500 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-2); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
         display:inline-flex; align-items:center; gap:8px;
       }
       .docs-cat:hover{background:var(--hover); color:var(--text)}
       .docs-cat.active{background:var(--gold-ghost); border-color:var(--gold); color:var(--gold-dark); font-weight:600}
-      .docs-cat-cnt{font:700 11px 'JetBrains Mono',monospace; opacity:0.65}
+      .docs-cat-cnt{font:700 var(--dn-fs-xs) 'JetBrains Mono',monospace; opacity:0.65}
 
       /* BLOK 1: sortbar + quick-filter chipy */
       .docs-sortbar{display:flex; justify-content:space-between; align-items:center; gap:12px;
                     margin-bottom:10px; flex-wrap:wrap}
       .docs-sortbar-left{display:flex; align-items:center; gap:8px}
-      .docs-sortbar-lbl{font:500 12px 'Inter',system-ui; color:var(--text-3)}
-      .docs-sortbar-select{padding:5px 10px; border:1px solid var(--border); border-radius:6px;
-                          font:400 12px 'Inter',system-ui; color:var(--text); background:var(--card)}
+      .docs-sortbar-lbl{font:500 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-3)}
+      .docs-sortbar-select{padding:5px 10px; border:1px solid var(--border); border-radius:var(--dn-r-xs);
+                          font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text); background:var(--card)}
       .docs-sortbar-chips{display:flex; flex-wrap:wrap; gap:5px}
-      .docs-chip{padding:4px 10px; border-radius:99px; background:var(--surface); border:1px solid var(--border-subtle);
-                font:500 11px 'Inter',system-ui; color:var(--text-3); cursor:pointer; transition:all 0.12s}
+      .docs-chip{padding:4px 10px; border-radius:var(--dn-r-xl); background:var(--surface); border:1px solid var(--border-subtle);
+                font:500 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s}
       .docs-chip:hover{background:var(--hover); color:var(--text-2)}
       .docs-chip.active{background:var(--gold-ghost); border-color:var(--gold); color:var(--gold-dark); font-weight:600}
 
@@ -3096,14 +3096,14 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       }
       .docs-preview-pane{
         flex:1 1 50%; min-width:0; display:flex; flex-direction:column;
-        background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md); overflow:hidden;
         position:sticky; top:20px; max-height:calc(100vh - 40px);
       }
       .docs-preview-head{
         display:flex; justify-content:space-between; align-items:center; gap:10px;
         padding:10px 14px; border-bottom:1px solid var(--border-subtle);
       }
-      .docs-preview-title{font:500 13px 'Inter',system-ui; color:var(--text);
+      .docs-preview-title{font:500 var(--dn-fs-base) 'Inter',system-ui; color:var(--text);
                          overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0}
       .docs-preview-acts{display:flex; gap:5px; flex-shrink:0}
       .docs-preview-iframe{flex:1; border:none; background:#f5f5f5; min-height:600px}
@@ -3112,14 +3112,14 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
                              display:flex; align-items:flex-start; justify-content:center;
                              min-height:600px}
       .docs-preview-img{max-width:100%; height:auto; border:1px solid var(--border);
-                        background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.08); border-radius:4px}
+                        background:#fff; box-shadow:0 2px 8px rgba(0,0,0,0.08); border-radius:var(--dn-r-xs)}
 
       .docs-list{display:flex; flex-direction:column; gap:8px}
-      .docs-empty{padding:48px; text-align:center; color:var(--text-4); font:400 13px 'Inter',system-ui;
-                  background:var(--card); border:1px dashed var(--border); border-radius:10px}
+      .docs-empty{padding:48px; text-align:center; color:var(--text-4); font:400 var(--dn-fs-base) 'Inter',system-ui;
+                  background:var(--card); border:1px dashed var(--border); border-radius:var(--dn-r-md)}
 
       .docs-row{
-        background:var(--card); border:1px solid var(--border); border-radius:9px;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-sm);
         transition:border-color 0.12s, box-shadow 0.12s;
       }
       .docs-row:hover{border-color:var(--gold); box-shadow:var(--sh-card-hover, 0 4px 16px rgba(0,0,0,0.05))}
@@ -3131,60 +3131,60 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       /* Pasek akcji zbiorczych */
       .docs-bulk-bar{
         display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
-        padding:12px 18px; margin-bottom:10px; border-radius:9px;
+        padding:12px 18px; margin-bottom:10px; border-radius:var(--dn-r-sm);
         background:linear-gradient(135deg, var(--gold-ghost), var(--card));
         border:1px solid var(--gold);
         box-shadow:0 2px 8px rgba(150,118,42,0.10);
       }
       .docs-bulk-info{display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
-      .docs-bulk-count{font:500 13px 'Inter',system-ui; color:var(--text)}
-      .docs-bulk-count strong{font-family:'JetBrains Mono',monospace; color:var(--gold-dark); font-size:15px}
-      .docs-bulk-hint{font:400 11px 'Inter',system-ui; color:var(--text-3); font-style:italic}
+      .docs-bulk-count{font:500 var(--dn-fs-base) 'Inter',system-ui; color:var(--text)}
+      .docs-bulk-count strong{font-family:'JetBrains Mono',monospace; color:var(--gold-dark); font-size:var(--dn-fs-md)}
+      .docs-bulk-hint{font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3); font-style:italic}
       .docs-bulk-acts{display:flex; gap:6px; flex-wrap:wrap}
       .docs-row-ic{
-        width:42px; height:42px; flex-shrink:0; border-radius:8px;
+        width:42px; height:42px; flex-shrink:0; border-radius:var(--dn-r-sm);
         display:flex; align-items:center; justify-content:center;
-        font:700 11px 'JetBrains Mono',monospace; letter-spacing:0.05em;
+        font:700 var(--dn-fs-xs) 'JetBrains Mono',monospace; letter-spacing:0.05em;
       }
       .docs-row-main{flex:1; min-width:0}
       .docs-row-title{
-        font:500 14px/1.35 'Inter',system-ui; color:var(--text); margin-bottom:5px;
+        font:500 var(--dn-fs-base)/1.35 'Inter',system-ui; color:var(--text); margin-bottom:5px;
         overflow:hidden; text-overflow:ellipsis;
       }
       .docs-row-kl{color:var(--gold-dark); font-weight:700; margin-left:6px}
       .docs-row-meta{
         display:flex; flex-wrap:wrap; gap:10px; align-items:center;
-        font:400 11px 'Inter',system-ui; color:var(--text-3);
+        font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3);
       }
       .docs-row-case{font-weight:600; color:var(--text-2)}
       .docs-row-case-empty{color:var(--amber)}
       .docs-row-cat{font-weight:600}
       .docs-row-date,.docs-row-size{font-family:'JetBrains Mono',monospace}
       .docs-row-srcbadge{
-        font:700 9px 'Inter',system-ui; padding:2px 7px; border-radius:99px;
+        font:700 var(--dn-fs-xs) 'Inter',system-ui; padding:2px 7px; border-radius:var(--dn-r-xl);
         text-transform:uppercase; letter-spacing:0.06em;
       }
-      .docs-row-ocr{font:600 10px 'Inter',system-ui; color:var(--green)}
+      .docs-row-ocr{font:600 var(--dn-fs-xs) 'Inter',system-ui; color:var(--green)}
       .docs-row-term-badge{
-        font:700 10px 'Inter',system-ui; padding:2px 8px; border-radius:99px;
+        font:700 var(--dn-fs-xs) 'Inter',system-ui; padding:2px 8px; border-radius:var(--dn-r-xl);
         background:rgba(181,161,124,0.15); color:var(--gold-dark); cursor:pointer;
         text-transform:uppercase; letter-spacing:0.04em; white-space:nowrap;
         border:1px solid rgba(181,161,124,0.30);
       }
       .docs-row-term-badge:hover{background:var(--gold-ghost); border-color:var(--gold)}
-      .docs-row-status{font:600 10px 'Inter',system-ui; padding:2px 8px; border-radius:99px;
+      .docs-row-status{font:600 var(--dn-fs-xs) 'Inter',system-ui; padding:2px 8px; border-radius:var(--dn-r-xl);
                        letter-spacing:0.03em}
-      .docs-row-deadline{font:700 10px 'JetBrains Mono',monospace; padding:2px 9px; border-radius:99px}
+      .docs-row-deadline{font:700 var(--dn-fs-xs) 'JetBrains Mono',monospace; padding:2px 9px; border-radius:var(--dn-r-xl)}
       .docs-row-deadline-norm{background:rgba(150,118,42,0.10); color:var(--gold-dark)}
       .docs-row-deadline-warn{background:rgba(138,104,32,0.12); color:var(--amber)}
       .docs-row-deadline-crit{background:rgba(160,64,64,0.12); color:var(--red)}
       .docs-row-deadline-past{background:rgba(160,64,64,0.18); color:var(--red); text-decoration:line-through}
-      .docs-row-pinpoint{font:600 11px 'JetBrains Mono',monospace; color:var(--text-2);
-                         background:var(--surface); padding:1px 7px; border-radius:4px;
+      .docs-row-pinpoint{font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace; color:var(--text-2);
+                         background:var(--surface); padding:1px 7px; border-radius:var(--dn-r-xs);
                          border:1px solid var(--border-subtle)}
       .docs-row-uwaga{margin-top:7px; padding:6px 10px; background:rgba(255,237,200,0.40);
-                      border-left:2px solid var(--gold); border-radius:0 4px 4px 0;
-                      font:400 12px/1.45 'Inter',system-ui; color:var(--text-2)}
+                      border-left:2px solid var(--gold); border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;
+                      font:400 var(--dn-fs-sm)/1.45 'Inter',system-ui; color:var(--text-2)}
 
       /* BLOK 3: drag&drop */
       .docs-row[draggable="true"]{cursor:grab}
@@ -3199,37 +3199,37 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
         background:var(--gold-ghost) !important;
         border:2px dashed var(--gold) !important;
         box-shadow:0 6px 20px rgba(170,135,72,0.20);
-        transition:all 0.12s;
+        transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
       }
       .docs-row-droptarget::after{
         content:'⇩ Powiąż z tym dokumentem';
         position:absolute; top:6px; right:14px;
-        font:700 10px 'Inter',system-ui; color:var(--gold-dark);
-        background:#fff; padding:2px 8px; border-radius:99px;
+        font:700 var(--dn-fs-xs) 'Inter',system-ui; color:var(--gold-dark);
+        background:#fff; padding:2px 8px; border-radius:var(--dn-r-xl);
         border:1px solid var(--gold); pointer-events:none;
       }
       .docs-row{position:relative}
       /* Załącznik — wcięcie + lewa pionowa linia (drzewko) */
       .docs-row-child{
-        border-left:2px solid var(--gold-dark); border-radius:0 10px 10px 0;
+        border-left:2px solid var(--gold-dark); border-radius:0 var(--dn-r-md) var(--dn-r-md) 0;
         background:rgba(170,135,72,0.04);
       }
       .docs-row-child:hover{background:rgba(170,135,72,0.08)}
       .docs-row-tree-connector{
         position:absolute; left:-12px; top:22px; width:12px; height:18px;
         border-left:2px solid var(--gold-dark); border-bottom:2px solid var(--gold-dark);
-        border-bottom-left-radius:6px;
+        border-bottom-left-radius:var(--dn-r-xs);
       }
       .docs-row-child-marker{
-        font:700 10px 'Inter',system-ui; color:var(--gold-dark);
-        background:var(--gold-ghost); padding:2px 8px; border-radius:99px;
+        font:700 var(--dn-fs-xs) 'Inter',system-ui; color:var(--gold-dark);
+        background:var(--gold-ghost); padding:2px 8px; border-radius:var(--dn-r-xl);
         text-transform:uppercase; letter-spacing:0.04em;
       }
       /* Badge odpowiedzi — strzałka↩ z parent ID */
       .docs-row-odpow-badge{
-        font:700 10px 'Inter',system-ui; color:#fff;
+        font:700 var(--dn-fs-xs) 'Inter',system-ui; color:#fff;
         background:linear-gradient(135deg, var(--gold-dark), var(--gold));
-        padding:2px 9px; border-radius:99px;
+        padding:2px 9px; border-radius:var(--dn-r-xl);
         text-transform:uppercase; letter-spacing:0.04em;
         box-shadow:0 1px 3px rgba(150,118,42,0.30);
       }
@@ -3242,76 +3242,76 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       .docs-bulk-danger:hover{background:rgba(160,64,64,0.08); color:var(--red)}
 
       /* BLOK 4: graf + linki */
-      .docs-graph-wrap{background:var(--surface); border:1px solid var(--border-subtle); border-radius:10px;
+      .docs-graph-wrap{background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--dn-r-md);
                       padding:12px; max-height:60vh; overflow:auto}
       .docs-graph-svg{width:100%; height:auto; display:block}
       .docs-graph-legend{display:flex; flex-wrap:wrap; gap:14px; padding:10px 14px;
-                        font:500 11px 'Inter',system-ui; color:var(--text-2)}
+                        font:500 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-2)}
       .docs-graph-leg{display:inline-flex; align-items:center; gap:5px}
       .docs-graph-leg-dot{width:10px; height:10px; border-radius:50%; display:inline-block}
       /* OCR expanded panel — pokazuje treść wyciągniętą z PDF/JPG przez Tesseract */
-      .docs-row-ocr-full{margin-top:10px; padding:10px 12px; border-radius:8px;
+      .docs-row-ocr-full{margin-top:10px; padding:10px 12px; border-radius:var(--dn-r-sm);
                          background:rgba(74,112,144,0.06); border:1px solid rgba(74,112,144,0.18);
-                         font:400 12px/1.55 'Inter',system-ui}
+                         font:400 var(--dn-fs-sm)/1.55 'Inter',system-ui}
       .docs-row-ocr-h{display:flex; justify-content:space-between; align-items:baseline;
                       margin-bottom:6px; flex-wrap:wrap; gap:8px}
-      .docs-row-ocr-lbl{font:600 11px 'Inter',system-ui; color:var(--steel,#4A7090);
+      .docs-row-ocr-lbl{font:600 var(--dn-fs-xs) 'Inter',system-ui; color:var(--steel,#4A7090);
                         letter-spacing:0.04em; text-transform:uppercase}
-      .docs-row-ocr-meta{font:500 10px 'JetBrains Mono',monospace; color:var(--text-4)}
+      .docs-row-ocr-meta{font:500 var(--dn-fs-xs) 'JetBrains Mono',monospace; color:var(--text-4)}
       .docs-row-ocr-text{max-height:240px; overflow-y:auto; padding:8px 10px;
-                         background:var(--card); border:1px solid var(--border-subtle); border-radius:5px;
-                         font:400 11px/1.5 'JetBrains Mono',monospace; color:var(--text-2);
+                         background:var(--card); border:1px solid var(--border-subtle); border-radius:var(--dn-r-xs);
+                         font:400 var(--dn-fs-xs)/1.5 'JetBrains Mono',monospace; color:var(--text-2);
                          white-space:pre-wrap; word-wrap:break-word}
       .docs-row-ocr-acts{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap}
       .docs-row-linki{margin-top:7px; display:flex; flex-wrap:wrap; gap:5px; align-items:center}
-      .docs-row-linki-lbl{font:600 10px 'Inter',system-ui; color:var(--gold-dark);
+      .docs-row-linki-lbl{font:600 var(--dn-fs-xs) 'Inter',system-ui; color:var(--gold-dark);
                          text-transform:uppercase; letter-spacing:0.08em}
-      .docs-row-linki-pill{font:500 11px 'JetBrains Mono',monospace; padding:3px 9px; border-radius:99px;
+      .docs-row-linki-pill{font:500 var(--dn-fs-xs) 'JetBrains Mono',monospace; padding:3px 9px; border-radius:var(--dn-r-xl);
                           background:rgba(150,118,42,0.10); color:var(--gold-dark);
-                          display:inline-flex; align-items:center; gap:4px; transition:all .15s}
+                          display:inline-flex; align-items:center; gap:4px; transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s, transform .15s, filter .15s}
       .docs-row-linki-pill:hover{background:rgba(150,118,42,0.20); transform:translateY(-1px)}
       .docs-row-linki-pill-broken{background:rgba(160,64,64,0.10); color:var(--red); text-decoration:line-through}
       /* Zwrotne (przychodzące) powiązania — odróżnione kolorem (szarość/błękit dla kontekstu) */
       .docs-row-linki-pill-rev{background:rgba(74,112,144,0.10); color:var(--steel,#4A7090)}
       .docs-row-linki-pill-rev:hover{background:rgba(74,112,144,0.20)}
       .docs-links-pick{max-height:260px; overflow-y:auto; border:1px solid var(--border-subtle);
-                      border-radius:6px; padding:6px; background:var(--surface); margin-top:4px}
+                      border-radius:var(--dn-r-xs); padding:6px; background:var(--surface); margin-top:4px}
       .docs-links-row{display:flex; gap:8px; align-items:center; padding:6px 8px;
-                     font:400 12px 'Inter',system-ui; color:var(--text-2); border-radius:4px;
+                     font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-2); border-radius:var(--dn-r-xs);
                      transition:background .15s}
       .docs-links-row:hover{background:var(--hover)}
       .docs-link-typ:disabled{opacity:0.5; cursor:not-allowed}
 
       /* BLOK 2: edytor meta — grid + sekcje */
       .docs-meta-section{margin-bottom:18px}
-      .docs-meta-section-lbl{font:600 11px 'Inter',system-ui; color:var(--gold-dark);
+      .docs-meta-section-lbl{font:600 var(--dn-fs-xs) 'Inter',system-ui; color:var(--gold-dark);
                             text-transform:uppercase; letter-spacing:0.1em; margin-bottom:8px}
       .docs-meta-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
       @media (max-width:600px){ .docs-meta-grid{grid-template-columns:1fr} }
       .docs-row-summary-toggle{
-        margin-top:8px; padding:6px 10px; background:var(--surface); border-radius:6px;
-        font:400 12px/1.5 'Inter',system-ui; color:var(--text-2); cursor:pointer;
+        margin-top:8px; padding:6px 10px; background:var(--surface); border-radius:var(--dn-r-xs);
+        font:400 var(--dn-fs-sm)/1.5 'Inter',system-ui; color:var(--text-2); cursor:pointer;
         border-left:2px solid var(--gold);
       }
       .docs-row-summary-toggle:hover{background:var(--gold-ghost)}
       .docs-row-summary-add{
         margin-top:8px; padding:5px 10px; background:transparent; border:1px dashed var(--border);
-        border-radius:6px; font:500 11px 'Inter',system-ui; color:var(--text-3); cursor:pointer;
+        border-radius:var(--dn-r-xs); font:500 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3); cursor:pointer;
       }
       .docs-row-summary-add:hover{border-color:var(--gold); color:var(--gold-dark)}
       .docs-row-summary-full{
         margin-top:10px; padding:12px 14px; background:var(--gold-ghost);
-        border-radius:8px; border-left:3px solid var(--gold);
+        border-radius:var(--dn-r-sm); border-left:3px solid var(--gold);
       }
       .docs-row-summary-text{
-        font:400 13px/1.6 'Inter',system-ui; color:var(--text);
+        font:400 var(--dn-fs-base)/1.6 'Inter',system-ui; color:var(--text);
       }
       .docs-row-summary-acts{display:flex; gap:6px; margin-top:10px}
 
       .docs-row-acts{display:flex; gap:4px; flex-shrink:0}
       .docs-act{
-        width:32px; height:32px; border-radius:6px; background:transparent; border:1px solid transparent;
-        font-size:14px; cursor:pointer; transition:all 0.12s;
+        width:32px; height:32px; border-radius:var(--dn-r-xs); background:transparent; border:1px solid transparent;
+        font-size:var(--dn-fs-base); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
         display:flex; align-items:center; justify-content:center;
       }
       .docs-act:hover{background:var(--hover); border-color:var(--border)}
@@ -3323,7 +3323,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
 
       /* Akcja OCR — tekstowa etykieta zamiast emoji-lupy (która myliła się z "Search") */
       .docs-act-ocr{
-        font: 700 9.5px 'JetBrains Mono', Consolas, monospace;
+        font: 700 var(--dn-fs-xs) 'JetBrains Mono', Consolas, monospace;
         letter-spacing: 0.6px;
         color: var(--gold-dark);
         background: rgba(150,118,42,0.06);
@@ -3349,7 +3349,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
 
       /* ─── MODAL ─── */
       .docs-modal-back{
-        position:fixed; inset:0; background:rgba(12,31,20,0.45); z-index:9999;
+        position:fixed; inset:0; background:rgba(12,31,20,0.45); z-index:calc(var(--dn-warstwa-dymek) + 4);
         display:flex; align-items:center; justify-content:center; padding:24px;
         animation: docsFadeIn 0.15s ease;
       }
@@ -3357,7 +3357,7 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
       /* Modal: max wysokość 92vh; header + sub + footer pozostają widoczne (sticky),
          body przewija się gdy treść jest za długa (np. lista 100+ powiązanych dokumentów). */
       .docs-modal{
-        background:var(--card); border-radius:14px; max-width:560px; width:100%;
+        background:var(--card); border-radius:var(--dn-r-lg); max-width:560px; width:100%;
         max-height:92vh; display:flex; flex-direction:column;
         box-shadow:0 20px 60px rgba(0,0,0,0.30); overflow:hidden;
       }
@@ -3366,17 +3366,17 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
         flex:0 0 auto;
         display:flex; justify-content:space-between; align-items:center;
         padding:18px 22px; border-bottom:1px solid var(--border-subtle);
-        background:var(--card); z-index:2;
+        background:var(--card); z-index:calc(var(--dn-warstwa-tresc) + 1);
       }
-      .docs-modal-h h3{font:500 18px 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:0}
+      .docs-modal-h h3{font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:0}
       .docs-modal-x{
-        background:transparent; border:none; font-size:18px; color:var(--text-3); cursor:pointer;
-        width:32px; height:32px; border-radius:6px;
+        background:transparent; border:none; font-size:var(--dn-fs-lg); color:var(--text-3); cursor:pointer;
+        width:32px; height:32px; border-radius:var(--dn-r-xs);
       }
       .docs-modal-x:hover{background:var(--hover); color:var(--text)}
       .docs-modal-sub{
         flex:0 0 auto;
-        padding:8px 22px; font:400 12px 'Inter',system-ui; color:var(--text-3);
+        padding:8px 22px; font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-3);
         border-bottom:1px solid var(--border-subtle); background:var(--surface);
       }
       .docs-modal-body{flex:1 1 auto; padding:18px 22px; overflow-y:auto; min-height:0;}
@@ -3384,33 +3384,33 @@ między blokami. Każdy dokument = jeden blok z separatorem == DOK ID: X ==.
         flex:0 0 auto;
         display:flex; gap:8px; padding:14px 22px; justify-content:flex-end;
         background:var(--surface); border-top:1px solid var(--border-subtle); flex-wrap:wrap;
-        z-index:2;
+        z-index:calc(var(--dn-warstwa-tresc) + 1);
       }
       .docs-prompts{padding:14px 22px; display:flex; flex-direction:column; gap:8px}
       .docs-prompt-opt{
         text-align:left; padding:12px 16px; background:var(--surface); border:1px solid var(--border);
-        border-radius:8px; cursor:pointer; transition:all 0.12s;
+        border-radius:var(--dn-r-sm); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
       }
       .docs-prompt-opt:hover{background:var(--gold-ghost); border-color:var(--gold)}
-      .docs-prompt-lbl{font:600 14px 'Inter',system-ui; color:var(--text); margin-bottom:3px}
-      .docs-prompt-desc{font:400 12px/1.45 'Inter',system-ui; color:var(--text-3)}
+      .docs-prompt-lbl{font:600 var(--dn-fs-base) 'Inter',system-ui; color:var(--text); margin-bottom:3px}
+      .docs-prompt-desc{font:400 var(--dn-fs-sm)/1.45 'Inter',system-ui; color:var(--text-3)}
 
       /* Menu kategorii (akcja ) */
       .docs-cat-opts{display:flex; flex-direction:column; gap:8px; margin-bottom:14px}
       .docs-cat-opt{
         display:flex; gap:12px; align-items:flex-start;
         padding:12px 14px; background:var(--surface); border:1px solid var(--border);
-        border-radius:8px; cursor:pointer; transition:all 0.12s;
+        border-radius:var(--dn-r-sm); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
       }
       .docs-cat-opt:hover{background:var(--gold-ghost); border-color:var(--gold)}
       .docs-cat-opt.active{background:var(--gold-ghost); border-color:var(--gold); box-shadow:0 0 0 1px var(--gold)}
       .docs-cat-opt input[type=radio]{margin-top:3px; flex-shrink:0}
-      .docs-cat-opt-lbl{font:600 14px 'Inter',system-ui; color:var(--text); margin-bottom:3px}
-      .docs-cat-opt-desc{font:400 12px/1.45 'Inter',system-ui; color:var(--text-3)}
+      .docs-cat-opt-lbl{font:600 var(--dn-fs-base) 'Inter',system-ui; color:var(--text); margin-bottom:3px}
+      .docs-cat-opt-desc{font:400 var(--dn-fs-sm)/1.45 'Inter',system-ui; color:var(--text-3)}
       .docs-cat-kluczowy{
         display:flex; gap:10px; align-items:flex-start; padding:12px 14px;
         background:rgba(181,161,124,0.08); border:1px solid var(--gold-ghost);
-        border-radius:8px; cursor:pointer; font:400 13px/1.5 'Inter',system-ui; color:var(--text-2);
+        border-radius:var(--dn-r-sm); cursor:pointer; font:400 var(--dn-fs-base)/1.5 'Inter',system-ui; color:var(--text-2);
       }
       .docs-cat-kluczowy input{margin-top:3px; flex-shrink:0}
     `;

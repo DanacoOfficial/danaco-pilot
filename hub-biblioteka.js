@@ -261,7 +261,7 @@
       try {
         const r = await fetch(API+'/api/biblioteka/file/'+encodeURIComponent(it.id)+'/html',{cache:'no-store'});
         const html = r.ok ? ((await r.json()).html||'') : '';
-        frame.srcdoc = `<!doctype html><meta charset="utf-8"><div style="font-family:'Cambria',Georgia,serif;font-size:14px;line-height:1.7;color:#1a1a1a;max-width:760px;margin:0 auto;padding:28px 36px">${html||'<p style=color:#888>Nie udało się wyrenderować DOCX. Użyj ✎ Edytuj lub Pobierz.</p>'}</div>`;
+        frame.srcdoc = `<!doctype html><meta charset="utf-8"><div style="font-family:'Cambria',Georgia,serif;font-size:var(--dn-fs-base);line-height:1.7;color:#1a1a1a;max-width:760px;margin:0 auto;padding:28px 36px">${html||'<p style=color:#888>Nie udało się wyrenderować DOCX. Użyj ✎ Edytuj lub Pobierz.</p>'}</div>`;
       } catch(_){ frame.srcdoc='<p style="padding:30px;font-family:system-ui;color:#888">Błąd podglądu.</p>'; }
     } else if(INLINE_PREVIEW.has(it.ext)){
       frame.src = url;
@@ -362,7 +362,7 @@
       html = (await r.json()).html||'';
     } catch(e){ toast('Nie można wczytać treści: '+e.message,'warn'); return; }
     const back = modal(_ico('edit')+' Edytuj: '+esc(it.nazwa||''), it.ext==='.docx'?'Zapis przebuduje plik DOCX (formatowanie podstawowe).':'Zapis nadpisze treść pliku.',
-      `<div id="bib-edit" contenteditable="true" style="min-height:58vh;padding:26px 32px;font-family:'Cambria',Georgia,serif;font-size:14.5px;line-height:1.7;color:var(--text);outline:none;background:#fff;border-radius:8px;border:1px solid var(--border-subtle)"></div>`,
+      `<div id="bib-edit" contenteditable="true" style="min-height:58vh;padding:26px 32px;font-family:'Cambria',Georgia,serif;font-size:var(--dn-fs-md);line-height:1.7;color:var(--text);outline:none;background:#fff;border-radius:var(--dn-r-sm);border:1px solid var(--border-subtle)"></div>`,
       `<button class="btn ghost sm" onclick="this.closest('.lex-modal-back').remove()">Anuluj</button><button class="btn gold sm" id="bib-edit-save">${_ico('save')} Zapisz</button>`, true);
     const area = back.querySelector('#bib-edit'); area.innerHTML = html;
     back.querySelector('#bib-edit-save').onclick = async ()=>{
@@ -376,13 +376,13 @@
     const opts = cfg.kategorie.map(k=>`<option value="${esc(k)}" ${(it.kategoria||'')===k?'selected':''}>${esc(k)}</option>`).join('');
     const back = modal(_ico('gear')+' Metadane: '+esc(it.nazwa||''), '',
       `<div style="display:flex;flex-direction:column;gap:12px">
-        <label><div style="font:600 12px system-ui;color:var(--text-2);margin-bottom:4px">Nazwa</div>
+        <label><div style="font:600 var(--dn-fs-sm) system-ui;color:var(--text-2);margin-bottom:4px">Nazwa</div>
           <input id="bib-m-nazwa" class="fld-input" style="width:100%" value="${esc(it.nazwa||'')}"></label>
-        <label><div style="font:600 12px system-ui;color:var(--text-2);margin-bottom:4px">Kategoria</div>
+        <label><div style="font:600 var(--dn-fs-sm) system-ui;color:var(--text-2);margin-bottom:4px">Kategoria</div>
           <select id="bib-m-kat" class="fld-select" style="width:100%">${opts}</select></label>
-        <label><div style="font:600 12px system-ui;color:var(--text-2);margin-bottom:4px">Opis / źródło</div>
+        <label><div style="font:600 var(--dn-fs-sm) system-ui;color:var(--text-2);margin-bottom:4px">Opis / źródło</div>
           <input id="bib-m-opis" class="fld-input" style="width:100%" value="${esc(it.opis||'')}"></label>
-        <label><div style="font:600 12px system-ui;color:var(--text-2);margin-bottom:4px">Streszczenie</div>
+        <label><div style="font:600 var(--dn-fs-sm) system-ui;color:var(--text-2);margin-bottom:4px">Streszczenie</div>
           <textarea id="bib-m-stresz" class="fld-input" style="width:100%;min-height:120px;resize:vertical">${esc(it.streszczenie||'')}</textarea></label>
       </div>`,
       `<button class="btn ghost sm" onclick="this.closest('.lex-modal-back').remove()">Anuluj</button><button class="btn gold sm" id="bib-m-save">${_ico('save')} Zapisz</button>`);
@@ -404,9 +404,9 @@
     const opts = getCases().map(c=>`<option value="${esc(c.id)}">${esc(c.sygnatura||c.id)} — ${esc((c.klient||'').slice(0,40))}</option>`).join('');
     const back = modal(_ico('paperclip')+' Dołącz do sprawy: '+esc(it.nazwa||''), 'Plik zostanie skopiowany do akt sprawy (zakładka „Akta sprawy"). Oryginał pozostaje w bibliotece.',
       `<div style="display:flex;flex-direction:column;gap:14px">
-        <label><div style="font:600 12px system-ui;color:var(--text-2);margin-bottom:4px">Wybierz sprawę</div>
+        <label><div style="font:600 var(--dn-fs-sm) system-ui;color:var(--text-2);margin-bottom:4px">Wybierz sprawę</div>
           <select id="bib-at-case" class="fld-select" style="width:100%"><option value="">— wybierz sprawę —</option>${opts}</select></label>
-        ${isDocx?`<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font:400 13px/1.5 system-ui;color:var(--text)"><input type="checkbox" id="bib-at-pdf" style="margin-top:3px"><span>Dołącz jako <strong>PDF</strong> (konwersja DOCX→PDF, wymaga LibreOffice). Odznaczone = oryginalny DOCX.</span></label>`:''}
+        ${isDocx?`<label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text)"><input type="checkbox" id="bib-at-pdf" style="margin-top:3px"><span>Dołącz jako <strong>PDF</strong> (konwersja DOCX→PDF, wymaga LibreOffice). Odznaczone = oryginalny DOCX.</span></label>`:''}
       </div>`,
       `<button class="btn ghost sm" onclick="this.closest('.lex-modal-back').remove()">Anuluj</button><button class="btn gold sm" id="bib-at-go">${_ico('paperclip')} Dołącz</button>`);
     back.querySelector('#bib-at-go').onclick = async ()=>{

@@ -50,7 +50,7 @@
       
       
       '#eadmin-overlay{position:fixed;top:0;left:var(--eao-sidebar,' + SIDEBAR_ZAPAS + ');right:0;bottom:0;' +
-      'z-index:9999;background:var(--dp-tlo,var(--dn-tlo,Canvas));display:none;flex-direction:column}' +
+      'z-index:var(--dp-warstwa-powiadomienie);background:var(--dp-tlo,var(--dn-tlo,Canvas));display:none;flex-direction:column}' +
       '#eadmin-overlay.eao-widoczny{display:flex}' +
       '#eadmin-overlay-frame{flex:1;border:0;width:100%;background:var(--dp-tlo,var(--dn-tlo,Canvas))}' +
       '@media(max-width:860px){#eadmin-overlay{left:0}}';

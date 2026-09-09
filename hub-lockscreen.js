@@ -342,7 +342,7 @@
     s.id = 'danaco-lockscreen-styles';
     s.textContent = `
       #danaco-lockscreen{
-        position:fixed; inset:0; z-index:99999;
+        position:fixed; inset:0; z-index:calc(var(--dn-warstwa-powiadomienie) + 4);
         display:none; align-items:center; justify-content:center;
         font-family:'Inter',system-ui,sans-serif;
       }
@@ -367,9 +367,9 @@
       }
 
       .lock-card{
-        position:relative; z-index:1;
+        position:relative; z-index:var(--dn-warstwa-tresc);
         display:flex; max-width:860px; width:94%;
-        border-radius:22px; overflow:hidden;
+        border-radius:var(--dn-r-xl); overflow:hidden;
         box-shadow:
           0 48px 120px rgba(0,0,0,0.55),
           0 8px 32px rgba(0,0,0,0.28),
@@ -403,12 +403,12 @@
         pointer-events:none;
       }
       .lock-brand-inner{
-        position:relative; z-index:1;
+        position:relative; z-index:var(--dn-warstwa-tresc);
         display:flex; flex-direction:column;
         height:100%; min-height:400px;
       }
       .lock-monogram{
-        width:54px; height:54px; border-radius:13px;
+        width:54px; height:54px; border-radius:var(--dn-r-lg);
         background:linear-gradient(135deg,rgba(170,135,72,0.22),rgba(170,135,72,0.08));
         border:1px solid rgba(170,135,72,0.38);
         display:flex; align-items:center; justify-content:center;
@@ -416,16 +416,16 @@
         box-shadow:0 4px 18px rgba(0,0,0,0.22);
       }
       .lock-monogram span{
-        font:700 26px/1 'Cormorant Garamond',Georgia,serif;
+        font:700 var(--dn-fs-2xl)/1 'Cormorant Garamond',Georgia,serif;
         color:#c9a55a; letter-spacing:-0.02em;
       }
       .lock-brand-wordmark{
-        font:700 20px/1 'Inter',system-ui;
+        font:700 var(--dn-fs-xl)/1 'Inter',system-ui;
         color:#f0ece4; letter-spacing:0.28em;
         margin-bottom:5px;
       }
       .lock-brand-sub{
-        font:400 11.5px/1.4 'Inter',system-ui;
+        font:400 var(--dn-fs-sm)/1.4 'Inter',system-ui;
         color:rgba(170,135,72,0.80);
         letter-spacing:0.04em; margin-bottom:22px;
       }
@@ -438,27 +438,27 @@
         margin-top:0; margin-bottom:14px;
       }
       .lock-brand-label{
-        font:400 10.5px/1 'Inter',system-ui;
+        font:400 var(--dn-fs-xs)/1 'Inter',system-ui;
         color:rgba(255,255,255,0.35);
         letter-spacing:0.14em; text-transform:uppercase;
       }
       .lock-brand-grow{flex:1; min-height:16px}
       .lock-brand-time{
-        font:600 36px/1 'JetBrains Mono',monospace;
+        font:600 var(--dn-fs-3xl)/1 'JetBrains Mono',monospace;
         color:#f0ece4; letter-spacing:0.02em;
         margin-bottom:6px;
       }
       .lock-brand-date{
-        font:400 11.5px/1.5 'Inter',system-ui;
+        font:400 var(--dn-fs-sm)/1.5 'Inter',system-ui;
         color:rgba(240,236,228,0.50);
         text-transform:capitalize; margin-bottom:20px;
       }
       .lock-brand-law{
-        font:400 11px/1.75 'Inter',system-ui;
+        font:400 var(--dn-fs-xs)/1.75 'Inter',system-ui;
         color:rgba(240,236,228,0.48);
       }
       .lock-brand-law span{
-        display:block; font-size:10px;
+        display:block; font-size:var(--dn-fs-xs);
         color:rgba(170,135,72,0.62);
         letter-spacing:0.03em;
       }
@@ -474,20 +474,20 @@
         padding:5px 13px 5px 10px;
         background:rgba(170,135,72,0.10);
         border:1px solid rgba(170,135,72,0.24);
-        border-radius:100px; margin-bottom:26px;
+        border-radius:var(--dn-r-xl); margin-bottom:26px;
         align-self:flex-start;
       }
       .lock-form-badge span{
-        font:600 10.5px 'Inter',system-ui;
+        font:600 var(--dn-fs-xs) 'Inter',system-ui;
         color:#7a6018;
         text-transform:uppercase; letter-spacing:0.13em;
       }
       .lock-form-title{
-        font:500 26px/1.2 'Cormorant Garamond',Georgia,serif;
+        font:500 var(--dn-fs-2xl)/1.2 'Cormorant Garamond',Georgia,serif;
         color:#1a1510; margin:0 0 10px;
       }
       .lock-form-desc{
-        font:400 13.5px/1.65 'Inter',system-ui;
+        font:400 var(--dn-fs-base)/1.65 'Inter',system-ui;
         color:#6a6460; margin:0 0 32px;
       }
 
@@ -495,10 +495,10 @@
         display:flex; align-items:center; justify-content:center; gap:10px;
         width:100%; padding:15px 24px;
         background:linear-gradient(135deg,#1A4D2E 0%,#275e3a 100%);
-        color:#fff; border:none; border-radius:11px;
-        font:600 14px/1 'Inter',system-ui;
+        color:#fff; border:none; border-radius:var(--dn-r-md);
+        font:600 var(--dn-fs-base)/1 'Inter',system-ui;
         cursor:pointer;
-        transition:all 0.18s ease;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, transform 0.18s ease, filter 0.18s ease;
         box-shadow:0 4px 16px rgba(26,77,46,0.26),0 1px 3px rgba(26,77,46,0.18);
         margin-bottom:20px;
       }
@@ -513,7 +513,7 @@
       .lock-alt-sep{
         position:relative; margin:4px 0 20px;
         text-align:center;
-        font:500 10.5px 'Inter',system-ui;
+        font:500 var(--dn-fs-xs) 'Inter',system-ui;
         color:#b8b4ae; text-transform:uppercase; letter-spacing:0.12em;
       }
       .lock-alt-sep::before,.lock-alt-sep::after{
@@ -528,15 +528,15 @@
       .lock-pin-section{margin-bottom:6px}
       .lock-pin-label{
         display:block;
-        font:500 11px 'Inter',system-ui;
+        font:500 var(--dn-fs-xs) 'Inter',system-ui;
         color:#9a9490; letter-spacing:0.06em;
         text-transform:uppercase; margin-bottom:9px;
       }
       .lock-pin-row-inner{display:flex; gap:8px}
       #lock-pin-input{
         flex:1; padding:13px 16px;
-        border:1.5px solid #e4e0d8; border-radius:10px;
-        font:500 17px/1 'JetBrains Mono',monospace;
+        border:1.5px solid #e4e0d8; border-radius:var(--dn-r-md);
+        font:500 var(--dn-fs-lg)/1 'JetBrains Mono',monospace;
         letter-spacing:0.28em; text-align:center;
         background:#fff; color:#1a1510;
         transition:border-color 0.15s,box-shadow 0.15s;
@@ -552,9 +552,9 @@
         width:50px; height:50px; flex-shrink:0;
         display:flex; align-items:center; justify-content:center;
         background:#aa8748; color:#fff;
-        border:none; border-radius:10px;
+        border:none; border-radius:var(--dn-r-md);
         cursor:pointer;
-        transition:all 0.15s;
+        transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s;
         box-shadow:0 2px 8px rgba(170,135,72,0.28);
       }
       .lock-btn-pin:hover:not([disabled]){background:#9a7838;transform:translateY(-1px)}
@@ -563,7 +563,7 @@
 
       .lock-status{
         min-height:22px; margin-top:16px;
-        font:400 12.5px/1.5 'Inter',system-ui;
+        font:400 var(--dn-fs-sm)/1.5 'Inter',system-ui;
       }
       .lock-status-info{color:#8a6820}
       .lock-status-ok{color:#3a6a4a}
@@ -571,8 +571,8 @@
 
       @media(max-width:640px){
         .lock-brand{display:none}
-        .lock-form{padding:36px 28px; border-radius:22px}
-        .lock-card{max-width:420px; border-radius:22px}
+        .lock-form{padding:36px 28px; border-radius:var(--dn-r-xl)}
+        .lock-card{max-width:420px; border-radius:var(--dn-r-xl)}
       }
     `;
     document.head.appendChild(s);

@@ -628,7 +628,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
             <label class="fld-label" style="margin-top:12px">Streszczenie (krótkie podsumowanie — może wygenerować Claude)</label>
             <textarea id="__lex-text-streszczenie" class="fld-input" style="min-height:90px;resize:vertical" placeholder="6-10 zdań streszczenia — przedmiot materiału, kluczowe tezy, znaczenie procesowe…">${esc(item?.streszczenie || '')}</textarea>
             <label class="fld-label" style="margin-top:12px">Treść (zwykły tekst lub Markdown)</label>
-            <textarea id="__lex-text-tresc" class="fld-input" style="min-height:340px;font:400 13px/1.55 'JetBrains Mono',Consolas,monospace;resize:vertical" placeholder="# Tytuł materiału&#10;&#10;Treść materiału (Markdown obsługiwany)…">${esc(item?.tresc || '')}</textarea>
+            <textarea id="__lex-text-tresc" class="fld-input" style="min-height:340px;font:400 var(--dn-fs-base)/1.55 'JetBrains Mono',Consolas,monospace;resize:vertical" placeholder="# Tytuł materiału&#10;&#10;Treść materiału (Markdown obsługiwany)…">${esc(item?.tresc || '')}</textarea>
           </div>
           <div class="lex-modal-foot">
             <button class="btn ghost sm" onclick="window.__lexCloseModal()">Anuluj</button>
@@ -852,71 +852,71 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
     s.textContent = `
       .lex-toolbar{display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap}
       .lex-toolbar-spacer{flex:1}
-      .lex-search{width:280px; max-width:100%; padding:8px 14px; border:1px solid var(--border); border-radius:8px;
-                  font:400 13px 'Inter',system-ui; background:var(--card); color:var(--text)}
+      .lex-search{width:280px; max-width:100%; padding:8px 14px; border:1px solid var(--border); border-radius:var(--dn-r-sm);
+                  font:400 var(--dn-fs-base) 'Inter',system-ui; background:var(--card); color:var(--text)}
       .lex-search:focus{outline:none; border-color:var(--gold)}
 
       .lex-cats{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:18px}
-      .lex-cat{padding:7px 14px; border-radius:7px; background:var(--surface); border:1px solid var(--border-subtle);
-              font:500 12px 'Inter',system-ui; color:var(--text-2); cursor:pointer; transition:all 0.12s;
+      .lex-cat{padding:7px 14px; border-radius:var(--dn-r-sm); background:var(--surface); border:1px solid var(--border-subtle);
+              font:500 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-2); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
               display:inline-flex; align-items:center; gap:8px}
       .lex-cat:hover{background:var(--hover); color:var(--text)}
       .lex-cat.active{background:var(--gold-ghost); border-color:var(--gold); color:var(--gold-dark); font-weight:600}
-      .lex-cat-cnt{font:700 11px 'JetBrains Mono',monospace; opacity:0.65}
+      .lex-cat-cnt{font:700 var(--dn-fs-xs) 'JetBrains Mono',monospace; opacity:0.65}
 
       .lex-list{display:flex; flex-direction:column; gap:10px}
 
       .lex-empty{padding:64px 32px; text-align:center; background:var(--card);
-                border:2px dashed var(--border); border-radius:14px; color:var(--text-3)}
-      .lex-empty-ic{font-size:48px; margin-bottom:14px}
-      .lex-empty-title{font:600 18px 'Cormorant Garamond',Georgia,serif; color:var(--text); margin-bottom:8px}
-      .lex-empty-desc{font:400 13px/1.6 'Inter',system-ui; max-width:520px; margin:0 auto 22px}
+                border:2px dashed var(--border); border-radius:var(--dn-r-lg); color:var(--text-3)}
+      .lex-empty-ic{font-size:var(--dn-fs-display); margin-bottom:14px}
+      .lex-empty-title{font:600 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif; color:var(--text); margin-bottom:8px}
+      .lex-empty-desc{font:400 var(--dn-fs-base)/1.6 'Inter',system-ui; max-width:520px; margin:0 auto 22px}
       .lex-empty-acts{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
 
-      .lex-item{background:var(--card); border:1px solid var(--border); border-radius:10px; transition:all 0.12s}
+      .lex-item{background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md); transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s}
       .lex-item:hover{border-color:var(--gold); box-shadow:var(--sh-card-hover, 0 4px 16px rgba(0,0,0,0.05))}
       .lex-item-head{display:flex; gap:14px; padding:14px 18px; align-items:flex-start}
-      .lex-item-ic{width:46px; height:46px; flex-shrink:0; border-radius:8px;
+      .lex-item-ic{width:46px; height:46px; flex-shrink:0; border-radius:var(--dn-r-sm);
                   display:flex; align-items:center; justify-content:center;
-                  font:700 12px 'JetBrains Mono',monospace; letter-spacing:0.05em}
+                  font:700 var(--dn-fs-sm) 'JetBrains Mono',monospace; letter-spacing:0.05em}
       .lex-item-main{flex:1; min-width:0}
-      .lex-item-title{font:500 15px/1.35 'Inter',system-ui; color:var(--text); margin-bottom:6px}
+      .lex-item-title{font:500 var(--dn-fs-md)/1.35 'Inter',system-ui; color:var(--text); margin-bottom:6px}
       .lex-item-meta{display:flex; flex-wrap:wrap; gap:10px; align-items:center;
-                    font:400 11px 'Inter',system-ui; color:var(--text-3)}
+                    font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-3)}
       .lex-item-kat{font-weight:600}
-      .lex-item-fmt{font:700 9px 'Inter',system-ui; padding:2px 7px; border-radius:99px;
+      .lex-item-fmt{font:700 var(--dn-fs-xs) 'Inter',system-ui; padding:2px 7px; border-radius:var(--dn-r-xl);
                    text-transform:uppercase; letter-spacing:0.06em}
       .lex-item-size,.lex-item-date{font-family:'JetBrains Mono',monospace}
-      .lex-item-opis{margin-top:8px; font:400 12px/1.5 'Inter',system-ui; color:var(--text-2);
-                    padding:6px 10px; background:var(--surface); border-radius:6px;
+      .lex-item-opis{margin-top:8px; font:400 var(--dn-fs-sm)/1.5 'Inter',system-ui; color:var(--text-2);
+                    padding:6px 10px; background:var(--surface); border-radius:var(--dn-r-xs);
                     border-left:2px solid var(--gold-dark)}
       .lex-item-cases{display:flex; flex-wrap:wrap; gap:5px; margin-top:10px}
-      .lex-item-casebadge{font:500 11px 'Inter',system-ui; color:var(--text-2);
-                         padding:3px 9px; background:var(--gold-ghost); border-radius:99px}
-      .lex-item-cases-none{font:400 11px 'Inter',system-ui; color:var(--text-4); margin-top:8px}
+      .lex-item-casebadge{font:500 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-2);
+                         padding:3px 9px; background:var(--gold-ghost); border-radius:var(--dn-r-xl)}
+      .lex-item-cases-none{font:400 var(--dn-fs-xs) 'Inter',system-ui; color:var(--text-4); margin-top:8px}
       .lex-item-acts{display:flex; gap:6px; flex-shrink:0}
-      .lex-act{width:34px; height:34px; border-radius:8px; background:var(--card); border:1px solid var(--border);
-              color:var(--text-2); font-size:15px; cursor:pointer; transition:all 0.12s;
+      .lex-act{width:34px; height:34px; border-radius:var(--dn-r-sm); background:var(--card); border:1px solid var(--border);
+              color:var(--text-2); font-size:var(--dn-fs-md); cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s;
               display:flex; align-items:center; justify-content:center}
       .lex-act svg{width:16px;height:16px}
       .lex-act:hover{background:var(--gold-ghost); border-color:var(--gold); color:var(--gold-dark)}
       .lex-act-danger:hover{background:rgba(160,64,64,0.08); border-color:rgba(160,64,64,0.30); color:var(--red)}
 
       /* Modal */
-      .lex-modal-back{position:fixed; inset:0; background:rgba(12,31,20,0.45); z-index:9999;
+      .lex-modal-back{position:fixed; inset:0; background:rgba(12,31,20,0.45); z-index:calc(var(--dn-warstwa-dymek) + 4);
                      display:flex; align-items:center; justify-content:center; padding:24px;
                      animation: lexFadeIn 0.15s ease}
       @keyframes lexFadeIn{from{opacity:0}to{opacity:1}}
-      .lex-modal{background:var(--card); border-radius:14px; max-width:560px; width:100%;
+      .lex-modal{background:var(--card); border-radius:var(--dn-r-lg); max-width:560px; width:100%;
                 box-shadow:0 20px 60px rgba(0,0,0,0.30); overflow:hidden}
       .lex-modal-wide{max-width:820px}
       .lex-modal-h{display:flex; justify-content:space-between; align-items:center;
                   padding:18px 22px; border-bottom:1px solid var(--border-subtle)}
-      .lex-modal-h h3{font:500 18px 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:0}
-      .lex-modal-x{background:transparent; border:none; font-size:18px; color:var(--text-3); cursor:pointer;
-                  width:32px; height:32px; border-radius:6px}
+      .lex-modal-h h3{font:500 var(--dn-fs-lg) 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:0}
+      .lex-modal-x{background:transparent; border:none; font-size:var(--dn-fs-lg); color:var(--text-3); cursor:pointer;
+                  width:32px; height:32px; border-radius:var(--dn-r-xs)}
       .lex-modal-x:hover{background:var(--hover); color:var(--text)}
-      .lex-modal-sub{padding:8px 22px; font:400 12px 'Inter',system-ui; color:var(--text-3);
+      .lex-modal-sub{padding:8px 22px; font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-3);
                     border-bottom:1px solid var(--border-subtle); background:var(--surface)}
       .lex-modal-body{padding:18px 22px}
       .lex-modal-foot{display:flex; gap:8px; padding:14px 22px; justify-content:flex-end;
@@ -931,7 +931,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
 
       /* Lewy nawigator (analogicznie do hub-docs.js) */
       .lex-nav{
-        background:var(--card); border:1px solid var(--border); border-radius:10px;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md);
         padding:12px 8px;
         position:sticky; top:20px;
         max-height:calc(100vh - 40px); overflow-y:auto;
@@ -939,27 +939,27 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
       @media (max-width:1100px){ .lex-nav{position:static; max-height:none} }
       .lex-nav-section{display:flex; flex-direction:column; gap:2px; margin-bottom:14px}
       .lex-nav-label{
-        font:600 10px/1.4 'Inter',system-ui; color:var(--gold-dark);
+        font:600 var(--dn-fs-xs)/1.4 'Inter',system-ui; color:var(--gold-dark);
         text-transform:uppercase; letter-spacing:0.15em;
         padding:14px 12px 6px; display:flex; align-items:center; gap:8px;
       }
       .lex-nav-label::after{content:''; flex:1; height:1px;
         background:linear-gradient(90deg,rgba(150,118,42,0.25),transparent)}
       .lex-nav-cases{max-height:46vh; overflow-y:auto}
-      .lex-nav-empty{padding:14px; font:400 12px 'Inter',system-ui; color:var(--text-4); text-align:center}
+      .lex-nav-empty{padding:14px; font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-4); text-align:center}
       .lex-nav-row{
-        display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:7px;
-        cursor:pointer; transition:all 0.12s; background:transparent; border:none; width:100%; text-align:left;
-        font:500 13px/1.3 'Inter',system-ui; color:var(--text-2);
+        display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:var(--dn-r-sm);
+        cursor:pointer; transition: background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s, opacity 0.12s, transform 0.12s, filter 0.12s; background:transparent; border:none; width:100%; text-align:left;
+        font:500 var(--dn-fs-base)/1.3 'Inter',system-ui; color:var(--text-2);
       }
       .lex-nav-row:hover{background:var(--hover); color:var(--text)}
       .lex-nav-row.active{background:var(--gold-ghost); color:var(--text); font-weight:600}
       .lex-nav-row.active .lex-nav-cnt{background:var(--gold); color:#fff}
-      .lex-nav-ic{font-size:14px; flex-shrink:0; width:20px; text-align:center}
+      .lex-nav-ic{font-size:var(--dn-fs-base); flex-shrink:0; width:20px; text-align:center}
       .lex-nav-lbl{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-      .lex-nav-cnt{font:700 11px 'JetBrains Mono',monospace; color:var(--text-3);
-        background:rgba(0,0,0,0.04); padding:2px 8px; border-radius:99px; min-width:24px; text-align:center}
-      .lex-nav-case .lex-nav-lbl{font-size:12px}
+      .lex-nav-cnt{font:700 var(--dn-fs-xs) 'JetBrains Mono',monospace; color:var(--text-3);
+        background:rgba(0,0,0,0.04); padding:2px 8px; border-radius:var(--dn-r-xl); min-width:24px; text-align:center}
+      .lex-nav-case .lex-nav-lbl{font-size:var(--dn-fs-sm)}
 
       .lex-main{display:flex; flex-direction:column; gap:14px}
 
@@ -972,60 +972,60 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
       }
       .lex-preview-pane{
         flex:1 1 50%; min-width:0; display:flex; flex-direction:column;
-        background:var(--card); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+        background:var(--card); border:1px solid var(--border); border-radius:var(--dn-r-md); overflow:hidden;
         position:sticky; top:20px; max-height:calc(100vh - 40px);
       }
       .lex-preview-head{
         display:flex; justify-content:space-between; align-items:center; gap:10px;
         padding:10px 14px; border-bottom:1px solid var(--border-subtle);
       }
-      .lex-preview-title{font:500 13px 'Inter',system-ui; color:var(--text);
+      .lex-preview-title{font:500 var(--dn-fs-base) 'Inter',system-ui; color:var(--text);
                         overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; min-width:0}
       .lex-preview-acts{display:flex; gap:5px; flex-shrink:0}
       .lex-preview-iframe{flex:1; border:none; background:#f5f5f5; min-height:600px}
 
       /* Streszczenie w wierszu listy */
       .lex-item-summary{
-        margin-top:8px; padding:6px 10px; background:var(--surface); border-radius:6px;
-        font:400 12px/1.5 'Inter',system-ui; color:var(--text-2); border-left:2px solid var(--gold);
+        margin-top:8px; padding:6px 10px; background:var(--surface); border-radius:var(--dn-r-xs);
+        font:400 var(--dn-fs-sm)/1.5 'Inter',system-ui; color:var(--text-2); border-left:2px solid var(--gold);
       }
 
       /* Markdown rendering (lex-md-*) */
       .lex-text-content{
-        font:400 14px/1.65 'Inter',system-ui; color:var(--text);
-        background:var(--card); padding:22px 26px; border-radius:8px;
+        font:400 var(--dn-fs-base)/1.65 'Inter',system-ui; color:var(--text);
+        background:var(--card); padding:22px 26px; border-radius:var(--dn-r-sm);
         border:1px solid var(--border-subtle);
       }
-      .lex-md-h1{font:600 22px/1.3 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:18px 0 10px; border-bottom:1px solid var(--gold-ghost); padding-bottom:6px}
-      .lex-md-h2{font:600 18px/1.3 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:14px 0 8px}
-      .lex-md-h3{font:600 15px/1.3 'Inter',system-ui; color:var(--text); margin:12px 0 6px}
-      .lex-md-h4,.lex-md-h5,.lex-md-h6{font:600 13px/1.3 'Inter',system-ui; color:var(--text-2); margin:10px 0 5px}
+      .lex-md-h1{font:600 var(--dn-fs-xl)/1.3 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:18px 0 10px; border-bottom:1px solid var(--gold-ghost); padding-bottom:6px}
+      .lex-md-h2{font:600 var(--dn-fs-lg)/1.3 'Cormorant Garamond',Georgia,serif; color:var(--text); margin:14px 0 8px}
+      .lex-md-h3{font:600 var(--dn-fs-md)/1.3 'Inter',system-ui; color:var(--text); margin:12px 0 6px}
+      .lex-md-h4,.lex-md-h5,.lex-md-h6{font:600 var(--dn-fs-base)/1.3 'Inter',system-ui; color:var(--text-2); margin:10px 0 5px}
       .lex-md-p{margin:8px 0; color:var(--text)}
       .lex-md-ul,.lex-md-ol{padding-left:24px; margin:8px 0}
       .lex-md-ul li,.lex-md-ol li{margin:3px 0}
       .lex-md-quote{margin:10px 0; padding:8px 14px; background:var(--gold-ghost); border-left:3px solid var(--gold-dark); color:var(--text-2); font-style:italic}
       .lex-md-hr{margin:14px 0; border:none; border-top:1px solid var(--border-subtle)}
-      .lex-md-code{font:500 12.5px 'JetBrains Mono',monospace; background:var(--surface); padding:1px 6px; border-radius:4px; color:var(--gold-dark)}
-      .lex-md-pre{margin:10px 0; padding:14px 16px; background:var(--surface); border-radius:8px; border-left:3px solid var(--text-3); overflow-x:auto}
-      .lex-md-pre code{font:500 12.5px/1.55 'JetBrains Mono',monospace; background:none; padding:0; color:var(--text)}
+      .lex-md-code{font:500 var(--dn-fs-sm) 'JetBrains Mono',monospace; background:var(--surface); padding:1px 6px; border-radius:var(--dn-r-xs); color:var(--gold-dark)}
+      .lex-md-pre{margin:10px 0; padding:14px 16px; background:var(--surface); border-radius:var(--dn-r-sm); border-left:3px solid var(--text-3); overflow-x:auto}
+      .lex-md-pre code{font:500 var(--dn-fs-sm)/1.55 'JetBrains Mono',monospace; background:none; padding:0; color:var(--text)}
       .lex-md-link{color:var(--gold-dark); text-decoration:underline}
       .lex-md-link:hover{color:var(--gold)}
 
       /* Sekcja streszczenia w viewerze */
       .lex-view-summary{
         margin-bottom:14px; padding:12px 16px; background:var(--gold-ghost);
-        border-radius:8px; border-left:3px solid var(--gold);
+        border-radius:var(--dn-r-sm); border-left:3px solid var(--gold);
       }
-      .lex-view-summary-h{font:600 12px/1.4 'Inter',system-ui; color:var(--gold-dark); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px}
-      .lex-view-summary-text{font:400 13.5px/1.6 'Inter',system-ui; color:var(--text)}
+      .lex-view-summary-h{font:600 var(--dn-fs-sm)/1.4 'Inter',system-ui; color:var(--gold-dark); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px}
+      .lex-view-summary-text{font:400 var(--dn-fs-base)/1.6 'Inter',system-ui; color:var(--text)}
 
       .lex-assign-list{
         max-height:50vh; overflow-y:auto; padding:6px;
-        border:1px solid var(--border-subtle); border-radius:8px;
+        border:1px solid var(--border-subtle); border-radius:var(--dn-r-sm);
       }
       .lex-assign-row{
         display:flex; align-items:center; gap:10px; padding:7px 10px;
-        cursor:pointer; border-radius:5px; font:400 13px 'Inter',system-ui; color:var(--text);
+        cursor:pointer; border-radius:var(--dn-r-xs); font:400 var(--dn-fs-base) 'Inter',system-ui; color:var(--text);
       }
       .lex-assign-row:hover{background:var(--hover)}
       .lex-assign-cb{flex-shrink:0}
@@ -1114,7 +1114,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
       // Pokaż błąd w UI żeby operator widział że coś się stało
       const host = document.getElementById('lex-sprawa-container');
       if(host){
-        host.innerHTML = `<div style="padding:24px;background:rgba(160,64,64,0.10);border:1px solid rgba(160,64,64,0.30);border-radius:8px;color:var(--red);font:400 13px system-ui">
+        host.innerHTML = `<div style="padding:24px;background:rgba(160,64,64,0.10);border:1px solid rgba(160,64,64,0.30);border-radius:var(--dn-r-sm);color:var(--red);font:400 var(--dn-fs-base) system-ui">
           <strong>Błąd renderowania biblioteki LEX dla sprawy:</strong><br>
           ${esc(e.message || String(e))}<br>
           <small style="color:var(--text-3)">Otwórz konsolę przeglądarki (F12) żeby zobaczyć stack trace.</small>
@@ -1450,7 +1450,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
             <label class="fld-label" style="margin-top:12px">Streszczenie (krótkie podsumowanie)</label>
             <textarea id="__lexcase-text-streszczenie" class="fld-input" style="min-height:90px;resize:vertical" placeholder="6-10 zdań streszczenia — przedmiot materiału, kluczowe tezy…"></textarea>
             <label class="fld-label" style="margin-top:12px">Treść (zwykły tekst lub Markdown)</label>
-            <textarea id="__lexcase-text-tresc" class="fld-input" style="min-height:340px;font:400 13px/1.55 'JetBrains Mono',Consolas,monospace;resize:vertical" placeholder="# Tytuł&#10;&#10;Treść…"></textarea>
+            <textarea id="__lexcase-text-tresc" class="fld-input" style="min-height:340px;font:400 var(--dn-fs-base)/1.55 'JetBrains Mono',Consolas,monospace;resize:vertical" placeholder="# Tytuł&#10;&#10;Treść…"></textarea>
           </div>
           <div class="lex-modal-foot">
             <button class="btn ghost sm" onclick="window.__lexCloseModal()">Anuluj</button>
@@ -1503,7 +1503,7 @@ Sam tekst streszczenia, bez nagłówków, bez listy bullet points. Gotowy do wkl
     const rows = candidates.map(it => `
       <label class="lex-assign-row">
         <input type="checkbox" class="__lexcase-link-cb" value="${esc(it.id)}">
-        <span class="lex-assign-lbl">${esc(it.nazwa)} <span style="color:var(--text-4);font-size:11px">· ${esc(it.kategoria||'Inne')} · ${esc(fmtDate(it.data_wgrania))}</span></span>
+        <span class="lex-assign-lbl">${esc(it.nazwa)} <span style="color:var(--text-4);font-size:var(--dn-fs-xs)">· ${esc(it.kategoria||'Inne')} · ${esc(fmtDate(it.data_wgrania))}</span></span>
       </label>`).join('');
     const html = `
       <div class="lex-modal-back" onclick="if(event.target===this){window.__lexCloseModal()}">
@@ -1639,14 +1639,14 @@ Markdown z nagłówkami "## 1. Aplikowalność", "## 2. Tezy do powołania", itd
       .lex-case-summary{
         padding:10px 14px; margin-bottom:14px;
         background:var(--gold-ghost); border:1px solid var(--gold-dark);
-        border-radius:8px; font:400 13px 'Inter',system-ui; color:var(--text);
+        border-radius:var(--dn-r-sm); font:400 var(--dn-fs-base) 'Inter',system-ui; color:var(--text);
       }
-      .lex-case-summary-lbl{font:600 11px 'Inter',system-ui; color:var(--gold-dark);
+      .lex-case-summary-lbl{font:600 var(--dn-fs-xs) 'Inter',system-ui; color:var(--gold-dark);
         text-transform:uppercase; letter-spacing:0.08em; margin-right:6px}
       .lex-case-summary-dim{color:var(--text-3)}
       .lex-case-unassigned-toggle{display:inline-flex; align-items:center; gap:6px;
-        font:400 12px 'Inter',system-ui; color:var(--text-2); cursor:pointer; user-select:none;
-        padding:6px 10px; background:var(--surface); border-radius:6px;
+        font:400 var(--dn-fs-sm) 'Inter',system-ui; color:var(--text-2); cursor:pointer; user-select:none;
+        padding:6px 10px; background:var(--surface); border-radius:var(--dn-r-xs);
         border:1px solid var(--border-subtle)}
       .lex-case-unassigned-toggle:hover{background:var(--hover); color:var(--text)}
       .lex-item-orphan{border-style:dashed; opacity:0.86}

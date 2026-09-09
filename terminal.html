@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terminal · Danaco Pilot</title>
 <link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="stylesheet" href="/assets/tokens.css">
 <link rel="stylesheet" href="/vendor/xterm/xterm.css">
 <style>
 /* ════════════════════════════════════════════════════════════
@@ -54,7 +55,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .t-btn{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;
   color:var(--gold-light);background:rgba(181,161,124,0.10);
   border:1px solid rgba(181,161,124,0.30);border-radius:8px;padding:7px 13px;
-  transition:all .18s var(--ease)}
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), opacity .18s var(--ease), transform .18s var(--ease), filter .18s var(--ease)}
 .t-btn:hover{background:rgba(181,161,124,0.20);border-color:var(--gold)}
 .t-btn svg{width:14px;height:14px}
 
@@ -68,7 +69,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 
 /* ── NAKŁADKA ZERWANIA / KOŃCA ── */
 .t-nakladka{position:absolute;inset:0;display:none;flex-direction:column;
-  align-items:center;justify-content:center;gap:16px;z-index:20;
+  align-items:center;justify-content:center;gap:16px;z-index:var(--dn-warstwa-przyklejone);
   background:rgba(9,14,12,0.86);backdrop-filter:blur(3px)}
 .t-nakladka.pokaz{display:flex}
 .t-nakladka-ikona{width:54px;height:54px;border-radius:50%;
@@ -76,7 +77,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   background:rgba(192,90,80,0.14);border:1px solid rgba(192,90,80,0.4)}
 .t-nakladka-ikona svg{width:26px;height:26px;stroke:var(--red)}
 .t-nakladka.koniec .t-nakladka-ikona{background:rgba(181,161,124,0.14);
-  border-color:rgba(181,161,124,0.4)}
+  border-color:var(--dn-akcent-obrys)}
 .t-nakladka.koniec .t-nakladka-ikona svg{stroke:var(--gold-light)}
 .t-nakladka-tytul{font-family:var(--ff-s);font-size:22px;font-weight:600;color:var(--text)}
 .t-nakladka-opis{font-size:13px;color:var(--text-2);max-width:420px;text-align:center;

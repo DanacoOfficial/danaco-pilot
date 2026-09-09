@@ -246,8 +246,8 @@
 
       <!-- ── Pasek narzędzi ogólnych ── -->
       <div class="sk-toolbar" id="sk-toolbar">
-        <span style="font:500 12px system-ui;color:var(--text-3)"><strong style="color:var(--text-2);font-weight:600">${SK_STATE.uploads.length}</strong> dokumentów w repozytorium skanera</span>
-        <span id="sk-selected-count" style="font:500 12px system-ui;color:var(--gold-dark);margin-left:18px"></span>
+        <span style="font:500 var(--dn-fs-sm) system-ui;color:var(--text-3)"><strong style="color:var(--text-2);font-weight:600">${SK_STATE.uploads.length}</strong> dokumentów w repozytorium skanera</span>
+        <span id="sk-selected-count" style="font:500 var(--dn-fs-sm) system-ui;color:var(--gold-dark);margin-left:18px"></span>
         <label class="sk-toolbar-toggle" title="Po każdym uploadzie / skanie automatycznie uruchom OCR w tle">
           <input type="checkbox" ${SK_STATE.settings && SK_STATE.settings.auto_ocr_on_upload ? 'checked' : ''} onchange="skanerToggleAutoOCR(this.checked)">
           <span>Auto-OCR po uploadzie</span>
@@ -327,17 +327,17 @@
       // (panel skanowania nie renderuje się), pokazujemy czytelną alternatywę.
       return `<div class="sk-scanner-panel disabled">
         <div class="sk-scanner-h">Skanowanie ze sprzętu</div>
-        <div style="padding:14px 16px;color:var(--text-2);font:400 13px/1.6 system-ui">
-          <div style="font:600 13px system-ui;margin-bottom:6px">Skaner fizyczny niedostępny w tej instalacji — to normalne w chmurze</div>
+        <div style="padding:14px 16px;color:var(--text-2);font:400 var(--dn-fs-base)/1.6 system-ui">
+          <div style="font:600 var(--dn-fs-base) system-ui;margin-bottom:6px">Skaner fizyczny niedostępny w tej instalacji — to normalne w chmurze</div>
           Skanowanie sprzętowe (WIA) działa wyłącznie przy <strong>lokalnym uruchomieniu Danaco HUB na komputerze Windows</strong>
           z podłączonym skanerem. Serwer w chmurze nie ma fizycznego dostępu do Twojego urządzenia.
-          <div style="margin-top:8px;font:600 12px system-ui;color:var(--text-2)">Jak wgrać dokumenty zamiast tego:</div>
+          <div style="margin-top:8px;font:600 var(--dn-fs-sm) system-ui;color:var(--text-2)">Jak wgrać dokumenty zamiast tego:</div>
           <ul style="margin:6px 0 0 18px;padding:0">
             <li>przeciągnij pliki (PDF/JPG/PNG…) do strefy <strong>„Upuść dokumenty tutaj"</strong> poniżej,</li>
             <li>użyj <strong>Importu masowego</strong> / uploadu w sekcji Dokumenty sprawy,</li>
             <li>z telefonu: zeskanuj aparatem (np. aplikacją skanującą do PDF) i wgraj przez tę stronę — HUB działa też w przeglądarce mobilnej.</li>
           </ul>
-          <div style="margin-top:8px;color:var(--text-3);font:400 12px/1.5 system-ui">OCR i obróbka PDF działają normalnie dla wgranych plików.</div>
+          <div style="margin-top:8px;color:var(--text-3);font:400 var(--dn-fs-sm)/1.5 system-ui">OCR i obróbka PDF działają normalnie dla wgranych plików.</div>
         </div>
       </div>`;
     }
@@ -367,11 +367,11 @@
         <div><strong>Skanowanie ze sprzętu</strong> · WIA (Windows Image Acquisition)</div>
         <button class="btn ghost sm" onclick="skanerRefreshDevices()">↻ Wykryj urządzenia</button>
       </div>
-      ${devError ? `<div style="padding:10px 14px;background:rgba(160,64,64,0.10);border-left:3px solid var(--red);border-radius:0 4px 4px 0;font:400 12px/1.5 system-ui;color:var(--text-2)">${esc(devError)}</div>` : ''}
+      ${devError ? `<div style="padding:10px 14px;background:rgba(160,64,64,0.10);border-left:3px solid var(--red);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2)">${esc(devError)}</div>` : ''}
       <!-- Profile skanowania -->
-      <div style="display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--surface);border-radius:6px;margin-bottom:14px">
-        <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Profil:</span>
-        <select id="sk-scan-profile" onchange="skanerApplyProfile(this.value)" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font:500 12.5px system-ui;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer">
+      <div style="display:flex;gap:8px;align-items:center;padding:10px 12px;background:var(--surface);border-radius:var(--dn-r-xs);margin-bottom:14px">
+        <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Profil:</span>
+        <select id="sk-scan-profile" onchange="skanerApplyProfile(this.value)" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) system-ui;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer">
           <option value=""${!activeId?' selected':''}>— wybierz profil aby załadować parametry —</option>
           ${profileOpts}
         </select>
@@ -414,14 +414,14 @@
           <input type="range" min="-100" max="100" step="10" value="${p.contrast/10}" onchange="skanerSetScanParam('contrast', parseInt(this.value)*10)">
         </label>
       </div>
-      <div class="sk-scan-info" style="padding:10px 14px;background:var(--gold-ghost);border-radius:6px;margin-bottom:12px;font:400 12px/1.5 system-ui;color:var(--text-2)">
+      <div class="sk-scan-info" style="padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);margin-bottom:12px;font:400 var(--dn-fs-sm)/1.5 system-ui;color:var(--text-2)">
         ℹ Po zeskanowaniu otworzy się <strong>okno podglądu</strong> — zobaczysz miniatury wszystkich stron, możesz usuwać puste, zmieniać kolejność i <strong>podzielić skan na wiele plików</strong> (każdy z własną nazwą, formatem PDF/DOCX/JPG, notatką i sprawą).
       </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;background:rgba(212,175,55,.08);border-radius:6px;border:1px solid rgba(212,175,55,.25)">
-        <span style="font:600 12px system-ui;color:var(--text-2);min-width:130px">HP eSCL (zalecane)</span>
-        <input type="text" id="sk-escl-ip" placeholder="np. 169.254.73.95" value="${SK_STATE.eclIp||localStorage.getItem('danaco_escl_ip')||''}" style="flex:1;padding:5px 8px;font:13px ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;background:var(--card-bg)" onchange="skanerSetEsclIp(this.value)">
-        <button class="btn ghost" onclick="skanerEsclCheck()" style="font-size:12px">Sprawdź</button>
-        <span id="sk-escl-status" style="font:400 11px system-ui;color:var(--text-3);min-width:200px"></span>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:10px 12px;background:rgba(212,175,55,.08);border-radius:var(--dn-r-xs);border:1px solid rgba(212,175,55,.25)">
+        <span style="font:600 var(--dn-fs-sm) system-ui;color:var(--text-2);min-width:130px">HP eSCL (zalecane)</span>
+        <input type="text" id="sk-escl-ip" placeholder="np. 169.254.73.95" value="${SK_STATE.eclIp||localStorage.getItem('danaco_escl_ip')||''}" style="flex:1;padding:5px 8px;font:var(--dn-fs-base) ui-monospace,monospace;border:1px solid var(--line);border-radius:var(--dn-r-xs);background:var(--card-bg)" onchange="skanerSetEsclIp(this.value)">
+        <button class="btn ghost" onclick="skanerEsclCheck()" style="font-size:var(--dn-fs-sm)">Sprawdź</button>
+        <span id="sk-escl-status" style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);min-width:200px"></span>
       </div>
       <div class="sk-scan-actions">
         <button class="btn gold" id="sk-scan-btn" onclick="skanerScanAuto()" ${SK_STATE.scanning?'disabled':''}>
@@ -430,7 +430,7 @@
         <button class="btn ghost" onclick="skanerScanDialog()" ${SK_STATE.scanning?'disabled':''} title="Natywny dialog Windows WIA — fallback gdy IP eSCL niedostępne">
           ⊞ Skanuj przez dialog Windows
         </button>
-        <span id="sk-scan-status" style="font:400 12px system-ui;color:var(--text-3);margin-left:14px"></span>
+        <span id="sk-scan-status" style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-left:14px"></span>
       </div>
     </div>`;
   }
@@ -654,7 +654,7 @@
     const filterBar = renderListFilterBar(SK_STATE.uploads.length, filtered.length);
     if(!filtered.length){
       return filterBar + `<div class="sk-empty-state" style="padding:30px 20px">
-        <div class="sk-empty-icon" style="font-size:32px"></div>
+        <div class="sk-empty-icon" style="font-size:var(--dn-fs-3xl)"></div>
         <div class="sk-empty-title">Brak wyników</div>
         <div class="sk-empty-desc">Żaden dokument nie pasuje do filtrów. <a href="#" onclick="skanerClearFilters();return false" style="color:var(--gold-dark)">Wyczyść filtry</a></div>
       </div>`;
@@ -663,7 +663,7 @@
       const m = u.metadane || {};
       const ocrCol = u.ocr_status==='done'?'var(--green)':u.ocr_status==='manual_required'?'var(--amber)':u.ocr_status==='failed'?'var(--red)':'var(--text-3)';
       const ocrLab = {done:'OCR ✓', pending:'oczekuje', manual_required:'wklej ręcznie', failed:'błąd'}[u.ocr_status] || u.ocr_status;
-      const assigned = u.przypisanie ? `<div style="font:500 11px system-ui;color:var(--green);margin-top:4px">przypisany do sprawy: ${esc(u.przypisanie.folder||u.przypisanie.sprawa_id)}</div>` : '';
+      const assigned = u.przypisanie ? `<div style="font:500 var(--dn-fs-xs) system-ui;color:var(--green);margin-top:4px">przypisany do sprawy: ${esc(u.przypisanie.folder||u.przypisanie.sprawa_id)}</div>` : '';
       const isSelected = SK_STATE.selected && SK_STATE.selected.id === u.id;
       const isChecked = SK_STATE.selectedIds.has(u.id);
       return `<div class="sk-card${isSelected?' selected':''}" data-uid="${esc(u.id)}">
@@ -680,7 +680,7 @@
               <span>${esc(u.ext)}</span> ·
               <span style="color:${ocrCol};font-weight:600">${esc(ocrLab)}</span>
             </div>
-            ${m.kategoria ? `<div style="font:400 11px system-ui;color:var(--text-3);margin-top:2px">${esc(katLabel(m.kategoria))} ${m.organ?'· '+esc(m.organ):''} ${m.data_dokumentu?'· '+esc(m.data_dokumentu):''}</div>` : ''}
+            ${m.kategoria ? `<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px">${esc(katLabel(m.kategoria))} ${m.organ?'· '+esc(m.organ):''} ${m.data_dokumentu?'· '+esc(m.data_dokumentu):''}</div>` : ''}
             ${assigned}
           </div>
         </div>
@@ -702,8 +702,8 @@
       <!-- ── Nagłówek z akcjami ── -->
       <div class="sk-detail-h">
         <div>
-          <h3 style="margin:0;font:500 18px/1.3 'Cormorant Garamond',Georgia,serif">${esc(m.nazwa_robocza || u.oryg_nazwa)}</h3>
-          <div style="font:400 12px system-ui;color:var(--text-3);margin-top:2px">${esc(u.id)} · ${fmtKB(u.rozmiar_kb)} · ${esc(u.ext)} · ${u.pages?u.pages+' stron':''}</div>
+          <h3 style="margin:0;font:500 var(--dn-fs-lg)/1.3 'Cormorant Garamond',Georgia,serif">${esc(m.nazwa_robocza || u.oryg_nazwa)}</h3>
+          <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:2px">${esc(u.id)} · ${fmtKB(u.rozmiar_kb)} · ${esc(u.ext)} · ${u.pages?u.pages+' stron':''}</div>
         </div>
         <button class="btn ghost sk-btn-danger" onclick="skanerDeleteSelected()" style="display:inline-flex;align-items:center;gap:6px"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Usuń z repo</button>
       </div>
@@ -711,8 +711,8 @@
       <!-- ── Podgląd pliku ── -->
       <div class="sk-preview">
         ${isPdf
-          ? `<object data="/api/skaner/upload/${encodeURIComponent(u.id)}/file" type="application/pdf" style="width:100%;height:520px;border:1px solid var(--border);border-radius:8px"><a href="/api/skaner/upload/${encodeURIComponent(u.id)}/file" target="_blank">Otwórz PDF w nowej karcie</a></object>`
-          : `<img src="/api/skaner/upload/${encodeURIComponent(u.id)}/file" style="max-width:100%;max-height:520px;border:1px solid var(--border);border-radius:8px;display:block;margin:0 auto">`
+          ? `<object data="/api/skaner/upload/${encodeURIComponent(u.id)}/file" type="application/pdf" style="width:100%;height:520px;border:1px solid var(--border);border-radius:var(--dn-r-sm)"><a href="/api/skaner/upload/${encodeURIComponent(u.id)}/file" target="_blank">Otwórz PDF w nowej karcie</a></object>`
+          : `<img src="/api/skaner/upload/${encodeURIComponent(u.id)}/file" style="max-width:100%;max-height:520px;border:1px solid var(--border);border-radius:var(--dn-r-sm);display:block;margin:0 auto">`
         }
       </div>
 
@@ -721,7 +721,7 @@
         <div class="sk-tools-group">
           <span class="sk-tools-lab">OCR:</span>
           <button class="btn ghost" onclick="skanerOCR()" ${!canOCR?'disabled title="Brak Tesseract i nie PDF — wklej tekst ręcznie poniżej"':''}>Uruchom OCR</button>
-          <select id="sk-ocr-lang" onchange="skanerSetSetting('ocr_lang', this.value)" title="Język(i) OCR — można wybrać kombinację" style="padding:7px 12px;border:1px solid var(--border);border-radius:6px;font:500 12.5px system-ui;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer">
+          <select id="sk-ocr-lang" onchange="skanerSetSetting('ocr_lang', this.value)" title="Język(i) OCR — można wybrać kombinację" style="padding:7px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:500 var(--dn-fs-sm) system-ui;background:var(--card);color:var(--text);font-family:inherit;cursor:pointer">
             ${renderOcrLangOptions()}
           </select>
         </div>
@@ -855,30 +855,30 @@
         <div class="sk-stage-h">
           <div>
             <h2>Edytuj metadane dla ${ids.length} dokumentów</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">Zmiany dotyczą tylko zaznaczonych pól (puste = bez zmian)</div>
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">Zmiany dotyczą tylko zaznaczonych pól (puste = bez zmian)</div>
           </div>
           <button class="crm-modal-x" onclick="document.getElementById('sk-bulk-meta-modal').remove()">✕</button>
         </div>
         <div class="sk-stage-body">
           <div class="sk-fields-grid" style="display:grid;grid-template-columns:1fr;gap:14px">
             <label>
-              <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Kategoria (zmienia wszystkim)</span>
-              <select id="bm-kategoria" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13.5px system-ui">
+              <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Kategoria (zmienia wszystkim)</span>
+              <select id="bm-kategoria" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
                 <option value="">— bez zmian —</option>
                 ${KATEGORIE_OPTS.map(([k,lab])=>`<option value="${k}">${esc(lab)}</option>`).join('')}
               </select>
             </label>
             <label>
-              <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Organ / nadawca</span>
-              <input id="bm-organ" placeholder="np. SR Cieszyn (puste = bez zmian)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13.5px system-ui">
+              <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Organ / nadawca</span>
+              <input id="bm-organ" placeholder="np. SR Cieszyn (puste = bez zmian)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
             </label>
             <label>
-              <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Sygnatura</span>
-              <input id="bm-sygnatura" placeholder="np. II K 1329/25 (puste = bez zmian)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13.5px system-ui">
+              <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Sygnatura</span>
+              <input id="bm-sygnatura" placeholder="np. II K 1329/25 (puste = bez zmian)" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
             </label>
             <label>
-              <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Data dokumentu</span>
-              <input id="bm-data" type="date" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13.5px system-ui">
+              <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Data dokumentu</span>
+              <input id="bm-data" type="date" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
             </label>
             <label class="sk-modal-checkbox" style="margin-top:6px">
               <input type="checkbox" id="bm-kluczowy">
@@ -963,16 +963,16 @@
         <div class="sk-stage-h">
           <div>
             <h2>Zarządzaj profilami skanowania</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">${profiles.length} profili zdefiniowanych</div>
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">${profiles.length} profili zdefiniowanych</div>
           </div>
           <button class="crm-modal-x" onclick="document.getElementById('sk-profiles-modal').remove()">✕</button>
         </div>
         <div class="sk-stage-body">
           ${profiles.length ? profiles.map(pr=>`
-            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-sm);margin-bottom:8px">
               <div style="flex:1">
-                <div style="font:600 13px system-ui;color:var(--text)">${esc(pr.nazwa)}</div>
-                <div style="font:400 11.5px system-ui;color:var(--text-3);margin-top:2px;font-family:'JetBrains Mono',Consolas,monospace">${pr.params.dpi} DPI · ${pr.params.color} · ${pr.params.source} · ${pr.params.pages||'∞'} stron</div>
+                <div style="font:600 var(--dn-fs-base) system-ui;color:var(--text)">${esc(pr.nazwa)}</div>
+                <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:2px;font-family:'JetBrains Mono',Consolas,monospace">${pr.params.dpi} DPI · ${pr.params.color} · ${pr.params.source} · ${pr.params.pages||'∞'} stron</div>
               </div>
               <button class="btn ghost sm" onclick="skanerDeleteProfile('${esc(pr.id)}')" style="color:var(--red)">Usuń</button>
             </div>
@@ -1008,28 +1008,28 @@
         <div class="sk-stage-h">
           <div>
             <h2>Hot-folder watch · auto-import z folderu Windows</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">Wskaż folder (np. ze skanera sieciowego). Aplikacja sprawdza go co N sekund i automatycznie importuje nowe pliki (PDF/JPG/PNG/TIFF/BMP/WEBP).</div>
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">Wskaż folder (np. ze skanera sieciowego). Aplikacja sprawdza go co N sekund i automatycznie importuje nowe pliki (PDF/JPG/PNG/TIFF/BMP/WEBP).</div>
           </div>
           <button class="crm-modal-x" onclick="document.getElementById('sk-hotfolder-modal').remove()">✕</button>
         </div>
         <div class="sk-stage-body">
           ${status.enabled ? `
-            <div style="padding:12px 16px;background:rgba(74,122,96,0.10);border-left:3px solid var(--green);border-radius:0 6px 6px 0;margin-bottom:14px">
+            <div style="padding:12px 16px;background:rgba(74,122,96,0.10);border-left:3px solid var(--green);border-radius:0 var(--dn-r-xs) var(--dn-r-xs) 0;margin-bottom:14px">
               <strong style="color:var(--green)">● Watch aktywny</strong> · folder: <span class="mono">${esc(status.path)}</span> · co ${status.interval_sec}s
-              <div style="font:400 12px system-ui;color:var(--text-3);margin-top:4px">Pliki zobaczone wcześniej: ${status.seen_count} · ${status.last_imported.length} zaimportowanych w tej sesji</div>
+              <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:4px">Pliki zobaczone wcześniej: ${status.seen_count} · ${status.last_imported.length} zaimportowanych w tej sesji</div>
             </div>
-          ` : `<div style="padding:12px 16px;background:var(--surface);border-radius:6px;margin-bottom:14px;color:var(--text-3);font:400 13px system-ui">⊗ Watch wyłączony</div>`}
+          ` : `<div style="padding:12px 16px;background:var(--surface);border-radius:var(--dn-r-xs);margin-bottom:14px;color:var(--text-3);font:400 var(--dn-fs-base) system-ui">⊗ Watch wyłączony</div>`}
           <label class="crm-field" style="display:block;margin-bottom:12px">
-            <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Ścieżka do folderu (Windows)</span>
-            <input id="hf-path" placeholder="np. C:\\Users\\Użytkownik\\OneDrive\\Skany" value="${esc(status.path||'')}" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px 'JetBrains Mono',Consolas,monospace">
+            <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Ścieżka do folderu (Windows)</span>
+            <input id="hf-path" placeholder="np. C:\\Users\\Użytkownik\\OneDrive\\Skany" value="${esc(status.path||'')}" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) 'JetBrains Mono',Consolas,monospace">
           </label>
           <label class="crm-field" style="display:block;margin-bottom:12px">
-            <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Częstotliwość sprawdzania (sekundy)</span>
-            <input id="hf-interval" type="number" min="3" max="600" value="${status.interval_sec||10}" style="width:120px;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui">
+            <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Częstotliwość sprawdzania (sekundy)</span>
+            <input id="hf-interval" type="number" min="3" max="600" value="${status.interval_sec||10}" style="width:120px;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui">
           </label>
           <label class="crm-field" style="display:block;margin-bottom:12px">
-            <span style="font:600 10.5px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Auto-przypisanie do sprawy (opcjonalne)</span>
-            <select id="hf-auto-case" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui;background:var(--card);font-family:inherit">
+            <span style="font:600 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em">Auto-przypisanie do sprawy (opcjonalne)</span>
+            <select id="hf-auto-case" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;background:var(--card);font-family:inherit">
               <option value="">— bez auto-przypisania (każdy plik trafi do repo) —</option>
               ${(window.__VAULT_BY_FOLDER ? Object.values(window.__VAULT_BY_FOLDER) : []).map(c=>{
                 const sygn = c.sygnatura && c.sygnatura.indexOf('uzupe')<0 ? c.sygnatura+' — ' : '';
@@ -1043,16 +1043,16 @@
           </label>
           ${status.last_imported.length ? `
             <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-subtle)">
-              <h4 style="font:500 13px system-ui;margin-bottom:8px">Ostatnie auto-importy (${status.last_imported.length})</h4>
-              <div style="max-height:200px;overflow-y:auto;background:var(--surface);border-radius:6px;padding:8px">
-                ${status.last_imported.slice().reverse().map(it=>`<div style="font:400 12px/1.6 system-ui;padding:4px 8px;border-bottom:1px solid var(--border-subtle)"><span class="mono" style="color:var(--text-3)">${esc((it.time||'').replace('T',' ').slice(0,16))}</span> · ${esc(it.name)} <span class="mono" style="color:var(--gold-dark)">${esc(it.upload_id||'')}</span></div>`).join('')}
+              <h4 style="font:500 var(--dn-fs-base) system-ui;margin-bottom:8px">Ostatnie auto-importy (${status.last_imported.length})</h4>
+              <div style="max-height:200px;overflow-y:auto;background:var(--surface);border-radius:var(--dn-r-xs);padding:8px">
+                ${status.last_imported.slice().reverse().map(it=>`<div style="font:400 var(--dn-fs-sm)/1.6 system-ui;padding:4px 8px;border-bottom:1px solid var(--border-subtle)"><span class="mono" style="color:var(--text-3)">${esc((it.time||'').replace('T',' ').slice(0,16))}</span> · ${esc(it.name)} <span class="mono" style="color:var(--gold-dark)">${esc(it.upload_id||'')}</span></div>`).join('')}
               </div>
             </div>
           `:''}
           ${status.errors && status.errors.length ? `
-            <div style="margin-top:14px;padding:10px 14px;background:rgba(160,64,64,0.08);border-radius:6px">
-              <strong style="color:var(--red);font:600 12px system-ui">Ostatnie błędy:</strong>
-              ${status.errors.map(e=>`<div style="font:400 11px system-ui;color:var(--text-2);margin-top:4px">${esc(e.name)}: ${esc(e.error)}</div>`).join('')}
+            <div style="margin-top:14px;padding:10px 14px;background:rgba(160,64,64,0.08);border-radius:var(--dn-r-xs)">
+              <strong style="color:var(--red);font:600 var(--dn-fs-sm) system-ui">Ostatnie błędy:</strong>
+              ${status.errors.map(e=>`<div style="font:400 var(--dn-fs-xs) system-ui;color:var(--text-2);margin-top:4px">${esc(e.name)}: ${esc(e.error)}</div>`).join('')}
             </div>
           `:''}
         </div>
@@ -1115,13 +1115,13 @@
         <div class="sk-stage-h">
           <div>
             <h2>Log operacji skanera</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">${log.length} wpisów · źródło: _audit.log</div>
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">${log.length} wpisów · źródło: _audit.log</div>
           </div>
           <button class="crm-modal-x" onclick="document.getElementById('sk-audit-modal').remove()">✕</button>
         </div>
         <div class="sk-stage-body">
           ${log.length ? `
-            <table class="crm-table" style="width:100%;font:400 12px 'JetBrains Mono',Consolas,monospace">
+            <table class="crm-table" style="width:100%;font:400 var(--dn-fs-sm) 'JetBrains Mono',Consolas,monospace">
               <thead><tr><th>Czas</th><th>Akcja</th><th>Szczegóły</th></tr></thead>
               <tbody>
                 ${log.slice().reverse().slice(0, 100).map(e=>`
@@ -1383,9 +1383,9 @@
         <div class="sk-stage-h">
           <div>
             <h2>Importuj wynik analizy z Claude.ai</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">Wklej całą odpowiedź Claude (markdown z sekcjami <code style="background:var(--gold-ghost);padding:1px 6px;border-radius:3px">## NAZWA_SEKCJI</code>). Aplikacja sparsuje sekcje i:
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">Wklej całą odpowiedź Claude (markdown z sekcjami <code style="background:var(--gold-ghost);padding:1px 6px;border-radius:var(--dn-r-xs)">## NAZWA_SEKCJI</code>). Aplikacja sparsuje sekcje i:
             </div>
-            <ul style="font:400 11.5px/1.6 system-ui;color:var(--text-3);margin:6px 0 0 0;padding-left:22px">
+            <ul style="font:400 var(--dn-fs-sm)/1.6 system-ui;color:var(--text-3);margin:6px 0 0 0;padding-left:22px">
               <li><code>## KLASYFIKACJA</code> → meta dokumentu (kategoria, organ, sygnatura, data)</li>
               <li><code>## STRESZCZENIE</code> → opis dokumentu</li>
               ${u.przypisanie ? `
@@ -1402,12 +1402,12 @@
         </div>
         <div class="sk-stage-body" style="flex:1;overflow:auto">
           <textarea id="sk-imp-claude-text" rows="14"
-            style="width:100%;font:400 13px/1.55 'JetBrains Mono',Consolas,monospace;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text);resize:vertical"
+            style="width:100%;font:400 var(--dn-fs-base)/1.55 'JetBrains Mono',Consolas,monospace;padding:12px;border:1px solid var(--border);border-radius:var(--dn-r-sm);background:var(--card);color:var(--text);resize:vertical"
             placeholder="## KLASYFIKACJA&#10;- Rodzaj pisma: Postanowienie sądu&#10;- Nadawca: Sąd Rejonowy Cieszyn, II Wydział Karny&#10;- Sygnatura: II K 1329/25&#10;- Data sporządzenia: 2026-05-18&#10;&#10;## STRESZCZENIE&#10;Sąd przedłuża termin do złożenia apelacji do dnia 27.05.2026...&#10;&#10;## WYWOLANE_TERMINY&#10;- 2026-05-27 | apelacja | Termin do złożenia apelacji (KPK art. 445 § 1)&#10;..."></textarea>
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
             <button class="btn ghost" id="sk-imp-paste">Wklej ze schowka</button>
             <button class="btn ghost" id="sk-imp-parse">Parsuj i pokaż podgląd</button>
-            <span id="sk-imp-status" style="margin-left:12px;font:400 12px system-ui;color:var(--text-3);flex:1"></span>
+            <span id="sk-imp-status" style="margin-left:12px;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);flex:1"></span>
           </div>
           <div id="sk-imp-preview" style="margin-top:14px"></div>
         </div>
@@ -1725,7 +1725,7 @@
         <div class="sk-stage-h">
           <div>
             <h2>Przypisz dokument do sprawy</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">Wybierz docelową sprawę z listy. Plik zostanie skopiowany do folderu sprawy i dopisany do akt.</div>
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">Wybierz docelową sprawę z listy. Plik zostanie skopiowany do folderu sprawy i dopisany do akt.</div>
           </div>
           <button class="crm-modal-x" onclick="document.getElementById('sk-assign-modal').remove()">✕</button>
         </div>
@@ -1829,12 +1829,12 @@
     if(modal) modal.remove();
     modal = document.createElement('div');
     modal.id = 'sk-newcase-modal';
-    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:20px';
     modal.innerHTML = `
       <div class="crm-modal-card" style="max-width:560px">
         <div class="crm-modal-h"><h3>Utwórz nową sprawę z tego dokumentu</h3><button class="crm-modal-x" onclick="document.getElementById('sk-newcase-modal').remove()">✕</button></div>
         <div class="crm-modal-body">
-          <div style="margin-bottom:12px;padding:10px 14px;background:var(--gold-ghost);border-radius:6px;font:400 12px/1.6 system-ui">Utworzy nowy folder w „Katalog spraw procesowych" i przeniesie tam plik. Nazwa folderu: <span class="mono">&lt;Strona&gt; - &lt;Sygnatura&gt; - &lt;Rodzaj&gt;</span></div>
+          <div style="margin-bottom:12px;padding:10px 14px;background:var(--gold-ghost);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-sm)/1.6 system-ui">Utworzy nowy folder w „Katalog spraw procesowych" i przeniesie tam plik. Nazwa folderu: <span class="mono">&lt;Strona&gt; - &lt;Sygnatura&gt; - &lt;Rodzaj&gt;</span></div>
           <label class="crm-field"><span>Strona / klient sprawy *</span><input id="sk-nc-klient" placeholder="np. Dariusz Naharnowicz" value=""></label>
           <label class="crm-field"><span>Sygnatura (jeśli nadana)</span><input id="sk-nc-sygnatura" value="${esc(m.sygnatura||'')}"></label>
           <label class="crm-field"><span>Sąd / organ</span><input id="sk-nc-sad" value="${esc(m.organ||'')}"></label>
@@ -1961,7 +1961,7 @@
         <div class="sk-stage-h">
           <div>
             <h2>Podgląd skanu · ${totalPages} stron</h2>
-            <div style="font:400 12px system-ui;color:var(--text-3);margin-top:3px">
+            <div style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:3px">
               ${SK_STATE.stageFiles.length} plik(ów) zdefiniowanych · ${unassignedPages.length} stron bez przypisania · ${deletedCount} usuniętych
             </div>
           </div>
@@ -1971,8 +1971,8 @@
         <div class="sk-stage-body">
           <!-- Pasek narzędzi miniatur -->
           <div class="sk-stage-toolbar">
-            <strong style="font:600 13px system-ui">Miniatury stron</strong>
-            <span style="margin-left:14px;font:400 11.5px/1.4 system-ui;color:var(--text-3)">Klik = zaznacz · podgląd · OCR · ↻ obrót · ⊘ usuń</span>
+            <strong style="font:600 var(--dn-fs-base) system-ui">Miniatury stron</strong>
+            <span style="margin-left:14px;font:400 var(--dn-fs-sm)/1.4 system-ui;color:var(--text-3)">Klik = zaznacz · podgląd · OCR · ↻ obrót · ⊘ usuń</span>
             <span style="flex:1"></span>
             ${(SK_STATE.stageSession.blank_pages||[]).length ? `<button class="btn ghost" onclick="stageDeleteAllBlanks()" title="Wykryto ${SK_STATE.stageSession.blank_pages.length} pustych stron — oznacz je do usunięcia">Wyklucz puste (${SK_STATE.stageSession.blank_pages.length})</button>` : ''}
             <button class="btn ghost" onclick="stageSelectAll()">Zaznacz wszystkie</button>
@@ -1987,7 +1987,7 @@
           <!-- Definicja plików -->
           <div class="sk-files-section">
             <div class="sk-files-h">
-              <strong style="font:500 14px system-ui">Pliki do zapisania (${SK_STATE.stageFiles.length})</strong>
+              <strong style="font:500 var(--dn-fs-base) system-ui">Pliki do zapisania (${SK_STATE.stageFiles.length})</strong>
               <button class="btn gold sm" onclick="stageAddFile()">+ Nowy plik (z zaznaczonych stron)</button>
             </div>
             <div class="sk-files-list">
@@ -2124,11 +2124,11 @@
           </label>
         </div>
         <div class="sk-file-pages">
-          <strong style="font:500 11px system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em">Strony w tym pliku (${f.pages.length}):</strong>
+          <strong style="font:500 var(--dn-fs-xs) system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em">Strony w tym pliku (${f.pages.length}):</strong>
           <div class="sk-file-pages-list">
             ${f.pages.length
               ? f.pages.map(pn=>`<span class="sk-page-chip">${pn} <button onclick="stageRemovePageFromFile(${idx}, ${pn})" title="Usuń z tego pliku">×</button></span>`).join('')
-              : '<span style="color:var(--text-4);font:400 12px system-ui">Zaznacz strony w miniaturach i kliknij "+ Dodaj zaznaczone do tego pliku"</span>'
+              : '<span style="color:var(--text-4);font:400 var(--dn-fs-sm) system-ui">Zaznacz strony w miniaturach i kliknij "+ Dodaj zaznaczone do tego pliku"</span>'
             }
           </div>
           <div style="margin-top:6px">
@@ -2251,7 +2251,7 @@
     if(m) m.remove();
     m = document.createElement('div');
     m.id = 'sk-ocr-preview-modal';
-    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9500;display:flex;align-items:center;justify-content:center;padding:20px';
+    m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:calc(var(--dn-warstwa-dymek) + 2);display:flex;align-items:center;justify-content:center;padding:20px';
     m.onclick = (ev)=>{ if(ev.target===m) m.remove(); };
     m.innerHTML = `
       <div class="crm-modal-card" style="max-width:780px;max-height:80vh;display:flex;flex-direction:column">
@@ -2260,7 +2260,7 @@
           <button class="crm-modal-x" onclick="document.getElementById('sk-ocr-preview-modal').remove()">✕</button>
         </div>
         <div class="crm-modal-body" style="flex:1;overflow-y:auto">
-          <textarea readonly style="width:100%;height:55vh;font:400 13px/1.55 'JetBrains Mono',monospace;padding:14px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)">${esc(text||'(brak rozpoznanego tekstu)')}</textarea>
+          <textarea readonly style="width:100%;height:55vh;font:400 var(--dn-fs-base)/1.55 'JetBrains Mono',monospace;padding:14px;border:1px solid var(--border);border-radius:var(--dn-r-sm);background:var(--surface);color:var(--text)">${esc(text||'(brak rozpoznanego tekstu)')}</textarea>
         </div>
         <div class="crm-modal-foot">
           <button class="btn ghost" onclick="navigator.clipboard.writeText(${JSON.stringify(text||'')}).then(()=>window.toast?window.toast('Skopiowano','ok'):0)">Kopiuj tekst</button>
@@ -2399,45 +2399,45 @@
     const s = document.createElement('style');
     s.id = 'sk-styles';
     s.textContent = `
-      .sk-scanner-panel{background:linear-gradient(180deg,var(--card),var(--surface));border:1px solid var(--gold);border-radius:10px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(181,161,124,0.10)}
+      .sk-scanner-panel{background:linear-gradient(180deg,var(--card),var(--surface));border:1px solid var(--gold);border-radius:var(--dn-r-md);padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 12px rgba(181,161,124,0.10)}
       .sk-scanner-panel.disabled{border-color:var(--border);background:var(--surface);box-shadow:none}
-      .sk-scanner-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font:500 14px system-ui;color:var(--text)}
+      .sk-scanner-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font:500 var(--dn-fs-base) system-ui;color:var(--text)}
       .sk-scan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px;margin-bottom:14px}
       @media(max-width:900px){.sk-scan-grid{grid-template-columns:repeat(2,1fr)}}
       @media(max-width:600px){.sk-scan-grid{grid-template-columns:1fr}}
       .sk-scan-fld{display:flex;flex-direction:column;gap:3px}
-      .sk-scan-fld > span:first-child{font:500 10px/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.05em}
-      .sk-scan-fld select, .sk-scan-fld input[type="number"]{padding:6px 10px;border:1px solid var(--border);border-radius:5px;font:400 13px system-ui;background:var(--card);color:var(--text);font-family:inherit}
+      .sk-scan-fld > span:first-child{font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.05em}
+      .sk-scan-fld select, .sk-scan-fld input[type="number"]{padding:6px 10px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;background:var(--card);color:var(--text);font-family:inherit}
       .sk-scan-fld input[type="range"]{width:100%;accent-color:var(--gold)}
       .sk-scan-fld > span:first-child{display:flex;align-items:center;justify-content:space-between;gap:8px}
-      .sk-scan-range-val{font:600 12px 'JetBrains Mono',Consolas,monospace;color:var(--gold-dark);background:var(--gold-ghost);padding:1px 8px;border-radius:10px;letter-spacing:0;text-transform:none}
-      .sk-scan-val{font:500 11px 'JetBrains Mono',monospace;color:var(--gold-dark);text-align:right;margin-top:-2px}
+      .sk-scan-range-val{font:600 var(--dn-fs-sm) 'JetBrains Mono',Consolas,monospace;color:var(--gold-dark);background:var(--gold-ghost);padding:1px 8px;border-radius:var(--dn-r-md);letter-spacing:0;text-transform:none}
+      .sk-scan-val{font:500 var(--dn-fs-xs) 'JetBrains Mono',monospace;color:var(--gold-dark);text-align:right;margin-top:-2px}
       .sk-scan-check{flex-direction:row !important;align-items:center;gap:8px;grid-column:span 3;cursor:pointer;margin-top:4px}
       @media(max-width:900px){.sk-scan-check{grid-column:span 2}}
       @media(max-width:600px){.sk-scan-check{grid-column:span 1}}
-      .sk-scan-check span{text-transform:none !important;letter-spacing:0 !important;font:500 13px system-ui !important;color:var(--text) !important}
+      .sk-scan-check span{text-transform:none !important;letter-spacing:0 !important;font:500 var(--dn-fs-base) system-ui !important;color:var(--text) !important}
       .sk-scan-actions{display:flex;gap:10px;align-items:center;padding-top:14px;border-top:1px solid var(--border-subtle);flex-wrap:wrap}
 
-      .sk-caps-bar{padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:18px}
+      .sk-caps-bar{padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--dn-r-md);margin-bottom:18px}
       .sk-caps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 22px}
-      .sk-caps-group-lab{font:700 10px/1.4 system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed var(--border-subtle)}
+      .sk-caps-group-lab{font:700 var(--dn-fs-xs)/1.4 system-ui;color:var(--gold-dark);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;padding-bottom:4px;border-bottom:1px dashed var(--border-subtle)}
       .sk-caps-group-items{display:flex;flex-direction:column;gap:5px}
-      .sk-caps-item{display:flex;align-items:center;gap:8px;font:500 12px system-ui;color:var(--text-2)}
+      .sk-caps-item{display:flex;align-items:center;gap:8px;font:500 var(--dn-fs-sm) system-ui;color:var(--text-2)}
       .sk-caps-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 2px var(--card)}
       .sk-caps-hints{margin-top:12px;padding-top:12px;border-top:1px solid var(--border-subtle)}
-      .sk-caps-hints summary{cursor:pointer;font:600 12px system-ui;color:var(--gold-dark);user-select:none}
-      .sk-caps-hints-body{margin-top:10px;padding:12px 16px;background:var(--card);border:1px solid var(--border-subtle);border-radius:8px;font:400 12px/1.6 system-ui;color:var(--text-2)}
+      .sk-caps-hints summary{cursor:pointer;font:600 var(--dn-fs-sm) system-ui;color:var(--gold-dark);user-select:none}
+      .sk-caps-hints-body{margin-top:10px;padding:12px 16px;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dn-r-sm);font:400 var(--dn-fs-sm)/1.6 system-ui;color:var(--text-2)}
       .sk-hint{margin:3px 0}
-      .sk-hint code{background:var(--gold-ghost);padding:2px 8px;border-radius:4px;font:500 11px 'JetBrains Mono',Consolas,monospace;color:var(--gold-dark)}
+      .sk-hint code{background:var(--gold-ghost);padding:2px 8px;border-radius:var(--dn-r-xs);font:500 var(--dn-fs-xs) 'JetBrains Mono',Consolas,monospace;color:var(--gold-dark)}
 
-      .sk-dropzone{border:2px dashed var(--gold);border-radius:12px;padding:36px 24px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--card);margin-bottom:14px}
+      .sk-dropzone{border:2px dashed var(--gold);border-radius:var(--dn-r-md);padding:36px 24px;text-align:center;cursor:pointer;transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s, filter 0.2s;background:var(--card);margin-bottom:14px}
       .sk-dropzone:hover, .sk-dropzone.dragover{background:var(--gold-ghost);border-color:var(--gold-dark);transform:scale(1.005)}
-      .sk-dropzone-icon{font-size:32px;color:var(--gold-dark);margin-bottom:8px}
-      .sk-dropzone-title{font:500 15px/1.4 system-ui;color:var(--text);margin-bottom:4px}
-      .sk-dropzone-sub{font:400 12px system-ui;color:var(--text-3)}
+      .sk-dropzone-icon{font-size:var(--dn-fs-3xl);color:var(--gold-dark);margin-bottom:8px}
+      .sk-dropzone-title{font:500 var(--dn-fs-md)/1.4 system-ui;color:var(--text);margin-bottom:4px}
+      .sk-dropzone-sub{font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)}
 
-      .sk-toolbar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:10px;margin-bottom:18px;flex-wrap:wrap}
-      .sk-toolbar-toggle{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--surface);border:1px solid var(--border-subtle);border-radius:14px;cursor:pointer;font:500 12px system-ui;color:var(--text-2);margin-left:6px}
+      .sk-toolbar{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);margin-bottom:18px;flex-wrap:wrap}
+      .sk-toolbar-toggle{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--dn-r-lg);cursor:pointer;font:500 var(--dn-fs-sm) system-ui;color:var(--text-2);margin-left:6px}
       .sk-toolbar-toggle input{cursor:pointer;accent-color:var(--gold-dark)}
       .sk-toolbar-toggle:has(input:checked){background:var(--gold-ghost);border-color:var(--gold);color:var(--gold-dark)}
       .sk-btn-danger{color:var(--red) !important;border-color:rgba(160,64,64,0.30) !important}
@@ -2450,68 +2450,68 @@
          żeby cała sekcja była spójna z "Skanowanie ze sprzętu". Bez border-bottom
          — separator wizualny daje padding samego nagłówka. */
       .sk-card-h{margin:0 !important;padding:16px 18px;border-bottom:none !important}
-      .sk-card-h-sub{font-weight:400;color:var(--text-3);font-size:13px}
+      .sk-card-h-sub{font-weight:400;color:var(--text-3);font-size:var(--dn-fs-base)}
 
-      .sk-list{background:var(--card);border:1px solid var(--border);border-radius:10px;max-height:880px;display:flex;flex-direction:column;overflow:hidden}
+      .sk-list{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);max-height:880px;display:flex;flex-direction:column;overflow:hidden}
       .sk-list-body{padding:8px;overflow-y:auto;flex:1}
 
       /* Filter bar w liście */
       .sk-list-filters{padding:10px 12px;background:var(--surface);border-bottom:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px}
       .sk-list-search-wrap{position:relative}
-      .sk-list-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text-3);pointer-events:none}
-      .sk-list-search{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--border);border-radius:6px;font:400 13px system-ui;color:var(--text);background:var(--card);font-family:inherit}
+      .sk-list-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:var(--dn-fs-sm);color:var(--text-3);pointer-events:none}
+      .sk-list-search{width:100%;padding:7px 10px 7px 30px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;color:var(--text);background:var(--card);font-family:inherit}
       .sk-list-search:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-ghost)}
       .sk-list-chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-      .sk-list-chips select{padding:4px 8px;border:1px solid var(--border);border-radius:14px;font:500 11px system-ui;background:var(--card);color:var(--text-2);font-family:inherit;cursor:pointer;flex:1;min-width:90px}
+      .sk-list-chips select{padding:4px 8px;border:1px solid var(--border);border-radius:var(--dn-r-lg);font:500 var(--dn-fs-xs) system-ui;background:var(--card);color:var(--text-2);font-family:inherit;cursor:pointer;flex:1;min-width:90px}
       .sk-list-chips select:focus{outline:none;border-color:var(--gold)}
-      .sk-chip-clear{background:none;border:1px solid var(--border);border-radius:50%;width:22px;height:22px;font-size:11px;color:var(--text-3);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
+      .sk-chip-clear{background:none;border:1px solid var(--border);border-radius:50%;width:22px;height:22px;font-size:var(--dn-fs-xs);color:var(--text-3);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}
       .sk-chip-clear:hover{border-color:var(--red);color:var(--red)}
-      .sk-list-stats{font:400 11px system-ui;color:var(--text-3)}
+      .sk-list-stats{font:400 var(--dn-fs-xs) system-ui;color:var(--text-3)}
 
       /* Empty state */
       .sk-empty-state{padding:48px 24px;text-align:center}
-      .sk-empty-icon{font-size:48px;margin-bottom:14px;opacity:0.6}
-      .sk-empty-title{font:500 16px/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin-bottom:8px}
-      .sk-empty-desc{font:400 13px/1.6 system-ui;color:var(--text-3);max-width:280px;margin:0 auto}
-      .sk-card{display:flex;gap:6px;padding:8px;margin-bottom:4px;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:all 0.15s}
+      .sk-empty-icon{font-size:var(--dn-fs-display);margin-bottom:14px;opacity:0.6}
+      .sk-empty-title{font:500 var(--dn-fs-lg)/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin-bottom:8px}
+      .sk-empty-desc{font:400 var(--dn-fs-base)/1.6 system-ui;color:var(--text-3);max-width:280px;margin:0 auto}
+      .sk-card{display:flex;gap:6px;padding:8px;margin-bottom:4px;border:1px solid transparent;border-radius:var(--dn-r-xs);cursor:pointer;transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s}
       .sk-card:hover{background:var(--hover)}
       .sk-card.selected{background:var(--gold-ghost);border-color:var(--gold)}
       .sk-card-body{display:flex;gap:10px;flex:1;min-width:0}
       .sk-card-icon{flex-shrink:0;color:var(--gold-dark,#7a5c1e);display:flex;align-items:center}
       .sk-card-info{flex:1;min-width:0}
-      .sk-card-name{font:500 13px/1.3 system-ui;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .sk-card-meta{font:400 11px system-ui;color:var(--text-3);margin-top:2px}
+      .sk-card-name{font:500 var(--dn-fs-base)/1.3 system-ui;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .sk-card-meta{font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);margin-top:2px}
       .sk-check input{cursor:pointer}
 
-      .sk-detail{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+      .sk-detail{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);overflow:hidden;display:flex;flex-direction:column}
       .sk-detail-body{padding:24px;overflow-y:auto;flex:1}
       .sk-detail-h{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
       .sk-preview{margin-bottom:18px}
 
       /* Pasek narzędzi — 2 grupy: Akcje + Eksport */
-      .sk-tools{display:flex;flex-wrap:wrap;gap:18px;padding:14px 18px;background:var(--surface);border:1px solid var(--border-subtle);border-radius:10px;margin-bottom:20px;align-items:center;justify-content:space-between}
+      .sk-tools{display:flex;flex-wrap:wrap;gap:18px;padding:14px 18px;background:var(--surface);border:1px solid var(--border-subtle);border-radius:var(--dn-r-md);margin-bottom:20px;align-items:center;justify-content:space-between}
       .sk-tools-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-      .sk-tools-lab{font:600 10px/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px}
+      .sk-tools-lab{font:600 var(--dn-fs-xs)/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em;margin-right:4px}
 
       /* Sekcje formularzowe */
-      .sk-fields{margin-bottom:18px;padding:18px 22px;background:var(--card);border:1px solid var(--border);border-radius:10px;box-shadow:var(--sh-1,0 1px 2px rgba(0,0,0,0.03))}
-      .sk-fields-h{display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 16px/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle)}
-      .sk-fields-h .sk-fields-sub{font:400 12px system-ui;color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0}
+      .sk-fields{margin-bottom:18px;padding:18px 22px;background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-md);box-shadow:var(--sh-1,0 1px 2px rgba(0,0,0,0.03))}
+      .sk-fields-h{display:flex;align-items:center;justify-content:space-between;gap:12px;font:500 var(--dn-fs-lg)/1.3 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle)}
+      .sk-fields-h .sk-fields-sub{font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);font-weight:400;text-transform:none;letter-spacing:0}
       .sk-fields-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 18px}
       @media(max-width:700px){.sk-fields-grid{grid-template-columns:1fr}}
-      .sk-fields-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text-2);min-width:0}
-      .sk-fields-grid label > span{font:600 10.5px/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em}
-      .sk-fields-grid input, .sk-fields-grid select, .sk-fields-grid textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font:400 13.5px/1.4 system-ui;color:var(--text);background:var(--card);font-family:inherit;transition:border-color 0.15s,box-shadow 0.15s}
+      .sk-fields-grid label{display:flex;flex-direction:column;gap:4px;font-size:var(--dn-fs-base);color:var(--text-2);min-width:0}
+      .sk-fields-grid label > span{font:600 var(--dn-fs-xs)/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em}
+      .sk-fields-grid input, .sk-fields-grid select, .sk-fields-grid textarea{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base)/1.4 system-ui;color:var(--text);background:var(--card);font-family:inherit;transition:border-color 0.15s,box-shadow 0.15s}
       .sk-fields-grid input:focus, .sk-fields-grid select:focus, .sk-fields-grid textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
-      .sk-fields textarea{padding:10px 14px;border:1px solid var(--border);border-radius:6px;font-family:inherit;color:var(--text);background:var(--card);transition:border-color 0.15s,box-shadow 0.15s}
+      .sk-fields textarea{padding:10px 14px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font-family:inherit;color:var(--text);background:var(--card);transition:border-color 0.15s,box-shadow 0.15s}
       .sk-fields textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
-      .sk-ocr-textarea{width:100%;font:400 13px/1.55 'JetBrains Mono',Consolas,monospace !important}
+      .sk-ocr-textarea{width:100%;font:400 var(--dn-fs-base)/1.55 'JetBrains Mono',Consolas,monospace !important}
 
       /* Stopka sekcji — checkbox po lewej, primary button po prawej */
       .sk-fields-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border-subtle);flex-wrap:wrap}
 
       /* Toggle "Kluczowy dokument" — wyróżniony, jak inne premium toggles */
-      .sk-kluczowy-toggle{display:inline-flex;align-items:center;gap:10px;padding:9px 18px;background:var(--gold-ghost);border:1.5px solid var(--gold);border-radius:8px;cursor:pointer;font:500 13px system-ui;color:var(--gold-dark);transition:all 0.15s}
+      .sk-kluczowy-toggle{display:inline-flex;align-items:center;gap:10px;padding:9px 18px;background:var(--gold-ghost);border:1.5px solid var(--gold);border-radius:var(--dn-r-sm);cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:var(--gold-dark);transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s}
       .sk-kluczowy-toggle:hover{background:var(--card);box-shadow:0 2px 8px rgba(150,118,42,0.18)}
       .sk-kluczowy-toggle input{width:16px;height:16px;cursor:pointer;accent-color:var(--gold-dark)}
       .sk-kluczowy-toggle:has(input:checked){background:var(--gold);border-color:var(--gold-dark);color:var(--text-inv);box-shadow:0 2px 12px rgba(150,118,42,0.30)}
@@ -2524,77 +2524,77 @@
       .sk-actions-primary .sk-tools-lab,
       .sk-actions-secondary .sk-tools-lab{min-width:130px}
 
-      .sk-assigned-banner{padding:10px 14px;background:rgba(74,122,96,0.10);border:1px solid var(--green);border-radius:6px;font:400 13px/1.5 system-ui;color:var(--text)}
+      .sk-assigned-banner{padding:10px 14px;background:rgba(74,122,96,0.10);border:1px solid var(--green);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base)/1.5 system-ui;color:var(--text)}
 
-      .sk-empty{padding:40px 24px;text-align:center;color:var(--text-4);font:400 13px/1.6 system-ui}
+      .sk-empty{padding:40px 24px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base)/1.6 system-ui}
 
       /* ── Modal "Przypisz do sprawy" — custom design ── */
       .sk-assign-search-wrap{position:relative;margin-bottom:12px}
-      .sk-assign-search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-3);pointer-events:none}
-      .sk-assign-search{width:100%;padding:11px 90px 11px 38px;border:1.5px solid var(--border);border-radius:8px;font:500 14px/1.4 system-ui;color:var(--text);background:var(--card);transition:border-color 0.15s,box-shadow 0.15s}
+      .sk-assign-search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:var(--dn-fs-base);color:var(--text-3);pointer-events:none}
+      .sk-assign-search{width:100%;padding:11px 90px 11px 38px;border:1.5px solid var(--border);border-radius:var(--dn-r-sm);font:500 var(--dn-fs-base)/1.4 system-ui;color:var(--text);background:var(--card);transition:border-color 0.15s,box-shadow 0.15s}
       .sk-assign-search:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-ghost)}
-      .sk-assign-count{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:500 11px 'JetBrains Mono',Consolas,monospace;color:var(--text-3);background:var(--surface);padding:2px 8px;border-radius:10px;pointer-events:none}
+      .sk-assign-count{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:500 var(--dn-fs-xs) 'JetBrains Mono',Consolas,monospace;color:var(--text-3);background:var(--surface);padding:2px 8px;border-radius:var(--dn-r-md);pointer-events:none}
 
-      .sk-case-list{max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;background:var(--card);padding:4px}
-      .sk-case-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:none;border:none;border-radius:6px;cursor:pointer;text-align:left;transition:background 0.12s,box-shadow 0.12s;border-bottom:1px solid var(--border-subtle);font-family:inherit}
+      .sk-case-list{max-height:340px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--dn-r-sm);background:var(--card);padding:4px}
+      .sk-case-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;background:none;border:none;border-radius:var(--dn-r-xs);cursor:pointer;text-align:left;transition:background 0.12s,box-shadow 0.12s;border-bottom:1px solid var(--border-subtle);font-family:inherit}
       .sk-case-row:last-child{border-bottom:none}
       .sk-case-row:hover{background:var(--gold-ghost)}
       .sk-case-row.selected{background:var(--gold-ghost);box-shadow:inset 3px 0 0 var(--gold-dark);font-weight:600}
       .sk-case-row-main{flex:1;min-width:0}
-      .sk-case-row-sygn{font:600 13px/1.3 'JetBrains Mono',Consolas,monospace;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .sk-case-row-klient{font:400 12.5px/1.3 system-ui;color:var(--text-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .sk-case-row-rodzaj{font:400 11px system-ui;color:var(--text-3);background:var(--surface);padding:3px 8px;border-radius:10px;white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+      .sk-case-row-sygn{font:600 var(--dn-fs-base)/1.3 'JetBrains Mono',Consolas,monospace;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .sk-case-row-klient{font:400 var(--dn-fs-sm)/1.3 system-ui;color:var(--text-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .sk-case-row-rodzaj{font:400 var(--dn-fs-xs) system-ui;color:var(--text-3);background:var(--surface);padding:3px 8px;border-radius:var(--dn-r-md);white-space:nowrap;max-width:160px;overflow:hidden;text-overflow:ellipsis}
       .sk-case-row.selected .sk-case-row-rodzaj{background:var(--card)}
-      .sk-case-row-check{font:700 16px/1 system-ui;color:var(--gold-dark);width:20px;text-align:center;flex-shrink:0}
-      .sk-case-empty{padding:30px 20px;text-align:center;color:var(--text-4);font:400 13px system-ui}
+      .sk-case-row-check{font:700 var(--dn-fs-lg)/1 system-ui;color:var(--gold-dark);width:20px;text-align:center;flex-shrink:0}
+      .sk-case-empty{padding:30px 20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) system-ui}
 
       /* Lepszy checkbox dla modali */
-      .sk-modal-checkbox{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 13px system-ui;color:var(--text)}
+      .sk-modal-checkbox{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:500 var(--dn-fs-base) system-ui;color:var(--text)}
       .sk-modal-checkbox input{width:18px;height:18px;cursor:pointer;accent-color:var(--gold-dark);flex-shrink:0}
       .sk-modal-checkbox span{user-select:none}
 
       /* ── STAGING MODAL ── */
-      .sk-stage-overlay{position:fixed;inset:0;background:rgba(12,31,20,0.55);backdrop-filter:blur(2px);z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px}
-      .sk-stage-card{background:var(--card);border:1px solid var(--border);border-radius:14px;width:100%;max-width:1300px;max-height:95vh;display:flex;flex-direction:column;box-shadow:0 12px 50px rgba(0,0,0,0.25)}
+      .sk-stage-overlay{position:fixed;inset:0;background:rgba(12,31,20,0.55);backdrop-filter:blur(2px);z-index:calc(var(--dn-warstwa-okno) + 9);display:flex;align-items:center;justify-content:center;padding:18px}
+      .sk-stage-card{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-lg);width:100%;max-width:1300px;max-height:95vh;display:flex;flex-direction:column;box-shadow:0 12px 50px rgba(0,0,0,0.25)}
       .sk-stage-h{display:flex;justify-content:space-between;align-items:flex-start;padding:18px 24px;border-bottom:1px solid var(--border)}
-      .sk-stage-h h2{font:500 22px/1.2 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0}
+      .sk-stage-h h2{font:500 var(--dn-fs-xl)/1.2 'Cormorant Garamond',Georgia,serif;color:var(--text);margin:0}
       .sk-stage-body{flex:1;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:18px}
-      .sk-stage-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-radius:8px}
+      .sk-stage-toolbar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface);border-radius:var(--dn-r-sm)}
       .sk-thumbs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:8px 0}
-      .sk-thumb{position:relative;background:var(--card);border:2px solid var(--border);border-radius:8px;padding:6px;cursor:pointer;transition:all 0.15s;text-align:center;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+      .sk-thumb{position:relative;background:var(--card);border:2px solid var(--border);border-radius:var(--dn-r-sm);padding:6px;cursor:pointer;transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, opacity 0.15s, transform 0.15s, filter 0.15s;text-align:center;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
       .sk-thumb:hover{border-color:var(--gold)}
       .sk-thumb.selected{border-color:var(--gold-dark);background:var(--gold-ghost);box-shadow:0 0 0 2px var(--gold)}
       .sk-thumb.used{background:rgba(74,122,96,0.06)}
       .sk-thumb.deleted{opacity:0.35;background:rgba(160,64,64,0.06);border-style:dashed;border-color:var(--red)}
       .sk-thumb.blank{background:rgba(138,104,32,0.05);border-style:dotted;border-color:var(--amber)}
-      .sk-thumb-badge-blank{background:var(--amber) !important;font-size:10px !important;padding:1px 6px !important}
+      .sk-thumb-badge-blank{background:var(--amber) !important;font-size:var(--dn-fs-xs) !important;padding:1px 6px !important}
       .sk-thumb.drag-over{background:var(--gold);border-color:var(--gold-dark);transform:scale(1.04);box-shadow:0 4px 16px rgba(150,118,42,0.40)}
       .sk-thumb[draggable="true"]{cursor:grab}
       .sk-thumb[draggable="true"]:active{cursor:grabbing}
       .sk-thumb img{max-width:100%;max-height:160px;display:block;margin:auto;border:1px solid var(--border-subtle)}
-      .sk-thumb-num{position:absolute;top:4px;left:4px;background:var(--text);color:var(--text-inv);font:600 11px 'JetBrains Mono',monospace;padding:2px 7px;border-radius:10px}
-      .sk-thumb-badge{position:absolute;top:4px;right:4px;background:var(--green);color:#fff;font:600 11px system-ui;padding:2px 7px;border-radius:10px}
-      .sk-thumb-noimg{width:100%;height:120px;display:flex;align-items:center;justify-content:center;color:var(--text-4);font-size:24px}
-      .sk-thumb-actions{position:absolute;bottom:0;left:0;right:0;display:flex;gap:2px;padding:4px;background:rgba(255,255,255,0.95);border-top:1px solid var(--border-subtle);opacity:0;transition:opacity 0.15s;border-radius:0 0 6px 6px;justify-content:center}
+      .sk-thumb-num{position:absolute;top:4px;left:4px;background:var(--text);color:var(--text-inv);font:600 var(--dn-fs-xs) 'JetBrains Mono',monospace;padding:2px 7px;border-radius:var(--dn-r-md)}
+      .sk-thumb-badge{position:absolute;top:4px;right:4px;background:var(--green);color:#fff;font:600 var(--dn-fs-xs) system-ui;padding:2px 7px;border-radius:var(--dn-r-md)}
+      .sk-thumb-noimg{width:100%;height:120px;display:flex;align-items:center;justify-content:center;color:var(--text-4);font-size:var(--dn-fs-2xl)}
+      .sk-thumb-actions{position:absolute;bottom:0;left:0;right:0;display:flex;gap:2px;padding:4px;background:rgba(255,255,255,0.95);border-top:1px solid var(--border-subtle);opacity:0;transition:opacity 0.15s;border-radius:0 0 var(--dn-r-xs) var(--dn-r-xs);justify-content:center}
       .sk-thumb:hover .sk-thumb-actions{opacity:1}
-      .sk-thumb-actions button{background:var(--card);border:1px solid var(--border);border-radius:4px;cursor:pointer;font-size:11px;padding:2px 6px;color:var(--text-2)}
+      .sk-thumb-actions button{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-xs);cursor:pointer;font-size:var(--dn-fs-xs);padding:2px 6px;color:var(--text-2)}
       .sk-thumb-actions button:hover{background:var(--gold-ghost);color:var(--gold-dark)}
 
-      .sk-files-section{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+      .sk-files-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--dn-r-sm);padding:14px 16px}
       .sk-files-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-subtle)}
       .sk-files-list{display:flex;flex-direction:column;gap:12px}
-      .sk-file-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+      .sk-file-card{background:var(--card);border:1px solid var(--border);border-radius:var(--dn-r-sm);padding:14px 16px}
       .sk-file-h{display:flex;gap:8px;margin-bottom:10px;align-items:center}
-      .sk-file-name{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font:500 14px system-ui;background:var(--surface);color:var(--text)}
+      .sk-file-name{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:500 var(--dn-fs-base) system-ui;background:var(--surface);color:var(--text)}
       .sk-file-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;margin-bottom:10px}
       @media(max-width:600px){.sk-file-grid{grid-template-columns:1fr}}
-      .sk-file-grid label{display:flex;flex-direction:column;gap:3px;font-size:12px}
-      .sk-file-grid label > span{font:500 11px/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em}
-      .sk-file-grid input, .sk-file-grid select, .sk-file-grid textarea{padding:6px 10px;border:1px solid var(--border);border-radius:5px;font:400 13px system-ui;background:var(--card);color:var(--text);font-family:inherit;width:100%}
+      .sk-file-grid label{display:flex;flex-direction:column;gap:3px;font-size:var(--dn-fs-sm)}
+      .sk-file-grid label > span{font:500 var(--dn-fs-xs)/1.4 system-ui;color:var(--text-3);text-transform:uppercase;letter-spacing:0.04em}
+      .sk-file-grid input, .sk-file-grid select, .sk-file-grid textarea{padding:6px 10px;border:1px solid var(--border);border-radius:var(--dn-r-xs);font:400 var(--dn-fs-base) system-ui;background:var(--card);color:var(--text);font-family:inherit;width:100%}
       .sk-file-pages{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-subtle)}
       .sk-file-pages-list{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-      .sk-page-chip{display:inline-flex;align-items:center;gap:4px;background:var(--gold-ghost);border:1px solid var(--gold);border-radius:14px;padding:2px 4px 2px 10px;font:500 12px 'JetBrains Mono',monospace;color:var(--gold-dark)}
-      .sk-page-chip button{background:none;border:none;cursor:pointer;color:var(--gold-dark);font-size:14px;line-height:1;padding:0 4px}
+      .sk-page-chip{display:inline-flex;align-items:center;gap:4px;background:var(--gold-ghost);border:1px solid var(--gold);border-radius:var(--dn-r-lg);padding:2px 4px 2px 10px;font:500 var(--dn-fs-sm) 'JetBrains Mono',monospace;color:var(--gold-dark)}
+      .sk-page-chip button{background:none;border:none;cursor:pointer;color:var(--gold-dark);font-size:var(--dn-fs-base);line-height:1;padding:0 4px}
       .sk-page-chip button:hover{color:var(--red)}
 
       .sk-stage-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--border);background:var(--surface)}
