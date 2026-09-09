@@ -108,6 +108,9 @@ interface Window {
       Wejściem jest schowek operatora, czyli treść z dowolnego źródła. */
   __danacoWklejkaZeStrony?(html: unknown): string;
   __danacoWklejkaZWorda?(html: unknown): string;
+  /** Kontekst sprawy dla silnika — markdown idący do modelu. */
+  __buildProtokolContext?(sprawa: Record<string, unknown>,
+                          magazyn: Record<string, unknown>): string;
 
   /* ── Czego moduły jeszcze POTRZEBUJĄ od warstwy klasycznej ──────
      Ta sekcja jest właściwym długiem paczki FUND-02: każdy wpis to

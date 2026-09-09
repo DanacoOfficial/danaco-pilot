@@ -32,6 +32,11 @@ które brak modułu dat wywracał renderowanie wiadomości w E-Adminie. Pilnuje
 tego `npm run warstwy`: sprawdza, czy nazwy z granicy modułów faktycznie
 stanęły na `window` w każdej powłoce.
 
+**Po wyjęciu funkcji do modułu usuń stare `window.NAZWA = funkcja`** z pliku
+źródłowego. Zostaje tam osłona wołająca `window.NAZWA(…)`; przypisanie obok
+wskaże z powrotem na osłonę i wywołanie zapętli się. `npm run moduly` sprawdza
+to od tej pory osobno.
+
 **Barwy, skale i kroje mają jedno źródło: `assets/tokens.css`** (przestrzeń `--dn-*`).
 Nazwy używane przez komponenty każdej warstwy nadaje `assets/mostek-tokeny.css`,
 ładowany po arkuszu powłoki. Powłoki nie mają własnych bloków `:root` — do 2026-09-09
@@ -156,6 +161,14 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   wszystkie trzy postaci oraz adresy `javascript:`. Filtr na łańcuchu nigdy
   nie będzie kompletny (ładunek pisany encjami przejdzie) — domknięciem jest
   wstawianie przez `DOMParser` zamiast `insertHTML`, zapisane jako osobna praca.
+- `zrodlo/kontekst-sprawy.js` — markdown, który idzie do modelu razem
+  z instrukcją wywołania agenta silnika: identyfikacja, dokumenty, stan
+  faktyczny, zarzuty, dowody, strategia, ryzyka, terminy, zadania,
+  orzecznictwo, czynności, pisma, ślad sesji. **To jest dokładnie to, co
+  model wie o sprawie** — pole, które z tej funkcji wypadnie, nie zniknie
+  z ekranu ani nie zapali się na czerwono, tylko przestanie docierać do
+  modelu. Dwanaście przypadków testowych pilnuje, że każda sekcja pojawia
+  się, gdy ma dane, i znika, gdy ich nie ma.
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem

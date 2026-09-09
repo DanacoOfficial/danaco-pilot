@@ -10,6 +10,7 @@
      window.__skanAgentStatus   — czy ten agent w ogóle działa
      window.__crsMdMiniHtml     — markdown silnika do HTML (wejście od modelu)
      window.__danacoWklejka*    — czyszczenie HTML wklejanego do edytora pism
+     window.__buildProtokolContext — kontekst sprawy składany dla silnika
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -30,6 +31,7 @@ import { statystyki, wyczysc, PAMIEC_MS } from './dane.js';
 import { stanAgenta, skanuj } from './skaner-lokalny.js';
 import { naHtml } from './markdown-mini.js';
 import { zeStrony, zWorda } from './wklejony-html.js';
+import { zbuduj as zbudujKontekst } from './kontekst-sprawy.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -57,16 +59,21 @@ export function nadajNazwyGlobalne(){
   window.__danacoWklejkaZeStrony = zeStrony;
   window.__danacoWklejkaZWorda = zWorda;
 
+  /* Kontekst sprawy dla silnika — markdown, który idzie do modelu razem
+     z instrukcją wywołania agenta. */
+  window.__buildProtokolContext = zbudujKontekst;
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
      ten spis niczego nie zastępuje, tylko pokazuje stan uruchomiony. */
   window.__danacoModuly = {
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
-      'drag', 'markdown-mini', 'wklejony-html'],
+      'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy'],
     wspolne: ['daty', 'studio-parser', 'most-parser'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
-      '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda'],
+      '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
+      '__buildProtokolContext'],
   };
 }

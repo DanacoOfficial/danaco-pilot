@@ -68,6 +68,19 @@ def nazwy_globalne():
     return sorted(nazwy)
 
 
+def nadpisania(nazwa: str, pliki):
+    """Klasyczne skrypty, które PRZYPISUJĄ nazwę z granicy.
+
+    Po wyjęciu funkcji do modułu w pliku źródłowym zostaje osłona wołająca
+    `window.NAZWA(…)`. Jeżeli obok zostanie stare `window.NAZWA = osłona`,
+    nazwa wskaże z powrotem na osłonę i wywołanie zapętli się. Zdarzyło się
+    to raz, przy wyjmowaniu kontekstu sprawy z hub-protokol.js — stąd pomiar.
+    """
+    wzor = re.compile(r"window\." + re.escape(nazwa) + r"\s*=(?!=)")
+    return [p.name for p in pliki if wzor.search(
+        p.read_text(encoding="utf-8", errors="replace"))]
+
+
 def odwolania(nazwa: str, pliki):
     """Ile plików i ile miejsc woła daną nazwę globalną."""
     wzor = re.compile(r"\b" + re.escape(nazwa) + r"\b")
@@ -139,11 +152,18 @@ def main():
         # Odwołania szukamy tam, gdzie mogą być: klasyczne skrypty i powłoki.
         pliki = k + [KORZEN / n for n in POWLOKI if (KORZEN / n).exists()]
         suma_miejsc = 0
+        zderzenia = []
         for nazwa in globalne:
             plikow, miejsc = odwolania(nazwa, pliki)
             suma_miejsc += miejsc
-            print(f"  window.{nazwa:20s} {plikow:3d} plików · {miejsc:4d} odwołań")
+            kolizja = nadpisania(nazwa, pliki)
+            zderzenia += [(nazwa, p) for p in kolizja]
+            print(f"  window.{nazwa:20s} {plikow:3d} plików · {miejsc:4d} odwołań"
+                  + (f"  ✗ NADPISANE w {', '.join(kolizja)}" if kolizja else ""))
         print(f"  ─── razem {suma_miejsc} odwołań do przepisania, zanim zgodność zniknie")
+        if zderzenia:
+            print("  ✗ nazwa z granicy przypisana w klasycznym skrypcie — "
+                  "wskaże z powrotem na osłonę i zapętli wywołanie")
 
     print()
     print("═══ SZEŚĆ NAJWIĘKSZYCH PLIKÓW ═══")

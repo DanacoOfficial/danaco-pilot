@@ -831,6 +831,115 @@
     t = t.replace(/<p\b[^>]*>\s*<\/p>/gi, "");
     return t;
   }
+  function zbuduj(c, vc) {
+    c = c || {};
+    const kd = vc && vc.klient_dane || {};
+    const sd = vc && vc.sprawa_dane || {};
+    const docs = vc && vc.dokumenty || [];
+    const sf = vc && vc.stan_faktyczny || [];
+    const zar = vc && vc.zarzuty || [];
+    const dow = vc && vc.dowody || [];
+    const strat = vc && vc.strategia || [];
+    const ryz = vc && vc.ryzyka || [];
+    const ter = vc && vc.terminy || [];
+    const todo = vc && vc.todo || [];
+    const orz = vc && vc.orzecznictwo || [];
+    const dziennik2 = vc && vc.dziennik || [];
+    const pisma = vc && vc.pisma || [];
+    const sesje = vc && vc.sesje_claude || [];
+    let s = "# KONTEKST SPRAWY · " + (c.sygnatura || c.folder || "—") + "\n\n";
+    s += "## IDENTYFIKACJA\n";
+    s += "- Sygnatura: " + (c.sygnatura || "—") + "\n";
+    s += "- Sąd / Organ: " + (c.sad || c.organ || "—") + (sd.wydzial ? " · " + sd.wydzial : "") + "\n";
+    s += "- Sędzia / referent: " + (sd.sedzia || "—") + "\n";
+    s += "- Rodzaj sprawy: " + (c.rodzaj || "—") + " · reżim: **" + (c.rezim || "—") + "**\n";
+    s += "- Strona / uczestnik: " + ((kd.typ === "firma" ? kd.firma : (kd.imie || "") + " " + (kd.nazwisko || "")).trim() || c.klient || "—") + " (rola: " + (c.rola || "—") + ")\n";
+    if (kd.pesel || kd.nip) s += "- " + (kd.typ === "firma" ? "NIP" : "PESEL") + ": " + (kd.pesel || kd.nip) + "\n";
+    if (kd.adres) s += "- Adres do doręczeń: " + [kd.adres, (kd.kod_pocztowy || "") + " " + (kd.miasto || "")].filter((x) => x.trim()).join(", ") + "\n";
+    s += "- Strona przeciwna: " + (c.strona_przeciw || "—") + (sd.pelnomocnik_przeciw ? " (pełn. " + sd.pelnomocnik_przeciw + ")" : "") + "\n";
+    s += "- WPS: " + (sd.wps || "n/d") + "\n";
+    s += "- Etap procesowy: " + (c.etap || "—") + " · status: " + (sd.status_sprawy || "aktywna") + "\n";
+    if (sd.data_wszczecia) s += "- Wszczęcie: " + sd.data_wszczecia + "\n";
+    if (docs.length) {
+      s += "\n## DOKUMENTY W AKTACH (" + docs.length + ")\n";
+      s += '_Lista dokumentów to METADANE. **Pełna treść każdego dokumentu jest dołączona NIŻEJ w sekcji `# ZAŁĄCZNIK · PEŁNA TREŚĆ AKT SPRAWY`** (jeśli operator pobrał brief w wariancie "Brief + treść akt"). Używaj identyfikatorów D-XX z poniższej listy w pinpointach. Numery stron PDF oznaczone w treści `--- str. N ---`._\n\n';
+      docs.forEach((d) => {
+        s += "- **" + d.id + "** [" + d.cat + "] " + d.nazwa + " (" + (d.data_modyfikacji || "—") + ", " + (d.rozmiar_kb || 0) + " KB)";
+        if (d.kluczowy) s += " ★";
+        if (d.pismo_typ) s += " · typ: " + d.pismo_typ;
+        if (d.watek_id) s += " · wątek: " + d.watek_id;
+        s += "\n";
+      });
+      s += "\n_Jeśli brak sekcji `# ZAŁĄCZNIK` — operator pobrał tylko brief. Wtedy zaznacz w odpowiedzi co da się odtworzyć z metadanych vs co wymaga lektury dokumentu (`do weryfikacji w dokumencie`). NIE zmyślaj treści._\n";
+    }
+    if (sf.length) {
+      s += "\n## DOTYCHCZASOWY STAN FAKTYCZNY (" + sf.length + ")\n";
+      sf.forEach((x) => {
+        s += "- " + (x.data || "—") + " | " + (x.fakt || x.t || "") + (x.pinpoint ? " (" + x.pinpoint + ")" : "") + "\n";
+      });
+    }
+    if (zar.length) {
+      s += "\n## DOTYCHCZASOWE ZARZUTY (" + zar.length + ")\n";
+      zar.forEach((z) => {
+        s += "- " + (z.nr || "?") + ". " + (z.podstawa || "") + " — " + (z.tresc || "") + "\n";
+      });
+    }
+    if (dow.length) {
+      s += "\n## DOWODY KLUCZOWE (" + dow.length + ")\n";
+      dow.forEach((d) => {
+        s += "- " + (d.id || "?") + " | " + (d.nazwa || "") + " — " + (d.rola || "") + "\n";
+      });
+    }
+    if (strat.length) {
+      s += "\n## DOTYCHCZASOWA STRATEGIA\n";
+      strat.forEach((st) => {
+        s += "- " + (st.wariant || "?") + " (p=" + (st.prawdopodobienstwo || "—") + "): " + (st.cel || "") + "\n";
+      });
+    }
+    if (ryz.length) {
+      s += "\n## DOTYCHCZASOWE RYZYKA\n";
+      ryz.forEach((r) => {
+        s += "- [" + (r.poziom || "średnie") + "] " + (r.opis || "") + "\n";
+      });
+    }
+    if (ter.length) {
+      s += "\n## OBECNE TERMINY (" + ter.length + ")\n";
+      ter.forEach((t) => {
+        s += "- " + (t.data || "—") + " | " + (t.rodzaj || t.typ || "") + " | " + (t.opis || t.label || "") + "\n";
+      });
+    }
+    if (todo.filter((t) => !t.zakonczone).length) {
+      s += "\n## OTWARTE ZADANIA OPERATORA\n";
+      todo.filter((t) => !t.zakonczone).forEach((t) => {
+        s += "- " + (t.deadline || "—") + " [" + (t.priorytet || "sredni") + "] " + (t.tresc || "") + "\n";
+      });
+    }
+    if (orz.length) {
+      s += "\n## ZGROMADZONE ORZECZNICTWO (" + orz.length + ")\n";
+      orz.forEach((o) => {
+        s += "- " + (o.sygnatura || "?") + " | " + (o.sad || "") + " | " + (o.teza || "").slice(0, 200) + "\n";
+      });
+    }
+    if (dziennik2.length) {
+      s += "\n## OSTATNIE CZYNNOŚCI W SPRAWIE (max 10)\n";
+      dziennik2.slice().sort((a, b) => (b.data || "").localeCompare(a.data || "")).slice(0, 10).forEach((d) => {
+        s += "- " + (d.data || "—") + " | " + (d.typ || "") + " | " + (d.opis || "") + "\n";
+      });
+    }
+    if (pisma.length) {
+      s += "\n## PISMA W SPRAWIE (" + pisma.length + ")\n";
+      pisma.forEach((p) => {
+        s += "- " + (p.id || "?") + " | " + (p.tytul || p.typ || "") + " | " + (p.status || "draft") + " | " + (p.data || "") + "\n";
+      });
+    }
+    if (sesje.length) {
+      s += "\n## OSTATNIE SESJE Z CLAUDE.AI (audit trail, max 5)\n";
+      sesje.slice(-5).forEach((s2) => {
+        s += "- " + (s2.data || "").slice(0, 16) + " | " + (s2.preset || s2.preset_lab || "") + " | " + (s2.status || "") + "\n";
+      });
+    }
+    return s;
+  }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
@@ -844,6 +953,7 @@
     window.__crsMdMiniHtml = naHtml;
     window.__danacoWklejkaZeStrony = zeStrony;
     window.__danacoWklejkaZWorda = zWorda;
+    window.__buildProtokolContext = zbuduj;
     window.__danacoModuly = {
       podstawa: [
         "usterki",
@@ -853,7 +963,8 @@
         "skaner-lokalny",
         "drag",
         "markdown-mini",
-        "wklejony-html"
+        "wklejony-html",
+        "kontekst-sprawy"
       ],
       wspolne: ["daty", "studio-parser", "most-parser"],
       globalneZeZgodnosci: [
@@ -864,7 +975,8 @@
         "__skanLokalny",
         "__crsMdMiniHtml",
         "__danacoWklejkaZeStrony",
-        "__danacoWklejkaZWorda"
+        "__danacoWklejkaZWorda",
+        "__buildProtokolContext"
       ]
     };
   }
