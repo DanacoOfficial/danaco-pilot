@@ -13,7 +13,7 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 |---|---|---|
 | `kontrola-tokenow.py` | nazwy `var(--*)` użyte minus zdefiniowane, osobno dla każdej warstwy | różnica pusta |
 | `kontrola-kontrastu.py` | pary barw poniżej progu WCAG AA — po parach, nie po węzłach | 0 węzłów |
-| `kontrola-dostepnosci.py` | pełny zestaw reguł axe-core, 8 widoków × 2 motywy | 0 naruszeń |
+| `kontrola-dostepnosci.py` | pełny zestaw reguł axe-core, 18 widoków × 2 motywy | 0 naruszeń |
 | `kontrola-struktury.py` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab do treści | `h1` = 1, `main` = 1 |
 | `kontrola-miary.py` | długość wiersza tekstu ciągłego, licząc średnią szerokość znaku | ≤ 75 znaków |
 | `kontrola-ladunku.py` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
@@ -34,7 +34,7 @@ stronie Pythona. Skróty: `npm run <nazwa>` — wykaz w `package.json`.
 
 | Plik | Robi |
 |---|---|
-| `zrzuty-kontrolne.py` | zrzuty ośmiu widoków w obu motywach + wartości tokenów zmierzone w przeglądarce |
+| `zrzuty-kontrolne.py` | zrzuty osiemnastu widoków w obu motywach + wartości tokenów zmierzone w przeglądarce |
 | `porownaj-zrzuty.py` | różnica piksel po pikselu między dwoma zestawami zrzutów |
 | `podsumuj-stylelint.py` | zwięzłe podsumowanie raportu stylelint w formacie JSON |
 

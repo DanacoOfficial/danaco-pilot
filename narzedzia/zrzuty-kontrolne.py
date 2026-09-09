@@ -27,8 +27,7 @@ WYNIK = DOM / '_zrzuty-kontrolne' / ETYKIETA
 
 # Przełącznikiem widoku jest globalna funkcja goTab(nazwa) — klikanie
 # w pasek boczny rozwija grupy zamiast zmieniać widok.
-WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'akta',
-          'biblioteka', 'skaner', 'ustawienia']
+WIDOKI = serwer_podgladu.WIDOKI_GLOBALNE
 
 TOKENY = ['--bg', '--surface', '--card', '--sidebar-bg', '--border', '--border-subtle',
           '--hover', '--text', '--text-2', '--text-3', '--text-4', '--text-inv',

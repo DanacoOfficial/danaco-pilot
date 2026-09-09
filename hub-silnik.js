@@ -987,15 +987,15 @@
       <div id="mk-wzbogacenia">
         ${_mostWzbogacenia().map(w => `
           <div class="mk-wzb" style="display:flex;gap:8px;align-items:center;margin:4px 0">
-            <input type="text" class="mk-wzb-label" value="${_esc(w.label)}" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui">
+            <input type="text" class="mk-wzb-label" aria-label="Nazwa wzbogacenia zlecenia" value="${_esc(w.label)}" style="flex:1;background:var(--surface,#faf8f3);color:var(--text,#33302a);border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:8px 10px;font:400 var(--dn-fs-base) system-ui">
             <label style="display:flex;gap:5px;align-items:center;font:400 var(--dn-fs-sm) system-ui;color:var(--text-3)"><input type="checkbox" class="mk-wzb-dom" ${w.domyslnie?'checked':''}> domyślnie ✓</label>
             <button onclick="this.parentElement.remove()" style="background:none;border:1px solid var(--border,#ddd6c8);border-radius:var(--dn-r-xs);padding:6px 10px;cursor:pointer;color:#a04040;font:600 var(--dn-fs-base) system-ui">✕</button>
           </div>`).join('')}
       </div>
       <button id="mk-wzb-dodaj" style="margin-top:6px;background:none;border:1px dashed var(--gold,#aa8748);color:var(--gold-dark,#8a6a33);border-radius:var(--dn-r-xs);padding:7px 14px;cursor:pointer;font:500 var(--dn-fs-sm) system-ui">+ dodaj wzbogacenie</button>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle,#eee8da)">
-        <button id="mk-reset" style="background:none;color:#a04040;border:1px solid #e3b8b8;border-radius:var(--dn-r-sm);padding:10px 18px;cursor:pointer;font:500 var(--dn-fs-base) system-ui">↩ Przywróć domyślne</button>
-        <button id="mk-zapisz" style="display:inline-flex;align-items:center;gap:7px;background:var(--gold,#aa8748);color:#fff;border:none;border-radius:var(--dn-r-sm);padding:10px 24px;cursor:pointer;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Zapisz konfigurację</button>
+        <button id="mk-reset" style="background:none;color:var(--red,#A93731);border:1px solid var(--dn-blad-br,#e3b8b8);border-radius:var(--dn-r-sm);padding:10px 18px;cursor:pointer;font:500 var(--dn-fs-base) system-ui">↩ Przywróć domyślne</button>
+        <button id="mk-zapisz" style="display:inline-flex;align-items:center;gap:7px;background:var(--gold,#aa8748);color:var(--dn-tekst-na-akcencie,#12161F);border:none;border-radius:var(--dn-r-sm);padding:10px 24px;cursor:pointer;font:600 var(--dn-fs-base) system-ui"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>Zapisz konfigurację</button>
       </div>
       <div id="mk-status" style="font:400 var(--dn-fs-sm) system-ui;color:var(--text-3);margin-top:8px;text-align:right"></div>
     `;

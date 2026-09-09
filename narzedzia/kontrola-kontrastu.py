@@ -19,8 +19,7 @@ BAZA = Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18823
 WYNIK = BAZA / '_zrzuty-kontrolne' / 'kontrast'
 AXE = BAZA / 'node_modules' / 'axe-core' / 'axe.min.js'
-WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'akta', 'biblioteka',
-          'skaner', 'ustawienia']
+WIDOKI = serwer_podgladu.WIDOKI_GLOBALNE
 
 
 BADANIE = """async () => {

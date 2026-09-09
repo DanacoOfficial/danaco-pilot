@@ -35,11 +35,11 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run tokeny` | nazwy `var(--*)` użyte minus zdefiniowane, dla każdej warstwy | różnica pusta |
 | `npm run stylelint` | barwa poza tokenem, `transition: all`, `z-index` liczbowy, `!important` | kod wyjścia 0 |
 | `npm run lint` | usterki niezależne od sposobu ładowania, wypisywanie diagnostyki | 0 błędów |
-| `npm run kontrast` | axe-core, reguła `color-contrast`, 8 widoków × 2 motywy | 0 węzłów |
+| `npm run kontrast` | axe-core, reguła `color-contrast`, 18 widoków × 2 motywy | 0 węzłów |
 | `npm run dostepnosc` | axe-core, pełny zestaw reguł | 0 naruszeń |
 | `npm run struktura` | `h1`, `main`, punkty orientacyjne, pola bez etykiety, droga Tab | `h1` = 1, `main` = 1 |
 | `npm run miara` | długość wiersza tekstu ciągłego | ≤ 75 znaków |
-| `npm run zrzuty` | zrzuty 8 widoków w obu motywach + wartości tokenów | do porównania |
+| `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, elementy poza widokiem | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |

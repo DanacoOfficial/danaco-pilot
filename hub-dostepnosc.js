@@ -77,6 +77,28 @@
     });
   }
 
+  /* Pole bez etykiety, podpowiedzi i tytułu — a jednak podpisane na ekranie:
+     tekst stoi obok jako zwykły węzeł, nie jako <label>. Bierzemy go, bo
+     jest tym, co użytkownik widzi; lepsze to niż pole odczytywane jako
+     bezimienne albo nazwane identyfikatorem z kodu. */
+  function tekstPrzedPolem(pole){
+    const poprzedni = pole.previousElementSibling;
+    if(poprzedni && !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(poprzedni.tagName)){
+      const tekst = (poprzedni.textContent || '').trim();
+      if(tekst && tekst.length < 60) return tekst;
+    }
+    const rodzic = pole.parentElement;
+    if(rodzic){
+      const wlasny = Array.from(rodzic.childNodes)
+        .filter(n => n.nodeType === 3)
+        .map(n => n.textContent.trim())
+        .join(' ')
+        .trim();
+      if(wlasny && wlasny.length < 60) return wlasny;
+    }
+    return '';
+  }
+
   function nazwijPolaBezEtykiety(korzen){
     korzen.querySelectorAll('input, select, textarea').forEach(pole => {
       if(pole.type === 'hidden' || pole.dataset[ZNACZNIK]) return;
@@ -85,10 +107,12 @@
         || pole.closest('label')
         || (pole.id && document.querySelector('label[for="' + CSS.escape(pole.id) + '"]'));
       if(maNazwe){ pole.dataset[ZNACZNIK] = 'ma-nazwe'; return; }
-      const zastepcza = pole.getAttribute('placeholder') || pole.title;
+      const zastepcza = pole.getAttribute('placeholder')
+        || pole.title
+        || tekstPrzedPolem(pole);
       if(zastepcza){
         pole.setAttribute('aria-label', zastepcza.slice(0, 80));
-        pole.dataset[ZNACZNIK] = 'z-podpowiedzi';
+        pole.dataset[ZNACZNIK] = 'z-otoczenia';
       }
     });
   }

@@ -21,8 +21,7 @@ PORT = int(sys.argv[2]) if len(sys.argv) > 2 else 18820
 WYNIK = BAZA / '_zrzuty-kontrolne' / f'dostepnosc-{ETYKIETA}'
 AXE = BAZA / 'node_modules' / 'axe-core' / 'axe.min.js'
 
-WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'akta', 'biblioteka',
-          'skaner', 'ustawienia']
+WIDOKI = serwer_podgladu.WIDOKI_GLOBALNE
 
 
 def main() -> int:

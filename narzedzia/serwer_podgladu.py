@@ -21,6 +21,17 @@ import threading
 from pathlib import Path
 
 PAKOWANE = {'.html', '.js', '.css', '.json', '.svg', '.txt', '.md'}
+
+# Wykaz widoków globalnych — ten sam co GLOBAL_TABS w powłoce Huba.
+# Narzędzia biorą go stąd, żeby pomiar nie obejmował ośmiu widoków wtedy,
+# gdy aplikacja ma ich osiemnaście; audyt z 2026-09-09 mierzył piętnaście.
+WIDOKI_GLOBALNE = [
+    'pulpit', 'sprawy', 'wokanda', 'zadania', 'terminy', 'akta', 'notatki',
+    'zarzadzenia', 'biblioteka', 'materialy-pom', 'wzory-pism',
+    'pisma-robocze', 'edytor-pism', 'szablony', 'skaner', 'ustawienia',
+    'konfiguracja-prompt', 'pozostale',
+]
+
 _vault_slim = {}
 
 

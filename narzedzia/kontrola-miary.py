@@ -15,7 +15,7 @@ import serwer_podgladu
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 BAZA = Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18822
-WIDOKI = ['pulpit', 'sprawy', 'wokanda', 'terminy', 'ustawienia']
+WIDOKI = serwer_podgladu.WIDOKI_GLOBALNE
 
 
 POMIAR = r"""() => {

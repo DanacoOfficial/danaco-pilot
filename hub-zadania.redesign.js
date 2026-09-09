@@ -54,7 +54,7 @@
       #zadania .zd-act.del:hover{border-color:var(--red);color:var(--red)}
       #zadania .zd-item.done .zd-tt{text-decoration:line-through;color:var(--text-3)}
       #zadania .zd-chip{font:600 var(--dn-fs-xs) var(--ff,inherit);padding:4px 10px;border-radius:var(--dn-r-xl);white-space:nowrap;background:var(--surface);color:var(--text-3)}
-      #zadania .zd-chip.crit{background:rgba(160,64,64,.12);color:var(--red)} #zadania .zd-chip.soon{background:rgba(138,104,32,.12);color:var(--amber)} #zadania .zd-chip.past{background:rgba(160,64,64,.18);color:var(--red)}
+      #zadania .zd-chip.crit{background:rgba(160,64,64,.12);color:var(--red)} #zadania .zd-chip.soon{background:rgba(138,104,32,.12);color:var(--amber)} #zadania .zd-chip.past{background:var(--dn-blad-bg);color:var(--dn-blad-fg)}
       #zadania .zd-godz{font:600 var(--dn-fs-sm) var(--ff-m,inherit);color:var(--text-2)}
       #zadania .zd-empty{padding:30px 20px;text-align:center;color:var(--text-4);font:400 var(--dn-fs-base) var(--ff,inherit)}
     `;
@@ -118,9 +118,9 @@
       </div>
       <div class="zd-addbar">
         <input id="zd-new-tytul" class="zd-inp zd-inp-grow" placeholder="Nowe zadanie / zarządzenie…" autocomplete="off">
-        <select id="zd-new-case" class="zd-inp"></select>
+        <select id="zd-new-case" class="zd-inp" aria-label="Sprawa nowego zadania"></select>
         <input id="zd-new-date" type="date" class="zd-inp" title="Termin (opcjonalnie)">
-        <select id="zd-new-prio" class="zd-inp"><option value="sredni">Priorytet: średni</option><option value="wysoki">Priorytet: wysoki</option><option value="niski">Priorytet: niski</option></select>
+        <select id="zd-new-prio" class="zd-inp" aria-label="Priorytet nowego zadania"><option value="sredni">Priorytet: średni</option><option value="wysoki">Priorytet: wysoki</option><option value="niski">Priorytet: niski</option></select>
         <button class="zd-add" id="zd-add">+ Dodaj zadanie</button>
       </div>
       <div class="zd-cols">
