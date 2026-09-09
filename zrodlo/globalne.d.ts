@@ -111,6 +111,11 @@ interface Window {
   /** Kontekst sprawy dla silnika — markdown idący do modelu. */
   __buildProtokolContext?(sprawa: Record<string, unknown>,
                           magazyn: Record<string, unknown>): string;
+  /** Wartość wstawiana jako treść albo jako wartość atrybutu. */
+  __danacoWTekscie?(wartosc: unknown): string;
+  /** Wartość wstawiana do łańcucha JavaScript wewnątrz atrybutu zdarzenia.
+      Zamiana na encje sama tego nie domyka — patrz zrodlo/wartosci-html.js. */
+  __danacoWLancuchuJs?(wartosc: unknown): string;
 
   /* ── Czego moduły jeszcze POTRZEBUJĄ od warstwy klasycznej ──────
      Ta sekcja jest właściwym długiem paczki FUND-02: każdy wpis to

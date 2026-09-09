@@ -956,7 +956,11 @@ ZASADY: daty YYYY-MM-DD; tylko dane z akt — nie zmyślaj; zachowaj DOKŁADNIE 
           const sygn = sp.sygnatura || sp.id || sp.folder || String(sp).slice(0, 30);
           const rel  = sp.relacja || sp.typ || sp.powiazanie || '';
           const op   = sp.opis || sp.sprawa || '';
-          return '<div class="pow-row" onclick="window.openCase&&openCase(\'' + esc(sygn) + '\')">'
+          // Sygnatura idzie do łańcucha JavaScript w atrybucie — patrz
+          // zrodlo/wartosci-html.js; zamiana na encje tego nie domyka.
+          const sygnJs = (typeof window.__danacoWLancuchuJs === 'function')
+            ? window.__danacoWLancuchuJs(sygn) : esc(sygn);
+          return '<div class="pow-row" onclick="window.openCase&&openCase(\'' + sygnJs + '\')">'
             + '<div style="flex:1;min-width:0"><div class="pow-sygn">' + esc(sygn) + '</div>'
             + (op ? '<div class="pow-meta">' + esc(op.slice(0, 70)) + '</div>' : '') + '</div>'
             + (rel ? '<span class="pow-rel">' + esc(rel) + '</span>' : '') + '</div>';

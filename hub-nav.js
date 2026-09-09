@@ -996,7 +996,13 @@ window.renderZarz=function(){
     const aq = v => JSON.stringify(String(v==null?'':v)).replace(/"/g,'&quot;');  // arg do onclick, bezpieczny dla spacji/polskich znaków
     let actBtn;
     if(z._src==='local'){
-      actBtn = '<button class="nc-del" onclick="delZarz(\''+esc(z.id)+'\')" title="Usuń">×</button>';
+      // Wartość idzie do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu, a nie do
+      // treści — zamiana na encje jej nie zabezpiecza (przeglądarka
+      // rozkodowuje je, zanim JavaScript zobaczy łańcuch). Patrz
+      // zrodlo/wartosci-html.js.
+      const idJs = (typeof window.__danacoWLancuchuJs === 'function')
+        ? window.__danacoWLancuchuJs(z.id) : esc(z.id);
+      actBtn = '<button class="nc-del" onclick="delZarz(\''+idJs+'\')" title="Usuń">×</button>';
     } else {
       const openArr = z.caseId ? '<button class="nc-del" onclick="openCase(\''+safeCaseId+'\')" title="Otwórz sprawę" style="color:var(--gold-dark)">↗</button>' : '';
       // id zastępcze (brak realnego id) — akcje mutujące zawiodłyby; zostaw tylko otwórz sprawę

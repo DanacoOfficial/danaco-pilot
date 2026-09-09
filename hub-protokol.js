@@ -38,6 +38,11 @@
   const LIVE = window.__DANACO_API_MODE__;
 
   function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+  /* Wartość idąca do ŁAŃCUCHA JAVASCRIPT wewnątrz atrybutu zdarzenia —
+     `esc` tego nie zabezpiecza, bo przeglądarka rozkodowuje encje, zanim
+     JavaScript zobaczy łańcuch. Patrz zrodlo/wartosci-html.js. */
+  const jsA = (w) => (typeof window.__danacoWLancuchuJs === 'function')
+    ? window.__danacoWLancuchuJs(w) : esc(w);
   function toast(msg, kind){ if(typeof window.toast==='function'){ window.toast(msg, kind||'ok'); return; } console.debug('[protokol]', msg); }
   function todayISO(){ return new Date().toISOString().slice(0,10); }
   function nowISO(){ return new Date().toISOString(); }
@@ -2485,7 +2490,7 @@
         <span style="flex:1;min-width:140px;font:400 var(--dn-fs-sm) system-ui">${esc(a.title || a.preset_label || '—')}</span>
         <span style="display:flex;gap:3px;flex-wrap:wrap;font:400 var(--dn-fs-xs) JetBrains Mono,monospace">${sekcjeBadge}</span>
         <span style="display:flex;gap:4px">
-          ${a.plik_md ? '<button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="window.__crsPreviewArtMd(\''+esc(caseId)+'\',\''+esc(a.plik_md)+'\',\''+esc(a.title||a.preset_label||'')+'\')" title="Podgląd treści MD"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' : ''}
+          ${a.plik_md ? '<button class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs)" onclick="window.__crsPreviewArtMd(\''+jsA(caseId)+'\',\''+jsA(a.plik_md)+'\',\''+jsA(a.title||a.preset_label||'')+'\')" title="Podgląd treści MD"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>' : ''}
           ${a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_docx)+'" target="_blank" title="Pobierz DOCX">DOCX</a>' : ''}
           ${a.plik_pdf ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_file_url(caseId, a.plik_pdf)+'" target="_blank" title="Pobierz gotowy PDF">PDF</a>'
             : (a.plik_docx ? '<a class="btn ghost sm" style="padding:3px 8px;font-size:var(--dn-fs-xs);text-decoration:none" href="'+artefakt_pdf_url(caseId, a.plik_docx)+'" target="_blank" title="DOCX → PDF (LibreOffice)">Konw. PDF</a>' : '')}

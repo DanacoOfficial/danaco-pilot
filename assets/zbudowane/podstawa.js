@@ -940,6 +940,14 @@
     }
     return s;
   }
+  const ENCJE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function wTekscie(wartosc) {
+    return String(wartosc == null ? "" : wartosc).replace(/[&<>"']/g, (z) => ENCJE[z]);
+  }
+  function wLancuchuJs(wartosc) {
+    const js = String(wartosc == null ? "" : wartosc).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r/g, "\\r").replace(/\n/g, "\\n").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+    return wTekscie(js);
+  }
   function nadajNazwyGlobalne() {
     window.__danacoUsterka = usterka;
     window.__danacoUsterki = usterki;
@@ -954,6 +962,8 @@
     window.__danacoWklejkaZeStrony = zeStrony;
     window.__danacoWklejkaZWorda = zWorda;
     window.__buildProtokolContext = zbuduj;
+    window.__danacoWTekscie = wTekscie;
+    window.__danacoWLancuchuJs = wLancuchuJs;
     window.__danacoModuly = {
       podstawa: [
         "usterki",
@@ -964,7 +974,8 @@
         "drag",
         "markdown-mini",
         "wklejony-html",
-        "kontekst-sprawy"
+        "kontekst-sprawy",
+        "wartosci-html"
       ],
       wspolne: ["daty", "studio-parser", "most-parser"],
       globalneZeZgodnosci: [
@@ -976,7 +987,9 @@
         "__crsMdMiniHtml",
         "__danacoWklejkaZeStrony",
         "__danacoWklejkaZWorda",
-        "__buildProtokolContext"
+        "__buildProtokolContext",
+        "__danacoWTekscie",
+        "__danacoWLancuchuJs"
       ]
     };
   }
