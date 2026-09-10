@@ -45,7 +45,7 @@ import * as konfiguracjaSilnika from './konfiguracja-silnika.js';
 import * as zaleznosciAgentow from './zaleznosci-agentow.js';
 import * as reanaliza from './reanaliza.js';
 import * as instrukcjaSilnika from './instrukcja-silnika.js';
-import { naHtml as importNaHtml } from './import-pliku.js';
+import { naHtml as importNaHtml, tekstNaHtml, tekstNaHtmlWWierszu } from './import-pliku.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -104,9 +104,15 @@ export function nadajNazwyGlobalne(){
   window.__danacoInstrukcja = instrukcjaSilnika;
 
   /* Import do edytora pism: plik z dysku, pismo zapisane w sprawie, szkic
-     od modelu — treść z zewnątrz, wstawiana przez insertHTML. Woła go
-     hub-edytor.js (dawne edytorKonwertujKlient). */
-  window.__danacoImportPliku = { naHtml: importNaHtml };
+     od modelu oraz tekst od modelu wstawiany mostem Studia — treść
+     z zewnątrz, wstawiana przez insertHTML albo innerHTML. Woła go
+     hub-edytor.js (dawne edytorKonwertujKlient, _studioTekstNaHtml
+     i _studioTekstNaHtmlInline). */
+  window.__danacoImportPliku = {
+    naHtml: importNaHtml,
+    tekstNaHtml: tekstNaHtml,
+    tekstNaHtmlWWierszu: tekstNaHtmlWWierszu,
+  };
 
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.

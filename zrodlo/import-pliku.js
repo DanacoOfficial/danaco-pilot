@@ -23,6 +23,13 @@
       `'` i `&#39;` wyświetlają się tak samo, więc to jedyna różnica
       w bajtach — sprawdzona porównaniem z dawną funkcją.
 
+   Czwarta droga to most Studia (`tekstNaHtml`, `tekstNaHtmlWWierszu`,
+   dawne _studioTekstNaHtml i _studioTekstNaHtmlInline z hub-edytor.js):
+   tekst od modelu, który boczny czat wstawia do edytora albo nim zastępuje
+   dokument lub zaznaczony fragment. Tu nie ma formatowania wcale —
+   model podaje tekst i tekstem ma zostać, znacznik w odpowiedzi modelu
+   ma się wyświetlić, a nie wykonać.
+
    Nazwę globalną nadaje `zgodnosc.js`; testy: `testy/import-pliku.test.js`.
    ════════════════════════════════════════════════════════════════════ */
 import { wTekscie } from './wartosci-html.js';
@@ -78,4 +85,30 @@ export function naHtml(tresc, format){
     return out.join('\n');
   }
   return '';
+}
+
+/**
+ * Tekst od modelu → akapity dokumentu (most Studia: wstaw, zastąp dokument,
+ * zastąp fragment blokowy). Pusty wiersz dzieli akapity, pojedynczy łamie
+ * wiersz; pusty akapit zostaje pustym akapitem, a nie znika.
+ * @param {unknown} tekst
+ */
+export function tekstNaHtml(tekst){
+  const norm = String(tekst == null ? '' : tekst).replace(/\r\n?/g, '\n');
+  return norm.split(/\n{2,}/).map(blok => {
+    const bezpieczny = wTekscie(blok).replace(/\n/g, '<br>');
+    return '<p>' + (bezpieczny || '<br>') + '</p>';
+  }).join('');
+}
+
+/**
+ * Tekst od modelu → treść w wierszu (fragment zaznaczony wewnątrz akapitu).
+ * Puste wiersze na brzegach są odcinane, bo w środku akapitu dałyby
+ * puste łamania przed i po wstawionym tekście.
+ * @param {unknown} tekst
+ */
+export function tekstNaHtmlWWierszu(tekst){
+  const norm = String(tekst == null ? '' : tekst).replace(/\r\n?/g, '\n')
+    .replace(/^(?:[ \t]*\n)+/, '').replace(/(?:\n[ \t]*)+$/, '');
+  return wTekscie(norm).replace(/\n/g, '<br>');
 }

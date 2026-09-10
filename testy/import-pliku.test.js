@@ -7,7 +7,7 @@
    Uruchomienie: npm test */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { naHtml } from '../zrodlo/import-pliku.js';
+import { naHtml, tekstNaHtml, tekstNaHtmlWWierszu } from '../zrodlo/import-pliku.js';
 
 /* ── Markdown ─────────────────────────────────────────────────── */
 
@@ -67,6 +67,30 @@ test('HTML: treść z <body>, atrybuty zdarzeń usunięte we wszystkich trzech z
 test('HTML bez <body> — cała treść, też wyczyszczona', () => {
   const html = naHtml('<a href="javascript:alert(1)">k</a>', 'html');
   assert.ok(!/javascript:/i.test(html), html);
+});
+
+/* ── Most Studia: tekst od modelu ─────────────────────────────── */
+
+test('tekst od modelu: akapity, łamania, pusty akapit zostaje', () => {
+  assert.equal(tekstNaHtml('a\nb\n\nc'), '<p>a<br>b</p><p>c</p>');
+  assert.equal(tekstNaHtml('a\r\n\r\nb'), '<p>a</p><p>b</p>');
+  assert.equal(tekstNaHtml(''), '<p><br></p>');
+  assert.equal(tekstNaHtml(null), '<p><br></p>');
+});
+
+test('znacznik w odpowiedzi modelu wyświetla się, nie wykonuje', () => {
+  const wrogie = '<img src=x onerror=alert(1)>\n\n<script>alert(2)</script>';
+  const blokowo = tekstNaHtml(wrogie);
+  const wWierszu = tekstNaHtmlWWierszu(wrogie);
+  for(const html of [blokowo, wWierszu]){
+    assert.ok(!html.includes('<img') && !html.includes('<script'), html);
+    assert.ok(html.includes('&lt;img src=x onerror=alert(1)&gt;'), html);
+  }
+});
+
+test('tekst w wierszu: brzegi bez pustych wierszy, środek z łamaniem', () => {
+  assert.equal(tekstNaHtmlWWierszu('\n  \n zdanie\ndrugie \n\n'), ' zdanie<br>drugie ');
+  assert.equal(tekstNaHtmlWWierszu('a & b'), 'a &amp; b');
 });
 
 /* ── Brzegi ───────────────────────────────────────────────────── */

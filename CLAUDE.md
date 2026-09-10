@@ -230,6 +230,10 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   przed formatowaniem (jak w D-09). Encje kanoniczne (`wTekscie`): dawna
   kopia nie zamieniała apostrofu, co w treści elementu wyświetla się tak
   samo — jedyna różnica w bajtach, sprawdzona porównaniem z dawną funkcją.
+  W tym samym module i obiekcie: **most Studia** (`tekstNaHtml`,
+  `tekstNaHtmlWWierszu`, dawne `_studioTekstNaHtml*`) — tekst od modelu
+  wstawiany przez boczny czat do dokumentu albo w miejsce fragmentu. Bez
+  żadnego formatowania: znacznik w odpowiedzi modelu ma się wyświetlić.
 - `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
   zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
   czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła

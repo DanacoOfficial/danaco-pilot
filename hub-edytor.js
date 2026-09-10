@@ -3482,13 +3482,13 @@ krótki akapit
   //    bieżącej treści dokumentu oraz wstawianie/zastępowanie treści od modelu.
   //    Treść od modelu jest ESCAPE'owana (wstawiamy tekst, nie surowy HTML) —
   //    ochrona edytora przed wstrzyknięciem znaczników z niezaufanych akt.
+  //    Zamiana tekstu na akapity — zrodlo/import-pliku.js (tekstNaHtml),
+  //    z testami na ładunkach wrogich. Bez podstawy: sam tekst w jednym
+  //    akapicie, z encjami — nigdy surowa treść modelu.
   function _studioTekstNaHtml(tekst){
-    const norm = String(tekst == null ? '' : tekst).replace(/\r\n?/g, '\n');
-    const akapity = norm.split(/\n{2,}/);
-    return akapity.map(function(blok){
-      const bezpieczny = esc(blok).replace(/\n/g, '<br>');
-      return '<p>' + (bezpieczny || '<br>') + '</p>';
-    }).join('');
+    const m = window.__danacoImportPliku;
+    return (m && typeof m.tekstNaHtml === 'function')
+      ? m.tekstNaHtml(tekst) : '<p>' + esc(tekst) + '</p>';
   }
   window.edytorStudioObecny = function(){
     const a = document.getElementById('ed-area');
@@ -3547,9 +3547,9 @@ krótki akapit
   const FRAG_LIMIT = 20;
 
   function _studioTekstNaHtmlInline(tekst){
-    const norm = String(tekst == null ? '' : tekst).replace(/\r\n?/g, '\n')
-      .replace(/^(?:[ \t]*\n)+/, '').replace(/(?:\n[ \t]*)+$/, '');
-    return esc(norm).replace(/\n/g, '<br>');
+    const m = window.__danacoImportPliku;
+    return (m && typeof m.tekstNaHtmlWWierszu === 'function')
+      ? m.tekstNaHtmlWWierszu(tekst) : esc(tekst);
   }
 
   window.edytorStudioMigawka = function(etykieta){
