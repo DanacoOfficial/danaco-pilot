@@ -17,18 +17,31 @@ function naglowek(zrodloOpis){
 }
 
 export function naglowekWyniku(zrodloOpis){
+  const tekst = naglowek(zrodloOpis);
+  // Nagłówek dokłada wiersze PRZED kodem, więc mapa źródeł musi przesunąć się
+  // o tyle samo — każdy średnik na początku `mappings` to jeden pusty wiersz.
+  // Bez tego przeglądarka wskazywałaby w źródle miejsce o kilka wierszy obok.
+  const przesuniecie = ';'.repeat(tekst.split('\n').length);
   return {
     name: 'danaco-naglowek-wyniku',
     generateBundle(_opcje, pakiet){
       for(const plik of Object.values(pakiet)){
-        if(plik.type === 'chunk') plik.code = naglowek(zrodloOpis) + '\n' + plik.code;
+        if(plik.type !== 'chunk') continue;
+        plik.code = tekst + '\n' + plik.code;
+        if(plik.map) plik.map.mappings = przesuniecie + plik.map.mappings;
+        const mapa = pakiet[plik.fileName + '.map'];
+        if(mapa && mapa.type === 'asset'){
+          const m = JSON.parse(String(mapa.source));
+          m.mappings = przesuniecie + m.mappings;
+          mapa.source = JSON.stringify(m);
+        }
       }
     },
   };
 }
 
-/* Postać IIFE, nie moduł; bez minifikacji; wspólny katalog wyniku, którego
-   ŻADNA z budów nie czyści — inaczej druga kasowałaby plik pierwszej. */
+/* Postać IIFE, nie moduł; minifikacja z mapą źródeł; wspólny katalog wyniku,
+   którego ŻADNA z budów nie czyści — inaczej druga kasowałaby plik pierwszej. */
 export function budowa({ wejscie, nazwa, plik, opisZrodla }){
   return {
     publicDir: false,
@@ -38,8 +51,10 @@ export function budowa({ wejscie, nazwa, plik, opisZrodla }){
       emptyOutDir: false,
       copyPublicDir: false,
       target: 'es2022',
-      minify: false,
-      sourcemap: false,
+      minify: 'esbuild',
+      // Mapa obok wyniku: narzędzia deweloperskie przeglądarki pokazują wtedy
+      // moduły z zrodlo/, a nie jeden wiersz zminifikowanego kodu.
+      sourcemap: true,
       lib: {
         entry: wejscie,
         name: nazwa,

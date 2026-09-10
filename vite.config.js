@@ -13,12 +13,12 @@
       z podstawy w trakcie własnego wykonania. Postać modułowa wejdzie
       dopiero wtedy, gdy powłoka też będzie modułem.
 
-   2. BEZ MINIFIKACJI. Wynik budowy wchodzi do repozytorium (punkt 3),
-      a zminifikowany plik daje różnicę nie do przeczytania przy każdej
-      rewizji. Podstawa waży kilkanaście KiB i po gzipie schodzi do kilku —
-      minifikacja oszczędziłaby ułamek procenta ładunku strony kosztem
-      możliwości sprawdzenia, co właściwie wchodzi. Wraca, gdy paczka
-      obejmie sześć dużych plików.
+   2. MINIFIKACJA Z MAPĄ ŹRÓDEŁ. Na początku paczki oba wyniki ważyły
+      25 KiB i minifikacja nie była warta nieczytelnej różnicy przy każdej
+      rewizji. Przy 50 KiB i kolejnych modułach rachunek się odwrócił.
+      Czytelność zachowuje mapa źródeł (`*.js.map` obok wyniku): narzędzia
+      deweloperskie przeglądarki pokazują moduły z zrodlo/, a zgodność
+      wyniku ze źródłem i tak pilnuje suma kontrolna w bramce.
 
    3. WYNIK BUDOWY W REPOZYTORIUM. Zwyczajowo `dist/` zostaje poza VCS,
       ale ta aplikacja nie ma kroku wdrożeniowego: `serwer_hub.py` oddaje

@@ -189,6 +189,13 @@ Wynik budowy jest klasycznym skryptem (IIFE), nie modułem: `<script type="modul
 jest odroczony i wykonałby się po wszystkich skryptach powłoki, a te wołają nazwy
 z podstawy w trakcie własnego wykonania.
 
+Wynik jest zminifikowany, a obok leży mapa źródeł (`*.js.map`, z treścią źródeł
+w środku): narzędzia deweloperskie przeglądarki pokazują moduły z `zrodlo/`,
+nie jeden wiersz skompresowanego kodu. Nagłówek „PLIK WYTWORZONY” dokłada
+wiersze przed kodem, więc `vite.pomocnicze.js` przesuwa mapę o tyle samo —
+bez tego każde miejsce w źródle wskazywałoby wiersz obok. Minifikacja zmniejsza
+plik na dysku (50 → 31 KiB), ale po sieci niewiele: serwer i tak kompresuje.
+
 ### Kontrola typów
 
 ```
