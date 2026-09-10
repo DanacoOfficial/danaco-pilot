@@ -151,7 +151,7 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
 - `zrodlo/zgodnosc.js` — **granica**. Jedyne miejsce, w którym moduł staje się
   nazwą globalną (`window.__danacoUsterka`, `__danacoData`, `__danacoDane`,
   `__skanLokalny`, `__skanAgentStatus`). Parsery mają własną granicę —
-  `zrodlo/wejscie-parsery.js` — bo potrzebuje ich także E-Admin, który tej
+  `zrodlo/wejscie-wspolne.js` — bo potrzebuje ich także E-Admin, który tej
   podstawy nie ładuje. Ile odwołań zostało do przepisania, liczy
   `npm run moduly`. Reszta aplikacji to wciąż klasyczne skrypty w jednej przestrzeni globalnej
   i innej drogi jeszcze nie ma. Ten plik ma **ubywać**: gdy ostatni skrypt
@@ -254,6 +254,21 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   jest niezmienny (nowy obiekt na każde zdarzenie). Wstawienie paska,
   arkusz i nasłuch zostają w `hub-protokol.js`; arkusz ma barwy zapasowe
   wpisane wprost i przejdzie do `.css` razem z ich sprowadzeniem do tokenów.
+- `zrodlo/wartosci-html.js` — kanoniczna zamiana wartości na bezpieczny
+  zapis: `wTekscie` (treść elementu albo wartość atrybutu) i `wLancuchuJs`
+  (łańcuch JavaScript wewnątrz atrybutu zdarzenia — najpierw ucieczka
+  javascriptowa, potem encje, bo przeglądarka rozkodowuje encje, zanim
+  JavaScript zobaczy łańcuch). W części wspólnej, więc działa w obu
+  powłokach (`window.__danacoWTekscie`, `window.__danacoWLancuchuJs`);
+  z niego korzystają osłony `jsA` w plikach warstwy klasycznej.
+- `zrodlo/dyktowanie.js` — fraza z rozpoznawania mowy na zdanie
+  (`window.__danacoPrzetworzFraze`): wtrącenia usuwane po granicach słów,
+  dłuższe przed krótszymi, ciąg przecinków po usuniętym wtrąceniu zbijany
+  do jednego, znak końca wybierany po pierwszym słowie (pytajnik dla „czy",
+  „kiedy", „jak"…). Ustawienia wchodzą parametrem.
+- `zrodlo/streszczenia.js` — streszczenia dokumentów z warstwy skanowania:
+  markdown na HTML podglądu albo na czysty tekst wiersza listy
+  (`window.danacoSumMdToHtml`, `window.danacoSumStripMd`).
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem
