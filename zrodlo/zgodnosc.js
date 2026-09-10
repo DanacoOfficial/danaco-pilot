@@ -1,10 +1,12 @@
 /* ════════════════════════════════════════════════════════════════════
    WARSTWA ZGODNOŚCI — jedyne miejsce, w którym moduł staje się globalną
    ════════════════════════════════════════════════════════════════════
-   Warstwa Hub to wciąż 36 klasycznych skryptów w jednej przestrzeni
-   globalnej. Odwołują się do trzech nazw z tej podstawy w 20 plikach:
+   Warstwa Hub to wciąż klasyczne skrypty w jednej przestrzeni globalnej.
+   Sięgają po nazwy nadawane tutaj — ile plików i ile odwołań na każdą,
+   liczy `npm run moduly` (liczby wpisane w tym miejscu starzały się szybciej,
+   niż ktokolwiek je poprawiał):
 
-     window.__danacoUsterka     — 390 domkniętych bloków `catch`
+     window.__danacoUsterka     — dziennik usterek z domkniętych bloków `catch`
      window.__danacoDane        — statystyki warstwy dostępu do danych
      window.__skanLokalny       — skan przez agenta na komputerze operatora
      window.__skanAgentStatus   — czy ten agent w ogóle działa

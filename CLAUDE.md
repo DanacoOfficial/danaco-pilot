@@ -80,7 +80,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run budowa` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` | zgodne |
 | `npm test` | testy jednostkowe modułów, bez przeglądarki | 0 niepowodzeń |
 | `npm run moduly` | postęp `FUND-02`: udział modułów, znaczniki `<script>`, odwołania do zgodności | liczby mają maleć |
-| `npm run kandydaci` | funkcje w sześciu dużych plikach, które da się wyjąć do `zrodlo/` bez dotykania drzewa dokumentu | wykaz do przeczytania |
+| `npm run kandydaci` | funkcje w sześciu dużych plikach, które da się wyjąć do `zrodlo/` bez dotykania drzewa dokumentu; pomija funkcje, których nikt nie woła (wzmianka w komentarzu liczy się jednak jak wywołanie) | wykaz do przeczytania |
 | `npm run martwe` | funkcje zadeklarowane i nigdy nie wołane | wykaz do przeczytania |
 | `npm run kontrola` | budowa + testy + typy + ucieczki + tokeny + stylelint + eslint — sekundy | wszystko powyżej |
 | `npm run sprawozdanie` | dokument Markdown do czytania w przeglądarce, jeden samodzielny plik | HTML obok źródła |
@@ -209,6 +209,12 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   wszystkich presetów dla trzech spraw zapisany w przeglądarce przed zmianą
   i porównany po niej co do bajtu. Zmiana tekstu instrukcji to zmiana tego,
   co wie model — test pisze się razem z nią.
+- `zrodlo/metodologia-agentow.js` — misja, kroki metodologii, wymagane
+  wywołania, progi i samokontrola każdego z 19 agentów silnika (dawne
+  `AGENT_META`). Wyjęte mechanicznie, bez zmiany znaku treści; dostępne przez
+  `window.__danacoInstrukcja.metaAgenta`, bez nowej nazwy na granicy. Treść
+  idzie wprost do modelu — poprawkę tekstu poprzedza
+  `npm run wzorzec-instrukcji -- --zapisz`.
 - `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
   zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
   czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła

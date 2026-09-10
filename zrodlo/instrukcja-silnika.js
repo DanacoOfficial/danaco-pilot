@@ -23,6 +23,11 @@
 import { PROGI_LEX, PROGI_STYL, rygor, rezim, trybPracy, instrukcjeAgenta } from './konfiguracja-silnika.js';
 import { zbuduj as kontekstSprawy } from './kontekst-sprawy.js';
 
+/* Metodologia agentów (dawne AGENT_META) — przez ten sam obiekt globalny,
+   bez nowej nazwy na granicy: hub-protokol.js sięga po nią wyłącznie po to,
+   żeby podać ją tutaj. */
+export { METODOLOGIA_AGENTOW, metaAgenta } from './metodologia-agentow.js';
+
 /**
  * @typedef {{lac?: string, misja?: string, metodologia?: string[], wywolania?: string[],
  *            progi_specyficzne?: string[], samokontrola?: string[]}} MetaAgenta
