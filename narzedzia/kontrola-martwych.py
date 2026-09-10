@@ -47,6 +47,20 @@ def dlugosc_funkcji(wiersze, poczatek):
     return j - poczatek + 1
 
 
+KOMENTARZ = re.compile(r"^\s*(//|/\*|\*)")
+IDENTYFIKATOR = re.compile(r"[A-Za-z_$][\w$]*")
+
+
+def wiersze_wzmianek(baza: str, nazwy: set) -> dict:
+    """Nazwa → wiersze bazy, w których pada. Jedno przejście po całej bazie."""
+    indeks = {n: [] for n in nazwy}
+    for w in baza.splitlines():
+        for m in set(IDENTYFIKATOR.findall(w)):
+            if m in indeks:
+                indeks[m].append(w)
+    return indeks
+
+
 def main() -> int:
     baza = caly_tekst()
     pliki = sorted(
@@ -54,6 +68,22 @@ def main() -> int:
         key=lambda p: len(p.read_text(encoding="utf-8", errors="replace").splitlines()),
         reverse=True,
     )[:ILE_PLIKOW]
+
+    # Druga kategoria, ostrożna: nazwa pada poza deklaracją WYŁĄCZNIE
+    # w wierszach, które w całości są komentarzem (`//`, `/*`, `*`).
+    # Pierwsza kategoria liczy każdą wzmiankę jak wywołanie, więc taka
+    # funkcja uchodziła za żywą — tak było z `renderAnalizaAudyt`
+    # i `renderAnalizaRedaktor`. Wiersze z kodem i komentarzem naraz nie są
+    # tu brane za komentarz: lepiej przeoczyć martwą funkcję niż uznać żywą
+    # za martwą, bo ten wykaz jest podstawą decyzji o usuwaniu.
+    zadeklarowane = set()
+    for plik in pliki:
+        for w in plik.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = DEKLARACJA.match(w)
+            if m and len(m.group(1)) >= MIN_DLUGOSC_NAZWY:
+                zadeklarowane.add(m.group(1))
+    wzmianki = wiersze_wzmianek(baza, zadeklarowane)
+    tylko_w_komentarzach = []
 
     print("═══ FUNKCJE ZADEKLAROWANE I NIGDY NIE WOŁANE ═══")
     razem_funkcji = 0
@@ -71,6 +101,11 @@ def main() -> int:
             # Ile razy nazwa pada w całej bazie (deklaracja to jedno wystąpienie).
             if len(re.findall(r"\b" + re.escape(nazwa) + r"\b", baza)) == 1:
                 martwe.append((nazwa, i + 1, dlugosc_funkcji(wiersze, i)))
+                continue
+            poza_deklaracja = [x for x in wzmianki.get(nazwa, [])
+                               if not re.search(r"function\s+" + re.escape(nazwa) + r"\s*\(", x)]
+            if poza_deklaracja and all(KOMENTARZ.match(x) for x in poza_deklaracja):
+                tylko_w_komentarzach.append((plik.name, nazwa, i + 1, dlugosc_funkcji(wiersze, i)))
         if not martwe:
             print(f"\n  ── {plik.name} — brak")
             continue
@@ -86,6 +121,14 @@ def main() -> int:
     print(f"  ─── {razem_funkcji} funkcji · {razem_wierszy} wierszy bez ani jednego wywołania")
     print("      (nazwa pada w całej bazie tylko w swojej deklaracji;")
     print("       wywołania budowanego z łańcucha pomiar nie widzi)")
+
+    print("\n═══ WZMIANKOWANE WYŁĄCZNIE W KOMENTARZACH — prawdopodobnie martwe ═══")
+    if not tylko_w_komentarzach:
+        print("  brak")
+    for nazwa_pliku, nazwa, nr, dlugosc in sorted(tylko_w_komentarzach, key=lambda x: -x[3]):
+        print(f"     {nazwa_pliku}:{nr:<5d} {nazwa:34s} {dlugosc:4d} wierszy")
+    print(f"  ─── {len(tylko_w_komentarzach)} funkcji · "
+          f"{sum(x[3] for x in tylko_w_komentarzach)} wierszy — do przeczytania przed decyzją")
     return 0
 
 

@@ -81,7 +81,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm test` | testy jednostkowe modułów, bez przeglądarki | 0 niepowodzeń |
 | `npm run moduly` | postęp `FUND-02`: udział modułów, znaczniki `<script>`, odwołania do zgodności | liczby mają maleć |
 | `npm run kandydaci` | funkcje w sześciu dużych plikach, które da się wyjąć do `zrodlo/` bez dotykania drzewa dokumentu; pomija funkcje, których nikt nie woła (wzmianka w komentarzu liczy się jednak jak wywołanie) | wykaz do przeczytania |
-| `npm run martwe` | funkcje zadeklarowane i nigdy nie wołane | wykaz do przeczytania |
+| `npm run martwe` | funkcje zadeklarowane i nigdy nie wołane; osobno te, których nazwa poza deklaracją pada wyłącznie w wierszach komentarza | wykaz do przeczytania |
 | `npm run kontrola` | budowa + testy + typy + ucieczki + tokeny + stylelint + eslint — sekundy | wszystko powyżej |
 | `npm run sprawozdanie` | dokument Markdown do czytania w przeglądarce, jeden samodzielny plik | HTML obok źródła |
 | `npm run bateria` | cała bateria po kolei, nigdy równolegle — kilkanaście minut | „WSZYSTKO NA MIEJSCU" |
