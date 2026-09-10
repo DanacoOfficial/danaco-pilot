@@ -27,6 +27,9 @@ import { zbuduj as kontekstSprawy } from './kontekst-sprawy.js';
    bez nowej nazwy na granicy: hub-protokol.js sięga po nią wyłącznie po to,
    żeby podać ją tutaj. */
 export { METODOLOGIA_AGENTOW, metaAgenta } from './metodologia-agentow.js';
+/* Presety okna eksportu (dawne PRESETY) — tą samą drogą i z tego samego
+   powodu: hub-protokol.js składa z nich `prompt`, niczego więcej nie dodaje. */
+export { PRESETY_SILNIKA } from './presety-silnika.js';
 
 /**
  * @typedef {{lac?: string, misja?: string, metodologia?: string[], wywolania?: string[],

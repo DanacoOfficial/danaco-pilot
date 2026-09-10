@@ -215,6 +215,13 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   `window.__danacoInstrukcja.metaAgenta`, bez nowej nazwy na granicy. Treść
   idzie wprost do modelu — poprawkę tekstu poprzedza
   `npm run wzorzec-instrukcji -- --zapisz`.
+- `zrodlo/presety-silnika.js` — 19 presetów okna eksportu (dawne `PRESETY`):
+  grupa, etykieta, opis, szablon DOCX, wymagane sekcje, nazwa agenta
+  i `zadanie(vc, extra, crs)` — treść sekcji „ZADANIE" instrukcji. Wyjęte
+  mechanicznie; treść zadań bez zmiany znaku. `prompt` składa nadal
+  `hub-protokol.js` (zna ustawienia i chwilę wygenerowania), więc kształt
+  `window.__PROTOKOL_PRESETY` jest ten sam. Dostępne przez
+  `window.__danacoInstrukcja.PRESETY_SILNIKA`, bez nowej nazwy na granicy.
 - `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
   zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
   czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła
