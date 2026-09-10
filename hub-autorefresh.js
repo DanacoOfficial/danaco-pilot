@@ -150,8 +150,15 @@
     }
     _reloadInFlight = true;
     try {
-      // Odświeżanie cykliczne ma dostać stan świeży, nie zapamiętany.
-      const r = await fetch('/vault.json?v='+Date.now(), {cache:'reload'});
+      // Odświeżanie cykliczne ma dostać stan świeży, nie zapamiętany —
+      // `cache: 'reload'` omija pamięć zrodlo/dane.js. Wyjątek: „init",
+      // półtorej sekundy po starcie. Magazyn wczytano przed chwilą, więc
+      // przeładowanie z pominięciem pamięci szło po sieci drugi raz (269 KiB)
+      // w co trzecim starcie — zależnie od tego, czy pierwsze pobranie zdążyło
+      // się skończyć. Bez dyrektywy dostaje kopię sprzed chwili albo dołącza
+      // do pobrania w toku, a sygnaturę startową ustawia tak samo.
+      const opcje = reason === 'init' ? {} : {cache:'reload'};
+      const r = await fetch('/vault.json?v='+Date.now(), opcje);
       if(!r.ok) return false;
       const v = await r.json();
       const sig = _sig(v);

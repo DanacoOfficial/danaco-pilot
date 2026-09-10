@@ -5,17 +5,40 @@ Zlicza żądania i bajty według typu zasobu oraz wskazuje adresy pobierane
 więcej niż raz — podwójne pobranie tego samego zasobu to koszt, który
 nie kupuje niczego.
 
+Adres liczy się razem z zapytaniem, bez znaczników unieważniających
+(`?v=…`, `?_=…` — ta sama lista co w `zrodlo/dane.js`). Wcześniej klucz
+obcinał całe zapytanie, a wydruk zostawiał ostatni człon ścieżki: pod
+jednym „10× list” kryło się kilka różnych wywołań kilku różnych list,
+więc liczba nie mówiła, co właściwie się powtarza.
+
+Kod wyjścia 1, gdy `vault.json` poszedł po sieci więcej niż raz. To
+najcięższy zasób startu (ok. 270 KiB po kompresji) i jedyny, którego
+powtórzenie ma w tej bazie historię: raz przez znacznik `?v=…` w kluczu,
+raz przez przeładowanie wymuszane przez hub-autorefresh.js półtorej
+sekundy po starcie.
+
 Użycie:  python3 narzedzia/kontrola-ladunku.py [port]
 """
 import collections
 import sys
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
 import serwer_podgladu
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 BAZA = Path(__file__).resolve().parent.parent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 18840
+
+# Znaczniki unieważniające — nie tworzą nowego zasobu (jak w zrodlo/dane.js).
+ZNACZNIKI = {'v', '_', 't', 'ts', 'cb', 'nocache'}
+
+
+def klucz(url: str) -> str:
+    czesci = urlsplit(url)
+    zapytanie = [(k, w) for k, w in parse_qsl(czesci.query, keep_blank_values=True)
+                 if k not in ZNACZNIKI]
+    return czesci.path + (('?' + urlencode(zapytanie)) if zapytanie else '')
 
 
 def main() -> int:
@@ -44,10 +67,13 @@ def main() -> int:
     wg_typu = collections.Counter()
     bajty = collections.Counter()
     adresy = collections.Counter()
-    for typ, url, dl, _ in zadania:
+    statusy = collections.defaultdict(list)
+    for typ, url, dl, status in zadania:
         wg_typu[typ] += 1
         bajty[typ] += dl
-        adresy[url.split('?')[0]] += 1
+        k = klucz(url)
+        adresy[k] += 1
+        statusy[k].append(status)
 
     print(f'żądań: {len(zadania)} · bajtów: {sum(bajty.values()) / 1024:.0f} KiB '
           f'· węzłów DOM po starcie: {wezly}')
@@ -55,15 +81,34 @@ def main() -> int:
     for typ, ile in wg_typu.most_common():
         print(f'  {typ:12s} {ile:6d} {bajty[typ] / 1024:10.0f}')
 
+    # Powtórzenia dzielą się na dwa rodzaje o innym znaczeniu. Odpowiedź
+    # udana, pobrana drugi raz, to koszt realny. Odpowiedź błędna wraca
+    # po sieci z założenia — pamięć w zrodlo/dane.js przechowuje wyłącznie
+    # odpowiedzi udane — a serwer podglądu nie zna części adresów /api/,
+    # więc tu te wywołania dostają 404, a w produkcji wracają z pamięci.
     powtorzone = {u: n for u, n in adresy.items() if n > 1}
+    udane = {u: n for u, n in powtorzone.items() if all(s < 400 for s in statusy[u])}
+    bledne = {u: n for u, n in powtorzone.items() if u not in udane}
     print(f'\nadresy pobierane więcej niż raz: {len(powtorzone)}')
-    for u, n in sorted(powtorzone.items(), key=lambda x: -x[1])[:12]:
-        print(f'  {n}× {u.split("/")[-1][:70]}')
+    for tytul, zbior in (('odpowiedź udana — koszt realny', udane),
+                         ('odpowiedź błędna — pamięć jej nie trzyma; '
+                          'w podglądzie to adresy, których serwer podglądu nie zna', bledne)):
+        print(f'  {tytul}: {len(zbior)} adresów, '
+              f'{sum(zbior.values()) - len(zbior)} nadmiarowych żądań')
+        for u, n in sorted(zbior.items(), key=lambda x: (-x[1], x[0])):
+            kody = ','.join(str(s) for s in sorted(set(statusy[u])))
+            print(f'    {n}× {u[:88]}  [{kody}]')
 
     najwieksze = sorted(zadania, key=lambda z: -z[2])[:8]
     print('\nnajcięższe zasoby:')
     for typ, url, dl, _ in najwieksze:
-        print(f'  {dl / 1024:8.0f} KiB  {typ:10s} {url.split("/")[-1][:60]}')
+        print(f'  {dl / 1024:8.0f} KiB  {typ:10s} {klucz(url)[:70]}')
+
+    magazyn = adresy.get('/vault.json', 0)
+    if magazyn > 1:
+        print(f'\n✗ vault.json pobrany {magazyn}× — oczekiwany raz')
+        return 1
+    print(f'\n✓ vault.json pobrany {magazyn}×')
     return 0
 
 

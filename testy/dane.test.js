@@ -1,10 +1,10 @@
 /* Testy regresyjne warstwy dostępu do danych.
 
-   Warstwa siada na `window.fetch` i nie jest tam sama: `hub-core.js`
-   zakłada na nią własną pamięć GET. Dwie pamięci o różnych oknach to
-   dokładnie ta sytuacja, w której zapis idzie do serwera, a odczyt
-   wraca ze starej kopii — testy pilnują, żeby mutacja czyściła pamięć
-   tej warstwy i żeby dyrektywy pytającego były honorowane.
+   Warstwa siada na `window.fetch`. Do 10 września 2026 nie była tam sama:
+   `hub-core.js` zakładał na nią drugą pamięć GET o innych oknach i innej
+   umowie świeżości. Dziś pamięć jest jedna — testy pilnują, żeby mutacja
+   ją czyściła, żeby dyrektywy pytającego były honorowane i żeby okna
+   przejęte z hub-core.js (30 s dla list) trzymały się swoich adresów.
 
    Uruchomienie: npm test */
 import { test } from 'node:test';
@@ -102,6 +102,36 @@ test('mutacja na /api/ czyści pamięć odczytów', async () => {
     'odczyt po zapisie wrócił ze starej kopii');
 });
 
+test('zapytanie o stan wysłane metodą POST nie czyści pamięci', async () => {
+  // Dwa takie zapytania idą przy każdym starcie Huba, tuż po pobraniu
+  // vault.json. Traktowane jak zapis kasowały pamięć, a hub-docs pobierał
+  // vault.json po sieci drugi raz (269 KiB) — w ośmiu przebiegach
+  // diagnostycznych na dziesięć.
+  const { wywolania } = srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+
+  await window.fetch('/vault.json?v=1');
+  await window.fetch('/api/ocr/bulk-status', { method: 'POST', body: '{}' });
+  await window.fetch('http://localhost/api/udostepnienia/stan', { method: 'POST', body: '{}' });
+  await window.fetch('http://localhost/vault.json');
+
+  assert.equal(dane.statystyki().uniewaznienia, 0);
+  assert.equal(wywolania.filter(w => /\/vault\.json/.test(w.url)).length, 1);
+});
+
+test('zapis o podobnym adresie nadal czyści pamięć', async () => {
+  // Lista odczytów jest wąska: sąsiednie adresy tych samych modułów zapisują.
+  srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+
+  await window.fetch('/api/ocr/bulk-start', { method: 'POST', body: '{}' });
+  await window.fetch('/api/udostepnienia/tryb', { method: 'POST', body: '{}' });
+  await window.fetch('/api/ocr/bulk-status/x', { method: 'POST', body: '{}' });
+  assert.equal(dane.statystyki().uniewaznienia, 3);
+});
+
 test('mutacja poza /api/ i /vault nie czyści pamięci', async () => {
   const { wywolania } = srodowisko();
   const dane = await swiezyModul();
@@ -160,6 +190,80 @@ test('adres z innego źródła nie wchodzi do pamięci', async () => {
 
   await window.fetch('https://przyklad.test/dane.json');
   await window.fetch('https://przyklad.test/dane.json');
+  assert.equal(wywolania.length, 2);
+});
+
+/* Zegar przesuwany ręcznie: okna pamięci liczą się z Date.now(). */
+function zegar(){
+  const pierwotny = Date.now;
+  let przesuniecie = 0;
+  Date.now = () => pierwotny() + przesuniecie;
+  return {
+    przesun(ms){ przesuniecie += ms; },
+    przywroc(){ Date.now = pierwotny; },
+  };
+}
+
+test('listy pamiętane 30 s — okno przejęte z hub-core.js', async () => {
+  const { wywolania } = srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+  const z = zegar();
+  try {
+    for(const adres of ['/api/szablony', '/api/skaner/uploads',
+                        '/api/lex/items', '/api/biblioteka/list?kind=wzory']){
+      await window.fetch(adres);
+      z.przesun(29000);
+      await window.fetch(adres);
+      assert.equal(wywolania.filter(w => w.url === adres).length, 1, adres + ' w oknie');
+      z.przesun(2000);
+      await window.fetch(adres);
+      assert.equal(wywolania.filter(w => w.url === adres).length, 2, adres + ' po oknie');
+    }
+  } finally { z.przywroc(); }
+});
+
+test('vault.json i pozostałe wywołania LEX mają krótsze okna', async () => {
+  const { wywolania } = srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+  const z = zegar();
+  try {
+    await window.fetch('/vault.json');
+    z.przesun(9000);
+    await window.fetch('/vault.json');
+    assert.equal(wywolania.length, 1, 'vault.json w oknie 10 s');
+    z.przesun(2000);
+    await window.fetch('/vault.json');
+    assert.equal(wywolania.length, 2, 'vault.json po 11 s — z sieci');
+
+    await window.fetch('/api/lex/szukaj?q=art');
+    z.przesun(4000);
+    await window.fetch('/api/lex/szukaj?q=art');
+    assert.equal(wywolania.length, 4, 'wyszukiwanie LEX to nie lista — okno 3 s');
+  } finally { z.przywroc(); }
+});
+
+test('lista po zapisie wraca z serwera mimo 30-sekundowego okna', async () => {
+  const { wywolania } = srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+
+  await window.fetch('/api/szablony');
+  await window.fetch('/api/szablony', { method: 'POST', body: '{}' });
+  await window.fetch('/api/szablony');
+  assert.equal(wywolania.filter(w => w.url === '/api/szablony' && w.metoda === 'GET').length, 2);
+});
+
+test('cache: reload omija także okno list', async () => {
+  // Pamięć, która do 10 września siedziała w hub-core.js, tej dyrektywy
+  // nie znała: świadome odświeżenie w jej oknie dostawało kopię.
+  const { wywolania } = srodowisko();
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+
+  await window.fetch('/api/lex/items');
+  await window.fetch('/api/lex/items', { cache: 'reload' });
   assert.equal(wywolania.length, 2);
 });
 

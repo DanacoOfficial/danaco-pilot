@@ -69,7 +69,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run odmontowanie` | czy drugie przejście po zakładkach dokłada węzły DOM (`K-10`) | 0 (spełnione; pierwszy przebieg dokłada 1 128 — montaż na żądanie) |
 | `npm run miara` | długość wiersza tekstu ciągłego oraz liczba bloków obejrzanych w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
-| `npm run ladunek` | żądania i bajty przy starcie, zasoby pobierane wielokrotnie | `vault.json` raz |
+| `npm run ladunek` | żądania i bajty przy starcie; adresy pobierane wielokrotnie, osobno z odpowiedzią udaną (koszt realny) i błędną (404 serwera podglądu) | `vault.json` raz — inaczej kod wyjścia 1 |
 | `npm run pamiec` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
@@ -117,6 +117,11 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   nie wchodzi do klucza; `vault.json` szedł przez to po sieci dwa razy przy
   każdym ładowaniu. Świadome odświeżenie omija pamięć znacznikiem
   `cache: 'reload'` — tak robią odświeżanie cykliczne i `reloadVault`.
+  **To jedyna pamięć odczytów w Hubie.** Do 10 września 2026 `hub-core.js`
+  zakładał na nią drugą (30 s dla list, 4 s dla `vault.json`), która
+  `cache: 'reload'` nie znała; jej okna list przeszły do tablicy `POLITYKA`
+  w tym module. Pamięci nie dokłada się w innym pliku — okno dla nowego
+  adresu dopisuje się tutaj, z testem.
 - `zrodlo/dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
   nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól, nawigacja
   jako jeden przystanek Tab.

@@ -123,83 +123,17 @@
   };
 
   /* ═════════════════════════════════════════════════════════════
-     CACHE GET + DEDUPLIKACJA ŻĄDAŃ (problem 2 — wydajność)
+     PAMIĘĆ GET — przeniesiona do zrodlo/dane.js (FUND-04)
      ─────────────────────────────────────────────────────────────
-     Te same zapytania (/api/szablony, /api/skaner/uploads, /api/lex/items,
-     /api/biblioteka/list, vault.json?v=...) były powtarzane 7–8× przy każdej
-     nawigacji. Warstwa poniżej owija window.fetch (hub-core.js ładuje się
-     PIERWSZY, więc jest najgłębiej w łańcuchu hooków — hub-autorefresh i
-     hub-ux owijają już wersję z cache):
-       • cache w pamięci z TTL: 30 s dla list API, 4 s dla vault.json
-         (krótki TTL, żeby autorefresh nadal szybko wykrywał zmiany z zewnątrz),
-       • deduplikacja w locie: równoległe identyczne GET-y dzielą jeden fetch,
-       • inwalidacja: KAŻDY POST/PUT/PATCH/DELETE na /api/ lub /vault czyści
-         cały cache GET (świeżość vault po zapisach gwarantowana),
-       • ominięcie: fetch(url, {__danacoNoCache:true}) albo
-         window.__danacoApiCacheClear().
-     Klucz cache normalizuje cache-busting ?v=123 (vault.json?v=… → vault.json),
-     dzięki czemu seria odczytów vault w jednym przebiegu nawigacji trafia
-     w cache mimo różnych stempli.
+     Do 10 września 2026 stała tu druga pamięć odczytów na window.fetch
+     (30 s dla list, 4 s dla vault.json), NAD warstwą z podstawy. Dwie
+     pamięci, dwie umowy: ta nie znała `cache: 'reload'`, tamta go honoruje,
+     więc świeżość świadomego odświeżenia zależała od tego, która trafiła
+     pierwsza. Okna list są dziś w tablicy POLITYKA w zrodlo/dane.js;
+     scalanie w locie i unieważnianie po mutacji były tam od początku.
+     `__danacoNoCache` i `window.__danacoApiCacheClear` nie miały ani jednego
+     wywołującego w całej bazie — nie przeniesiono ich.
      ═════════════════════════════════════════════════════════════ */
-  (function(){
-    if(!window.__DANACO_API_MODE__) return;
-    const TTL_API   = 30000;  // listy API
-    const TTL_VAULT = 4000;   // vault.json — krótko, by nie opóźniać autorefresh
-    const CACHEABLE = /^\/(api\/(szablony(\?|$)|skaner\/uploads|lex\/items|biblioteka\/list)|vault\.json)/;
-    const cache    = new Map();  // key -> {t, ttl, resp}
-    const inflight = new Map();  // key -> Promise<Response>
-
-    function urlKey(u){
-      // ścieżka względna + normalizacja bustingu v=<cyfry>
-      let s = String(u || '');
-      try { if(/^https?:/i.test(s)) s = new URL(s).pathname + new URL(s).search; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:155'); }
-      s = s.replace(/([?&])v=\d+(&|$)/, (m, a, b) => (b === '&' ? a : '')).replace(/[?&]$/, '');
-      return s;
-    }
-
-    window.__danacoApiCacheClear = function(){ cache.clear(); };
-
-    const _bazowyFetch = window.fetch.bind(window);
-    window.fetch = function(input, init){
-      let url = '', method = 'GET';
-      try {
-        url = typeof input === 'string' ? input : (input && input.url) || '';
-        method = ((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:168'); }
-
-      // Mutacje: przepuść + wyczyść cache GET (przed i po), żeby kolejne odczyty były świeże.
-      if(method !== 'GET'){
-        if(/^(POST|PUT|PATCH|DELETE)$/.test(method) && /\/api\/|\/vault/.test(url)){
-          cache.clear();
-          const p = _bazowyFetch(input, init);
-          p.then(() => cache.clear(), () => cache.clear());
-          return p;
-        }
-        return _bazowyFetch(input, init);
-      }
-
-      const key = urlKey(url);
-      if(!CACHEABLE.test(key) || (init && init.__danacoNoCache)) return _bazowyFetch(input, init);
-
-      const ttl = key.indexOf('/vault.json') === 0 ? TTL_VAULT : TTL_API;
-      const now = Date.now();
-      const hit = cache.get(key);
-      if(hit && (now - hit.t) < hit.ttl){
-        return Promise.resolve(hit.resp.clone());
-      }
-      if(inflight.has(key)){
-        return inflight.get(key).then(r => r.clone());
-      }
-      const p = _bazowyFetch(input, init).then(r => {
-        inflight.delete(key);
-        if(r.ok) cache.set(key, {t: Date.now(), ttl: ttl, resp: r.clone()});
-        return r;
-      }, e => { inflight.delete(key); throw e; });
-      inflight.set(key, p);
-      return p.then(r => r.clone());
-    };
-    console.debug('[DANACO] cache GET aktywny (TTL 30s API / 4s vault, dedup in-flight, inwalidacja po mutacjach)');
-  })();
 
   console.debug('[DANACO] API mode:', window.__DANACO_API_MODE__ ? 'LIVE (server)' : 'DEMO (file://)');
 })();

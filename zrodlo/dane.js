@@ -36,15 +36,27 @@
    ktoś inny ułamek sekundy wcześniej.
 
    ── Unieważnianie po zapisie ──────────────────────────────────────
-   Warstwa nie jest jedyną, która owija `window.fetch`: `hub-core.js`
-   zakłada na nią własną pamięć GET (30 s dla list, 4 s dla vault)
-   i czyści ją po każdej mutacji `/api/` i `/vault`. Czyści jednak
-   WYŁĄCZNIE swoją. Bez tego samego odruchu tutaj zapis sprawy szedł
-   do serwera, a kolejny odczyt `vault.json` wracał ze starej kopii
-   z tej warstwy — przez pełne 10 sekund okna pamięci. Dlatego mutacja
-   na `/api/` albo `/vault` czyści pamięć tej warstwy dwa razy: przed
-   wysłaniem i po odpowiedzi (żądanie, które wystartowało w międzyczasie,
-   nie ma prawa zostawić po sobie stanu sprzed zapisu).
+   Mutacja na `/api/` albo `/vault` czyści pamięć dwa razy: przed wysłaniem
+   i po odpowiedzi (żądanie, które wystartowało w międzyczasie, nie ma
+   prawa zostawić po sobie stanu sprzed zapisu). Bez tego zapis sprawy szedł
+   do serwera, a kolejny odczyt `vault.json` wracał ze starej kopii — przez
+   pełne 10 sekund okna pamięci.
+
+   Wyjątkiem są zapytania o stan wysyłane metodą POST, które niczego nie
+   zapisują (ODCZYTY_POST niżej). Dwa takie idą przy każdym starcie Huba,
+   ok. 300 ms po pierwszym pobraniu `vault.json`; traktowane jak zapis
+   kasowały pamięć zaraz po tym, jak magazyn do niej trafił, i hub-docs
+   pobierał `vault.json` po sieci drugi raz — 269 KiB w ośmiu przebiegach
+   diagnostycznych na dziesięć.
+
+   ── Jedna pamięć, nie dwie ────────────────────────────────────────
+   Do 10 września 2026 `hub-core.js` zakładał na tę warstwę DRUGĄ pamięć
+   GET: 30 s dla list, 4 s dla `vault.json`, z własnym unieważnianiem.
+   Dwie pamięci miały dwie umowy — tamta nie znała `cache: 'reload'`, więc
+   świadome odświeżenie w ciągu 4 s od poprzedniego odczytu dostawało kopię,
+   a to, czy stan był świeży, zależało od tego, która pamięć trafiła
+   pierwsza. Okna list przeszły tutaj, do tablicy POLITYKA; okno `vault.json`
+   zostało 10 s, bo tyle i tak obowiązywało, gdy tamta pamięć wygasała.
 
    Nazwę globalną (`window.__danacoDane`) nadaje `zgodnosc.js`.
    ════════════════════════════════════════════════════════════════════ */
@@ -60,12 +72,33 @@ const BEZ_PAMIECI = ['reload'];
 /* Adresy, których mutacja unieważnia całą pamięć odczytów. */
 const MUTACJA_UNIEWAZNIA = /\/api\/|\/vault/;
 
-/* Zasoby ciężkie i rzadko zmienne dostają własne okno pamięci: vault.json
-   waży 11 MB i przy starcie idzie po sieci dwa razy (hub-core.js i hub-nav.js
-   wołają go niezależnie, w odstępie większym niż 800 ms). Świadome
-   odświeżenie omija pamięć znacznikiem `cache: 'reload'`. */
+/* Zapytania POST, które tylko czytają — nie unieważniają pamięci. Każdy wpis
+   sprawdzony po stronie serwera, nie wywnioskowany z nazwy:
+   - /api/ocr/bulk-status — serwer_hub.py `_bulk_ocr_status`: migawka stanu
+     zadania OCR pod blokadą, bez zapisu. Odpytywany w pętli, póki trwa
+     zbiorczy OCR — każde odpytanie kasowało dotąd całą pamięć.
+   - /api/udostepnienia/stan — hub_udostepnienia.py `obsluz_stan`: stan
+     udostępnienia rozmowy (plakietka po odświeżeniu), bez zapisu.
+   Lista jest wąska z założenia: adres spoza niej jest traktowany jak zapis,
+   bo pomyłka w tę stronę kosztuje jedno pobranie, a w przeciwną — stary stan
+   po zapisie. */
+const ODCZYTY_POST = /\/api\/(ocr\/bulk-status|udostepnienia\/stan)(\?|$)/;
+
+/* Zasoby ciężkie i rzadko zmienne dostają własne okno pamięci. Pierwsze
+   dopasowanie wygrywa, więc węższy wzorzec stoi wyżej.
+
+   - Listy (szablony, wgrane skany, pozycje LEX, biblioteka): 30 s. Woła je
+     przy starcie po kilka modułów niezależnie od siebie; okno i lista
+     adresów przeszły z pamięci, która do 10 września siedziała w hub-core.js.
+     Zapis na `/api/` czyści pamięć, więc 30 s nie opóźnia własnych zmian.
+   - vault.json: 10 s. Waży 11 MB, a hub-core.js i hub-nav.js wołają go
+     niezależnie, w odstępie większym niż 800 ms.
+   - Pozostałe wywołania biblioteki i LEX: 3 s.
+
+   Świadome odświeżenie omija każde z tych okien znacznikiem `cache: 'reload'`. */
 /** @type {Array<[RegExp, number]>} */
 const POLITYKA = [
+  [/ \/api\/(szablony(\?|$)|skaner\/uploads|lex\/items|biblioteka\/list)/, 30000],
   [/\/vault\.json$/, 10000],
   [/\/api\/(biblioteka|lex)\//, 3000],
 ];
@@ -137,7 +170,8 @@ export function zainstaluj(){
       licznik.zadania++;
       const metoda = ((init && init.method)
         || (zadanie && zadanie.method) || 'GET').toUpperCase();
-      if(metoda !== 'GET' && MUTACJA_UNIEWAZNIA.test(String(url || ''))){
+      const adres = String(url || '');
+      if(metoda !== 'GET' && MUTACJA_UNIEWAZNIA.test(adres) && !ODCZYTY_POST.test(adres)){
         licznik.uniewaznienia++;
         pamiec.clear();
         const bieg = pierwotny(zasob, init);
