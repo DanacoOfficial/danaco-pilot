@@ -21,6 +21,13 @@ Po poprawce oczekiwane są odpowiedzi 304 (albo brak żądań) przy
 niezmienionym magazynie. Kod wyjścia zawsze 0 — to pomiar stanu, nie bramka,
 dopóki poprawka czeka na decyzję o restarcie usługi.
 
+Uwaga przy sprawdzaniu poprawki: pomiar biegnie na serwerze podglądu
+(`serwer_podgladu.py`), a ten oddaje `vault.json` tak samo jak produkcja —
+bez `Last-Modified` i bez 304 (gałąź `/vault.json` idzie przed logiką
+rewalidacji plików statycznych). Walidator dodany w `serwer_hub.py` trzeba
+więc powtórzyć w gałęzi `/vault.json` serwera podglądu, inaczej poprawna
+poprawka będzie tu nadal wyglądała na pełne pobrania 200.
+
 Użycie:  python3 narzedzia/kontrola-przeladowan.py [port]
 """
 import sys
