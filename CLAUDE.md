@@ -9,7 +9,7 @@ decyzji Operatora o subdomenie).
 
 | Warstwa | Powłoka | Skrypty | Style |
 |---|---|---|---|
-| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 33 znaczniki `<script src>` (w tym 5 o nazwie `*.redesign.js`) plus zbudowana podstawa i trzy bloki wpisane wprost | `assets/tokens.css` + `assets/mostek-tokeny.css` |
+| Hub (aplikacja główna) | `DanacoHub.redesign.html` | 31 znaczników `<script src>` (w tym 5 o nazwie `*.redesign.js` i oba wyniki budowy) plus dwa bloki wpisane wprost | `assets/tokens.css` + `assets/mostek-tokeny.css` |
 | E-Admin (pełny ekran) | `eadmin.html` | 23 znaczniki `<script src>`: 19 plików `eadmin-*.js`, `eadmin.js`, dwa współdzielone z Hubem i wspólny wynik budowy parserów | `assets/pilot/css/*` + `assets/pilot/zetony/zetony.css` |
 | Terminal | `terminal.html` | 3 znaczniki `<script>` | `vendor/xterm/xterm.css` + `assets/tokens.css` |
 
