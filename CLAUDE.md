@@ -70,6 +70,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run miara` | długość wiersza tekstu ciągłego oraz liczba bloków obejrzanych w każdym widoku | ≤ 75 znaków, żaden widok nie pusty |
 | `npm run zrzuty` | zrzuty 18 widoków w obu motywach + wartości tokenów | do porównania |
 | `npm run ladunek` | żądania i bajty przy starcie; adresy pobierane wielokrotnie, osobno z odpowiedzią udaną (koszt realny) i błędną (404 serwera podglądu) | `vault.json` raz — inaczej kod wyjścia 1 |
+| `npm run przeladowania` | ile razy `vault.json` idzie po sieci przy powrocie do okna i w cyklu 20 s, przy niezmienionym magazynie (poza baterią, ok. minuty) | dziś pełne pobrania 200; po poprawce walidatora — 304 albo brak żądań |
 | `npm run pamiec` | czy serwer unieważnia kopię przeglądarki sam (`Last-Modified`, `304`) | 200 → 304 → 200 |
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
