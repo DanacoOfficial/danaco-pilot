@@ -10,12 +10,12 @@
      window.__skanAgentStatus   — czy ten agent w ogóle działa
      window.__crsMdMiniHtml     — markdown silnika do HTML (wejście od modelu)
      window.__danacoWklejka*    — czyszczenie HTML wklejanego do edytora pism
-     window.__buildProtokolContext — kontekst sprawy składany dla silnika
      window.__danacoPrzetworzFraze — fraza z rozpoznawania mowy na zdanie
      window.danacoSumMdToHtml / danacoSumStripMd — streszczenia dokumentów
      window.__danacoSilnik      — rygor, reżim, tryb pracy, agenci (silnik)
      window.__danacoAgenci      — zależności agentów, werdykty bramek
      window.__danacoReanaliza   — stan paska reanalizy (Typ E), licznik ZAWRÓĆ
+     window.__danacoInstrukcja  — pełny tekst instrukcji dla silnika
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -36,12 +36,12 @@ import { statystyki, wyczysc, PAMIEC_MS } from './dane.js';
 import { stanAgenta, skanuj } from './skaner-lokalny.js';
 import { naHtml } from './markdown-mini.js';
 import { zeStrony, zWorda } from './wklejony-html.js';
-import { zbuduj as zbudujKontekst } from './kontekst-sprawy.js';
 import { przetworzFraze } from './dyktowanie.js';
 import { bezZnacznikow, naHtml as streszczenieNaHtml } from './streszczenia.js';
 import * as konfiguracjaSilnika from './konfiguracja-silnika.js';
 import * as zaleznosciAgentow from './zaleznosci-agentow.js';
 import * as reanaliza from './reanaliza.js';
+import * as instrukcjaSilnika from './instrukcja-silnika.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -69,9 +69,10 @@ export function nadajNazwyGlobalne(){
   window.__danacoWklejkaZeStrony = zeStrony;
   window.__danacoWklejkaZWorda = zWorda;
 
-  /* Kontekst sprawy dla silnika — markdown, który idzie do modelu razem
-     z instrukcją wywołania agenta. */
-  window.__buildProtokolContext = zbudujKontekst;
+  /* Kontekst sprawy dla silnika (zrodlo/kontekst-sprawy.js) nie ma już nazwy
+     globalnej: jedynym wołającym było engineCall w hub-protokol.js, a ta
+     funkcja przeszła do zrodlo/instrukcja-silnika.js i importuje moduł
+     wprost. Pierwsza nazwa, która z tej granicy ubyła. */
 
   /* Obróbka frazy z rozpoznawania mowy — wtrącenia, wielka litera, znak
      końca zdania wybierany po pierwszym słowie. */
@@ -94,6 +95,10 @@ export function nadajNazwyGlobalne(){
      w hub-protokol.js. */
   window.__danacoReanaliza = reanaliza;
 
+  /* Pełny tekst instrukcji dla silnika (dawne engineCall z hub-protokol.js)
+     — dokładnie to, co dostaje model przy wywołaniu agenta. */
+  window.__danacoInstrukcja = instrukcjaSilnika;
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
@@ -101,13 +106,14 @@ export function nadajNazwyGlobalne(){
   window.__danacoModuly = {
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
       'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie',
-      'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow', 'reanaliza'],
+      'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow', 'reanaliza',
+      'instrukcja-silnika'],
     wspolne: ['daty', 'studio-parser', 'most-parser', 'wartosci-html'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
       '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
-      '__buildProtokolContext', '__danacoPrzetworzFraze',
+      '__danacoPrzetworzFraze',
       'danacoSumMdToHtml', 'danacoSumStripMd',
-      '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza'],
+      '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza', '__danacoInstrukcja'],
   };
 }

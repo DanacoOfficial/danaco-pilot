@@ -74,6 +74,7 @@ po stronie Pythona). Bramka przed rewizją: `git config core.hooksPath .githooks
 | `npm run responsywnosc` | układ przy 390 / 834 / 1600 px, 6 widoków, cele dotykowe | bez przewijania poziomego |
 | `npm run test-wstrzykniecia` | ładunki wrogie przez obie ścieżki renderowania odpowiedzi modelu | 20 przypadków, 0 niepowodzeń |
 | `npm run warstwy` | czy każda z trzech powłok wstaje, czym renderuje oraz czy nazwy z granicy modułów istnieją i działają (wywołania próbne) | trzy powłoki bez braków |
+| `npm run wzorzec-instrukcji` | pełny tekst instrukcji dla silnika, wszystkie presety × trzy sprawy: `--zapisz` przed zmianą, samo polecenie po niej | „identyczne co do bajtu" albo różnica do przeczytania |
 | `npm run kroje` | zawężenie krojów do znaków składanych przez aplikację (sucho, `--zapisz` zapisuje) | pokrycie pełne |
 | `npm run buduj` | budowa obu wyników z `zrodlo/` i zapis sumy kontrolnej | `podstawa.js` i `wspolne.js` świeże |
 | `npm run budowa` | czy oba wyniki budowy odpowiadają źródłom w `zrodlo/` | zgodne |
@@ -200,6 +201,14 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   zapisanych dziś w magazynie (`PASS`, `FAIL`, `POMINIETY`, obiekty z `pass`).
   `hub-protokol.js` sięga po oba moduły od razu przy wczytaniu i zatrzymuje
   się z jasnym komunikatem, gdy podstawa nie wstała przed nim.
+- `zrodlo/instrukcja-silnika.js` — **pełny tekst instrukcji dla silnika**,
+  czyli dokładnie to, co dostaje model przy wywołaniu agenta z Huba
+  (dawne `engineCall` z `hub-protokol.js`; `window.__danacoInstrukcja.zloz`).
+  Konfiguracja CRS i chwila wygenerowania wchodzą parametrem, więc tekst jest
+  sprawdzalny w Node. Przeniesienie potwierdzono wzorcem: pełny tekst
+  wszystkich presetów dla trzech spraw zapisany w przeglądarce przed zmianą
+  i porównany po niej co do bajtu. Zmiana tekstu instrukcji to zmiana tego,
+  co wie model — test pisze się razem z nią.
 - `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
   zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
   czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła

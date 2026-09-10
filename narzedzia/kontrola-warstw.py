@@ -37,11 +37,12 @@ POWLOKI = [
                   '__danacoUsterka', '__danacoData', '__danacoDane',
                   '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
                   '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
-                  '__buildProtokolContext', '__danacoPrzetworzFraze',
+                  '__danacoPrzetworzFraze',
                   'danacoSumMdToHtml', 'danacoSumStripMd',
                   '__danacoWTekscie',
                   '__danacoWLancuchuJs',
-                  '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza']),
+                  '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza',
+                  '__danacoInstrukcja']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
                                  '__danacoData', '__danacoWTekscie',
                                  '__danacoWLancuchuJs']),
@@ -92,6 +93,12 @@ PROBY = """() => {
   if (window.__danacoReanaliza)
     sprawdz('__danacoReanaliza.zastosujZdarzenie', () => window.__danacoReanaliza.zastosujZdarzenie(
       window.__danacoReanaliza.stanPoczatkowy(), { zawroc: 2, decyzja: 'ZAWROC' }).zawroc, 2);
+  if (window.__danacoInstrukcja)
+    sprawdz('__danacoInstrukcja.zloz', () => window.__danacoInstrukcja.zloz({
+      agent: 'A', sprawa: { folder: 'x' }, zadanie: 'z', czas: 'T' }).indexOf('Preset: —_') > 0, true);
+  // (Bez sekwencji ze znakiem „\\" w próbach: PROBY to zwykły łańcuch Pythona,
+  //  więc „\\n" doszłoby do przeglądarki jako prawdziwy koniec wiersza
+  //  w środku literału JavaScript — i cała seria prób padłaby na składni.)
   // Wejście z hub-protokol.js do modułu reanalizy — bez paska w doku
   // (widok startowy to nie pulpit sprawy) wywołanie ma przejść bez wyjątku.
   if (window.__danacoReanalizaUpdate)

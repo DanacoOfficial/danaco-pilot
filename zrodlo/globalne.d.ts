@@ -108,9 +108,6 @@ interface Window {
       Wejściem jest schowek operatora, czyli treść z dowolnego źródła. */
   __danacoWklejkaZeStrony?(html: unknown): string;
   __danacoWklejkaZWorda?(html: unknown): string;
-  /** Kontekst sprawy dla silnika — markdown idący do modelu. */
-  __buildProtokolContext?(sprawa: Record<string, unknown>,
-                          magazyn: Record<string, unknown>): string;
   /** Fraza z rozpoznawania mowy → zdanie: wtrącenia, wielka litera,
       znak końca wybierany po pierwszym słowie. */
   __danacoPrzetworzFraze?(surowa: unknown,
@@ -131,6 +128,8 @@ interface Window {
   __danacoAgenci?: typeof import('./zaleznosci-agentow.js');
   /** Reanaliza zakresowa (Typ E): stan paska i licznik ZAWRÓĆ. */
   __danacoReanaliza?: typeof import('./reanaliza.js');
+  /** Pełny tekst instrukcji dla silnika — to, co dostaje model. */
+  __danacoInstrukcja?: typeof import('./instrukcja-silnika.js');
   /** Osłona w hub-protokol.js nad `__danacoSilnik.rygor` — sprawdzana
       wywołaniem próbnym, bo to ona łączy warstwę klasyczną z modułem. */
   __protokolGetRygor?(sprawa: unknown): string;

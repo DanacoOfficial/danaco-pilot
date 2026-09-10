@@ -95,8 +95,9 @@
   // się tu z jasnym komunikatem niż wywrócić przy pierwszym kliknięciu.
   const __SILNIK = window.__danacoSilnik;
   const __AGENCI = window.__danacoAgenci;
-  if(!__SILNIK || !__AGENCI){
-    throw new Error('hub-protokol.js: brak window.__danacoSilnik / __danacoAgenci — '
+  const __INSTRUKCJA = window.__danacoInstrukcja;
+  if(!__SILNIK || !__AGENCI || !__INSTRUKCJA){
+    throw new Error('hub-protokol.js: brak window.__danacoSilnik / __danacoAgenci / __danacoInstrukcja — '
       + 'assets/zbudowane/podstawa.js nie wykonał się przed tym plikiem');
   }
   const PROGI_LEX = __SILNIK.PROGI_LEX;
@@ -341,7 +342,6 @@
   function getRezim(vc){ return __SILNIK.rezim(vc, getCRSConfig()); }
   function getTrybPracy(vc){ return __SILNIK.trybPracy(vc, getCRSConfig()); }
   function isAgentAktywny(agentKey){ return __SILNIK.agentAktywny(agentKey, getCRSConfig()); }
-  function getCustomInstrukcje(agentKey){ return __SILNIK.instrukcjeAgenta(agentKey, getCRSConfig()); }
   // Expose dla zewnętrznych modułów
   window.__protokolGetRygor = getRygor;
   window.__protokolGetRezim = getRezim;
@@ -745,151 +745,28 @@
     },
   };
 
+  // Pełny tekst instrukcji dla silnika — zrodlo/instrukcja-silnika.js, z testami;
+  // zgodność z dawną treścią tej funkcji potwierdzona co do bajtu wzorcem
+  // wszystkich presetów dla trzech spraw. Tu zostaje to, czego moduł sam nie
+  // czyta: klucz aktywnego presetu (ustawia go openProtokolExport), metadane
+  // agenta i preset z tablic tego pliku, ustawienia oraz chwila wygenerowania.
   function engineCall(agent, c, vc, extra, body, presetKey){
-    // Jeśli presetKey nie przekazano explicitly — odczytaj z globalnej (ustawia openProtokolExport)
     presetKey = presetKey || window.__ACTIVE_PRESET_KEY || null;
-    const meta = (presetKey && AGENT_META[presetKey]) || null;
-    const r = getRygor(vc);
-    const p = PROGI_LEX[r];
-    const s = PROGI_STYL[r];
-    const presetSekcje = (presetKey && PRESETY[presetKey] && PRESETY[presetKey].sekcje) || [];
-    const szablon = (presetKey && PRESETY[presetKey] && PRESETY[presetKey].szablon) || null;
-
-    let out = '';
-    // ── 1. HEADER ─────────────────────────────────────────────
-    out += '# AKTYWUJ system Danaco Core CRS\n';
-    out += '## ŚRODOWISKO\n';
-    out += '- Plugin: **danaco-core-crs** (orkiestrator + rejestr stanu sprawy `.danaco-index`/`.danaco-log` + 10 etapów analizy / 32 komponenty eksperckie; audyt w bramkach 0–9)\n';
-    out += '- REGUŁA ORKIESTRATORA (wiążąca): każdą pracę otwiera **DanacoOrchestrator** — rozpoznaje zadanie i deleguje je wg właściwości do odpowiedniego komponentu (orchestrator_deleguj / orchestrator_petla / orchestrator_etap); po wykonaniu odbiera ocenę jakości wyniku. Żaden komponent nie pracuje poza delegacją orkiestratora.\n';
-    out += '- Baza Danaco LEX: ustawy, tezy orzecznictwa SN/SA, linie orzecznicze, komentarze doktrynalne — podstawy wyłącznie z bazy, rejestr prowenancji cytatów\n';
-    out += '- Mapa forum: 11 SA + 46 SO + 16 WSA + NSA + SN\n';
-    const _tryb = getTrybPracy(vc);
-    const _trybOpis = {
-      'STANDARD':  '(pełny tok /danaco-dissect — wszystkie etapy + audyt 0–9)',
-      'EMERGENCY': '(fast-path dla terminów <48h — etapy krytyczne, audyt skrócony)',
-      'PREVIEW':   '(wersja robocza bez audytu — do iteracji)',
-      'PRODUKCJA': '(wszystkie bramki wymagane DOPUSZCZONE)',
-      'AUDYT':     '(tylko /danaco-gate na istniejącym piśmie)',
-    }[_tryb] || '';
-    out += '- Tryb pracy: **' + _tryb + '** ' + _trybOpis + '\n\n';
-
-    // ── 2. AGENT/MODUŁ ─────────────────────────────────────────
-    out += '## AGENT / MODUŁ\n';
-    out += '**' + agent + '**' + (meta && meta.lac && meta.lac!=='—' ? ' *(' + meta.lac + ')*' : '') + '\n';
-    if(szablon) out += 'Szablon DOCX artefaktu: `' + szablon + '`\n';
-    out += '\n';
-
-    // ── 3. REŻIM PRACY ─────────────────────────────────────────
-    out += '## REŻIM PRACY\n';
-    out += 'Rygor pisma: **' + r + '**' + (r==='sciezka_sn'?' — najwyższy (kasacja SN, skarga TK, sprawy precedensowe)':r==='rygor'?' — standard procesowy (pisma do SO/SA, apelacje)':' — liberalny (wersja robocza, brief operatora)') + '\n\n';
-    out += '**Progi LEX wymuszane (waliduj_pokrycie_lex, Gate 3):**\n';
-    out += '- `pokaz_artykul()` ≥ ' + p.pokaz_artykul + ' wywołań\n';
-    out += '- `wzmocnij()` ≥ ' + p.wzmocnij + ' wywołań\n';
-    out += '- `znajdz_linie_orzecznicze()` ≥ ' + p.znajdz_linie + ' wywołań\n';
-    out += '- `pokaz_komentarz()` ≥ ' + p.pokaz_komentarz + ' wywołań\n\n';
-    out += '**Progi DanacoStyl wymuszane (linguistic_linter, Gate 6):**\n';
-    out += '- Maksimum zwrotów zakazanych (`wydaje się`, `być może`, `prawdopodobnie`): ' + s.hedging_max + '\n';
-    out += '- Minimum *introductores fortes* (formuły procesowe wzmacniające): ' + s.intro_min + '\n';
-    out += '- Minimum mostów argumentacyjnych TEZA→NORMA→AUTORYTET→SKUTEK: ' + s.mosty_min + '\n';
-    out += '- Minimum średnia skala siły zarzutu (1–5): ' + s.skala_min + '\n\n';
-
-    // ── 4. KONTEKST SPRAWY ─────────────────────────────────────
-    out += buildBaseContext(c, vc) + '\n';
-
-    // ── 5. MISJA AGENTA ────────────────────────────────────────
-    if(meta && meta.misja){
-      out += '\n## MISJA AGENTA\n' + meta.misja + '\n';
-    }
-
-    // ── 6. METODOLOGIA MYŚLENIA ────────────────────────────────
-    if(meta && Array.isArray(meta.metodologia) && meta.metodologia.length){
-      out += '\n## METODOLOGIA MYŚLENIA (kolejność operacji)\n';
-      meta.metodologia.forEach(k => { out += '- ' + k + '\n'; });
-    }
-
-    // ── 7. WYWOŁANIA MODUŁÓW SILNIKA ───────────────────────────
-    if(meta && Array.isArray(meta.wywolania) && meta.wywolania.length){
-      out += '\n## WYMAGANE WYWOŁANIA MODUŁÓW SILNIKA\n';
-      meta.wywolania.forEach(w => { out += '- `' + w + '`\n'; });
-    }
-
-    // ── 8. PROGI SPECYFICZNE TEGO AGENTA ──────────────────────
-    if(meta && Array.isArray(meta.progi_specyficzne) && meta.progi_specyficzne.length){
-      out += '\n## PROGI LICZBOWE TEGO AGENTA (twarde, walidowane)\n';
-      meta.progi_specyficzne.forEach(pr => { out += '- ' + pr + '\n'; });
-    }
-
-    // ── 9. ZADANIE + FORMAT WYJŚCIA ────────────────────────────
-    out += '\n## ZADANIE\n' + body + '\n';
-
-    // ── 10. WYMAGANY FORMAT WYJŚCIA (markdown) ─────────────────
-    if(presetSekcje.length){
-      out += '\n## WYMAGANY FORMAT WYJŚCIA (markdown)\n';
-      out += 'Zwróć JEDEN dokument markdown ze WSZYSTKIMI poniższymi sekcjami w dokładnie tej kolejności. Każda sekcja zaczyna się od nagłówka `## NAZWA_SEKCJI` (bez emoji, bez ozdobników). Treść sekcji wewnątrz — listą punktowaną lub akapitami. Aplikacja HUB parsuje sekcje po nagłówkach — nie zmieniaj nazw.\n\n';
-      out += '**Wymagane sekcje:**\n';
-      presetSekcje.forEach(sec => { out += '- `## ' + sec + '`\n'; });
-      out += '\n**Konwencja zapisu wewnątrz sekcji:**\n';
-      out += '- listy punktowane: `- ` na początku linii\n';
-      out += '- daty: `YYYY-MM-DD`\n';
-      out += '- dowody: `D-XX | k.NN` (pinpoint dokumentu)\n';
-      out += '- przepisy: `art. N § M Akt` (np. `art. 286 § 1 KK`)\n';
-      out += '- orzeczenia: `SYGNATURA · sąd · data · teza`\n';
-      out += '- siła zarzutu: `[siła: 1-5]` na końcu pozycji\n';
-      out += '- ryzyko: `[poziom: niskie|średnie|wysokie|krytyczne]`\n';
-    }
-
-    // ── 11. SAMOKONTROLA PRZED ZWROTEM ─────────────────────────
-    if(meta && Array.isArray(meta.samokontrola) && meta.samokontrola.length){
-      out += '\n## SAMOKONTROLA PRZED ZWROTEM ODPOWIEDZI\n';
-      out += 'Zanim zwrócisz odpowiedź — odpowiedz sobie na poniższe pytania. Jeśli choć jedno odpowiedź "nie" — **wróć i popraw**.\n';
-      meta.samokontrola.forEach(s => { out += '- [ ] ' + s + '\n'; });
-    }
-
-    // ── 12. ZAKAZY (DanacoStyl) ─────────────────────────────────
-    out += '\n## ZAKAZY STYLISTYCZNE (DanacoStyl, Gate 6)\n';
-    out += '- ZAKAZ zwrotów hedgingu: `wydaje się`, `być może`, `prawdopodobnie`, `można uznać`, `nie wykluczone` (max ' + s.hedging_max + ' wystąpień w całej odpowiedzi)\n';
-    out += '- ZAKAZ placeholderów typu `[do uzupełnienia]`, `HIPOTEZA_ORZECZNICZA`, `XXX` w finalnej odpowiedzi (poza wyraźnie oznaczonymi brakami akt)\n';
-    out += '- ZAKAZ cytowania orzeczeń BEZ wcześniejszego wywołania `wzmocnij()` / `znajdz_linie_orzecznicze()` — sygnatura musi istnieć w bazie LEX\n';
-    out += '- ZAKAZ tez bez pinpointu D-XX (FAKT_NIEUDOWODNIONY = blokada KRYTYCZNA w Gate 2)\n';
-
-    // ── 12b. CUSTOM INSTRUKCJE Z KONFIGURACJI CRS (settings.json) ─
-    // Domyślne instrukcje operatora zapisane w sekcji "Konfiguracja prompt" → settings.crs.agenci[X].instrukcje
-    const customCfg = presetKey ? getCustomInstrukcje(presetKey) : '';
-    if(customCfg){
-      out += '\n## INSTRUKCJE DOMYŚLNE OPERATORA (z konfiguracji silnika)\n' + customCfg + '\n';
-    }
-
-    // ── 13. DODATKOWE INSTRUKCJE OPERATORA (ad-hoc z modala) ──
-    if(extra){
-      out += '\n## DODATKOWE INSTRUKCJE OPERATORA (ad-hoc dla tego wywołania)\n' + extra + '\n';
-    }
-
-    // ── 14. STOPKA ─────────────────────────────────────────────
-    // Tryb pracy z konfiguracji CRS (STANDARD/EMERGENCY/PREVIEW/PRODUKCJA/AUDYT)
-    const trybPracy = getTrybPracy(vc);
-    const rezimProc = getRezim(vc);
-    out += '\n---\n';
-    out += '_Wygenerowano przez Danaco HUB · ' + nowISO() + '_\n';
-    out += '_Sprawa: ' + (c.sygnatura || c.folder) + ' · Rygor: ' + r + ' · Reżim: ' + rezimProc + ' · Tryb: ' + trybPracy + ' · Preset: ' + (presetKey||'—') + '_\n';
-
-    return out;
+    const preset = (presetKey && PRESETY[presetKey]) || null;
+    return __INSTRUKCJA.zloz({
+      agent: agent, sprawa: c, magazyn: vc, dodatek: extra, zadanie: body, klucz: presetKey,
+      meta: (presetKey && AGENT_META[presetKey]) || null,
+      sekcje: (preset && preset.sekcje) || [],
+      szablon: (preset && preset.szablon) || null,
+      crs: getCRSConfig(),
+      czas: nowISO(),
+    });
   }
-
-  /* Kontekst sprawy wyprowadzony do modułu: zrodlo/kontekst-sprawy.js,
-     testy w testy/kontekst-sprawy.test.js. To jest dokładnie to, co model
-     wie o sprawie — pole, które z tej funkcji wypadnie, nie zniknie
-     z ekranu, tylko przestanie docierać do modelu. */
-  const buildBaseContext = (c, vc) =>
-    (typeof window.__buildProtokolContext === 'function')
-      ? window.__buildProtokolContext(c, vc) : '';
 
   // Eksport publiczny
   window.__PROTOKOL_PRESETY = PRESETY;
   window.__PROTOKOL_PROGI_LEX = PROGI_LEX;
   window.__PROTOKOL_PROGI_STYL = PROGI_STYL;
-  // window.__buildProtokolContext nadaje warstwa zgodności podstawy —
-  // przypisanie tutaj wskazywałoby z powrotem na miejscową osłonę
-  // i zapętliłoby wywołanie.
   window.__getRygor = getRygor;
 
   // ═════════════════════════════════════════════════════════════
