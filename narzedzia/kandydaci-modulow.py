@@ -109,24 +109,48 @@ def funkcje(tresc: str):
     return znalezione
 
 
+def caly_tekst() -> str:
+    """Wszystkie skrypty i powłoki — do sprawdzenia, czy funkcję ktoś woła."""
+    czesci = []
+    for wzor in ("*.js", "*.html"):
+        for p in sorted(KORZEN.glob(wzor)):
+            if p.name not in POMIJANE:
+                czesci.append(p.read_text(encoding="utf-8", errors="replace"))
+    return "\n".join(czesci)
+
+
+def martwa(nazwa: str, baza: str) -> bool:
+    """Nazwa pada w całej bazie tylko w swojej deklaracji (jak w kontrola-martwych.py).
+
+    Bez tego sprawdzenia wykaz stawiał na czele osiem funkcji `renderAnaliza*`
+    z hub-protokol.js — i pierwsze wydanie sprawozdania wskazało je jako
+    punkt startowy. Żadna nie jest wołana: wyjęcie ich do modułu byłoby
+    przenoszeniem martwego kodu, a decyzja o usunięciu należy do Operatora."""
+    return len(re.findall(r"\b" + re.escape(nazwa) + r"\b", baza)) == 1
+
+
 def main() -> int:
     duze = sorted(
         (p for p in KORZEN.glob("*.js") if p.name not in POMIJANE),
         key=lambda p: len(p.read_text(encoding="utf-8", errors="replace").splitlines()),
         reverse=True,
     )[:ILE_PLIKOW]
+    baza = caly_tekst()
 
     print("═══ KAWAŁKI DO WYJĘCIA — funkcje bez drzewa dokumentu ═══")
     razem_funkcji = 0
     razem_wierszy = 0
+    razem_martwych = 0
     for plik in duze:
         tresc = plik.read_text(encoding="utf-8", errors="replace")
         wszystkie = funkcje(tresc)
-        czyste = [
+        bez_przegladarki = [
             (nazwa, nr, ciało) for nazwa, nr, ciało in wszystkie
             if len(ciało) >= MINIMALNA_DLUGOSC
             and not PRZEGLADARKA.search("\n".join(ciało))
         ]
+        czyste = [f for f in bez_przegladarki if not martwa(f[0], baza)]
+        razem_martwych += len(bez_przegladarki) - len(czyste)
         wierszy_pliku = len(tresc.splitlines())
         print(f"\n  ── {plik.name}  ({wierszy_pliku} wierszy, "
               f"{len(wszystkie)} funkcji najwyższego poziomu) ──")
@@ -141,6 +165,8 @@ def main() -> int:
     print()
     print(f"  ─── {razem_funkcji} funkcji · {razem_wierszy} wierszy "
           f"do wyjęcia bez dotykania drzewa dokumentu")
+    print(f"      pominięto {razem_martwych} funkcji, których nikt nie woła "
+          f"(wykaz: npm run martwe)")
     print("      (rozpoznanie przybliżone — każdą trzeba przeczytać przed wyjęciem)")
     return 0
 

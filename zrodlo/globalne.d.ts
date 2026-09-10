@@ -129,6 +129,8 @@ interface Window {
   __danacoSilnik?: typeof import('./konfiguracja-silnika.js');
   /** Zależności agentów silnika i werdykty bramek audytu. */
   __danacoAgenci?: typeof import('./zaleznosci-agentow.js');
+  /** Reanaliza zakresowa (Typ E): stan paska i licznik ZAWRÓĆ. */
+  __danacoReanaliza?: typeof import('./reanaliza.js');
   /** Osłona w hub-protokol.js nad `__danacoSilnik.rygor` — sprawdzana
       wywołaniem próbnym, bo to ona łączy warstwę klasyczną z modułem. */
   __protokolGetRygor?(sprawa: unknown): string;

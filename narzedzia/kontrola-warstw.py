@@ -41,7 +41,7 @@ POWLOKI = [
                   'danacoSumMdToHtml', 'danacoSumStripMd',
                   '__danacoWTekscie',
                   '__danacoWLancuchuJs',
-                  '__danacoSilnik', '__danacoAgenci']),
+                  '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
                                  '__danacoData', '__danacoWTekscie',
                                  '__danacoWLancuchuJs']),
@@ -89,6 +89,13 @@ PROBY = """() => {
     sprawdz('__danacoSilnik.rygor', () => window.__danacoSilnik.rygor({ rygor: 'toString' }, {}), 'rygor');
   if (window.__danacoAgenci)
     sprawdz('__danacoAgenci.werdyktBramki', () => window.__danacoAgenci.werdyktBramki('nie zaliczono'), 'FAIL');
+  if (window.__danacoReanaliza)
+    sprawdz('__danacoReanaliza.zastosujZdarzenie', () => window.__danacoReanaliza.zastosujZdarzenie(
+      window.__danacoReanaliza.stanPoczatkowy(), { zawroc: 2, decyzja: 'ZAWROC' }).zawroc, 2);
+  // Wejście z hub-protokol.js do modułu reanalizy — bez paska w doku
+  // (widok startowy to nie pulpit sprawy) wywołanie ma przejść bez wyjątku.
+  if (window.__danacoReanalizaUpdate)
+    sprawdz('__danacoReanalizaUpdate', () => { window.__danacoReanalizaUpdate({ zawroc: 1 }); return 'ok'; }, 'ok');
   // Osłona w hub-protokol.js musi dojść do modułu, nie tylko stać.
   if (window.__protokolGetRygor)
     sprawdz('__protokolGetRygor', () => window.__protokolGetRygor({ rygor: 'sciezka_sn' }), 'sciezka_sn');

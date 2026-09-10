@@ -200,6 +200,15 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   zapisanych dziś w magazynie (`PASS`, `FAIL`, `POMINIETY`, obiekty z `pass`).
   `hub-protokol.js` sięga po oba moduły od razu przy wczytaniu i zatrzymuje
   się z jasnym komunikatem, gdy podstawa nie wstała przed nim.
+- `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
+  zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
+  czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła
+  sprawdzane po kolei — wartość z serwera, jej starsza nazwa, sam sygnał
+  decyzji — i trzecie ZAWRÓĆ wzywa decyzję operatora; test pilnuje, że
+  serwer podający licznik razem z sygnałem nie podbija go drugi raz. Stan
+  jest niezmienny (nowy obiekt na każde zdarzenie). Wstawienie paska,
+  arkusz i nasłuch zostają w `hub-protokol.js`; arkusz ma barwy zapasowe
+  wpisane wprost i przejdzie do `.css` razem z ich sprowadzeniem do tokenów.
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem

@@ -15,6 +15,7 @@
      window.danacoSumMdToHtml / danacoSumStripMd — streszczenia dokumentów
      window.__danacoSilnik      — rygor, reżim, tryb pracy, agenci (silnik)
      window.__danacoAgenci      — zależności agentów, werdykty bramek
+     window.__danacoReanaliza   — stan paska reanalizy (Typ E), licznik ZAWRÓĆ
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -40,6 +41,7 @@ import { przetworzFraze } from './dyktowanie.js';
 import { bezZnacznikow, naHtml as streszczenieNaHtml } from './streszczenia.js';
 import * as konfiguracjaSilnika from './konfiguracja-silnika.js';
 import * as zaleznosciAgentow from './zaleznosci-agentow.js';
+import * as reanaliza from './reanaliza.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -87,6 +89,11 @@ export function nadajNazwyGlobalne(){
   window.__danacoSilnik = konfiguracjaSilnika;
   window.__danacoAgenci = zaleznosciAgentow;
 
+  /* Reanaliza zakresowa (Typ E): przejście stanu po zdarzeniu z serwera
+     i treść paska nad czatem. Wstawienie paska i nasłuch zostają
+     w hub-protokol.js. */
+  window.__danacoReanaliza = reanaliza;
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
@@ -94,13 +101,13 @@ export function nadajNazwyGlobalne(){
   window.__danacoModuly = {
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
       'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie',
-      'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow'],
+      'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow', 'reanaliza'],
     wspolne: ['daty', 'studio-parser', 'most-parser', 'wartosci-html'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
       '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
       '__buildProtokolContext', '__danacoPrzetworzFraze',
       'danacoSumMdToHtml', 'danacoSumStripMd',
-      '__danacoSilnik', '__danacoAgenci'],
+      '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza'],
   };
 }

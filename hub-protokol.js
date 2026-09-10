@@ -4567,22 +4567,15 @@
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
-  // Kanon C-3 (MASTER §6.4): domyślny zakres + sekcje chronione/pisalne.
-  const SEKCJE_CHRONIONE = ['terminy', 'ewidencja', 'akta', 'meta'];
-  const SEKCJE_PISALNE   = ['briefing', 'ryzyko'];
-  const ZAWROC_LIMIT     = 3;   // próg eskalacji 3× ZAWRÓĆ (osobny licznik reanalizy)
-
-  let _stan = {
-    aktywna: false,          // czy trwa/ była reanaliza w tej sprawie
-    scope: 'strategia',
-    komponenty: [],
-    zawroc: 0,               // OSOBNY licznik ZAWRÓĆ (C-3)
-    chronione: SEKCJE_CHRONIONE.slice(),
-    pisalne: SEKCJE_PISALNE.slice(),
-    status: ''               // tekstowy status reanalizy
-  };
+  // Stan paska, licznik ZAWRÓĆ (kanon C-3, MASTER §6.4) i treść paska jako
+  // HTML — zrodlo/reanaliza.js, z testami. Tu zostaje warstwa widoku:
+  // arkusz, wstawienie paska w dok czatu i nasłuch zdarzeń.
+  const __R = window.__danacoReanaliza;
+  if(!__R){
+    throw new Error('hub-protokol.js (reanaliza): brak window.__danacoReanaliza — '
+      + 'assets/zbudowane/podstawa.js nie wykonał się przed tym plikiem');
+  }
+  let _stan = __R.stanPoczatkowy();
 
   function injectCss(){
     if(document.getElementById('danaco-reanaliza-css')) return;
@@ -4640,41 +4633,17 @@
   function render(){
     const strip = ensureStrip();
     if(!strip) return;
-    if(!_stan.aktywna){ strip.classList.remove('on'); strip.innerHTML = ''; return; }
-    const z = Math.max(0, _stan.zawroc | 0);
-    const crit = z >= ZAWROC_LIMIT;
-    let pips = '';
-    for(let i = 0; i < ZAWROC_LIMIT; i++) pips += '<i class="' + (i < z ? ('on' + (crit ? ' crit' : '')) : '') + '"></i>';
-    const guardSek = (_stan.chronione || []).map(s => '<span class="rz-sek guard" title="Sekcja chroniona — GUARD_SEKCJI blokuje zapis (C-3)">✋ ' + esc(s) + '</span>').join('');
-    const writeSek = (_stan.pisalne || []).map(s => '<span class="rz-sek write" title="Sekcja pisalna — reanaliza może nadpisać">✎ ' + esc(s) + '</span>').join('');
-    const kompTxt = (_stan.komponenty && _stan.komponenty.length) ? ' · ' + esc(_stan.komponenty.join(' + ')) : '';
-    strip.innerHTML =
-      '<div class="rz-row">' +
-        '<span class="rz-tag">E · reanaliza</span>' +
-        '<span class="rz-scope">' + esc(_stan.scope || 'strategia') + kompTxt + '</span>' +
-        '<span class="rz-zawroc' + (crit ? ' crit' : '') + '" title="Osobny licznik ZAWRÓĆ reanalizy (C-3) — niezależny od pipeline">' +
-          'ZAWRÓĆ <span class="rz-pips">' + pips + '</span> <b>' + z + '/' + ZAWROC_LIMIT + '</b>' +
-        '</span>' +
-      '</div>' +
-      '<div class="rz-guard"><span class="rz-glbl">GUARD ✋</span>' + guardSek + writeSek + '</div>' +
-      (_stan.status ? '<div class="rz-status">' + esc(_stan.status) + '</div>' : '') +
-      (crit ? '<div class="rz-status" style="color:var(--red,#C03030);font-weight:600">⚠ 3× ZAWRÓĆ — reanaliza wymaga decyzji operatora (checkpoint).</div>' : '');
+    const html = __R.paskHtml(_stan);
+    if(!html){ strip.classList.remove('on'); strip.innerHTML = ''; return; }
+    strip.innerHTML = html;
     strip.classList.add('on');
   }
 
-  // Zaktualizuj stan z payloadu zdarzenia `reanaliza`.
+  // Zaktualizuj stan z payloadu zdarzenia `reanaliza` (kolejność źródeł
+  // licznika ZAWRÓĆ — w zrodlo/reanaliza.js).
   function applyReanaliza(d){
     if(!d || typeof d !== 'object'){ return; }
-    _stan.aktywna = true;
-    if(d.scope) _stan.scope = d.scope;
-    if(Array.isArray(d.komponenty)) _stan.komponenty = d.komponenty;
-    if(Array.isArray(d.sekcje_chronione)) _stan.chronione = d.sekcje_chronione;
-    if(Array.isArray(d.sekcje_pisalne)) _stan.pisalne = d.sekcje_pisalne;
-    // Osobny licznik ZAWRÓĆ — przyjmij wartość z serwera, albo inkrementuj na sygnał.
-    if(d.zawroc != null && !isNaN(d.zawroc)) _stan.zawroc = Number(d.zawroc);
-    else if(d.licznik_zawroc != null && !isNaN(d.licznik_zawroc)) _stan.zawroc = Number(d.licznik_zawroc);
-    else if(d.decyzja === 'ZAWROC' || d.decyzja === 'ZAWRÓĆ' || d.zawroc_inkrement) _stan.zawroc = (_stan.zawroc | 0) + 1;
-    if(d.status || d.komunikat) _stan.status = d.status || d.komunikat;
+    _stan = __R.zastosujZdarzenie(_stan, d);
     render();
   }
   // Globalny punkt wejścia — pozwala panelowi czatu (lub innym) wstrzyknąć stan
@@ -4683,9 +4652,7 @@
 
   // Echo lokalne wysyłki Typu E — pokaż pasek od razu (zanim dojdzie SSE).
   window.__danacoReanalizaTypE = function(scope){
-    _stan.aktywna = true;
-    if(scope) _stan.scope = scope;
-    if(!_stan.status) _stan.status = 'Zastrzeżenie przyjęte — reanaliza zakresowa w toku (bez restartu pipeline).';
+    _stan = __R.echoTypuE(_stan, scope);
     render();
   };
 
@@ -4711,8 +4678,7 @@
 
   // Reset stanu reanalizy przy zmianie sprawy.
   function resetDlaSprawy(){
-    _stan = { aktywna:false, scope:'strategia', komponenty:[], zawroc:0,
-              chronione:SEKCJE_CHRONIONE.slice(), pisalne:SEKCJE_PISALNE.slice(), status:'' };
+    _stan = __R.stanPoczatkowy();
     const strip = document.getElementById('dc-reanaliza');
     if(strip){ strip.classList.remove('on'); strip.innerHTML = ''; }
   }
