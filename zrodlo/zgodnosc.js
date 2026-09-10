@@ -18,6 +18,7 @@
      window.__danacoAgenci      — zależności agentów, werdykty bramek
      window.__danacoReanaliza   — stan paska reanalizy (Typ E), licznik ZAWRÓĆ
      window.__danacoInstrukcja  — pełny tekst instrukcji dla silnika
+     window.__danacoImportPliku — import pliku albo pisma do edytora (MD/HTML/TXT)
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -44,6 +45,7 @@ import * as konfiguracjaSilnika from './konfiguracja-silnika.js';
 import * as zaleznosciAgentow from './zaleznosci-agentow.js';
 import * as reanaliza from './reanaliza.js';
 import * as instrukcjaSilnika from './instrukcja-silnika.js';
+import { naHtml as importNaHtml } from './import-pliku.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -101,6 +103,11 @@ export function nadajNazwyGlobalne(){
      — dokładnie to, co dostaje model przy wywołaniu agenta. */
   window.__danacoInstrukcja = instrukcjaSilnika;
 
+  /* Import do edytora pism: plik z dysku, pismo zapisane w sprawie, szkic
+     od modelu — treść z zewnątrz, wstawiana przez insertHTML. Woła go
+     hub-edytor.js (dawne edytorKonwertujKlient). */
+  window.__danacoImportPliku = { naHtml: importNaHtml };
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
@@ -109,13 +116,14 @@ export function nadajNazwyGlobalne(){
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
       'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie',
       'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow', 'reanaliza',
-      'instrukcja-silnika'],
+      'instrukcja-silnika', 'metodologia-agentow', 'presety-silnika', 'import-pliku'],
     wspolne: ['daty', 'studio-parser', 'most-parser', 'wartosci-html'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
       '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
       '__danacoPrzetworzFraze',
       'danacoSumMdToHtml', 'danacoSumStripMd',
-      '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza', '__danacoInstrukcja'],
+      '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza', '__danacoInstrukcja',
+      '__danacoImportPliku'],
   };
 }

@@ -42,7 +42,7 @@ POWLOKI = [
                   '__danacoWTekscie',
                   '__danacoWLancuchuJs',
                   '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza',
-                  '__danacoInstrukcja']),
+                  '__danacoInstrukcja', '__danacoImportPliku']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
                                  '__danacoData', '__danacoWTekscie',
                                  '__danacoWLancuchuJs']),
@@ -99,6 +99,9 @@ PROBY = """() => {
   // (Bez sekwencji ze znakiem „\\" w próbach: PROBY to zwykły łańcuch Pythona,
   //  więc „\\n" doszłoby do przeglądarki jako prawdziwy koniec wiersza
   //  w środku literału JavaScript — i cała seria prób padłaby na składni.)
+  if (window.__danacoImportPliku)
+    sprawdz('__danacoImportPliku.naHtml', () => window.__danacoImportPliku.naHtml(
+      '**<img src=x onerror=alert(1)>**', 'md').indexOf('<img') < 0, true);
   // Wejście z hub-protokol.js do modułu reanalizy — bez paska w doku
   // (widok startowy to nie pulpit sprawy) wywołanie ma przejść bez wyjątku.
   if (window.__danacoReanalizaUpdate)

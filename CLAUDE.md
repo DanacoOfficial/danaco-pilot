@@ -222,6 +222,14 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   `hub-protokol.js` (zna ustawienia i chwilę wygenerowania), więc kształt
   `window.__PROTOKOL_PRESETY` jest ten sam. Dostępne przez
   `window.__danacoInstrukcja.PRESETY_SILNIKA`, bez nowej nazwy na granicy.
+- `zrodlo/import-pliku.js` — import do edytora pism (dawne
+  `edytorKonwertujKlient` z `hub-edytor.js`; `window.__danacoImportPliku`).
+  **Trzecia droga treści z zewnątrz** obok odpowiedzi modelu i schowka: plik
+  z dysku, pismo zapisane w sprawie, szkic od modelu — wstawiane przez
+  `insertHTML`. HTML idzie przez czyszczenie wklejki, w Markdownie encje
+  przed formatowaniem (jak w D-09). Encje kanoniczne (`wTekscie`): dawna
+  kopia nie zamieniała apostrofu, co w treści elementu wyświetla się tak
+  samo — jedyna różnica w bajtach, sprawdzona porównaniem z dawną funkcją.
 - `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
   zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
   czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła

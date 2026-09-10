@@ -1726,56 +1726,14 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
     ev.target.value = '';
   };
 
-  // Konwersja po stronie klienta (MD/HTML/TXT) — działa offline / w DEMO
+  // Konwersja po stronie klienta (MD/HTML/TXT) — zrodlo/import-pliku.js,
+  // z testami na ładunkach wrogich. Treść z zewnątrz (plik z dysku, pismo
+  // ze sprawy, szkic od modelu) idzie potem przez insertHTML: HTML przez
+  // czyszczenie wklejki, w Markdownie encje przed formatowaniem. Bez
+  // podstawy — pusty napis, a wołający sięgają po konwersję serwerową.
   function edytorKonwertujKlient(content, fmt){
-    if(fmt === 'html'){
-      const m = content.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-      const surowy = m ? m[1] : content;
-      // Plik .html z dysku to ta sama droga wejścia co wklejka ze schowka:
-      // treść z dowolnego źródła, wstawiana potem przez innerHTML albo
-      // insertHTML. `innerHTML` nie wykonuje <script>, ale atrybuty zdarzeń
-      // na wstawionych elementach owszem. Przepuszczamy więc przez to samo
-      // czyszczenie co wklejkę (zrodlo/wklejony-html.js).
-      return edytorOczyscHTML(surowy);
-    }
-    if(fmt === 'txt'){
-      const paras = content.split(/\r?\n\r?\n/).filter(p => p.trim());
-      return paras.map(p => '<p>'+esc(p).replace(/\r?\n/g, '<br>')+'</p>').join('');
-    }
-    if(fmt === 'md'){
-      // Strip YAML front-matter
-      let md = content.replace(/^---[\s\S]*?---\s*/m, '');
-      const blocks = md.split(/\r?\n\s*\r?\n/);
-      const out = [];
-      for(const blk of blocks){
-        const b = blk.trim();
-        if(!b) continue;
-        if(b.startsWith('#### ')) { out.push('<h4>'+esc(b.slice(5))+'</h4>'); continue; }
-        if(b.startsWith('### '))  { out.push('<h3>'+esc(b.slice(4))+'</h3>'); continue; }
-        if(b.startsWith('## '))   { out.push('<h2>'+esc(b.slice(3))+'</h2>'); continue; }
-        if(b.startsWith('# '))    { out.push('<h1>'+esc(b.slice(2))+'</h1>'); continue; }
-        if(/^[-*]\s+/.test(b)){
-          const items = b.split(/\r?\n/).filter(l => /^[-*]\s+/.test(l))
-            .map(l => '<li>'+esc(l.replace(/^[-*]\s+/, ''))+'</li>').join('');
-          out.push('<ul>'+items+'</ul>'); continue;
-        }
-        if(/^\d+\.\s+/.test(b)){
-          const items = b.split(/\r?\n/).filter(l => /^\d+\.\s+/.test(l))
-            .map(l => '<li>'+esc(l.replace(/^\d+\.\s+/, ''))+'</li>').join('');
-          out.push('<ol>'+items+'</ol>'); continue;
-        }
-        if(/^[-=_]{3,}\s*$/.test(b)){ out.push('<hr>'); continue; }
-        // Inline: **bold** *italic* __underline__
-        let p = esc(b);
-        p = p.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-        p = p.replace(/__([^_]+)__/g, '<u>$1</u>');
-        p = p.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>');
-        p = p.replace(/\r?\n/g, '<br>');
-        out.push('<p>'+p+'</p>');
-      }
-      return out.join('\n');
-    }
-    return '';
+    return (window.__danacoImportPliku && typeof window.__danacoImportPliku.naHtml === 'function')
+      ? window.__danacoImportPliku.naHtml(content, fmt) : '';
   }
 
   async function edytorWstawZImportu(html, tytulSugerowany, nazwaPlik, tryb){

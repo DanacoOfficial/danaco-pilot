@@ -130,6 +130,9 @@ interface Window {
   __danacoReanaliza?: typeof import('./reanaliza.js');
   /** Pełny tekst instrukcji dla silnika — to, co dostaje model. */
   __danacoInstrukcja?: typeof import('./instrukcja-silnika.js');
+  /** Import do edytora pism — plik, pismo ze sprawy albo szkic od modelu
+      (Markdown, HTML, tekst) na HTML wstawiany przez insertHTML. */
+  __danacoImportPliku?: { naHtml(tresc: unknown, format: string): string };
   /** Osłona w hub-protokol.js nad `__danacoSilnik.rygor` — sprawdzana
       wywołaniem próbnym, bo to ona łączy warstwę klasyczną z modułem. */
   __protokolGetRygor?(sprawa: unknown): string;
