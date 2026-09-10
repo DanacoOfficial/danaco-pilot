@@ -86,18 +86,21 @@
   }
 
   // ═════════════════════════════════════════════════════════════
-  //  RYGORY i ich progi (z SKILL.md sekcja 6)
+  //  RYGORY i ich progi — moduł zrodlo/konfiguracja-silnika.js
   // ═════════════════════════════════════════════════════════════
-  const PROGI_LEX = {
-    'liberalny':  { pokaz_artykul: 3,  wzmocnij: 5,  znajdz_linie: 1, pokaz_komentarz: 0 },
-    'rygor':      { pokaz_artykul: 5,  wzmocnij: 10, znajdz_linie: 3, pokaz_komentarz: 2 },
-    'sciezka_sn': { pokaz_artykul: 10, wzmocnij: 20, znajdz_linie: 5, pokaz_komentarz: 4 },
-  };
-  const PROGI_STYL = {
-    'liberalny':  { hedging_max: 3, intro_min: 2,  formula_density: 0.5, mosty_min: 2,  skala_min: 2 },
-    'rygor':      { hedging_max: 1, intro_min: 5,  formula_density: 1.5, mosty_min: 5,  skala_min: 3 },
-    'sciezka_sn': { hedging_max: 0, intro_min: 10, formula_density: 3.0, mosty_min: 10, skala_min: 4 },
-  };
+  // Konfiguracja silnika i zależności agentów żyją w modułach
+  // (zrodlo/konfiguracja-silnika.js, zrodlo/zaleznosci-agentow.js); nazwy
+  // nadaje podstawa, którą powłoka ładuje przed tym plikiem. Bez niej ten
+  // plik nie ma z czego złożyć instrukcji dla silnika — lepiej zatrzymać
+  // się tu z jasnym komunikatem niż wywrócić przy pierwszym kliknięciu.
+  const __SILNIK = window.__danacoSilnik;
+  const __AGENCI = window.__danacoAgenci;
+  if(!__SILNIK || !__AGENCI){
+    throw new Error('hub-protokol.js: brak window.__danacoSilnik / __danacoAgenci — '
+      + 'assets/zbudowane/podstawa.js nie wykonał się przed tym plikiem');
+  }
+  const PROGI_LEX = __SILNIK.PROGI_LEX;
+  const PROGI_STYL = __SILNIK.PROGI_STYL;
 
   // ═════════════════════════════════════════════════════════════
   //  PRESETY — 15 zadań dla Claude.ai z silnikiem danaco-core-crs
@@ -329,61 +332,23 @@
   // ═════════════════════════════════════════════════════════════
   //  Pomocnicze
   // ═════════════════════════════════════════════════════════════
-  // Czyta konfigurację CRS z settings.json (przez globalne __DANACO_SETTINGS).
-  function getCRSConfig(){
-    try { return (window.__DANACO_SETTINGS || {}).crs || {}; } catch(e){ return {}; }
-  }
-  // Rygor: vault.cases[].sprawa_dane.rygor → vault.cases[].rygor → settings.crs.domyslny_rygor → 'rygor'
-  function getRygor(vc){
-    const v1 = vc && vc.sprawa_dane && vc.sprawa_dane.rygor;
-    if(v1 && PROGI_LEX[v1]) return v1;
-    const v2 = vc && vc.rygor;
-    if(v2 && PROGI_LEX[v2]) return v2;
-    const crs = getCRSConfig();
-    if(crs.domyslny_rygor && PROGI_LEX[crs.domyslny_rygor]) return crs.domyslny_rygor;
-    return 'rygor';
-  }
-  // Reżim procesowy: vault.cases[].rezim → settings.crs.domyslny_rezim → 'KPC'
-  function getRezim(vc){
-    const v = vc && (vc.rezim || (vc.sprawa_dane && vc.sprawa_dane.rezim));
-    if(v && ['KPC','KPK','KPA','PPSA','OP','KP'].includes(v)) return v;
-    const crs = getCRSConfig();
-    return crs.domyslny_rezim || 'KPC';
-  }
-  // Tryb pracy: vault.cases[].tryb_pracy → settings.crs.tryb_pracy → 'STANDARD'
-  function getTrybPracy(vc){
-    const v = vc && vc.tryb_pracy;
-    if(v && ['STANDARD','EMERGENCY','PREVIEW','PRODUKCJA','AUDYT'].includes(v)) return v;
-    const crs = getCRSConfig();
-    return crs.tryb_pracy || 'STANDARD';
-  }
-  // Czy agent jest aktywny w konfiguracji CRS (domyślnie tak)
-  function isAgentAktywny(agentKey){
-    const crs = getCRSConfig();
-    const a = (crs.agenci || {})[agentKey];
-    if(!a) return true;
-    return a.aktywny !== false;
-  }
-  // Custom instructions operatora dla danego agenta
-  function getCustomInstrukcje(agentKey){
-    const crs = getCRSConfig();
-    const a = (crs.agenci || {})[agentKey];
-    return (a && a.instrukcje) ? String(a.instrukcje).trim() : '';
-  }
+  // Konfiguracja CRS z settings.json (przez globalne __DANACO_SETTINGS).
+  // Kolejność pięter (sprawa → ustawienia → domyślne) i listy dozwolonych
+  // wartości trzyma zrodlo/konfiguracja-silnika.js; tu zostaje tylko
+  // sięgnięcie po ustawienia, których moduł sam nie czyta.
+  function getCRSConfig(){ return __SILNIK.konfiguracjaCrs(window.__DANACO_SETTINGS); }
+  function getRygor(vc){ return __SILNIK.rygor(vc, getCRSConfig()); }
+  function getRezim(vc){ return __SILNIK.rezim(vc, getCRSConfig()); }
+  function getTrybPracy(vc){ return __SILNIK.trybPracy(vc, getCRSConfig()); }
+  function isAgentAktywny(agentKey){ return __SILNIK.agentAktywny(agentKey, getCRSConfig()); }
+  function getCustomInstrukcje(agentKey){ return __SILNIK.instrukcjeAgenta(agentKey, getCRSConfig()); }
   // Expose dla zewnętrznych modułów
   window.__protokolGetRygor = getRygor;
   window.__protokolGetRezim = getRezim;
   window.__protokolGetTrybPracy = getTrybPracy;
   window.__protokolIsAgentAktywny = isAgentAktywny;
 
-  function getRygorBlok(vc){
-    const r = getRygor(vc);
-    const p = PROGI_LEX[r];
-    const s = PROGI_STYL[r];
-    return '## RYGOR PISMA\nrygor: **' + r + '** (' + (r==='sciezka_sn'?'najwyższy — pisma SN/SA':r==='rygor'?'standard procesowy':'liberalny — wersja robocza') + ')\n' +
-           'Progi LEX: pokaz_artykul ≥' + p.pokaz_artykul + ', wzmocnij ≥' + p.wzmocnij + ', znajdz_linie ≥' + p.znajdz_linie + ', pokaz_komentarz ≥' + p.pokaz_komentarz + '\n' +
-           'Progi stylu: hedging max ' + s.hedging_max + ', intro ≥' + s.intro_min + ', mosty arg. ≥' + s.mosty_min;
-  }
+  function getRygorBlok(vc){ return __SILNIK.blokRygoru(vc, getCRSConfig()); }
 
   // ═════════════════════════════════════════════════════════════
   //  AGENT_META — pełna metodologia per agent/moduł silnika
@@ -3023,72 +2988,14 @@
   //  Wstrzykiwana do pulpitu sprawy (#ps-pipeline) i sekcji audytu.
   //  Klik wiersza → openProtokolExport(agentKey) (z walidacją kolejności).
   // ═════════════════════════════════════════════════════════════
-  // Zależności agentów: agent X wymaga zakończenia agentów z `wymaga`.
-  const AGENT_DEPS = {
-    'agent-0-orchestrator':        ['agent-1-mapa','agent-2-dekonstrukcja','agent-3-lex','agent-4-subsumpcja-klasyczna','agent-5-subsumpcja-kreatywna','agent-6-contra'],
-    'agent-1-mapa':                [],
-    'agent-1-karta':               ['agent-1-mapa'],
-    'agent-2-dekonstrukcja':       ['agent-1-mapa'],
-    'agent-3-lex':                 ['agent-1-mapa','agent-2-dekonstrukcja'],
-    'agent-4-subsumpcja-klasyczna':['agent-1-mapa','agent-3-lex'],
-    'agent-5-subsumpcja-kreatywna':['agent-1-mapa','agent-3-lex'],
-    'agent-6-contra':              ['agent-4-subsumpcja-klasyczna'],
-    'agent-7-brief':               ['agent-0-orchestrator'],
-    'agent-8-redaktor':            ['agent-7-brief'],
-    'agent-9-audyt':               ['agent-8-redaktor'],
-  };
-
-  // Mapowanie preset → klucz w vault.cases[].agent_status
-  const PRESET_TO_AGENT_STATUS = {
-    'agent-0-orchestrator':        'agent_0_orchestrator',
-    'agent-1-mapa':                'agent_1_mapa',
-    'agent-1-karta':               'agent_1_karta',
-    'agent-2-dekonstrukcja':       'agent_2_dekonstrukcja',
-    'agent-3-lex':                 'agent_3_lex',
-    'agent-4-subsumpcja-klasyczna':'agent_4_subsumpcja_klasyczna',
-    'agent-5-subsumpcja-kreatywna':'agent_5_subsumpcja_kreatywna',
-    'agent-6-contra':              'agent_6_contra',
-    'agent-7-brief':               'agent_7_brief',
-    'agent-8-redaktor':            'agent_8_redaktor',
-    'agent-9-audyt':               'agent_9_audyt',
-    'danaco-strategia':            'danaco_strategia',
-    'danaco-mowa':                 'danaco_mowa',
-    'danaco-egzekucja':            'danaco_egzekucja',
-    'danaco-koszty':               'danaco_koszty',
-    'danaco-zarzuty':              'danaco_zarzuty',
-  };
-
-  // Status agenta dla danej sprawy
-  function getAgentStatus(vc, presetKey){
-    const k = PRESET_TO_AGENT_STATUS[presetKey];
-    if(!k || !vc || !vc.agent_status) return {status:'pending', last_run:'', sections:[]};
-    return vc.agent_status[k] || {status:'pending', last_run:'', sections:[]};
-  }
-
-  // Realne pokrycie merytoryczne zależności (nie sam stempel 'completed').
-  // status 'completed' jest stemplowany w hub-crm.js już na 1 linię treści w 1 sekcji
-  // (keys.some), więc do oceny „dane wejściowe gotowe" trzeba progu na realnych polach.
-  // Zwraca true gdy nie znamy progu dla danego agenta (nie blokujemy nieznanych zależności).
-  function depKompletna(vc, presetKey){
-    if(!vc) return false;
-    switch(presetKey){
-      case 'agent-1-mapa':
-        return (Array.isArray(vc.stan_faktyczny) ? vc.stan_faktyczny.length : 0) >= 1
-            && (Array.isArray(vc.kalendarium) ? vc.kalendarium.length : 0) >= 1;
-      case 'agent-2-dekonstrukcja':
-        return (((vc.dekonstrukcja && vc.dekonstrukcja._meta && vc.dekonstrukcja._meta.liczba_znalezisk) || 0) >= 1);
-      case 'agent-3-lex':
-        return (Array.isArray(vc.lex_trace) ? vc.lex_trace.length : 0) > 0;
-      default:
-        return true;  // brak zdefiniowanego progu → nie blokuj
-    }
-  }
-
-  // Czy zależności zakończone? (status 'completed' ORAZ realne pokrycie danych)
-  function depsSpełnione(vc, presetKey){
-    const deps = AGENT_DEPS[presetKey] || [];
-    return deps.every(d => getAgentStatus(vc, d).status === 'completed' && depKompletna(vc, d));
-  }
+  // Zależności agentów (agent X wymaga zakończenia agentów z listy), status
+  // agenta w sprawie i realne pokrycie danych zależności — w module
+  // zrodlo/zaleznosci-agentow.js, z testami. Stempel 'completed' pada już przy
+  // jednej linii treści, więc „gotowe" liczy się tam z progów na polach.
+  const AGENT_DEPS = __AGENCI.ZALEZNOSCI;
+  function getAgentStatus(vc, presetKey){ return __AGENCI.statusAgenta(vc, presetKey); }
+  function depKompletna(vc, presetKey){ return __AGENCI.zaleznoscKompletna(vc, presetKey); }
+  function depsSpełnione(vc, presetKey){ return __AGENCI.zaleznosciSpelnione(vc, presetKey); }
 
   window.crmRenderPipelineMatrix = function(){
     const target = document.getElementById('ps-pipeline');
@@ -3629,19 +3536,9 @@
     {k:'gate9_prognoza',           n:'Bramka 9', lab:'Prognoza i audyt',         opis:'Spójność pisma z syntezą strategiczną i oceną szans (scoring/BATNA, próg ugodowy).'},
   ];
   // Normalizacja wartości bramki (string | obiekt) → 'PASS' | 'FAIL' | 'PENDING'
-  // Spójna z _gateChip (hub-case-sections.js) i renderAnalizaAudyt (.pass).
-  function __gateNorm(raw){
-    if(raw == null) return null;
-    if(typeof raw === 'object'){
-      if(raw.pass === true) return 'PASS';
-      if(raw.pass === false) return 'FAIL';
-      raw = raw.status != null ? raw.status : (raw.wynik != null ? raw.wynik : '');
-    }
-    const s = String(raw);
-    if(/pass|ok|zalicz/i.test(s)) return 'PASS';
-    if(/fail|nie\s*zalicz|odrzu|blok/i.test(s)) return 'FAIL';
-    return 'PENDING';
-  }
+  // — zrodlo/zaleznosci-agentow.js. Dawny wzorzec zaliczenia szedł przed
+  // wzorcem odmowy i łapał podciągi: „nie zaliczono" i „blokada" wychodziły PASS.
+  function __gateNorm(raw){ return __AGENCI.werdyktBramki(raw); }
   function injectAuditGates(){
     const host = document.getElementById('audit-gates-host');
     if(!host) return;
@@ -4084,20 +3981,8 @@
     window.openProtokolExport(presetKey, '', 'wynik');
   };
 
-  // Mapowanie agent_key → sub-tab w sekcji Analiza prawna
-  function __agentKeyToSubTab(agentKey){
-    return ({
-      'agent-2-dekonstrukcja':        'dekonstrukcja',
-      'agent-3-lex':                  'lex',
-      'agent-4-subsumpcja-klasyczna': 'klasyczna',
-      'agent-5-subsumpcja-kreatywna': 'kreatywna',
-      'agent-6-contra':               'contra',
-      'agent-7-brief':                'brief',
-      'agent-8-redaktor':             'redaktor',
-      'agent-9-audyt':                'audyt',
-      'agent-0-orchestrator':         'audyt',  // synteza Agent-0 też pokazujemy w 10 · Audyt+Synteza
-    })[agentKey] || null;
-  }
+  // Mapowanie agent_key → sub-tab w sekcji Analiza prawna (zrodlo/zaleznosci-agentow.js)
+  function __agentKeyToSubTab(agentKey){ return __AGENCI.podzakladkaAgenta(agentKey); }
   // Zapisz surowy MD per sekcja do vault.cases[].mapa_sekcje_md (fallback rendering gdy brak struktur danych)
   async function __zapiszSekcjeMdDoVault(caseId, sectionId, sekcje){
     const field = sectionId === 'mapa' ? 'mapa_sekcje_md'

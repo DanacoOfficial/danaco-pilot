@@ -124,6 +124,14 @@ interface Window {
   /** Wartość wstawiana do łańcucha JavaScript wewnątrz atrybutu zdarzenia.
       Zamiana na encje sama tego nie domyka — patrz zrodlo/wartosci-html.js. */
   __danacoWLancuchuJs?(wartosc: unknown): string;
+  /** Konfiguracja silnika: rygor, reżim, tryb pracy, agenci. Woła ją
+      hub-protokol.js przy składaniu każdej instrukcji dla silnika. */
+  __danacoSilnik?: typeof import('./konfiguracja-silnika.js');
+  /** Zależności agentów silnika i werdykty bramek audytu. */
+  __danacoAgenci?: typeof import('./zaleznosci-agentow.js');
+  /** Osłona w hub-protokol.js nad `__danacoSilnik.rygor` — sprawdzana
+      wywołaniem próbnym, bo to ona łączy warstwę klasyczną z modułem. */
+  __protokolGetRygor?(sprawa: unknown): string;
 
   /* ── Czego moduły jeszcze POTRZEBUJĄ od warstwy klasycznej ──────
      Ta sekcja jest właściwym długiem paczki FUND-02: każdy wpis to

@@ -40,7 +40,8 @@ POWLOKI = [
                   '__buildProtokolContext', '__danacoPrzetworzFraze',
                   'danacoSumMdToHtml', 'danacoSumStripMd',
                   '__danacoWTekscie',
-                  '__danacoWLancuchuJs']),
+                  '__danacoWLancuchuJs',
+                  '__danacoSilnik', '__danacoAgenci']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
                                  '__danacoData', '__danacoWTekscie',
                                  '__danacoWLancuchuJs']),
@@ -84,6 +85,13 @@ PROBY = """() => {
   if (window.__danacoPrzetworzFraze)
     sprawdz('__danacoPrzetworzFraze', () =>
       window.__danacoPrzetworzFraze('czy sąd orzekł', { dyk_interpunkcja: true }), 'Czy sąd orzekł?');
+  if (window.__danacoSilnik)
+    sprawdz('__danacoSilnik.rygor', () => window.__danacoSilnik.rygor({ rygor: 'toString' }, {}), 'rygor');
+  if (window.__danacoAgenci)
+    sprawdz('__danacoAgenci.werdyktBramki', () => window.__danacoAgenci.werdyktBramki('nie zaliczono'), 'FAIL');
+  // Osłona w hub-protokol.js musi dojść do modułu, nie tylko stać.
+  if (window.__protokolGetRygor)
+    sprawdz('__protokolGetRygor', () => window.__protokolGetRygor({ rygor: 'sciezka_sn' }), 'sciezka_sn');
   return wynik;
 }"""
 

@@ -13,6 +13,8 @@
      window.__buildProtokolContext — kontekst sprawy składany dla silnika
      window.__danacoPrzetworzFraze — fraza z rozpoznawania mowy na zdanie
      window.danacoSumMdToHtml / danacoSumStripMd — streszczenia dokumentów
+     window.__danacoSilnik      — rygor, reżim, tryb pracy, agenci (silnik)
+     window.__danacoAgenci      — zależności agentów, werdykty bramek
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -36,6 +38,8 @@ import { zeStrony, zWorda } from './wklejony-html.js';
 import { zbuduj as zbudujKontekst } from './kontekst-sprawy.js';
 import { przetworzFraze } from './dyktowanie.js';
 import { bezZnacznikow, naHtml as streszczenieNaHtml } from './streszczenia.js';
+import * as konfiguracjaSilnika from './konfiguracja-silnika.js';
+import * as zaleznosciAgentow from './zaleznosci-agentow.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -76,6 +80,13 @@ export function nadajNazwyGlobalne(){
   window.danacoSumMdToHtml = streszczenieNaHtml;
   window.danacoSumStripMd = bezZnacznikow;
 
+  /* Konfiguracja silnika i zależności agentów. Woła je hub-protokol.js
+     przy składaniu każdej instrukcji dla silnika i przy matrycy pipeline'u.
+     Wystawiony jest obiekt przestrzeni nazw modułu — tylko do odczytu,
+     więc warstwa klasyczna nie podmieni progów rygoru przez przypadek. */
+  window.__danacoSilnik = konfiguracjaSilnika;
+  window.__danacoAgenci = zaleznosciAgentow;
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
@@ -83,12 +94,13 @@ export function nadajNazwyGlobalne(){
   window.__danacoModuly = {
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
       'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie',
-      'streszczenia'],
+      'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow'],
     wspolne: ['daty', 'studio-parser', 'most-parser', 'wartosci-html'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
       '__danacoWklejkaZeStrony', '__danacoWklejkaZWorda',
       '__buildProtokolContext', '__danacoPrzetworzFraze',
-      'danacoSumMdToHtml', 'danacoSumStripMd'],
+      'danacoSumMdToHtml', 'danacoSumStripMd',
+      '__danacoSilnik', '__danacoAgenci'],
   };
 }

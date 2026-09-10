@@ -179,6 +179,22 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   z ekranu ani nie zapali się na czerwono, tylko przestanie docierać do
   modelu. Dwanaście przypadków testowych pilnuje, że każda sekcja pojawia
   się, gdy ma dane, i znika, gdy ich nie ma.
+- `zrodlo/konfiguracja-silnika.js` — rygor (progi LEX i stylu), reżim
+  procesowy, tryb pracy, aktywność i instrukcje agentów. Każde rozstrzygnięcie
+  ma trzy piętra: sprawa → `settings.crs` → wartość domyślna; ustawienia
+  wchodzą parametrem, więc kolejność pięter jest sprawdzana w Node. Wystawiony
+  jako `window.__danacoSilnik` (obiekt przestrzeni nazw modułu, tylko do
+  odczytu). Rygor spoza tablicy — także „toString" — spada piętro niżej,
+  zamiast wywrócić blok rygoru, który idzie do każdej instrukcji dla silnika.
+- `zrodlo/zaleznosci-agentow.js` — kolejność agentów silnika, ich status
+  w sprawie, realne pokrycie danych zależności (stempel `completed` pada już
+  przy jednej linii treści, więc to za mało) i werdykt bramki audytu
+  (`window.__danacoAgenci`). **Werdykt czytany z tekstu:** wzorzec zaliczenia
+  szedł przed wzorcem odmowy i łapał podciągi — „nie zaliczono" i „blokada"
+  świeciły na zielono. Test pilnuje obu kierunków i wartości faktycznie
+  zapisanych dziś w magazynie (`PASS`, `FAIL`, `POMINIETY`, obiekty z `pass`).
+  `hub-protokol.js` sięga po oba moduły od razu przy wczytaniu i zatrzymuje
+  się z jasnym komunikatem, gdy podstawa nie wstała przed nim.
 - `zrodlo/globalne.d.ts` — **spis granicy sprawdzany maszynowo**. Nie wykonuje
   się; opisuje, co moduły wystawiają na `window` i czego z `window` jeszcze
   potrzebują od warstwy klasycznej. Druga z tych sekcji jest właściwym długiem
