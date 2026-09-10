@@ -19,6 +19,7 @@
      window.__danacoReanaliza   — stan paska reanalizy (Typ E), licznik ZAWRÓĆ
      window.__danacoInstrukcja  — pełny tekst instrukcji dla silnika
      window.__danacoImportPliku — import pliku albo pisma do edytora (MD/HTML/TXT)
+     window.__danacoBase64      — bajty ↔ base64 (pliki) i base64url (klucze dostępu)
 
    Druga granica to `wejscie-wspolne.js`: parsery bloków sterujących
    i formatowanie dat, których potrzebuje także E-Admin — a ten podstawy
@@ -46,6 +47,7 @@ import * as zaleznosciAgentow from './zaleznosci-agentow.js';
 import * as reanaliza from './reanaliza.js';
 import * as instrukcjaSilnika from './instrukcja-silnika.js';
 import { naHtml as importNaHtml, tekstNaHtml, tekstNaHtmlWWierszu } from './import-pliku.js';
+import { buforNaBase64, buforNaBase64url, base64urlNaBufor } from './base64.js';
 
 export function nadajNazwyGlobalne(){
   window.__danacoUsterka = usterka;
@@ -114,6 +116,16 @@ export function nadajNazwyGlobalne(){
     tekstNaHtmlWWierszu: tekstNaHtmlWWierszu,
   };
 
+  /* Base64: pliki wgrywane z edytora oraz identyfikatory i wyzwania kluczy
+     dostępu (WebAuthn) na ekranie blokady i w ustawieniach konta. Dwie
+     kopie base64url w hub-lockscreen.js i hub-pozostale.js były identyczne
+     — stały obie na drodze logowania. */
+  window.__danacoBase64 = {
+    buforNaBase64: buforNaBase64,
+    buforNaBase64url: buforNaBase64url,
+    base64urlNaBufor: base64urlNaBufor,
+  };
+
   /* Spis tego, co przeszło już na moduły — wgląd operatora z konsoli
      przeglądarki, potwierdzenie, że podstawa faktycznie się wykonała.
      Miarę postępu paczki liczy `narzedzia/kontrola-modulow.py` ze źródeł;
@@ -122,7 +134,8 @@ export function nadajNazwyGlobalne(){
     podstawa: ['usterki', 'dane', 'dostepnosc', 'trasa', 'skaner-lokalny',
       'drag', 'markdown-mini', 'wklejony-html', 'kontekst-sprawy', 'dyktowanie',
       'streszczenia', 'konfiguracja-silnika', 'zaleznosci-agentow', 'reanaliza',
-      'instrukcja-silnika', 'metodologia-agentow', 'presety-silnika', 'import-pliku'],
+      'instrukcja-silnika', 'metodologia-agentow', 'presety-silnika', 'import-pliku',
+      'base64'],
     wspolne: ['daty', 'studio-parser', 'most-parser', 'wartosci-html'],
     globalneZeZgodnosci: ['__danacoUsterka', '__danacoUsterki',
       '__danacoDane', '__skanAgentStatus', '__skanLokalny', '__crsMdMiniHtml',
@@ -130,6 +143,6 @@ export function nadajNazwyGlobalne(){
       '__danacoPrzetworzFraze',
       'danacoSumMdToHtml', 'danacoSumStripMd',
       '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza', '__danacoInstrukcja',
-      '__danacoImportPliku'],
+      '__danacoImportPliku', '__danacoBase64'],
   };
 }

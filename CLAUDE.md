@@ -238,6 +238,13 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   `tekstNaHtmlWWierszu`, dawne `_studioTekstNaHtml*`) — tekst od modelu
   wstawiany przez boczny czat do dokumentu albo w miejsce fragmentu. Bez
   żadnego formatowania: znacznik w odpowiedzi modelu ma się wyświetlić.
+- `zrodlo/base64.js` — bajty ↔ base64 (pliki wgrywane z edytora, porcjami
+  po 32 KiB) i base64url (identyfikatory i wyzwania kluczy dostępu WebAuthn
+  na ekranie blokady i w ustawieniach konta); `window.__danacoBase64`. Dwie
+  kopie base64url w `hub-lockscreen.js` i `hub-pozostale.js` były
+  identyczne co do znaku — obie stały na drodze logowania. Moduł
+  sprawdzony względem `Buffer` z Node i porównaniem ze wszystkimi trzema
+  dawnymi kopiami na losowych buforach.
 - `zrodlo/reanaliza.js` — reanaliza zakresowa (Typ E): przejście stanu po
   zdarzeniu `reanaliza` z serwera, echo lokalne wysyłki i treść paska nad
   czatem (`window.__danacoReanaliza`). **Licznik ZAWRÓĆ** ma trzy źródła

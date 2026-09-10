@@ -139,6 +139,8 @@ interface Window {
     /** Tekst od modelu → treść w wierszu (fragment wewnątrz akapitu). */
     tekstNaHtmlWWierszu(tekst: unknown): string;
   };
+  /** Base64 — pliki (zwykła postać) i klucze dostępu WebAuthn (base64url). */
+  __danacoBase64?: typeof import('./base64.js');
   /** Osłona w hub-protokol.js nad `__danacoSilnik.rygor` — sprawdzana
       wywołaniem próbnym, bo to ona łączy warstwę klasyczną z modułem. */
   __protokolGetRygor?(sprawa: unknown): string;

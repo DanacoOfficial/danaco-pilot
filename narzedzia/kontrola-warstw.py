@@ -42,7 +42,7 @@ POWLOKI = [
                   '__danacoWTekscie',
                   '__danacoWLancuchuJs',
                   '__danacoSilnik', '__danacoAgenci', '__danacoReanaliza',
-                  '__danacoInstrukcja', '__danacoImportPliku']),
+                  '__danacoInstrukcja', '__danacoImportPliku', '__danacoBase64']),
     ('E-Admin', '/eadmin.html', ['DanacoStudioParser', 'DanacoMostParser',
                                  '__danacoData', '__danacoWTekscie',
                                  '__danacoWLancuchuJs']),
@@ -105,6 +105,13 @@ PROBY = """() => {
   if (window.__danacoImportPliku)
     sprawdz('__danacoImportPliku.tekstNaHtml', () => window.__danacoImportPliku.tekstNaHtml(
       '<script>alert(1)</script>').indexOf('<script') < 0, true);
+  if (window.__danacoBase64)
+    sprawdz('__danacoBase64 (base64url tam i z powrotem)', () => {
+      const b = new Uint8Array([0, 251, 255, 62, 63, 1, 2, 3, 4]);
+      const t = window.__danacoBase64.buforNaBase64url(b.buffer);
+      const z = new Uint8Array(window.__danacoBase64.base64urlNaBufor(t));
+      return t + '|' + z.join(',');
+    }, 'APv_Pj8BAgME|0,251,255,62,63,1,2,3,4');
   // Wejście z hub-protokol.js do modułu reanalizy — bez paska w doku
   // (widok startowy to nie pulpit sprawy) wywołanie ma przejść bez wyjątku.
   if (window.__danacoReanalizaUpdate)

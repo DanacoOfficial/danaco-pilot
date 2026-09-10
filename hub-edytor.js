@@ -1672,15 +1672,11 @@ ${opName?'<p style="margin-top:18px"><em>działający osobiście / pełnomocnik:
   };
 
   // Kodowanie ArrayBuffer → base64 — chunked, bez RangeError dla dużych plików
+  // Bajty wgrywanego pliku → base64, porcjami po 32 KiB — zrodlo/base64.js.
   function arrayBufferToBase64(buf){
-    const bytes = new Uint8Array(buf);
-    const CHUNK = 0x8000; // 32 KB — bezpieczny rozmiar dla apply()
-    let binary = '';
-    for(let i = 0; i < bytes.length; i += CHUNK){
-      const slice = bytes.subarray(i, Math.min(i + CHUNK, bytes.length));
-      binary += String.fromCharCode.apply(null, slice);
-    }
-    return btoa(binary);
+    const m = window.__danacoBase64;
+    if(!m) throw new Error('Brak window.__danacoBase64 — podstawa (assets/zbudowane/podstawa.js) nie wstała.');
+    return m.buforNaBase64(buf);
   }
 
   window.edytorImportFileSelected = function(ev){

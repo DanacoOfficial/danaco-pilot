@@ -32,20 +32,15 @@
     }
     return await r.json();
   }
-  function b64urlToBuf(b64u){
-    b64u = b64u.replace(/-/g,'+').replace(/_/g,'/');
-    while(b64u.length % 4) b64u += '=';
-    const bin = atob(b64u);
-    const buf = new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++) buf[i] = bin.charCodeAt(i);
-    return buf.buffer;
+  // base64url ↔ ArrayBuffer dla WebAuthn — zrodlo/base64.js (jedna kopia
+  // zamiast dwóch identycznych, tu i w hub-pozostale.js; z testami).
+  function __b64(){
+    const m = window.__danacoBase64;
+    if(!m) throw new Error('Brak window.__danacoBase64 — podstawa (assets/zbudowane/podstawa.js) nie wstała.');
+    return m;
   }
-  function bufToB64url(buf){
-    const bytes = new Uint8Array(buf);
-    let s = '';
-    for(let i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
-    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  }
+  function b64urlToBuf(b64u){ return __b64().base64urlNaBufor(b64u); }
+  function bufToB64url(buf){ return __b64().buforNaBase64url(buf); }
   function getToken(){
     try { return localStorage.getItem(TOKEN_KEY) || ''; } catch(e){ return ''; }
   }
