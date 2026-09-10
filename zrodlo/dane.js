@@ -58,8 +58,17 @@
    pierwsza. Okna list przeszły tutaj, do tablicy POLITYKA; okno `vault.json`
    zostało 10 s, bo tyle i tak obowiązywało, gdy tamta pamięć wygasała.
 
+   ── Strażnik sesji (401) ──────────────────────────────────────────
+   Też przeniesiony z hub-core.js, gdzie był osobną warstwą na
+   `window.fetch`. Wygasła sesja daje 401 na każdym wywołaniu danych,
+   a moduły ponawiały je dziesiątkami (audyt: 53 żądania po 401).
+   Pierwsze 401 na adresie danych przekierowuje RAZ do /login, a odpowiedź
+   wraca do wołającego bez zmian. Działa tylko przy serwerze (http/https)
+   i nie na samej stronie logowania — tak jak dotąd.
+
    Nazwę globalną (`window.__danacoDane`) nadaje `zgodnosc.js`.
    ════════════════════════════════════════════════════════════════════ */
+import { usterka } from './usterki.js';
 
 const PAMIEC_MS = 800;
 const POJEMNOSC = 60;   // wpisów w pamięci; starsze ustępują nowym
@@ -102,6 +111,24 @@ const POLITYKA = [
   [/\/vault\.json$/, 10000],
   [/\/api\/(biblioteka|lex)\//, 3000],
 ];
+
+/* Adresy danych, na których 401 znaczy „sesja wygasła". */
+const ADRES_DANYCH = /\/api\/|\/vault(\.json|-full)|\/pliki\//;
+let przekierowano = false;
+
+/** @param {Response} odpowiedz @param {unknown} zasob */
+function straznikSesji(odpowiedz, zasob){
+  if(przekierowano || !odpowiedz || odpowiedz.status !== 401) return;
+  const z = /** @type {any} */ (zasob);
+  const url = String((z && (z.url || z)) || '');
+  if(!ADRES_DANYCH.test(url)) return;
+  if(location.pathname.indexOf('/login') >= 0) return;
+  przekierowano = true;
+  console.warn('[DANACO] 401 — sesja wygasła, przekierowanie do logowania');
+  setTimeout(() => {
+    try { location.href = '/login'; } catch(e){ usterka(e, 'zrodlo/dane.js:straznikSesji'); }
+  }, 50);
+}
 
 function oknoPamieci(sciezka){
   for(const [wzor, ms] of POLITYKA){ if(wzor.test(sciezka)) return ms; }
@@ -157,7 +184,14 @@ export function zainstaluj(){
   if(zainstalowana) return false;
   zainstalowana = true;
 
-  const pierwotny = window.fetch.bind(window);
+  const natywny = window.fetch.bind(window);
+  // Strażnik sesji tylko przy serwerze — otwarta z dysku (file://) aplikacja
+  // nie ma sesji ani strony logowania.
+  const trybSerwera = location.protocol === 'http:' || location.protocol === 'https:';
+  /** @type {(zasob: any, init?: any) => Promise<Response>} */
+  const pierwotny = trybSerwera
+    ? (zasob, init) => natywny(zasob, init).then(o => { straznikSesji(o, zasob); return o; })
+    : natywny;
 
   window.fetch = function(zasob, init){
     // `zasob` bywa napisem, obiektem Request albo URL — tylko dwa pierwsze

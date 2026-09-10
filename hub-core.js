@@ -7,33 +7,9 @@
   window.__DANACO_API_BASE__ = location.origin;
   window.__DANACO_API_MODE__ = (location.protocol === 'http:' || location.protocol === 'https:');
 
-  // ── Globalny strażnik sesji: gdy API zwraca 401 (wygasła sesja / wylogowanie),
-  //    przekieruj RAZ do /login zamiast zapętlać dziesiątki ponawianych żądań
-  //    (audyt: „retry-storm" 53 żądań po 401). Działa centralnie dla wszystkich modułów.
-  (function(){
-    if(!window.__DANACO_API_MODE__ || window.__danaco401Patched) return;
-    window.__danaco401Patched = true;
-    var _origFetch = window.fetch.bind(window);
-    var _redirecting = false;
-    window.fetch = function(){
-      var args = arguments;
-      return _origFetch.apply(null, args).then(function(r){
-        try {
-          if(r && r.status === 401 && !_redirecting){
-            var inp = args[0];
-            var u = (inp && (inp.url || inp)) + '';
-            var isData = /\/api\/|\/vault(\.json|-full)|\/pliki\//.test(u);
-            if(isData && location.pathname.indexOf('/login') < 0){
-              _redirecting = true;
-              console.warn('[DANACO] 401 — sesja wygasła, przekierowanie do logowania');
-              setTimeout(function(){ try { location.href = '/login'; } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:29'); } }, 50);
-            }
-          }
-        } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-core.js:32'); }
-        return r;
-      });
-    };
-  })();
+  // ── Strażnik sesji (401 → jedno przekierowanie do /login) — przeniesiony
+  //    do zrodlo/dane.js (FUND-04). Był tu osobną warstwą na window.fetch;
+  //    teraz działa w jedynej warstwie danych, z testami.
 
   window.__loadVaultFromServer = async function(){
     if(!window.__DANACO_API_MODE__) return null;

@@ -122,7 +122,11 @@ z sumą zapisaną przy ostatniej budowie i zatrzymuje rewizję przy rozjeździe.
   zakładał na nią drugą (30 s dla list, 4 s dla `vault.json`), która
   `cache: 'reload'` nie znała; jej okna list przeszły do tablicy `POLITYKA`
   w tym module. Pamięci nie dokłada się w innym pliku — okno dla nowego
-  adresu dopisuje się tutaj, z testem.
+  adresu dopisuje się tutaj, z testem. Tu mieszka też **strażnik sesji**
+  (dawniej osobna warstwa w `hub-core.js`): pierwsze 401 na adresie danych
+  przekierowuje raz do `/login`. Na `window.fetch` są odtąd trzy warstwy —
+  pasek postępu (`hub-ux.js`), wyzwalacze przeładowania
+  (`hub-autorefresh.js`) i ta.
 - `zrodlo/dostepnosc.js` — prymitywy dostępności działające na gotowym drzewie:
   nazwy obszarów przewijalnych, wiązanie etykiet z polami, nazwy pól, nawigacja
   jako jeden przystanek Tab.

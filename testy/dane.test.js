@@ -193,6 +193,60 @@ test('adres z innego źródła nie wchodzi do pamięci', async () => {
   assert.equal(wywolania.length, 2);
 });
 
+/* ── Strażnik sesji (401) ─────────────────────────────────────── */
+
+/* Środowisko z serwerem: protokół http, ścieżka strony i odpowiedź 401
+   dla wskazanych adresów. Przypisanie location.href jest zapisywane. */
+function srodowiskoZSesja({ sciezka = '/', protokol = 'http:', na401 = [] } = {}){
+  const przejscia = [];
+  const wywolania = [];
+  globalThis.location = /** @type {any} */ ({
+    origin: 'http://localhost', protocol: protokol, pathname: sciezka,
+    get href(){ return 'http://localhost' + sciezka; },
+    set href(v){ przejscia.push(v); },
+  });
+  globalThis.window = /** @type {any} */ ({
+    addEventListener(){},
+    fetch(zasob){
+      const url = typeof zasob === 'string' ? zasob : zasob && zasob.url;
+      wywolania.push(url);
+      return Promise.resolve(new Response('{}', { status: na401.includes(url) ? 401 : 200 }));
+    },
+  });
+  return { przejscia, wywolania };
+}
+const chwila = ms => new Promise(r => setTimeout(r, ms));
+
+test('pierwsze 401 na adresie danych przekierowuje raz do logowania', async () => {
+  const { przejscia } = srodowiskoZSesja({ na401: ['/api/sprawy', '/vault.json'] });
+  const dane = await swiezyModul();
+  dane.zainstaluj();
+
+  const r = await window.fetch('/api/sprawy');
+  await window.fetch('/vault.json');
+  await chwila(80);
+  assert.equal(r.status, 401, 'odpowiedź wraca do wołającego bez zmian');
+  assert.deepEqual(przejscia, ['/login'], 'jedno przekierowanie, nie lawina');
+});
+
+test('401 poza adresami danych, na stronie logowania i bez serwera — bez przekierowania', async () => {
+  // Obiekty, nie krotki: tablica krotek o różnych kształtach daje dla
+  // kontroli typów sumę typów na każdej pozycji.
+  const przypadki = [
+    { opis: 'adres spoza danych', ustawienia: { na401: ['/favicon.ico'] }, adres: '/favicon.ico' },
+    { opis: 'strona logowania', ustawienia: { sciezka: '/login', na401: ['/api/sprawy'] }, adres: '/api/sprawy' },
+    { opis: 'aplikacja z dysku', ustawienia: { protokol: 'file:', na401: ['/api/sprawy'] }, adres: '/api/sprawy' },
+  ];
+  for(const { opis, ustawienia, adres } of przypadki){
+    const { przejscia } = srodowiskoZSesja(ustawienia);
+    const dane = await swiezyModul();
+    dane.zainstaluj();
+    await window.fetch(adres);
+    await chwila(80);
+    assert.deepEqual(przejscia, [], opis);
+  }
+});
+
 /* Zegar przesuwany ręcznie: okna pamięci liczą się z Date.now(). */
 function zegar(){
   const pierwotny = Date.now;
