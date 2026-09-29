@@ -1,6 +1,10 @@
 {
   "komputer-operatora": {
-    "dostep": "",
-    "_uwaga": "Po zainstalowaniu serwera OpenSSH na komputerze Operatora (Windows) wpisz tu host/alias, np. \"ssh operator@10.66.0.10\" — kropka stanu w /eadmin przejdzie z „wymaga konfiguracji\" na test rzeczywisty."
+    "dostep": "ssh komputer",
+    "_uwaga": "Alias komputer z ~/.ssh/config konta admin (tunel zwrotny przez danaco-server, 127.0.0.1:2222). Test w /eadmin pokaże „ok”, gdy komputer dostanie klucz techniczny skryptem właściciela i tunel będzie włączony."
+  },
+  "danaco-data": {
+    "dostep": "ssh danaco-data",
+    "_uwaga": "Alias z ~/.ssh/config konta admin; zastępuje domyślne ubuntu@10.66.0.2 z hub_eadmin.py."
   }
 }
