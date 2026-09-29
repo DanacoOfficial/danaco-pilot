@@ -4,5 +4,9 @@
   },
   {
     "katalog": "/srv/danaco/danaco-hub/aplikacja/.claude-eadmin-dnacompl"
+  },
+  {
+    "id": "pilot-danaco-core",
+    "katalog": "/srv/danaco/danaco-hub/aplikacja/.claude-eadmin-core"
   }
 ]
