@@ -31,21 +31,34 @@ PLIK_REJESTR = os.path.join(KATALOG_KONF, 'srodowiska.json')
 PLIK_OVH_CACHE = os.path.join(KATALOG_KONF, 'srodowiska-ovh.json')
 PLIK_OVH_API = os.path.join(KATALOG_KONF, 'ovh-api.json')
 
+# Adres typu 'ssh' to alias z ~/.ssh/config konta usługi (blok zarządzany
+# danaco-serwery: konto admin, klucz techniczny).
 KANONICZNE = [
     {'id': 'danaco-system', 'nazwa': 'danaco-system (ten serwer)',
      'typ': 'lokalny', 'adres': '',
      'opis': 'Serwer aplikacji — bieg wykonywany lokalnie', 'dostepne': True},
+    {'id': 'danaco-nexus', 'nazwa': 'danaco-nexus',
+     'typ': 'ssh', 'adres': 'danaco-nexus',
+     'opis': 'programy i obliczenia - wszystkie programy Danaco',
+     'dostepne': True},
+    {'id': 'danaco-server', 'nazwa': 'danaco-server',
+     'typ': 'ssh', 'adres': 'danaco-server',
+     'opis': 'Serwer narzędziowy (Ryzen 9, 62 GB RAM, bez GPU)',
+     'dostepne': True},
     {'id': 'danaco-data', 'nazwa': 'danaco-data',
-     'typ': 'ssh', 'adres': 'ubuntu@10.66.0.2',
-     'opis': 'Serwer danych (WireGuard)', 'dostepne': True},
+     'typ': 'ssh', 'adres': 'danaco-data',
+     'opis': 'Serwer danych', 'dostepne': True},
     {'id': 'danaco-web', 'nazwa': 'danaco-web',
-     'typ': 'ssh', 'adres': 'ubuntu@10.66.0.3',
-     'opis': 'Serwer WWW (WireGuard)', 'dostepne': True},
+     'typ': 'ssh', 'adres': 'danaco-web',
+     'opis': 'Serwer WWW', 'dostepne': True},
+    # Windows z serwerem OpenSSH za tunelem zwrotnym na danaco-server.
+    # Po wgraniu klucza technicznego skryptem właściciela: dostepne=True.
     {'id': 'moj-komputer', 'nazwa': 'Mój komputer',
-     'typ': 'agent', 'adres': '',
+     'typ': 'ssh', 'adres': 'komputer',
      'opis': 'Komputer Operatora (Windows) — praca na plikach lokalnych',
      'dostepne': False,
-     'powod': 'agent Danaco na komputerze Operatora nie jest jeszcze podłączony'},
+     'powod': 'komputer Operatora nie ma jeszcze klucza technicznego '
+              '(skrypt właściciela) — tunel SSH przez danaco-server nieaktywny'},
 ]
 
 
@@ -130,7 +143,7 @@ def ovh_odswiez():
             try:
                 for ip in _ovh_get(cfg, '/vps/' + str(nazwa) + '/ips'):
                     if ':' not in str(ip):          # preferuj IPv4
-                        wpis['adres'] = 'ubuntu@' + str(ip)
+                        wpis['adres'] = 'admin@' + str(ip)
                         break
             except Exception as e:  # noqa: BLE001 — maszyna bez adresu = niedostepna
                 log.warning('OVH /vps/%s/ips: %s — nie ustalono adresu',
@@ -153,7 +166,7 @@ def ovh_odswiez():
                         continue
                     wpis = {'id': 'ovh-cloud-' + nazwa.split()[0],
                             'nazwa': nazwa.split()[0], 'typ': 'ssh',
-                            'adres': 'ubuntu@' + ip,
+                            'adres': 'admin@' + ip,
                             'opis': 'OVH Public Cloud', 'dostepne': True,
                             'wirtualne': nazwa.lower().startswith('r3')}
                     if wpis['wirtualne']:
@@ -219,7 +232,8 @@ def lista(odswiez=False):
         ovh, blad_ovh = ovh_odswiez()
     else:
         ovh = _wczytaj_json(PLIK_OVH_CACHE, [])
-    nazwy_kanoniczne = {'danaco-system', 'danaco-data', 'danaco-web'}
+    nazwy_kanoniczne = {'danaco-system', 'danaco-nexus', 'danaco-server',
+                        'danaco-data', 'danaco-web'}
     if isinstance(ovh, list):
         for w in ovh:
             if not (isinstance(w, dict) and w.get('id')) or w['id'] in widziane:
