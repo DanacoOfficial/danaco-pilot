@@ -1,0 +1,488 @@
+{
+  "marka": "Danaco Pilot",
+  "norma": "WCAG 2.1 AA",
+  "liczba_pomiarow": 48,
+  "niezaliczone": 0,
+  "pomiary": [
+    {
+      "motyw": "jasny",
+      "przod": "tekst",
+      "tyl": "tlo",
+      "wartosc_przod": "#0E3A43",
+      "wartosc_tyl": "#EDF1F2",
+      "kontrast": 10.83,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#0E3A43",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 11.56,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst",
+      "tyl": "panel",
+      "wartosc_przod": "#0E3A43",
+      "wartosc_tyl": "#FFFFFF",
+      "kontrast": 12.32,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-2",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#406168",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 6.3,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-2",
+      "tyl": "panel",
+      "wartosc_przod": "#406168",
+      "wartosc_tyl": "#FFFFFF",
+      "kontrast": 6.71,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-3",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#6B8F96",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 3.29,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-3",
+      "tyl": "panel",
+      "wartosc_przod": "#6B8F96",
+      "wartosc_tyl": "#FFFFFF",
+      "kontrast": 3.5,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "akcent-tekst",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#89520A",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 6.02,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "akcent-tekst",
+      "tyl": "akcent-tlo",
+      "wartosc_przod": "#89520A",
+      "wartosc_tyl": "#FEF6EC",
+      "kontrast": 5.99,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "sukces",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#0E7E5B",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 4.74,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "uwaga",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#A3370A",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 6.34,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "blad",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#99201A",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 7.65,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "sukces",
+      "tyl": "sukces-tlo",
+      "wartosc_przod": "#0E7E5B",
+      "wartosc_tyl": "#E8FCF6",
+      "kontrast": 4.74,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "uwaga",
+      "tyl": "uwaga-tlo",
+      "wartosc_przod": "#A3370A",
+      "wartosc_tyl": "#FEEFE9",
+      "kontrast": 6.03,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "blad",
+      "tyl": "blad-tlo",
+      "wartosc_przod": "#99201A",
+      "wartosc_tyl": "#FCECEB",
+      "kontrast": 7.12,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-na-dzialaniu",
+      "tyl": "dzialanie",
+      "wartosc_przod": "#FAFBFB",
+      "wartosc_tyl": "#0E3A43",
+      "kontrast": 11.88,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-na-bledzie",
+      "tyl": "blad",
+      "wartosc_przod": "#FAFBFB",
+      "wartosc_tyl": "#99201A",
+      "kontrast": 7.86,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "tekst-na-akcencie",
+      "tyl": "akcent",
+      "wartosc_przod": "#0E3A43",
+      "wartosc_tyl": "#F0A03A",
+      "kontrast": 5.74,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "fokus",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#B46B0E",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 3.9,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "obrys-kontrolki",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#6B8F96",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 3.29,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "obrys-kontrolki",
+      "tyl": "panel",
+      "wartosc_przod": "#6B8F96",
+      "wartosc_tyl": "#FFFFFF",
+      "kontrast": 3.5,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst",
+      "tyl": "tlo",
+      "wartosc_przod": "#F6F8F8",
+      "wartosc_tyl": "#07171B",
+      "kontrast": 17.17,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#F6F8F8",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 15.96,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst",
+      "tyl": "panel",
+      "wartosc_przod": "#F6F8F8",
+      "wartosc_tyl": "#0E262C",
+      "kontrast": 14.79,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-2",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#BDCCCF",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 10.29,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-2",
+      "tyl": "panel",
+      "wartosc_przod": "#BDCCCF",
+      "wartosc_tyl": "#0E262C",
+      "kontrast": 9.53,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-3",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#9BB1B6",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 7.58,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-3",
+      "tyl": "panel",
+      "wartosc_przod": "#9BB1B6",
+      "wartosc_tyl": "#0E262C",
+      "kontrast": 7.02,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "akcent-tekst",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#F6C484",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 10.65,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "akcent-tekst",
+      "tyl": "akcent-tlo",
+      "wartosc_przod": "#F6C484",
+      "wartosc_tyl": "#212C26",
+      "kontrast": 9.05,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "sukces",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#51EBBC",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 11.31,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "uwaga",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#F5885C",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 6.93,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "blad",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#E87973",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 6.01,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "sukces",
+      "tyl": "sukces-tlo",
+      "wartosc_przod": "#51EBBC",
+      "wartosc_tyl": "#0A2A2A",
+      "kontrast": 10.13,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "uwaga",
+      "tyl": "uwaga-tlo",
+      "wartosc_przod": "#F5885C",
+      "wartosc_tyl": "#222321",
+      "kontrast": 6.43,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "blad",
+      "tyl": "blad-tlo",
+      "wartosc_przod": "#E87973",
+      "wartosc_tyl": "#202023",
+      "kontrast": 5.74,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-na-dzialaniu",
+      "tyl": "dzialanie",
+      "wartosc_przod": "#07171B",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 17.17,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-na-bledzie",
+      "tyl": "blad",
+      "wartosc_przod": "#07171B",
+      "wartosc_tyl": "#E87973",
+      "kontrast": 6.46,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "tekst-na-akcencie",
+      "tyl": "akcent",
+      "wartosc_przod": "#071F24",
+      "wartosc_tyl": "#F5B45C",
+      "kontrast": 9.4,
+      "prog": 4.5,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "fokus",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#F5B45C",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 9.37,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "obrys-kontrolki",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#567980",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 3.6,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "obrys-kontrolki",
+      "tyl": "panel",
+      "wartosc_przod": "#567980",
+      "wartosc_tyl": "#0E262C",
+      "kontrast": 3.33,
+      "prog": 3.0,
+      "wynik": "zaliczony"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "akcent",
+      "tyl": "tlo",
+      "wartosc_przod": "#F0A03A",
+      "wartosc_tyl": "#EDF1F2",
+      "kontrast": 1.89,
+      "prog": null,
+      "wynik": "informacyjny"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "obrys",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#D6DFE1",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 1.27,
+      "prog": null,
+      "wynik": "informacyjny"
+    },
+    {
+      "motyw": "jasny",
+      "przod": "obrys-mocny",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#BDCCCF",
+      "wartosc_tyl": "#F6F8F8",
+      "kontrast": 1.55,
+      "prog": null,
+      "wynik": "informacyjny"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "akcent",
+      "tyl": "tlo",
+      "wartosc_przod": "#F5B45C",
+      "wartosc_tyl": "#07171B",
+      "kontrast": 10.08,
+      "prog": null,
+      "wynik": "informacyjny"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "obrys",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#1E3A40",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 1.41,
+      "prog": null,
+      "wynik": "informacyjny"
+    },
+    {
+      "motyw": "ciemny",
+      "przod": "obrys-mocny",
+      "tyl": "powierzchnia",
+      "wartosc_przod": "#2A484E",
+      "wartosc_tyl": "#0A1F24",
+      "kontrast": 1.73,
+      "prog": null,
+      "wynik": "informacyjny"
+    }
+  ]
+}

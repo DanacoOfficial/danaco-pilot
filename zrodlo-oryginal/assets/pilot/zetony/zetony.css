@@ -1,0 +1,295 @@
+/* ============================================================================
+   DANACO PILOT — ŻETONY PROJEKTOWE
+   ----------------------------------------------------------------------------
+   Jedyne źródło prawdy dla barw, typografii, odstępów, promieni, cieni i ruchu.
+   Komponent sięga wyłącznie po żetony semantyczne (--dp-tekst, --dp-panel …);
+   sięganie po prymitywy (--dp-neutralny-500) w komponencie jest usterką.
+
+   Barwy marki pochodzą z księgi znaku: atrament #0E3A43, akcent #F0A03A,
+   grunt ciemny #07171B. Wszystkie pary tekst/tło przeszły pomiar kontrastu —
+   komplet wyników w pliku kontrasty.json.
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* --- prymitywy · neutralny --- */
+  --dp-neutralny-0: #FFFFFF;
+  --dp-neutralny-25: #FAFBFB;
+  --dp-neutralny-50: #F6F8F8;
+  --dp-neutralny-100: #EDF1F2;
+  --dp-neutralny-150: #E3E9EB;
+  --dp-neutralny-200: #D6DFE1;
+  --dp-neutralny-300: #BDCCCF;
+  --dp-neutralny-400: #9BB1B6;
+  --dp-neutralny-500: #6B8F96;
+  --dp-neutralny-600: #567980;
+  --dp-neutralny-700: #406168;
+  --dp-neutralny-800: #2A484E;
+  --dp-neutralny-850: #1E3A40;
+  --dp-neutralny-900: #153035;
+  --dp-neutralny-925: #0E262C;
+  --dp-neutralny-950: #0A1F24;
+  --dp-neutralny-1000: #07171B;
+
+  /* --- prymitywy · marka --- */
+  --dp-marka-50: #ECF8FB;
+  --dp-marka-100: #D5F1F6;
+  --dp-marka-200: #ABE2ED;
+  --dp-marka-300: #70CEE1;
+  --dp-marka-400: #35B9D5;
+  --dp-marka-500: #218BA0;
+  --dp-marka-600: #196676;
+  --dp-marka-700: #0E3A43;
+  --dp-marka-800: #0B2C33;
+  --dp-marka-900: #071F24;
+
+  /* --- prymitywy · akcent --- */
+  --dp-akcent-50: #FEF6EC;
+  --dp-akcent-100: #FBE8D0;
+  --dp-akcent-200: #F9D8AE;
+  --dp-akcent-300: #F6C484;
+  --dp-akcent-400: #F5B45C;
+  --dp-akcent-500: #F0A03A;
+  --dp-akcent-600: #E38711;
+  --dp-akcent-700: #B46B0E;
+  --dp-akcent-800: #89520A;
+  --dp-akcent-900: #643B08;
+
+  /* --- prymitywy · sukces --- */
+  --dp-sukces-50: #E8FCF6;
+  --dp-sukces-100: #C8F9EA;
+  --dp-sukces-300: #51EBBC;
+  --dp-sukces-400: #19DCA0;
+  --dp-sukces-500: #0E7C5A;
+  --dp-sukces-600: #0E7E5B;
+  --dp-sukces-700: #0B6046;
+  --dp-sukces-800: #084935;
+  --dp-sukces-900: #063526;
+
+  /* --- prymitywy · uwaga --- */
+  --dp-uwaga-50: #FEEFE9;
+  --dp-uwaga-100: #FCD7C8;
+  --dp-uwaga-300: #F5885C;
+  --dp-uwaga-400: #F15718;
+  --dp-uwaga-500: #C2410C;
+  --dp-uwaga-600: #A3370A;
+  --dp-uwaga-700: #822B08;
+  --dp-uwaga-800: #602006;
+  --dp-uwaga-900: #431704;
+
+  /* --- prymitywy · blad --- */
+  --dp-blad-50: #FCECEB;
+  --dp-blad-100: #F7D1CF;
+  --dp-blad-300: #E87973;
+  --dp-blad-400: #DD3F36;
+  --dp-blad-500: #B3261E;
+  --dp-blad-600: #99201A;
+  --dp-blad-700: #7A1A14;
+  --dp-blad-800: #5C130F;
+  --dp-blad-900: #3F0D0B;
+
+  /* --- typografia --- */
+  --dp-ff-naglowek: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+  --dp-ff-bazowa: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --dp-ff-mono: 'IBM Plex Mono', 'Cascadia Mono', Consolas, monospace;
+  --dp-fs-2xs: 11px;
+  --dp-fs-xs: 12px;
+  --dp-fs-sm: 13px;
+  --dp-fs-base: 15px;
+  --dp-fs-md: 17px;
+  --dp-fs-lg: 20px;
+  --dp-fs-xl: 24px;
+  --dp-fs-2xl: 30px;
+  --dp-fs-3xl: 38px;
+  --dp-fs-display: 48px;
+  --dp-lh-ciasna: 1.15;
+  --dp-lh-naglowka: 1.25;
+  --dp-lh-bazowa: 1.6;
+  --dp-lh-luzna: 1.75;
+  --dp-waga-zwykla: 400;
+  --dp-waga-srednia: 500;
+  --dp-waga-mocna: 600;
+  --dp-trakting-wersaliki: 0.1em;
+  --dp-trakting-naglowek: -0.015em;
+
+  /* --- odstępy · skala 4 px --- */
+  --dp-od-1: 4px;
+  --dp-od-2: 8px;
+  --dp-od-3: 12px;
+  --dp-od-4: 16px;
+  --dp-od-5: 20px;
+  --dp-od-6: 24px;
+  --dp-od-8: 32px;
+  --dp-od-10: 40px;
+  --dp-od-12: 48px;
+  --dp-od-16: 64px;
+  --dp-od-20: 80px;
+
+  /* --- promienie --- */
+  --dp-r-xs: 4px;
+  --dp-r-sm: 8px;
+  --dp-r-md: 12px;
+  --dp-r-lg: 16px;
+  --dp-r-xl: 22px;
+  --dp-r-2xl: 28px;
+  --dp-r-pill: 999px;
+  --dp-r-kolo: 50%;
+
+  /* --- ruch --- */
+  --dp-czas-natychmiast: 90ms;
+  --dp-czas-szybki: 140ms;
+  --dp-czas-bazowy: 200ms;
+  --dp-czas-wolny: 320ms;
+  --dp-czas-wejscie: 420ms;
+  --dp-krzywa-standard: cubic-bezier(.2, 0, .2, 1);
+  --dp-krzywa-wejscie: cubic-bezier(0, 0, .2, 1);
+  --dp-krzywa-wyjscie: cubic-bezier(.4, 0, 1, 1);
+  --dp-krzywa-sprezysta: cubic-bezier(.34, 1.4, .64, 1);
+
+  /* --- warstwy --- */
+  --dp-warstwa-tlo: 0;
+  --dp-warstwa-tresc: 10;
+  --dp-warstwa-przyklejone: 100;
+  --dp-warstwa-nawigacja: 200;
+  --dp-warstwa-nakladka: 300;
+  --dp-warstwa-modal: 400;
+  --dp-warstwa-dymek: 500;
+  --dp-warstwa-powiadomienie: 600;
+
+  /* --- układ --- */
+  --dp-szer-tresci: 1180px;
+  --dp-szer-czytania: 68ch;
+  --dp-szer-panelu: 296px;
+  --dp-wys-paska: 56px;
+  --dp-wys-kontrolki: 40px;
+  --dp-wys-kontrolki-sm: 32px;
+  --dp-wys-kontrolki-lg: 48px;
+  --dp-dotyk-min: 44px;
+
+  /* --- motyw jasny · żetony semantyczne --- */
+  --dp-tlo: var(--dp-neutralny-100);
+  --dp-powierzchnia: var(--dp-neutralny-50);
+  --dp-powierzchnia-2: var(--dp-neutralny-150);
+  --dp-panel: var(--dp-neutralny-0);
+  --dp-wglebienie: var(--dp-neutralny-150);
+  --dp-tekst: var(--dp-marka-700);
+  --dp-tekst-2: var(--dp-neutralny-700);
+  --dp-tekst-3: var(--dp-neutralny-500);
+  --dp-tekst-na-akcencie: var(--dp-marka-700);
+  --dp-tekst-na-dzialaniu: var(--dp-neutralny-25);
+  --dp-tekst-na-bledzie: var(--dp-neutralny-25);
+  --dp-obrys: var(--dp-neutralny-200);
+  --dp-obrys-mocny: var(--dp-neutralny-300);
+  --dp-obrys-kontrolki: var(--dp-neutralny-500);
+  --dp-obrys-marki: var(--dp-marka-700);
+  --dp-dzialanie: var(--dp-marka-700);
+  --dp-dzialanie-najechanie: var(--dp-marka-800);
+  --dp-dzialanie-wcisniecie: var(--dp-marka-900);
+  --dp-akcent: var(--dp-akcent-500);
+  --dp-akcent-tlo: var(--dp-akcent-50);
+  --dp-akcent-tekst: var(--dp-akcent-800);
+  --dp-fokus: var(--dp-akcent-700);
+  --dp-sukces: var(--dp-sukces-600);
+  --dp-sukces-tlo: var(--dp-sukces-50);
+  --dp-uwaga: var(--dp-uwaga-600);
+  --dp-uwaga-tlo: var(--dp-uwaga-50);
+  --dp-blad: var(--dp-blad-600);
+  --dp-blad-tlo: var(--dp-blad-50);
+
+  /* --- motyw jasny · cienie --- */
+  --dp-cien-1: 0 1px 2px rgba(7, 23, 27, .06), 0 1px 1px rgba(7, 23, 27, .04);
+  --dp-cien-2: 0 4px 12px rgba(7, 23, 27, .08), 0 1px 3px rgba(7, 23, 27, .05);
+  --dp-cien-3: 0 16px 40px rgba(7, 23, 27, .12), 0 2px 8px rgba(7, 23, 27, .06);
+  --dp-cien-fokus: 0 0 0 3px rgba(240, 160, 58, .38);
+}
+
+/* --- motyw ciemny · przełączany atrybutem data-motyw --- */
+[data-motyw="ciemny"] {
+  color-scheme: dark;
+  /* --- żetony semantyczne --- */
+  --dp-tlo: var(--dp-neutralny-1000);
+  --dp-powierzchnia: var(--dp-neutralny-950);
+  --dp-powierzchnia-2: var(--dp-neutralny-900);
+  --dp-panel: var(--dp-neutralny-925);
+  --dp-wglebienie: var(--dp-neutralny-1000);
+  --dp-tekst: var(--dp-neutralny-50);
+  --dp-tekst-2: var(--dp-neutralny-300);
+  --dp-tekst-3: var(--dp-neutralny-400);
+  --dp-tekst-na-akcencie: var(--dp-marka-900);
+  --dp-tekst-na-dzialaniu: var(--dp-neutralny-1000);
+  --dp-tekst-na-bledzie: var(--dp-neutralny-1000);
+  --dp-obrys: var(--dp-neutralny-850);
+  --dp-obrys-mocny: var(--dp-neutralny-800);
+  --dp-obrys-kontrolki: var(--dp-neutralny-600);
+  --dp-obrys-marki: var(--dp-akcent-500);
+  --dp-dzialanie: var(--dp-neutralny-50);
+  --dp-dzialanie-najechanie: var(--dp-neutralny-0);
+  --dp-dzialanie-wcisniecie: var(--dp-neutralny-200);
+  --dp-akcent: var(--dp-akcent-400);
+  --dp-akcent-tlo: #212C26;
+  --dp-akcent-tekst: var(--dp-akcent-300);
+  --dp-fokus: var(--dp-akcent-400);
+  --dp-sukces: var(--dp-sukces-300);
+  --dp-sukces-tlo: #0A2A2A;
+  --dp-uwaga: var(--dp-uwaga-300);
+  --dp-uwaga-tlo: #222321;
+  --dp-blad: var(--dp-blad-300);
+  --dp-blad-tlo: #202023;
+
+  /* --- cienie --- */
+  --dp-cien-1: 0 1px 2px rgba(0, 0, 0, .40);
+  --dp-cien-2: 0 4px 14px rgba(0, 0, 0, .48);
+  --dp-cien-3: 0 18px 44px rgba(0, 0, 0, .60);
+  --dp-cien-fokus: 0 0 0 3px rgba(245, 180, 92, .40);
+}
+
+/* --- motyw ciemny · preferencja systemowa --- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-motyw="jasny"]) {
+    color-scheme: dark;
+    /* --- żetony semantyczne --- */
+    --dp-tlo: var(--dp-neutralny-1000);
+    --dp-powierzchnia: var(--dp-neutralny-950);
+    --dp-powierzchnia-2: var(--dp-neutralny-900);
+    --dp-panel: var(--dp-neutralny-925);
+    --dp-wglebienie: var(--dp-neutralny-1000);
+    --dp-tekst: var(--dp-neutralny-50);
+    --dp-tekst-2: var(--dp-neutralny-300);
+    --dp-tekst-3: var(--dp-neutralny-400);
+    --dp-tekst-na-akcencie: var(--dp-marka-900);
+    --dp-tekst-na-dzialaniu: var(--dp-neutralny-1000);
+    --dp-tekst-na-bledzie: var(--dp-neutralny-1000);
+    --dp-obrys: var(--dp-neutralny-850);
+    --dp-obrys-mocny: var(--dp-neutralny-800);
+    --dp-obrys-kontrolki: var(--dp-neutralny-600);
+    --dp-obrys-marki: var(--dp-akcent-500);
+    --dp-dzialanie: var(--dp-neutralny-50);
+    --dp-dzialanie-najechanie: var(--dp-neutralny-0);
+    --dp-dzialanie-wcisniecie: var(--dp-neutralny-200);
+    --dp-akcent: var(--dp-akcent-400);
+    --dp-akcent-tlo: #212C26;
+    --dp-akcent-tekst: var(--dp-akcent-300);
+    --dp-fokus: var(--dp-akcent-400);
+    --dp-sukces: var(--dp-sukces-300);
+    --dp-sukces-tlo: #0A2A2A;
+    --dp-uwaga: var(--dp-uwaga-300);
+    --dp-uwaga-tlo: #222321;
+    --dp-blad: var(--dp-blad-300);
+    --dp-blad-tlo: #202023;
+
+    /* --- cienie --- */
+    --dp-cien-1: 0 1px 2px rgba(0, 0, 0, .40);
+    --dp-cien-2: 0 4px 14px rgba(0, 0, 0, .48);
+    --dp-cien-3: 0 18px 44px rgba(0, 0, 0, .60);
+    --dp-cien-fokus: 0 0 0 3px rgba(245, 180, 92, .40);
+  }
+}
+
+/* --- ograniczenie ruchu --- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dp-czas-natychmiast: 1ms; --dp-czas-szybki: 1ms; --dp-czas-bazowy: 1ms;
+    --dp-czas-wolny: 1ms; --dp-czas-wejscie: 1ms;
+  }
+}
