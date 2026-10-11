@@ -57,8 +57,8 @@ try:  # lazy/miękko: brak modułu NIE może wywalić backendu
 except Exception:  # noqa: BLE001 — celowo szeroko (ImportError i pochodne)
     _eadmin_strumien = None
 
-BASE = Path(__file__).parent                       # /srv/danaco/danaco-hub/aplikacja/aplikacja
-HUB_ROOT = BASE.parent                             # /srv/danaco/danaco-hub/aplikacja
+BASE = Path(__file__).parent                       # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
+HUB_ROOT = BASE.parent                             # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
 KONFIGURACJA = HUB_ROOT / 'konfiguracja'
 PLIK_INSTRUKCJI = KONFIGURACJA / 'instrukcja-eadmin.txt'
 PLIK_TOZSAMOSC = KONFIGURACJA / 'tozsamosc-rozmowcy.txt'
@@ -85,7 +85,9 @@ PLIK_HTML = BASE / 'eadmin.html'
 
 # Korzenie dozwolone dla przeglądarki drzewa ORAZ dla katalogu roboczego
 # i katalogów dodatkowych — poza nimi 400 (środowisko zamknięte).
-KORZENIE_DOZWOLONE = ('/opt/danaco', '/srv', '/home/ubuntu', '/etc', '/var/log')
+# Audyt 07.10.2026: po przeprowadzce '/srv' (dawny korzeń aplikacji) wskazywało
+# surowy dysk danych — zastąpione układem /danaco-server/danaco-projects i /danaco-server/danaco-services.
+KORZENIE_DOZWOLONE = ('/danaco-server/danaco-projects', '/danaco-server/danaco-services', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home', '/etc', '/var/log')
 
 MODELE = ('haiku', 'sonnet', 'opus', 'claude-opus-5', 'fable')
 EFFORTY = ('low', 'medium', 'high', 'xhigh', 'max')
@@ -108,12 +110,15 @@ SSE_KOLEJKA_UPUST = 500     # ile najstarszych zdarzen porzucamy przy pelnej
 LIMIT_SKROTU = 220          # skróty wejść/wyników narzędzi w zdarzeniach SSE
 LIMIT_POZYCJI_DRZEWA = 500
 
-SSH_DANACO_DATA = 'ssh ubuntu@10.66.0.2'
+# Audyt 07.10.2026: VPS danaco-data, danaco-web i danaco-system wyłączone
+# (przeprowadzka na danaco-server). Programy Danaco są WYŁĄCZNIE na danaco-nexus
+# (/danaco-nexus/danaco-programs) — dostęp przez MCP danaco-programy albo ssh danaco-nexus.
+SSH_DANACO_NEXUS = 'ssh danaco-nexus'
 
 HOSTY_DOMYSLNE = {
-    'danaco-system': {'etykieta': 'danaco-system', 'dostep': 'lokalny'},
-    'danaco-data':   {'etykieta': 'danaco-data',
-                      'dostep': 'ssh ubuntu@10.66.0.2'},
+    'danaco-system': {'etykieta': 'danaco-server (lokalny)', 'dostep': 'lokalny'},
+    'danaco-nexus':  {'etykieta': 'danaco-nexus (programy)',
+                      'dostep': SSH_DANACO_NEXUS},
     'komputer-operatora': {
         'etykieta': 'Komputer Właściciela (Windows)',
         # Miejsce na host/alias po zainstalowaniu OpenSSH na PC —
@@ -183,7 +188,7 @@ _SESJA_IDLE_S = 1800  # sesja bezczynna dłużej niż to → zamykana i usuwana
 # Osobny katalog konfiguracji i token OAuth konta Danaco Pilota. Proces
 # nadpisuje CLAUDE_CONFIG_DIR i CLAUDE_CODE_OAUTH_TOKEN, żeby pracować na
 # SWOJEJ subskrypcji, a nie na koncie domyślnym.
-KONFIG_EADMIN = Path('/srv/danaco/danaco-hub/aplikacja/.claude-eadmin')
+KONFIG_EADMIN = Path('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin')
 PLIK_TOKENU_EADMIN = KONFIG_EADMIN / 'oauth-token'
 
 # ── E-1: transkrypt natywnych sesji CLI (parytet Claude Code) ──────────────
@@ -609,8 +614,8 @@ def _katalogi_wykluczone_swieze() -> set:
     Import _subskrypcje jest miękki, więc awaria modułu NIGDY nie zmniejsza
     wykluczenia. Patrz 12-decyzje-backend.md."""
     surowe = [str(KONFIG_EADMIN),
-              '/home/ubuntu/.claude',
-              '/srv/danaco/danaco-hub/aplikacja/.claude']
+              '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home/.claude',
+              '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude']
     try:
         import _subskrypcje  # lazy/miękko — brak modułu nie może wywalić kontroli
         for p in _subskrypcje.lista_profili():
@@ -634,9 +639,9 @@ def _sciezka_dozwolona(sciezka: str) -> str | None:
     surowa = str(sciezka or '').strip()
     # Wymagamy ścieżki BEZWZGLĘDNEJ. Wejście względne zostałoby przez
     # os.path.realpath sklejone z katalogiem roboczym procesu backendu
-    # (/srv/danaco/danaco-hub/aplikacja/aplikacja) i mogłoby fałszywie przejść białą listę
+    # (/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja) i mogłoby fałszywie przejść białą listę
     # korzeni — tak np. domena „hub.danaco-core.pl" rozwiązywała się do
-    # /srv/danaco/danaco-hub/aplikacja/aplikacja/hub.danaco-core.pl (mylący dead-end).
+    # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/hub.danaco-core.pl (mylący dead-end).
     if not surowa or not os.path.isabs(surowa):
         return None
     try:
@@ -659,7 +664,7 @@ def _sciezka_dozwolona(sciezka: str) -> str | None:
 
 # Nazwy plikow niosacych sekrety. Katalogi sekretow zatrzymuje
 # _katalogi_wykluczone(), ale te pliki leza LUZEM pod dozwolonymi korzeniami
-# (np. /srv/danaco/danaco-hub/aplikacja/.env z tokenem serwisowym) i sama biala lista korzeni
+# (np. /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env z tokenem serwisowym) i sama biala lista korzeni
 # ich nie blokuje. Dopasowanie po NAZWIE pliku, niezaleznie od katalogu.
 PLIKI_SEKRETNE = frozenset({
     '.env', '.credentials.json', '.auth-sesje.json', 'oauth-token',
@@ -848,10 +853,16 @@ def _blok_srodowiska(katalog: str, uprawnienia: dict,
             'chromium-browser (headless), docker, kubectl, shellcheck/shfmt, '
             'eslint/prettier, gofmt/goimports/gopls/golangci-lint/staticcheck/'
             'dlv, pwsh, tela skanera (scanimage). Pełny wykaz: '
-            '`bash /srv/danaco/danaco-console/aplikacja/scripts/arsenal-serwera.sh sprawdz`.')
+            '`bash /danaco-server/danaco-projects/danaco-console/environments/production/app/aplikacja/scripts/arsenal-serwera.sh sprawdz`.')
     if ssh:
-        linie.append('- Dostęp SSH do serwerów: tak — danaco-data: '
-                     f'{SSH_DANACO_DATA} (klucz skonfigurowany).')
+        linie.append('- Dostęp SSH do serwerów: tak — danaco-nexus: '
+                     f'{SSH_DANACO_NEXUS} (klucz skonfigurowany). VPS '
+                     'danaco-data, danaco-web i danaco-system są wyłączone '
+                     '(ich usługi działają na tym serwerze).')
+        linie.append('- Programy Danaco są WYŁĄCZNIE na danaco-nexus '
+                     '(/danaco-nexus/danaco-programs): szukaj ich i uruchamiaj narzędziami '
+                     'MCP danaco-programy (szukaj → opis → uruchom) albo przez '
+                     f'{SSH_DANACO_NEXUS}. Nie instaluj programów na tym serwerze.')
     else:
         linie.append('- Dostęp SSH do serwerów: nie.')
         if powloka:
@@ -879,7 +890,7 @@ def _blok_srodowiska(katalog: str, uprawnienia: dict,
                  + ('(RW — notatki .md, jeden fakt = jeden plik).' if zapis
                     else '(w trybie RO bez zapisu).')
                  + ' Pamięć czatu bocznego LexExpert '
-                   '(/srv/danaco/danaco-hub/aplikacja/pamiec/** i akta spraw _pamiec/**) wolno '
+                   '(/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/** i akta spraw _pamiec/**) wolno '
                    'Ci CZYTAĆ do celów nadzoru; nie zapisujesz tam nic.')
     return '\n'.join(linie)
 
@@ -1890,12 +1901,12 @@ def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
     if not surowy_katalog:
         handler._json({'ok': False,
                        'blad': 'Podaj katalog roboczy — ścieżkę bezwzględną, '
-                               'np. /opt/danaco.'}, 400)
+                               'np. /danaco-server/danaco-projects.'}, 400)
         return
     if not os.path.isabs(surowy_katalog):
         handler._json({'ok': False,
                        'blad': 'Katalog roboczy musi być ścieżką bezwzględną, '
-                               f'np. /opt/danaco (otrzymano: {surowy_katalog}).'},
+                               f'np. /danaco-server/danaco-projects (otrzymano: {surowy_katalog}).'},
                       400)
         return
     katalog = _sciezka_dozwolona(surowy_katalog)
@@ -2246,12 +2257,12 @@ def obsluz_czat(handler, dane: dict) -> None:
     if not surowy_katalog:
         handler._json({'ok': False,
                        'blad': 'Podaj katalog roboczy — ścieżkę bezwzględną, '
-                               'np. /opt/danaco.'}, 400)
+                               'np. /danaco-server/danaco-projects.'}, 400)
         return
     if not os.path.isabs(surowy_katalog):
         handler._json({'ok': False,
                        'blad': 'Katalog roboczy musi być ścieżką bezwzględną, '
-                               f'np. /opt/danaco (otrzymano: {surowy_katalog}).'},
+                               f'np. /danaco-server/danaco-projects (otrzymano: {surowy_katalog}).'},
                       400)
         return
     katalog = _sciezka_dozwolona(surowy_katalog)
@@ -2509,6 +2520,9 @@ def obsluz_strumien(handler, id_biegu: str) -> None:
         handler.send_header('Content-Type', 'text/event-stream; charset=utf-8')
         handler.send_header('Cache-Control', 'no-cache, no-store')
         handler.send_header('Connection', 'keep-alive')
+        # Strumień SSE nie ma Content-Length: po jego końcu połączenie musi
+        # zostać zamknięte, inaczej klient nie dostanie EOF (HTTP/1.0 + keep-alive).
+        handler.close_connection = True
         handler.send_header('X-Accel-Buffering', 'no')
         handler.end_headers()
         handler.wfile.write(b'retry: 3000\n\n')
@@ -2734,13 +2748,13 @@ def obsluz_status(handler) -> None:
     hosty.append({'id': 'danaco-system',
                   'etykieta': hosty_cfg['danaco-system']['etykieta'],
                   'stan': 'ok', 'szczegoly': 'serwer lokalny'})
-    # danaco-data — realny test ssh (BatchMode, timeout 6 s).
-    ok, info = _test_ssh(hosty_cfg['danaco-data']['dostep'])
-    hosty.append({'id': 'danaco-data',
-                  'etykieta': hosty_cfg['danaco-data']['etykieta'],
+    # danaco-nexus — realny test ssh (BatchMode, timeout 6 s).
+    ok, info = _test_ssh(hosty_cfg['danaco-nexus']['dostep'])
+    hosty.append({'id': 'danaco-nexus',
+                  'etykieta': hosty_cfg['danaco-nexus']['etykieta'],
                   'stan': 'ok' if ok else 'blad',
                   'szczegoly': info,
-                  'dostep': hosty_cfg['danaco-data']['dostep']})
+                  'dostep': hosty_cfg['danaco-nexus']['dostep']})
     # komputer-operatora — dopóki brak hosta w konfiguracji: wymaga
     # konfiguracji (dostępu NIE symulujemy).
     pc = hosty_cfg['komputer-operatora']
@@ -4491,10 +4505,47 @@ def _znajdz_plik_transkryptu(session_id: str) -> Path | None:
     sid = _czysty_id(session_id)
     if not sid:
         return None
+    for korzen in _katalogi_projektow_eadmin():
+        try:
+            trafienie = next(korzen.glob(f'*/{sid}.jsonl'), None)
+        except OSError:
+            continue
+        if trafienie is not None:
+            return trafienie
+    return None
+
+
+def _katalogi_projektow_eadmin() -> list:
+    """Katalogi projects/ wszystkich profili kanału eadmin: najpierw AKTYWNY
+    profil subskrypcji, potem pozostałe, na końcu KATALOG_PROJEKTOW_EADMIN.
+
+    Audyt 07.10.2026: po przełączeniu kanału na profil .claude-eadmin-core
+    (29.09.2026) nowe sesje i transkrypty żyły tylko tam, a historia sesji
+    i odczyt transkryptu patrzyły wyłącznie w stały .claude-eadmin/projects —
+    nowe sesje były w panelu niewidoczne. Import _subskrypcje jest miękki."""
+    kandydaci = []
     try:
-        return next(KATALOG_PROJEKTOW_EADMIN.glob(f'*/{sid}.jsonl'), None)
-    except OSError:
-        return None
+        import _subskrypcje
+        kandydaci.append(Path(_subskrypcje.resolwuj('eadmin')['katalog']) / 'projects')
+        for prof in _subskrypcje.lista_profili():
+            # tylko profile Pilota (.claude-eadmin*) — ~/.claude to kanał czatu
+            # (harvey) i inne usługi z tym samym HOME; ich sesje nie są Pilota
+            if Path(prof['katalog']).name.startswith('.claude-eadmin'):
+                kandydaci.append(Path(prof['katalog']) / 'projects')
+    except Exception:  # noqa: BLE001 — awaria modułu = tylko katalog stały
+        pass
+    kandydaci.append(KATALOG_PROJEKTOW_EADMIN)
+    wynik, widziane = [], set()
+    for k in kandydaci:
+        try:
+            klucz = str(k.resolve())
+        except OSError:
+            klucz = str(k)
+        if klucz in widziane or not k.is_dir():
+            continue
+        widziane.add(klucz)
+        wynik.append(k)
+    return wynik
 
 
 def _iteruj_zdarzenia_jsonl(sciezka: Path):
@@ -5060,10 +5111,13 @@ def _lista_sesji_eadmin(limit: int = 100, katalog_prefiks: str | None = None,
     """Skan projects/*/*.jsonl, cache w pamieci procesu (invalidacja po mtime
     pliku). Zwraca (posortowana_lista[:limit], liczba_dopasowan_total)."""
     dopasowane = []
-    try:
-        podkatalogi = [d for d in KATALOG_PROJEKTOW_EADMIN.iterdir() if d.is_dir()]
-    except OSError:
-        return [], 0
+    podkatalogi = []
+    for korzen in _katalogi_projektow_eadmin():
+        try:
+            podkatalogi.extend(d for d in korzen.iterdir() if d.is_dir())
+        except OSError:
+            continue
+    widziane_sid = set()
     for podk in podkatalogi:
         try:
             pliki = list(podk.glob('*.jsonl'))
@@ -5075,6 +5129,11 @@ def _lista_sesji_eadmin(limit: int = 100, katalog_prefiks: str | None = None,
             except OSError:
                 continue
             sid = plik.stem
+            # ta sama sesja bywa skopiowana do kilku profili (kontynuacja po
+            # przełączeniu konta) — liczy się pierwsza, czyli z profilu aktywnego
+            if sid in widziane_sid:
+                continue
+            widziane_sid.add(sid)
             zapamietane = _CACHE_SESJI.get(sid)
             if zapamietane and zapamietane[0] == mtime:
                 metadane = zapamietane[1]

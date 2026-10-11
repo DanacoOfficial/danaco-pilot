@@ -37,7 +37,7 @@ model wie, nad czym pracuje operator, i umie sięgnąć do akt narzędziami.
 Rola systemowa (--append-system-prompt): stała tożsamość asystenta
 operatora Danaco — patrz ROLA_SYSTEMOWA niżej. Plik nadrzędny (edytowalny
 przez operatora, wygrywa nad wbudowaną stałą):
-  /srv/danaco/danaco-hub/aplikacja/konfiguracja/czat-rola.txt
+  /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/czat-rola.txt
 
 Instrukcja systemowa Danaco (Etap 5): gdy plik
 konfiguracja/instrukcja-systemowa.txt ma treść rzeczową (poza liniami
@@ -73,8 +73,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-BASE = Path(__file__).parent                      # /srv/danaco/danaco-hub/aplikacja/aplikacja
-HUB_ROOT = BASE.parent                            # /srv/danaco/danaco-hub/aplikacja
+BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
+HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
 VAULT = Path(os.environ.get('DANACO_VAULT', BASE / 'vault.json'))
 PLIK_ROLI = HUB_ROOT / 'konfiguracja' / 'czat-rola.txt'
 PLIK_SESJI = BASE / '_czat_sesje.json'            # sesja CLI → id ostatniej sprawy
@@ -116,9 +116,15 @@ TRYBY_NIEDOMYSLNE = ('serwisowy',)
 MODELE = {
     'haiku':  'Haiku 4.5',
     'sonnet': 'Sonnet 5',
-    'opus':   'Opus 4.8',
+    'opus':   'Opus 5',
     'fable':  'Fable 5',
 }
+# Alias zostaje kluczem (zapisuje go panel administracyjny i agenty.json),
+# ale do CLI idzie pełny identyfikator tam, gdzie alias CLI 2.1.207 wskazuje
+# starszy model ('opus' → claude-opus-4-8). Decyzja Operatora 15.09.2026:
+# analizy na Opus 5 z wysiłkiem High.
+MODELE_CLI = {'opus': 'claude-opus-5'}
+WYSILEK = {'opus': 'high'}
 
 ROLA_SYSTEMOWA = (
     "Jesteś asystentem Właściciela aplikacji Danaco Hub — wewnętrznego "
@@ -155,6 +161,172 @@ _PRZERWANE: set[str] = set()
 # _czekaj_na_bieg) — wstrzymanie nie może skończyć się ubiciem po limicie.
 _PAUZY: dict[str, dict] = {}
 _biegi_blokada = threading.Lock()
+
+# PODGLĄD NA ŻYWO (etap A2, 15.09.2026): wymiana czatu idzie z
+# --output-format stream-json; zdarzenia (tekst modelu, wywołania narzędzi
+# z wejściem, wyniki narzędzi) trafiają do bufora per id_biegu, a przeglądarka
+# odpytuje GET /api/czat-live/podglad/<id_biegu>?od=N w trakcie wymiany.
+# Końcowa odpowiedź POST /api/czat-live bez zmian (to samo pole po polu).
+# Wyłącznik awaryjny: DANACO_CZAT_PODGLAD=0 → dawny tryb --output-format json.
+PODGLAD_NA_ZYWO = os.environ.get('DANACO_CZAT_PODGLAD', '1') == '1'
+PODGLAD_LIMIT_ZDARZEN = 400
+PODGLAD_LIMIT_ZNAKOW = 1200
+PODGLAD_WAZNOSC_S = 1800
+_PODGLAD: dict[str, dict] = {}
+_podglad_blokada = threading.Lock()
+
+
+def _podglad_otworz(id_biegu: str) -> None:
+    if not id_biegu:
+        return
+    teraz = time.monotonic()
+    with _podglad_blokada:
+        for k in [k for k, v in _PODGLAD.items() if teraz - v['ts'] > PODGLAD_WAZNOSC_S]:
+            _PODGLAD.pop(k, None)
+        _PODGLAD[id_biegu] = {'zdarzenia': [], 'koniec': False, 'ts': teraz}
+
+
+def _podglad_dopisz(id_biegu: str, zdarzenie: dict) -> None:
+    if not id_biegu:
+        return
+    with _podglad_blokada:
+        wpis = _PODGLAD.get(id_biegu)
+        if wpis is None or len(wpis['zdarzenia']) >= PODGLAD_LIMIT_ZDARZEN:
+            return
+        zdarzenie['ts'] = round(time.time(), 1)
+        wpis['zdarzenia'].append(zdarzenie)
+
+
+def _podglad_zamknij(id_biegu: str) -> None:
+    with _podglad_blokada:
+        wpis = _PODGLAD.get(id_biegu)
+        if wpis is not None:
+            wpis['koniec'] = True
+            wpis['ts'] = time.monotonic()
+
+
+def _podglad_wynik(id_biegu: str, odpowiedz: dict) -> None:
+    """Zapamiętuje końcową odpowiedź wymiany — przeglądarka odświeżona
+    w trakcie biegu odbiera ją z GET /api/czat-live/podglad/<id>."""
+    with _podglad_blokada:
+        wpis = _PODGLAD.get(id_biegu)
+        if wpis is not None:
+            wpis['wynik'] = odpowiedz
+            wpis['koniec'] = True
+            wpis['ts'] = time.monotonic()
+
+
+def _skrot(wartosc, limit: int = PODGLAD_LIMIT_ZNAKOW) -> str:
+    if not isinstance(wartosc, str):
+        try:
+            wartosc = json.dumps(wartosc, ensure_ascii=False)
+        except (TypeError, ValueError):
+            wartosc = str(wartosc)
+    return wartosc if len(wartosc) <= limit else wartosc[:limit] + '…'
+
+
+def _zdarzenia_z_linii(dane: dict) -> list:
+    """Linia stream-json CLI → zdarzenia podglądu (bez treści promptu)."""
+    typ = dane.get('type')
+    wynik = []
+    if typ == 'system' and dane.get('subtype') == 'init':
+        wynik.append({'t': 'start', 'model': dane.get('model'),
+                      'mcp': [f"{s.get('name')}:{s.get('status')}" for s in (dane.get('mcp_servers') or [])]})
+    elif typ == 'assistant':
+        for c in (dane.get('message') or {}).get('content') or []:
+            if c.get('type') == 'text' and (c.get('text') or '').strip():
+                wynik.append({'t': 'tekst', 'v': _skrot(c['text'], 4000)})
+            elif c.get('type') == 'thinking' and (c.get('thinking') or '').strip():
+                wynik.append({'t': 'mysl', 'v': _skrot(c['thinking'], 2000)})
+            elif c.get('type') == 'tool_use':
+                wynik.append({'t': 'narzedzie', 'id': c.get('id'), 'nazwa': c.get('name'),
+                              'we': _skrot(c.get('input') or {}, 400)})
+    elif typ == 'user':
+        tresc = (dane.get('message') or {}).get('content')
+        if isinstance(tresc, list):
+            for c in tresc:
+                if c.get('type') == 'tool_result':
+                    wart = c.get('content')
+                    if isinstance(wart, list):
+                        wart = ' '.join(str(x.get('text') or x.get('tool_name') or '') for x in wart if isinstance(x, dict))
+                    wynik.append({'t': 'wynik', 'id': c.get('tool_use_id'),
+                                  'blad': bool(c.get('is_error')), 'v': _skrot(wart or '', 600)})
+    return wynik
+
+
+def _czekaj_na_bieg_strumien(proces: subprocess.Popen, id_biegu: str,
+                             limit_biegu: float) -> tuple[str, str]:
+    """Jak _czekaj_na_bieg, ale czyta stream-json na bieżąco (wątek), zasila
+    podgląd i zwraca linię zdarzenia 'result' jako wyjście — ten sam kształt
+    danych co --output-format json (session_id, result, total_cost_usd…)."""
+    stan = {'wynik': '', 'err': []}
+
+    def czytaj_wyjscie():
+        try:
+            for linia in proces.stdout:
+                linia = linia.strip()
+                if not linia:
+                    continue
+                try:
+                    dane = json.loads(linia)
+                except ValueError:
+                    continue
+                # 'result' ze strumienia; zgodnie wstecz także jednolinijkowy
+                # wynik w kształcie --output-format json (bez pola 'type').
+                if isinstance(dane, dict) and (dane.get('type') == 'result' or (
+                        'type' not in dane and 'result' in dane and 'session_id' in dane)):
+                    stan['wynik'] = linia
+                    continue
+                if isinstance(dane, dict):
+                    for z in _zdarzenia_z_linii(dane):
+                        _podglad_dopisz(id_biegu, z)
+        except (ValueError, OSError):
+            pass
+
+    def czytaj_bledy():
+        try:
+            for linia in proces.stderr:
+                if len(stan['err']) < 200:
+                    stan['err'].append(linia)
+        except (ValueError, OSError):
+            pass
+
+    watki = [threading.Thread(target=czytaj_wyjscie, daemon=True),
+             threading.Thread(target=czytaj_bledy, daemon=True)]
+    for w in watki:
+        w.start()
+    start = time.monotonic()
+    while True:
+        try:
+            proces.wait(timeout=0.5)
+            break
+        except subprocess.TimeoutExpired:
+            if time.monotonic() - start >= limit_biegu + _pauza_laczna(id_biegu):
+                raise
+    for w in watki:
+        w.join(timeout=5)
+    return stan['wynik'], ''.join(stan['err'])
+
+
+def obsluz_podglad(handler, id_biegu: str) -> None:
+    """GET /api/czat-live/podglad/<id_biegu>?od=N — zdarzenia bieżącej wymiany."""
+    import urllib.parse as _up
+    q = _up.parse_qs(_up.urlparse(handler.path).query)
+    try:
+        od = max(0, int((q.get('od') or ['0'])[0]))
+    except (TypeError, ValueError):
+        od = 0
+    with _podglad_blokada:
+        wpis = _PODGLAD.get(id_biegu)
+        if wpis is None:
+            handler._json({'ok': True, 'znany': False, 'zdarzenia': [], 'nastepny': od, 'koniec': False})
+            return
+        zdarzenia = wpis['zdarzenia'][od:]
+        odp = {'ok': True, 'znany': True, 'zdarzenia': zdarzenia,
+               'nastepny': od + len(zdarzenia), 'koniec': wpis['koniec']}
+        if wpis['koniec'] and 'wynik' in wpis:
+            odp['wynik'] = wpis['wynik']
+        handler._json(odp)
 
 ZALACZNIKI_GLOBALNE = KATALOG_PAMIECI / '_zalaczniki'
 # Rozszerzenia dopuszczone do wgrania załącznika czatu. Musi być spójne z listą
@@ -276,25 +448,25 @@ def _blok_trybu_pamieci(tryb: str, folder_sprawy: str | None = None) -> str:
                 "Zapis poza katalogiem spraw — w tym do pamięci systemowej "
                 "i ~/.claude — jest zabroniony i blokowany technicznie.")
     elif tryb == 'system':
-        opis = ("Fakty globalne zapisuj w '/srv/danaco/danaco-hub/aplikacja/pamiec/system/'; "
+        opis = ("Fakty globalne zapisuj w '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/system/'; "
                 "ustalenia dotyczące konkretnej sprawy — w "
                 f"'Katalog spraw procesowych/<folder>/_pamiec/'. {format_md} "
                 "Inne lokalizacje (w tym ~/.claude i dziennik.jsonl) są "
                 "zablokowane technicznie.")
     elif tryb == 'rozszerzony':
         opis = (f"Tryb roboczy Właściciela (rozszerzony). Fakty globalne "
-                f"zapisuj w '/srv/danaco/danaco-hub/aplikacja/pamiec/system/'; ustalenia "
+                f"zapisuj w '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/system/'; ustalenia "
                 f"sprawy — w 'Katalog spraw procesowych/<folder>/_pamiec/'; "
                 f"robocze pisma, szkice i notatki warsztatowe — w "
-                f"'/srv/danaco/danaco-hub/aplikacja/robocze/'. {format_md} Zapis do "
+                f"'/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/robocze/'. {format_md} Zapis do "
                 f"konfiguracji, sekretów (.env), kodu aplikacji/integracji "
                 f"oraz pamięci Danaco Pilota jest zablokowany "
                 f"technicznie; nie masz powłoki systemowej (Bash) ani "
                 f"dostępu do sieci (WebFetch/WebSearch).")
     elif tryb == 'serwisowy':
         opis = ("Tryb serwisowy — naprawy aplikacji Hub. Zapis dozwolony "
-                "WYŁĄCZNIE w '/srv/danaco/danaco-hub/aplikacja/aplikacja/' (kod aplikacji) "
-                "i '/srv/danaco/danaco-hub/aplikacja/konfiguracja/'. Powłoka systemowa "
+                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/' (kod aplikacji) "
+                "i '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/'. Powłoka systemowa "
                 "OGRANICZONA do: restartu/statusu usług danaco-hub* "
                 "(systemctl) oraz poleceń git — inne polecenia są blokowane "
                 "technicznie. Sekrety (.env, oauth-token, .credentials, "
@@ -467,11 +639,21 @@ def obsluz_status(handler) -> None:
         handler._json({'ok': False, 'blad': f'claude --version: {blad}'})
         return
     konto = None
+    kandydaci = []
     try:
-        cfg = json.loads((Path.home() / '.claude.json').read_text(encoding='utf-8'))
-        konto = (cfg.get('oauthAccount') or {}).get('emailAddress')
-    except (OSError, ValueError):
+        import _subskrypcje
+        kandydaci.append(Path(_subskrypcje.resolwuj('harvey')['katalog']) / '.claude.json')
+    except Exception:  # noqa: BLE001 — status nie może się wywrócić na przełączniku
         pass
+    kandydaci.append(Path.home() / '.claude.json')
+    for plik_cfg in kandydaci:
+        try:
+            cfg = json.loads(plik_cfg.read_text(encoding='utf-8'))
+            konto = (cfg.get('oauthAccount') or {}).get('emailAddress')
+        except (OSError, ValueError):
+            continue
+        if konto:
+            break
     handler._json({'ok': True, 'program': program, 'wersja': wersja,
                    'konto': konto, 'modele': MODELE,
                    'rola_plik': str(PLIK_ROLI),
@@ -480,6 +662,17 @@ def obsluz_status(handler) -> None:
                    'instrukcja_kontraktowa': bool(_tresc_instrukcji(PLIK_INSTR_KONTRAKT)),
                    'tryby_pamieci': list(TRYBY_PAMIECI),
                    'tryb_domyslny': TRYB_DOMYSLNY})
+
+
+def _log_biegu(zdarzenie: str, **pola) -> None:
+    """Jeden wiersz w journalu usługi na każde uruchomienie modelu z czatu
+    (przejrzystość: kto, kiedy, jaki model, jaka sprawa, jaki wynik).
+    Bez treści wiadomości i bez tokenów."""
+    try:
+        print('[CZAT-BIEG] ' + json.dumps({'zdarzenie': zdarzenie, **pola},
+                                          ensure_ascii=False, default=str), flush=True)
+    except Exception:  # noqa: BLE001 — dziennik nie może wywrócić wymiany
+        pass
 
 
 def _limit_czatu() -> int:
@@ -565,6 +758,35 @@ def obsluz_czat(handler, dane: dict) -> None:
             plik_ustawien = hub_udostepnienia.ustawienia_z_odczytem(
                 plik_ustawien, udostepnienie['sciezka'])
 
+    # Wtyczki deweloperskie profilu harvey (tryb ciągłej pracy, standardy
+    # inżynierskie) nie należą do czatu analizy: ich hooki działały w każdym
+    # biegu, a umiejętności zaśmiecały listę modelu. Wyłączenie per bieg przez
+    # enabledPlugins w pliku --settings (priorytet nad profilem użytkownika);
+    # profil harvey pozostaje bez zmian. Pusta zmienna = bez wyłączania.
+    wylacz_wtyczki = [w.strip() for w in os.environ.get(
+        'DANACO_CZAT_WYLACZ_WTYCZKI',
+        'danaco-praca@danaco-local,danaco-plugin@danaco-local,'
+        'danaco-expert-pro@danaco-local').split(',') if w.strip()]
+    if wylacz_wtyczki:
+        try:
+            ust = json.loads(Path(plik_ustawien).read_text(encoding='utf-8'))
+            if not isinstance(ust.get('enabledPlugins'), dict):
+                ust['enabledPlugins'] = {}
+            ust['enabledPlugins'].update({w: False for w in wylacz_wtyczki})
+            fd_ust, nazwa_ust = tempfile.mkstemp(prefix='czat-ustawienia-',
+                                                 suffix='.settings.json')
+            with os.fdopen(fd_ust, 'w', encoding='utf-8') as plik_ust:
+                json.dump(ust, plik_ust, ensure_ascii=False)
+            if Path(plik_ustawien).name.startswith('udostepnienie-'):
+                try:
+                    os.unlink(plik_ustawien)
+                except OSError:
+                    pass
+            plik_ustawien = Path(nazwa_ust)
+        except (OSError, ValueError) as blad:
+            # Uprawnienia zostają z pliku trybu — wyłączenie wtyczek jest dodatkiem.
+            print(f'[CZAT] wyłączenie wtyczek pominięte: {type(blad).__name__}', flush=True)
+
     flaga_promptu, prompt_systemowy = zloz_prompt_systemowy(tryb,
                                                             folder_sprawy)
     # Prompt systemowy bywa duży (instrukcje sakralne + kontraktowa, nawet
@@ -580,7 +802,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     # NIGDY plików trybów pamięci (pamiec-tryby/*.settings.json) — tylko
     # kopie tymczasowe rozpoznane po prefiksie nazwy.
     pliki_tymczasowe = [nazwa_prompt]
-    if Path(plik_ustawien).name.startswith('udostepnienie-'):
+    if Path(plik_ustawien).name.startswith(('udostepnienie-', 'czat-ustawienia-')):
         pliki_tymczasowe.append(str(plik_ustawien))
 
     def _sprzataj_tymczasowe():
@@ -591,19 +813,43 @@ def obsluz_czat(handler, dane: dict) -> None:
                 pass
 
     wywolanie = [program, '-p', wiadomosc,
-                 '--output-format', 'json',
+                 '--output-format', 'stream-json' if PODGLAD_NA_ZYWO else 'json',
                  flaga_promptu + '-file', nazwa_prompt,
                  '--settings', str(plik_ustawien)]
     mcp_konfig = os.environ.get('DANACO_MCP_KONFIG',
-                                '/srv/danaco/danaco-hub/aplikacja/konfiguracja/mcp-lexai.json')
+                                '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/mcp-lexai.json')
     if os.path.isfile(mcp_konfig):
         wywolanie += ['--mcp-config', mcp_konfig]
+        # Tylko serwery z mcp-lexai.json (jak Pilot): profil harvey ma w zakresie
+        # użytkownika martwy serwer o tej samej nazwie danaco-lexai-pro (:8760).
+        if os.environ.get('DANACO_CZAT_MCP_SCISLE', '1') == '1':
+            wywolanie += ['--strict-mcp-config']
+    # Wtyczka danaco-core-lexai-pro (skille, agenci, hook ochrony rejestrów)
+    # sesyjnie przez --plugin-dir — NIE w profilu harvey, który ładuje też
+    # obserwator. Kopia bez .mcp.json: LEX tylko przez mcp-lexai.json.
+    # Brak katalogu = czat jak przed instalacją.
+    wtyczka_czatu = os.environ.get('DANACO_CZAT_WTYCZKA',
+                                   '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wtyczki/danaco-core-lexai-pro')
+    if os.path.isfile(os.path.join(wtyczka_czatu, '.claude-plugin', 'plugin.json')):
+        wywolanie += ['--plugin-dir', wtyczka_czatu]
+    # Dodatkowe wtyczki niezależne od aktywnego konta kanału harvey — domyślnie
+    # stara paczka LexAI z profilu /danaco-server/danaco-projects/danaco-pilot/environments/production/data/home/.claude (agent junior-partner),
+    # żeby przełączenie subskrypcji w Ustawieniach nie odbierało jej czatowi.
+    for dodatkowa in os.environ.get('DANACO_CZAT_WTYCZKI_DODATKOWE',
+                                    '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home/.claude/skills/danaco-lexai-pro').split(':'):
+        dodatkowa = dodatkowa.strip()
+        if dodatkowa and os.path.isfile(os.path.join(dodatkowa, '.claude-plugin', 'plugin.json')):
+            wywolanie += ['--plugin-dir', dodatkowa]
     if sesja:
         wywolanie += ['--resume', sesja]
     if model in MODELE:
-        wywolanie += ['--model', model]
+        wywolanie += ['--model', MODELE_CLI.get(model, model)]
+        if model in WYSILEK:
+            wywolanie += ['--effort', WYSILEK[model]]
     if udostepnienie:
         wywolanie += ['--add-dir', udostepnienie['sciezka']]
+    if PODGLAD_NA_ZYWO:
+        wywolanie += ['--verbose']   # stream-json w trybie -p wymaga --verbose
 
     srodowisko = dict(os.environ)
     srodowisko.setdefault('HOME', str(Path.home()))
@@ -636,19 +882,28 @@ def obsluz_czat(handler, dane: dict) -> None:
         handler._json({'ok': False, 'blad': f'Uruchomienie: {blad}'}, 500)
         return
     _bieg_rejestruj(id_biegu, proces)
+    if PODGLAD_NA_ZYWO:
+        _podglad_otworz(id_biegu)
+    _log_biegu('start', id_biegu=id_biegu, tryb=tryb, sprawa=folder_sprawy or sprawa_id or None,
+               model=MODELE_CLI.get(model, model) or 'domyślny', wtyczka='--plugin-dir' in wywolanie,
+               wznowienie=bool(sesja))
     try:
         limit_biegu = _limit_czatu()   # zamrożony na starcie — komunikat musi
         # pokazywać limit faktycznie użyty, nie wartość konfiguracji z chwili błędu
         # Pętla wait z krokiem (zamiast communicate(timeout=limit)): czas pauz
         # WSTRZYMAJ/WZNÓW wydłuża skuteczny limit — patrz _czekaj_na_bieg.
-        wyjscie, wyjscie_err = _czekaj_na_bieg(proces, id_biegu, limit_biegu)
+        if PODGLAD_NA_ZYWO:
+            wyjscie, wyjscie_err = _czekaj_na_bieg_strumien(proces, id_biegu, limit_biegu)
+        else:
+            wyjscie, wyjscie_err = _czekaj_na_bieg(proces, id_biegu, limit_biegu)
     except subprocess.TimeoutExpired:
         proces.kill()
         try:
             proces.communicate(timeout=10)
-        except (subprocess.TimeoutExpired, OSError):
+        except (subprocess.TimeoutExpired, OSError, ValueError):
             pass
         _bieg_zdejmij(id_biegu)
+        _log_biegu('limit_czasu', id_biegu=id_biegu, limit_s=limit_biegu)
         handler._json({'ok': False,
                        'blad': f'Przekroczono limit czasu odpowiedzi '
                                f'({limit_biegu} s).'}, 504)
@@ -658,9 +913,11 @@ def obsluz_czat(handler, dane: dict) -> None:
         # tymczasowe nie są już potrzebne — sprzątnij zawsze. Dalszy kod nie
         # korzysta z nazwa_prompt ani plik_ustawien (wynik jest w wyjscie/err).
         _sprzataj_tymczasowe()
+        _podglad_zamknij(id_biegu)
     przerwano = _bieg_zdejmij(id_biegu)
 
     if przerwano:
+        _log_biegu('przerwano', id_biegu=id_biegu)
         # Przerwanie przez operatora — stan neutralny, nie błąd. Sesja bez
         # zmian (wynik przebiegu niekompletny/nieufny po SIGTERM).
         _dopisz_dziennik({
@@ -674,6 +931,7 @@ def obsluz_czat(handler, dane: dict) -> None:
 
     if proces.returncode != 0 and not (wyjscie or '').strip():
         koncowka = (wyjscie_err or '').strip().splitlines()[-3:]
+        _log_biegu('blad_procesu', id_biegu=id_biegu, kod=proces.returncode)
         handler._json({'ok': False,
                        'blad': 'Proces claude zakończył się błędem.',
                        'szczegoly': koncowka}, 502)
@@ -709,8 +967,21 @@ def obsluz_czat(handler, dane: dict) -> None:
         'tury': wynik.get('num_turns'),
         'pliki_pamieci_zmienione': zmienione,
     }, tryb, folder_sprawy)
+    _log_biegu('koniec', id_biegu=id_biegu, is_error=bool(wynik.get('is_error')),
+               koszt_usd=wynik.get('total_cost_usd'), tury=wynik.get('num_turns'),
+               odmowy_uprawnien=len(wynik.get('permission_denials') or []),
+               pliki_pamieci_zmienione=len(zmienione or []))
 
-    handler._json({
+    if wynik.get('is_error') and any(w in str(wynik.get('result') or '').lower() for w in (
+            'session limit', 'usage limit', 'weekly limit', 'rate limit', 'failed to authenticate',
+            'has been revoked', 'disabled claude subscription', 'not logged in')):
+        try:
+            import _subskrypcje
+            _subskrypcje.oznacz_wyczerpanie('harvey')   # kolejne zapytanie idzie z innego konta
+        except Exception:
+            pass
+
+    odpowiedz_koncowa = {
         'ok': not wynik.get('is_error', False),
         'odpowiedz': wynik.get('result') or '',
         'sesja': nowa_sesja,
@@ -719,7 +990,10 @@ def obsluz_czat(handler, dane: dict) -> None:
         'model': model or 'domyślny',
         'tryb': tryb,
         'pliki_pamieci_zmienione': zmienione,
-    })
+    }
+    if PODGLAD_NA_ZYWO:
+        _podglad_wynik(id_biegu, odpowiedz_koncowa)
+    handler._json(odpowiedz_koncowa)
 
 
 def obsluz_stop(handler, dane: dict) -> None:
@@ -848,6 +1122,46 @@ def _sanityzuj_nazwe(nazwa) -> str:
     return nazwa[:120] or 'plik'
 
 
+# ZAŁĄCZNIKI BIUROWE (15.09.2026): narzędzie Read modelu nie czyta DOCX/XLSX/PPTX
+# (audyt okna rozmowy: „DOCX i XLSX nie odczyta”). Po zapisie załącznika Hub
+# wyciąga tekst do pliku obok: <plik>.txt — model czyta go zamiast oryginału.
+ROZSZERZENIA_TEKST_BOCZNY = {'.docx', '.doc', '.odt', '.rtf', '.xlsx', '.xls', '.pptx'}
+
+
+def _tekst_z_dokumentu(sciezka: Path) -> str | None:
+    """Tekst dokumentu biurowego albo None (błąd nie wywraca zapisu załącznika)."""
+    roz = sciezka.suffix.lower()
+    try:
+        if roz == '.docx':
+            import docx  # python-docx
+            d = docx.Document(str(sciezka))
+            czesci = [a.text for a in d.paragraphs]
+            for tab in d.tables:
+                for w in tab.rows:
+                    czesci.append(' | '.join(k.text.strip() for k in w.cells))
+            return '\n'.join(czesci)
+        soffice = shutil.which('soffice') or shutil.which('libreoffice')
+        if not soffice:
+            return None
+        cel_konw = {'.xlsx': 'csv', '.xls': 'csv', '.pptx': 'pdf'}.get(roz, 'txt:Text')
+        with tempfile.TemporaryDirectory(prefix='hub-zal-') as tmp:
+            profil = Path(tmp) / 'profil'
+            subprocess.run([soffice, f'-env:UserInstallation=file://{profil}', '--headless',
+                            '--convert-to', cel_konw, '--outdir', tmp, str(sciezka)],
+                           capture_output=True, timeout=90)
+            wyniki = [x for x in Path(tmp).iterdir() if x.is_file()]
+            if not wyniki:
+                return None
+            plik = wyniki[0]
+            if plik.suffix.lower() == '.pdf':
+                from pypdf import PdfReader
+                return '\n\n'.join((s.extract_text() or '') for s in PdfReader(str(plik)).pages)
+            return plik.read_text(encoding='utf-8', errors='replace')
+    except Exception as blad:  # noqa: BLE001
+        print(f'[ZALACZNIK] wyciąganie tekstu {sciezka.name}: {type(blad).__name__}: {blad}', flush=True)
+        return None
+
+
 def obsluz_plik(handler, dane: dict) -> None:
     """POST /api/czat-live/plik — zapis załącznika czatu na dysku serwera.
 
@@ -906,8 +1220,18 @@ def obsluz_plik(handler, dane: dict) -> None:
     except OSError as blad:
         handler._json({'ok': False, 'blad': f'Zapis pliku: {blad}'}, 500)
         return
+    tekst_boczny = None
+    if rozszerzenie in ROZSZERZENIA_TEKST_BOCZNY:
+        tekst = _tekst_z_dokumentu(cel)
+        if tekst and tekst.strip():
+            try:
+                sciezka_txt = cel.with_name(cel.name + '.txt')
+                sciezka_txt.write_text(tekst, encoding='utf-8')
+                tekst_boczny = str(sciezka_txt)
+            except OSError:
+                tekst_boczny = None
     handler._json({'ok': True, 'sciezka': str(cel), 'nazwa': cel.name,
-                   'bajty': len(tresc),
+                   'bajty': len(tresc), 'tekst': tekst_boczny,
                    'sprawa': sprawa_id if folder_sprawy else None})
 
 

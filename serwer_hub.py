@@ -109,6 +109,16 @@ def _most_znormalizuj_pliki(rec: dict) -> dict:
 # MUSI akceptować dokładnie ten kanon, inaczej przycisk padnie na 400 (Nieznany
 # preset) zanim trafi do skrzynki.
 # 13-decyzje-serwer-hub.md §Presety mostu — kanon i trzy grupy.
+# Decyzja Właściciela 15.09.2026: analiza spraw wyłącznie w oknie rozmowy,
+# bez biegów modelu w tle. Skrzynka zleceń (/api/inbox) i handoff czatu do
+# silnika (/api/czat-live/uruchom-silnik) odmawiają przyjęcia zlecenia, dopóki
+# DANACO_ANALIZA_W_TLE nie zostanie świadomie ustawione na 1 (obserwator jest
+# zatrzymany — przyjęte zlecenie nigdy by się nie wykonało).
+ANALIZA_W_TLE = os.environ.get('DANACO_ANALIZA_W_TLE', '0') == '1'
+KOMUNIKAT_BEZ_TLA = ('Analiza w tle jest wyłączona decyzją Właściciela (15.09.2026). '
+                     'Poprowadź analizę w oknie czatu Harveya — model przedstawi plan '
+                     'i będzie pracował etapami, za Twoją zgodą.')
+
 MCP_PRESETY = (
     # ── (1) Kanon 11 — przyciski HUB (most-hub/presety_hub.json) ──
     # kanon SLOWNIK_NAZW_FINAL §F: nowe slugi + stare (mapa/karta) jako aliasy zgodności
@@ -1540,7 +1550,7 @@ import threading as _threading
 
 # Ścieżka pliku stanu sesji — konfigurowalna; domyślnie w katalogu hub/ (poza repo
 # aplikacja/). Prawa pliku 600 (tylko właściciel).
-AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/srv/danaco/danaco-hub/aplikacja/.auth-sesje.json'))
+AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.auth-sesje.json'))
 AUTH_LOCK = _threading.Lock()
 # TTL sesji (min) — auto-lock po bezczynności. Nowy env DANACO_AUTH_TTL_MIN ma
 # pierwszeństwo; zgodność wstecz z DANACO_SESSION_TTL_MIN; domyślnie 480 = 8 h.
@@ -1680,6 +1690,60 @@ except Exception:
 # Ścieżki dostępne BEZ logowania (sama strona logowania + jej API + health + passkey).
 # UWAGA: /api/auth/login-pin to DEDYKOWANE logowanie PIN-em (rate-limit jak pin/verify);
 # pin/set i pin/usun celowo pozostają ZA bramką.
+# LIMIT PRÓB LOGOWANIA (15.09.2026, audyt przed uruchomieniem): logowanie hasłem
+# nie miało żadnego limitu. Licznik nieudanych prób per adres klienta
+# (za Caddy — pierwszy X-Forwarded-For, który Caddy ustawia sam), w pamięci
+# procesu: LOGOWANIE_LIMIT prób w oknie LOGOWANIE_OKNO_S → blokada adresu na
+# LOGOWANIE_BLOKADA_S. Udane logowanie zeruje licznik adresu.
+import threading as _threading_logowanie
+LOGOWANIE_LIMIT = int(os.environ.get('DANACO_LOGOWANIE_LIMIT', '5'))
+LOGOWANIE_OKNO_S = int(os.environ.get('DANACO_LOGOWANIE_OKNO_S', '900'))
+LOGOWANIE_BLOKADA_S = int(os.environ.get('DANACO_LOGOWANIE_BLOKADA_S', '900'))
+_LOGOWANIE_PROBY: dict = {}
+_logowanie_blokada = _threading_logowanie.Lock()
+
+
+def _klient_adres(handler) -> str:
+    adres = (handler.client_address or ('?',))[0]
+    if adres in ('127.0.0.1', '::1'):
+        xff = (handler.headers.get('X-Forwarded-For') or '').split(',')[0].strip()
+        if xff:
+            return xff[:64]
+    return str(adres)[:64]
+
+
+def _logowanie_zablokowane(adres: str) -> int:
+    """Sekundy do końca blokady adresu (0 = wolno próbować)."""
+    teraz = time.time()
+    with _logowanie_blokada:
+        wpis = _LOGOWANIE_PROBY.get(adres)
+        if not wpis:
+            return 0
+        if wpis.get('do', 0) > teraz:
+            return int(wpis['do'] - teraz) + 1
+        return 0
+
+
+def _logowanie_niepowodzenie(adres: str) -> None:
+    teraz = time.time()
+    with _logowanie_blokada:
+        if len(_LOGOWANIE_PROBY) > 5000:
+            for k in [k for k, v in _LOGOWANIE_PROBY.items() if v.get('do', 0) < teraz and teraz - v.get('od', 0) > LOGOWANIE_OKNO_S]:
+                _LOGOWANIE_PROBY.pop(k, None)
+        wpis = _LOGOWANIE_PROBY.setdefault(adres, {'od': teraz, 'n': 0, 'do': 0})
+        if teraz - wpis['od'] > LOGOWANIE_OKNO_S:
+            wpis.update({'od': teraz, 'n': 0})
+        wpis['n'] += 1
+        if wpis['n'] >= LOGOWANIE_LIMIT:
+            wpis['do'] = teraz + LOGOWANIE_BLOKADA_S
+            wpis.update({'od': teraz, 'n': 0})
+
+
+def _logowanie_sukces(adres: str) -> None:
+    with _logowanie_blokada:
+        _LOGOWANIE_PROBY.pop(adres, None)
+
+
 _PUBLIC_EXACT = {'/login', '/api/auth/login-haslo', '/api/auth/login-pin',
                  '/api/auth/pierwsze-haslo', '/api/auth/pierwsze-status',
                  '/api/health', '/api/auth/status',
@@ -1720,11 +1784,15 @@ _ROUTES_NOWE = (
     {'metoda': 'GET',  'wzorzec': r'^/api/admin/dziennik$',          'handler': '_serve_admin_dziennik',   'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live$',              'handler': '_handle_czat_live',       'wymaga_auth': True},
     # CZAT v2 — STOP biegu, załączniki, lista skilli (adaptery → hub_czat)
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-live/podglad/([A-Za-z0-9_\-.]+)$', 'handler': '_serve_czat_live_podglad', 'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/stop$',         'handler': '_handle_czat_live_stop',  'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/pauza$',        'handler': '_handle_czat_live_pauza', 'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/wznow$',        'handler': '_handle_czat_live_wznow', 'wymaga_auth': True},
     {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/plik$',         'handler': '_handle_czat_live_plik',  'wymaga_auth': True},
     {'metoda': 'GET',  'wzorzec': r'^/api/czat-live/skille$',       'handler': '_serve_czat_live_skille', 'wymaga_auth': True},
+    # SYNCHRONIZACJA ROZMÓW między urządzeniami (hub_czat_rozmowy)
+    {'metoda': 'GET',  'wzorzec': r'^/api/czat-live/rozmowy$',      'handler': '_serve_czat_live_rozmowy', 'wymaga_auth': True},
+    {'metoda': 'POST', 'wzorzec': r'^/api/czat-live/rozmowy$',      'handler': '_handle_czat_live_rozmowy', 'wymaga_auth': True},
     {'metoda': 'GET',  'wzorzec': r'^/api/czat-live/pobierz$',      'handler': '_serve_czat_live_pobierz', 'wymaga_auth': True},
     # MOST czat→silnik — handoff Harveya do pełnej procedury
     # w silniku (obserwator, skill most-hub, preset 'etap'), strumień SSE NA ŻYWO
@@ -2028,7 +2096,7 @@ def _verify_operator_password(haslo):
 
 # Plik środowiska usługi — cel utrwalenia hasła ustawionego przy pierwszym
 # uruchomieniu (formularz na /login, dopóki hasło nie jest ustawione).
-_ENV_PLIK = os.environ.get('DANACO_HUB_ENV', '/srv/danaco/danaco-hub/aplikacja/.env')
+_ENV_PLIK = os.environ.get('DANACO_HUB_ENV', '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env')
 
 
 def _zapisz_haslo_do_env(skrot, pieprz):
@@ -3720,7 +3788,8 @@ class Handler(BaseHTTPRequestHandler):
             # GET /api/engine/tools → lista dostępnych narzędzi (run_brief, run_audit, ...)
             if path == '/api/engine/tools':
                 if not engine_mod:
-                    self._error(500, 'engine_client niezaładowany'); return
+                    # Kanał in-process wycofany (K6) — to stan oczekiwany, nie błąd serwera.
+                    self._json({'tools': [], 'available': False, 'error': 'engine_client niezaładowany'}); return
                 self._json({'tools': engine_mod.list_tools()})
                 return
 
@@ -3995,11 +4064,17 @@ class Handler(BaseHTTPRequestHandler):
 
             # Logowanie hasłem (publiczne) — argon2 → sesja + cookie
             if path == '/api/auth/login-haslo':
+                _adres = _klient_adres(self)
+                _zostalo = _logowanie_zablokowane(_adres)
+                if _zostalo:
+                    _audit_log('login_haslo_blokada', _adres)
+                    self._error(429, f'Zbyt wiele nieudanych prób logowania. Spróbuj za {_zostalo} s.'); return
                 try:
                     data = json.loads(body_raw or b'{}')
                 except Exception:
                     data = {}
                 if _verify_operator_password(data.get('haslo', '')):
+                    _logowanie_sukces(_adres)
                     token = _auth_create_session()
                     try:
                         self._set_headers(200, extra={'Set-Cookie': _session_cookie(token)})
@@ -4009,6 +4084,8 @@ class Handler(BaseHTTPRequestHandler):
                         pass
                     _audit_log('login_haslo', 'ok')
                 else:
+                    _logowanie_niepowodzenie(_adres)
+                    _audit_log('login_haslo_blad', _adres)
                     self._error(401, 'Błędne hasło')
                 return
 
@@ -4020,6 +4097,11 @@ class Handler(BaseHTTPRequestHandler):
             if path == '/api/auth/login-pin':
                 if not bezp_mod:
                     self._error(500, 'Moduł bezpieczenstwo niezaładowany'); return
+                _adres_pin = _klient_adres(self)
+                _zostalo_pin = _logowanie_zablokowane(_adres_pin)
+                if _zostalo_pin:
+                    _audit_log('login_pin_blokada', _adres_pin)
+                    self._error(429, f'Zbyt wiele nieudanych prób. Spróbuj za {_zostalo_pin} s.'); return
                 try:
                     import time as _time
                     try:
@@ -4040,6 +4122,7 @@ class Handler(BaseHTTPRequestHandler):
                         rem = int(lockout_until - now)
                         self._error(429, f'Zbyt wiele nieudanych prób. Spróbuj za {rem}s.'); return
                     if bezp_mod.verify_pin(pin, pin_hash):
+                        _logowanie_sukces(_adres_pin)
                         auth_cfg.pop('pin_failed_count', None)
                         auth_cfg.pop('pin_lockout_until', None)
                         auth_cfg['pin_last_used'] = datetime.now().isoformat()
@@ -4054,6 +4137,7 @@ class Handler(BaseHTTPRequestHandler):
                         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
                             pass
                     else:
+                        _logowanie_niepowodzenie(_adres_pin)
                         fc = int(auth_cfg.get('pin_failed_count', 0)) + 1
                         auth_cfg['pin_failed_count'] = fc
                         if fc >= 5:
@@ -4269,6 +4353,9 @@ class Handler(BaseHTTPRequestHandler):
             # HUB tylko ZAPISUJE zlecenie; wykonaniem zajmuje się Claude (klient MCP), który
             # drenuje skrzynkę (hub_inbox_lista) i odbija wynik do vault.json (hub_sync_vault).
             if path == '/api/inbox':
+                if not ANALIZA_W_TLE:
+                    _audit_log('mcp_inbox_odmowa', 'analiza w tle wyłączona')
+                    self._error(409, KOMUNIKAT_BEZ_TLA); return
                 try:
                     p = json.loads(body_raw or b'{}')
                     case_folder = (p.get('case_folder') or '').strip()
@@ -5751,6 +5838,23 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             self._error(500, f'czat-live plik: {type(e).__name__}: {e}')
 
+    def _serve_czat_live_rozmowy(self):
+        """GET /api/czat-live/rozmowy?od=N — rozmowy czatu zmienione po zapisie N (synchronizacja urządzeń)."""
+        try:
+            import hub_czat_rozmowy
+            hub_czat_rozmowy.obsluz_get(self)
+        except Exception as e:
+            self._error(500, f'czat-live rozmowy: {type(e).__name__}: {e}')
+
+    def _handle_czat_live_rozmowy(self, body_raw: bytes):
+        """POST /api/czat-live/rozmowy — zmiany rozmów z urządzenia, scalenie, odpowiedź jak GET."""
+        try:
+            import hub_czat_rozmowy
+            dane = json.loads(body_raw or b'{}')
+            hub_czat_rozmowy.obsluz_post(self, dane)
+        except Exception as e:
+            self._error(500, f'czat-live rozmowy: {type(e).__name__}: {e}')
+
     def _serve_czat_live_skille(self):
         """GET /api/czat-live/skille — skille lokalne + marketplace."""
         try:
@@ -5765,8 +5869,10 @@ class Handler(BaseHTTPRequestHandler):
         realpath + biała lista korzeni (wzór hub_eadmin._sciezka_dozwolona);
         serwujemy wyłącznie zwykłe pliki, jako załącznik (attachment)."""
         try:
-            _KORZ = ('/srv/danaco/danaco-hub/aplikacja/pamiec', '/srv/danaco/danaco-hub/aplikacja/danaco-pilot',
-                     '/srv/danaco', '/opt/danaco', '/home/ubuntu', '/srv')
+            _KORZ = ('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec', '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/danaco-pilot',
+                     '/danaco-server/danaco-projects', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home')
+            # Audyt 07.10.2026: usunięte '/opt/danaco' (nie istnieje) i '/srv' (po przeprowadzce
+            # to surowy dysk danych wszystkich kont, w tym sekretami).
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             surowa = (q.get('p') or [''])[0]
             if not surowa:
@@ -5793,9 +5899,21 @@ class Handler(BaseHTTPRequestHandler):
             self._error(500, f'czat-live pobierz: {type(e).__name__}: {e}')
 
     # ─── MOST czat→silnik ──────────────────────────────────────────────
+    def _serve_czat_live_podglad(self, id_biegu: str):
+        """GET /api/czat-live/podglad/<id_biegu>?od=N — podgląd wymiany na żywo."""
+        try:
+            import hub_czat
+            hub_czat.obsluz_podglad(self, id_biegu)
+        except Exception as e:
+            self._error(500, f'czat-live podglad: {type(e).__name__}: {e}')
+
     def _handle_czat_live_uruchom_silnik(self, body_raw: bytes):
         """POST /api/czat-live/uruchom-silnik — handoff Harveya do pełnej
         procedury silnika. Adapter cienki → hub_czat."""
+        if not ANALIZA_W_TLE:
+            _audit_log('uruchom_silnik_odmowa', 'analiza w tle wyłączona')
+            self._error(409, KOMUNIKAT_BEZ_TLA)
+            return
         try:
             import hub_czat
             dane = json.loads(body_raw or b'{}')
@@ -5830,6 +5948,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
             self.send_header('Cache-Control', 'no-cache, no-store')
             self.send_header('Connection', 'keep-alive')
+            # Strumień SSE nie ma Content-Length: po jego końcu połączenie musi
+            # zostać zamknięte, inaczej klient nie dostanie EOF (HTTP/1.0 + keep-alive).
+            self.close_connection = True
             self.send_header('X-Accel-Buffering', 'no')   # bez buforowania proxy (Caddy)
             self.end_headers()
             self.wfile.write(b'retry: 3000\n\n')
@@ -6707,6 +6828,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'text/event-stream; charset=utf-8')
             self.send_header('Cache-Control', 'no-cache, no-store')
             self.send_header('Connection', 'keep-alive')
+            # Strumień SSE nie ma Content-Length: po jego końcu połączenie musi
+            # zostać zamknięte, inaczej klient nie dostanie EOF (HTTP/1.0 + keep-alive).
+            self.close_connection = True
             self.send_header('X-Accel-Buffering', 'no')   # wyłącz buforowanie proxy (Caddy/nginx)
             _aco = _cors_allow_origin(self.headers.get('Origin', ''))
             if _aco:
