@@ -1,7 +1,7 @@
 {
   "czat": {
     "model_domyslny": "opus",
-    "limit_czasu_s": 7200,
+    "limit_czasu_s": 3600,
     "domyslny_tryb_pamieci": "system"
   },
   "obserwator": {

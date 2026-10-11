@@ -1,28 +1,28 @@
 {
   "permissions": {
     "deny": [
-      "Read(//opt/danaco/hub/.env)",
-      "Write(//opt/danaco/hub/.env)",
-      "Edit(//opt/danaco/hub/.env)",
-      "Read(//opt/danaco/hub/.env*)",
-      "Write(//opt/danaco/hub/.env*)",
-      "Edit(//opt/danaco/hub/.env*)",
-      "Write(//opt/danaco/hub/konfiguracja/**)",
-      "Edit(//opt/danaco/hub/konfiguracja/**)",
-      "Write(//opt/danaco/hub/aplikacja/**)",
-      "Edit(//opt/danaco/hub/aplikacja/**)",
-      "Write(//opt/danaco/hub/Katalog spraw procesowych/**)",
-      "Edit(//opt/danaco/hub/Katalog spraw procesowych/**)",
-      "Read(//opt/danaco/hub/.claude-eadmin/**)",
-      "Grep(//opt/danaco/hub/.claude-eadmin/**)",
-      "Glob(//opt/danaco/hub/.claude-eadmin/**)",
-      "Read(//opt/danaco/hub/pamiec-eadmin/**)",
-      "Grep(//opt/danaco/hub/pamiec-eadmin/**)",
-      "Glob(//opt/danaco/hub/pamiec-eadmin/**)"
+      "Read(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env)",
+      "Write(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env)",
+      "Edit(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env)",
+      "Read(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env*)",
+      "Write(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env*)",
+      "Edit(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env*)",
+      "Write(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/**)",
+      "Edit(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/**)",
+      "Write(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/**)",
+      "Edit(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/**)",
+      "Write(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/Katalog spraw procesowych/**)",
+      "Edit(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/Katalog spraw procesowych/**)",
+      "Read(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin/**)",
+      "Grep(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin/**)",
+      "Glob(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin/**)",
+      "Read(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin/**)",
+      "Grep(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin/**)",
+      "Glob(//danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin/**)"
     ]
   },
   "statusLine": {
     "type": "command",
-    "command": "/opt/danaco/hub/.claude/statusline-guardrail.sh"
+    "command": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude/statusline-guardrail.sh"
   }
 }

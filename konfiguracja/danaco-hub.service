@@ -5,8 +5,8 @@
 # Zmiany zaczynaja obowiazywac dopiero po skopiowaniu pliku do /etc/systemd/
 # system/danaco-hub.service oraz `systemctl daemon-reload` + restarcie uslugi
 # (czynnosc administratora — patrz P2-29 w pakiecie naprawczym).
-# Wymagania: katalog /srv/danaco/danaco-hub/aplikacja/aplikacja z kodem aplikacji oraz plik
-# środowiskowy /srv/danaco/danaco-hub/aplikacja/.env (wzorzec: hub.env.wzorzec).
+# Wymagania: katalog /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja z kodem aplikacji oraz plik
+# środowiskowy /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env (wzorzec: hub.env.wzorzec).
 
 [Unit]
 Description=Danaco Hub — aplikacja operatora · Danaco Core CRS
@@ -17,9 +17,9 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/srv/danaco/danaco-hub/aplikacja/aplikacja
-EnvironmentFile=/srv/danaco/danaco-hub/aplikacja/.env
-ExecStart=/srv/danaco/danaco-hub/aplikacja/.venv-ocr/bin/python3 serwer_hub.py
+WorkingDirectory=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
+EnvironmentFile=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env
+ExecStart=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.venv-ocr/bin/python3 serwer_hub.py
 Restart=on-failure
 RestartSec=5
 TimeoutStartSec=120

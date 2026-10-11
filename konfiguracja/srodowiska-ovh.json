@@ -32,8 +32,9 @@
   "typ": "ssh",
   "adres": "ubuntu@145.239.28.83",
   "opis": "OVH Public Cloud",
-  "dostepne": true,
-  "wirtualne": false
+  "dostepne": false,
+  "wirtualne": false,
+  "powod": "SSH nie odpowiada (timeout, audyt 07.10.2026); pamięć podręczna OVH nieodświeżalna — API OVH 403"
  },
  {
   "id": "ovh-cloud-r3-128",
@@ -41,7 +42,8 @@
   "typ": "ssh",
   "adres": "ubuntu@51.75.62.180",
   "opis": "środowisko wirtualne (r3) · OVH Public Cloud",
-  "dostepne": true,
-  "wirtualne": true
+  "dostepne": false,
+  "wirtualne": true,
+  "powod": "SSH nie odpowiada (timeout, audyt 07.10.2026); pamięć podręczna OVH nieodświeżalna — API OVH 403"
  }
 ]

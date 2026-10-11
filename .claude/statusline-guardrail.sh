@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # statusline-guardrail.sh — pasek stanu sesji interaktywnej Claude Code
-# uruchomionej wprost w katalogu Hub (/opt/danaco/hub).
+# uruchomionej wprost w katalogu Hub (/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja).
 #
 # Cel: widoczne potwierdzenie, że projektowy guardrail (.claude/settings.json
 # z sekcją permissions.deny) jest wczytany i chroni .env, konfiguracja/,

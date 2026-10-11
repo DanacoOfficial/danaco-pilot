@@ -10,10 +10,11 @@
 #  2) HISTEREZA: flagę/alarm ustawiamy dopiero po MIN_AWARIE kolejnych
 #     niepowodzeniach (licznik w pliku _mcp_licznik), a nie po jednym timeoutcie
 #     ciężkiego testu przy żywym porcie. Sukces zeruje licznik.
-LOG=/srv/danaco/danaco-hub/aplikacja/automatyzacja/healthcheck-mcp.log
-FLAGA=/srv/danaco/danaco-hub/aplikacja/automatyzacja/_mcp_niedostepny.flag
-LICZNIK=/srv/danaco/danaco-hub/aplikacja/automatyzacja/_mcp_licznik
-SONDA_URL="http://127.0.0.1:8760/mcp"
+LOG=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/automatyzacja/healthcheck-mcp.log
+FLAGA=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/automatyzacja/_mcp_niedostepny.flag
+LICZNIK=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/automatyzacja/_mcp_licznik
+# Port MCP po przeprowadzce: usługa danaco-mcp na 127.0.0.1:8766 (dawny 8760 nie istnieje; audyt 07.10.2026).
+SONDA_URL="${DANACO_SONDA_URL:-http://127.0.0.1:8766/mcp}"
 MIN_AWARIE=2
 TS=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
 
@@ -69,7 +70,7 @@ if ! sonda_zywa; then
 fi
 
 # 2) Port żyje → dopiero teraz CIĘŻKI test z perspektywy klienta.
-if /srv/danaco/danaco-mcp/healthcheck-mcp.sh >/dev/null 2>&1; then
+if /danaco-server/danaco-projects/danaco-core/serwer-mcp-stdio/healthcheck-mcp.sh >/dev/null 2>&1; then
     sukces
 else
     KOD=$?

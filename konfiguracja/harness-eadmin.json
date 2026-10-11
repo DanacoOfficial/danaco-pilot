@@ -7,16 +7,46 @@
     "ENABLE_TOOL_SEARCH": "false",
     "DISABLE_AUTOUPDATER": "1"
   },
-  "argumenty_cli": [],
+  "argumenty_cli": [
+    "--plugin-dir",
+    "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wtyczki/danaco-core-lexai-pro"
+  ],
   "allow": [
     "WebSearch",
-    "WebFetch"
+    "WebFetch",
+    "mcp__danaco-lexai-pro",
+    "mcp__danaco-programy",
+    "mcp__playwright",
+    "Skill",
+    "Agent"
   ],
-  "deny": [],
+  "deny": [
+    "mcp__danaco-lexai-pro__akta_zaloz",
+    "mcp__danaco-lexai-pro__akta_zapisz_ustalenie",
+    "mcp__danaco-lexai-pro__rejestr_sprawy_dopisz",
+    "mcp__danaco-lexai-pro__akta_tor",
+    "mcp__danaco-lexai-pro__akta_zmien_oznaczenie",
+    "mcp__danaco-lexai-pro__graf_dodaj_podgraf",
+    "mcp__danaco-lexai-pro__repertorium_wpisz",
+    "mcp__danaco-lexai-pro__dziennik_korespondencji_wpisz",
+    "mcp__danaco-lexai-pro__dokument_podzial_wplywu",
+    "mcp__danaco-lexai-pro__dokument_docx_na_pdf",
+    "mcp__danaco-lexai-pro__zloz_odpis_karty_sprawy",
+    "mcp__danaco-lexai-pro__zloz_odpis_mapy_sprawy",
+    "mcp__danaco-lexai-pro__zloz_analize_prawna",
+    "mcp__danaco-lexai-pro__zloz_memorandum_sprawy",
+    "mcp__danaco-lexai-pro__zloz_opracowanie",
+    "mcp__danaco-lexai-pro__zloz_konspekt",
+    "mcp__danaco-lexai-pro__zloz_zarzadzenie",
+    "mcp__danaco-lexai-pro__zloz_opracowania_sprawy",
+    "mcp__danaco-lexai-pro__zloz_pismo_procesowe",
+    "mcp__danaco-lexai-pro__zloz_pismo_procesowe_pdf",
+    "mcp__danaco-lexai-pro__kontrola_uruchom"
+  ],
   "settings": {
     "includeGitInstructions": false,
     "attribution": {
-      "commit": "Wykonano: e-Administrator · Danaco Core CRS",
+      "commit": "Wykonano: Danaco Pilot · Danaco Core CRS",
       "pr": "",
       "sessionUrl": false
     }
@@ -25,7 +55,7 @@
     "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "Wyłącza skille dostarczane z CLI. Do biegu mają wchodzić WYŁĄCZNIE skille wybrane przez Operatora (wtyczka runtime --plugin-dir), a nie zestaw Anthropic.",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "Wyłącza automatyczną pamięć CLI. Pamięć e-Administratora prowadzi Hub (danaco-pilot/), nie mechanizm CLI — inaczej powstałyby dwa rozjeżdżające się zapisy.",
     "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "Wyłącza wstrzykiwanie instrukcji gitowych do promptu. Dubluje settings.includeGitInstructions=false — zostawione świadomie jako druga warstwa.",
-    "ENABLE_TOOL_SEARCH": "P2-21: dziś BEZ SKUTKU — dotyczy wyszukiwania narzędzi MCP, a moduł nie ma skonfigurowanych serwerów MCP (konfiguracja/mcp-eadmin.json jest pusty). Domyślnie ON dopiero od CLI 2.1.232. Zostawione jako świadoma deklaracja na dzień włączenia MCP; do usunięcia, gdyby MCP miało zostać wyłączone na stałe.",
+    "ENABLE_TOOL_SEARCH": "P2-21: od 15.09.2026 Z SKUTKIEM — mcp-eadmin.json ma serwer danaco-lexai-pro (69 narzędzi, 21 zapisujących zakazanych w deny). false = schematy narzędzi MCP od razu w kontekście, bez ToolSearch. Zmiana na true to decyzja Operatora.",
     "DISABLE_AUTOUPDATER": "P2-24: proces `claude` e-Administratora NIE aktualizuje się sam. Bez tego instalacja jechała kanałem `latest`, a jedyną barierą był brak prawa zapisu do /usr/local/lib/node_modules — barierę `claude install` potrafi obejść. Zgodność flag po każdej zmianie wersji sprawdza sonda w GET /api/eadmin/status (pole claude.zgodnosc)."
   },
   "_opis_allow": "P2-26: WebFetch celowo BEZ ograniczenia domeny. e-Administrator pracuje na poleceniach Operatora nad dowolnym zasobem (dokumentacja OVH, Anthropic, strony urzędowe, repozytoria) — zamknięta lista domen blokowałaby pracę i byłaby obchodzona przez Bash+curl, więc dawałaby pozór kontroli zamiast kontroli. Rzeczywistą granicą jest przełącznik narzędzia w kompozytorze (Operator wyłącza WebFetch per sesja) oraz reżim uprawnień biegu. Decyzja świadoma — nie luka."
