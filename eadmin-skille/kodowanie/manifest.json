@@ -1,0 +1,18 @@
+{
+  "nazwa": "kodowanie",
+  "tytul": "Kodowanie i praca z repozytorium",
+  "wersja": "1.0",
+  "opis": "Zmiany w kodzie wg konwencji Danaco: diagnoza, kopie .bak, zapis atomowy, walidacja (py_compile/node --check), stdlib-only, po polsku.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["kod", "napraw", "błąd", "bug", "funkcja", "refaktor", "repozytorium", "commit", "skrypt", "python", "javascript", "wdroż zmianę", "popraw kod"],
+    "wzorce": ["napraw\\w* (błąd|kod|funkcj)", "dodaj (funkcj|obsług|test)", "refaktor", "\\bpy_compile\\b"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Write", "Edit", "Grep", "Glob", "Bash"],
+    "powloka": true,
+    "zapis": true,
+    "siec": false,
+    "uwaga": "Powłoka tylko do walidacji/testów i git; nie instaluje globalnie ani nie restartuje usług bez zgody."
+  },
+  "instrukcja": "instrukcja.md"
+}

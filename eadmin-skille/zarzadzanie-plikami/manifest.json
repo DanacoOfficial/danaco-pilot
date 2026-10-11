@@ -1,0 +1,18 @@
+{
+  "nazwa": "zarzadzanie-plikami",
+  "tytul": "Zarządzanie plikami",
+  "wersja": "1.0",
+  "opis": "Bezpieczne operacje na plikach: kopie zapasowe przed zmianą, zapis atomowy, kanonizacja ścieżek, ostrożne kasowanie i porządkowanie katalogów.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["plik", "katalog", "kopia zapasowa", "backup", "przenieś", "usuń plik", "zmień nazwę", "uporządkuj", "archiwum", "przywróć", "kopiuj"],
+    "wzorce": ["kopi[aeuę] zapasow", "\\bbackup\\b", "usu[ńn]\\w* plik", "przeniesienie|przenieś", "uporządkuj"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Write", "Edit", "Glob", "Bash"],
+    "powloka": true,
+    "zapis": true,
+    "siec": false,
+    "uwaga": "Kasowanie tylko po jawnym potwierdzeniu; nigdy rekurencyjnie na ścieżkach systemowych."
+  },
+  "instrukcja": "instrukcja.md"
+}

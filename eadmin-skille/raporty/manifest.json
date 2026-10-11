@@ -1,0 +1,19 @@
+{
+  "nazwa": "raporty",
+  "tytul": "Raporty stanu środowiska",
+  "wersja": "1.0",
+  "opis": "Generowanie czytelnych raportów stanu: usługi, porty, dysk, health-checki, ostatnie biegi — z danych zebranych tylko do odczytu.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["raport", "stan środowiska", "podsumowanie stanu", "status usług", "przegląd", "zestawienie", "kondycja systemu", "co działa"],
+    "wzorce": ["raport\\w*", "stan (środowiska|serwer|usług)", "podsumuj stan"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Grep", "Glob", "Bash", "Write"],
+    "powloka": true,
+    "zapis": true,
+    "siec": false,
+    "uwaga": "Zbiera dane wyłącznie do odczytu (status/logi/df); nie modyfikuje usług ani konfiguracji."
+  },
+  "instrukcja": "instrukcja.md",
+  "skrypty": ["skrypty/zbierz-stan.sh"]
+}

@@ -1,0 +1,18 @@
+{
+  "nazwa": "orkiestracja",
+  "tytul": "Orkiestracja zadań i agentów",
+  "wersja": "1.0",
+  "opis": "Rozbijanie dużych zadań na fale agentów pracujących w rozłącznych obszarach (wzorzec Fala A/B): plan, zlecenie, zbiór wyników, integracja.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["orkiestracja", "agenci", "fala", "równolegle", "rozbij zadanie", "podziel na", "koordynuj", "zleć agentom", "wiele zadań"],
+    "wzorce": ["rozbij\\w* na", "urucho\\w* agent", "fal[aęi] [AB]", "równolegle"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Grep", "Glob", "Task", "TodoWrite", "Write"],
+    "powloka": false,
+    "zapis": true,
+    "siec": false,
+    "uwaga": "Koordynuje; obszary agentów muszą być rozłączne, by nie kolidowały na plikach. Limit 50 równoległych agentów w sesji."
+  },
+  "instrukcja": "instrukcja.md"
+}

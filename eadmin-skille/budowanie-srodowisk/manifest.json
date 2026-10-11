@@ -1,0 +1,18 @@
+{
+  "nazwa": "budowanie-srodowisk",
+  "tytul": "Budowanie środowisk i usług",
+  "wersja": "1.0",
+  "opis": "Stawianie usług na serwerze wzorem Danaco Hotmail: unit systemd, plan portów, health-check, UFW, kopie przed zmianą i weryfikacja osobista.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["postaw usługę", "systemd", "unit", "port", "health-check", "nasłuch", "wdrożenie", "serwer", "ufw", "restart usługi", "deploy", "uruchom usługę"],
+    "wzorce": ["postaw\\w* (usług|serwis|serwer)", "\\bsystemd\\b", "unit\\b", "health.?check", "wdro[żz]"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Write", "Edit", "Bash"],
+    "powloka": true,
+    "zapis": true,
+    "siec": true,
+    "uwaga": "Zmiany na serwerze wymagają zgody operatora; restart usługi potrafi ubić sąsiednie procesy w tym samym cgroup."
+  },
+  "instrukcja": "instrukcja.md"
+}

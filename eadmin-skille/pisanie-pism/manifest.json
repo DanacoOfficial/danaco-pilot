@@ -1,0 +1,18 @@
+{
+  "nazwa": "pisanie-pism",
+  "tytul": "Pisanie pism i dokumentów",
+  "wersja": "1.0",
+  "opis": "Redagowanie pism urzędowych, prawniczych i biznesowych w stylu Danaco: struktura, ton, klauzule, kontrola przed wysłaniem.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["pismo", "wezwanie", "umowa", "wniosek", "reklamacja", "odwołanie", "pełnomocnictwo", "notatka służbowa", "oświadczenie", "zredaguj", "napisz pismo", "sporządź"],
+    "wzorce": ["napisz (pismo|wezwanie|umow|wniosek|oświadczenie)", "zredaguj\\b", "sporządź\\b"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Write", "Edit"],
+    "powloka": false,
+    "zapis": true,
+    "siec": false,
+    "uwaga": "Pisze wyłącznie do wskazanego katalogu; nie wysyła korespondencji samodzielnie."
+  },
+  "instrukcja": "instrukcja.md"
+}

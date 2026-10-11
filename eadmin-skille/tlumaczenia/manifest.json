@@ -1,0 +1,18 @@
+{
+  "nazwa": "tlumaczenia",
+  "tytul": "Tłumaczenia PL↔EN i inne",
+  "wersja": "1.0",
+  "opis": "Tłumaczenia PL↔EN (oraz inne języki) z naciskiem na terminologię prawniczą i biznesową, spójność terminów i wierność względem oryginału.",
+  "wyzwalacze": {
+    "slowa_kluczowe": ["przetłumacz", "tłumaczenie", "translate", "po angielsku", "na angielski", "na polski", "wersja językowa", "lokalizacja", "terminologia"],
+    "wzorce": ["przetłumacz\\w*", "na (angielski|polski|niemiecki|francuski)", "\\bPL ?[-↔] ?EN\\b"]
+  },
+  "uprawnienia": {
+    "narzedzia": ["Read", "Write", "Edit"],
+    "powloka": false,
+    "zapis": true,
+    "siec": false,
+    "uwaga": "Nie zmienia znaczenia oryginału; wątpliwości terminologiczne oznacza do weryfikacji."
+  },
+  "instrukcja": "instrukcja.md"
+}
