@@ -31,6 +31,8 @@ import urllib.parse
 from datetime import datetime, timedelta
 from pathlib import Path
 
+import miejsce_code_cli
+
 # ── P1-5 krok 2: kanał diagnostyczny ────────────────────────────────────────
 # Zasada: logujemy, nie przerywamy — klauzula `except` zachowuje dotychczasowe
 # miękkie zachowanie, dochodzi wyłącznie zapis przyczyny. Awaryjny handler na
@@ -63,6 +65,8 @@ KONFIGURACJA = HUB_ROOT / 'konfiguracja'
 PLIK_INSTRUKCJI = KONFIGURACJA / 'instrukcja-eadmin.txt'
 PLIK_TOZSAMOSC = KONFIGURACJA / 'tozsamosc-rozmowcy.txt'
 PLIK_HARNESS = KONFIGURACJA / 'harness-eadmin.json'
+MIEJSCE_BIEGU = 'pilot/hub-eadmin'                 # konfiguracja Code CLI biegu w danaco-config
+MIEJSCE_STRUMIENIA = 'pilot/hub-eadmin-strumien'   # konfiguracja Code CLI trwałej sesji
 PLIK_KONTRAKTOWA = KONFIGURACJA / 'instrukcja-kontraktowa-eadmin.txt'
 PLIK_MCP_EADMIN = KONFIGURACJA / 'mcp-eadmin.json'
 KATALOG_AGENTOW = KONFIGURACJA / 'agenci-eadmin'
@@ -201,7 +205,7 @@ LIMIT_ZDARZEN_TRANSKRYPTU = 2000
 LIMIT_ZNAKOW_ZDARZENIA = 50_000
 
 
-def _srodowisko_eadmin() -> dict:
+def _srodowisko_eadmin(miejsce: miejsce_code_cli.PolecenieMiejsca | None = None) -> dict:
     """Środowisko procesu Claude Danaco Pilota z jego kontem.
 
     Katalog konfiguracji i token pochodzą z aktywnej subskrypcji kanału
@@ -209,6 +213,8 @@ def _srodowisko_eadmin() -> dict:
     powrót do KONFIG_EADMIN i PLIK_TOKENU_EADMIN. Token nie jest logowany.
     """
     srod = dict(os.environ)
+    if miejsce is not None:
+        srod.update(miejsce.zmienne_biegu())
     srod.setdefault('HOME', str(Path.home()))
 
     katalog = str(KONFIG_EADMIN)
@@ -571,11 +577,15 @@ def _przenies_transkrypt_sesji(sesja: str, katalog: str) -> bool:
     return False
 
 
-def _program_claude() -> str | None:
-    sciezka = os.environ.get('DANACO_HUB_CLAUDE', '').strip()
-    if sciezka and Path(sciezka).exists():
-        return sciezka
-    return shutil.which('claude')
+def _miejsce_eadmin(miejsce: str = MIEJSCE_BIEGU) -> miejsce_code_cli.PolecenieMiejsca:
+    """Konfiguracja Code CLI biegu (pilot/hub-eadmin) albo trwałej sesji (pilot/hub-eadmin-strumien), pobierana przy każdym starcie:
+    zmiana miejsca działa od następnej wiadomości."""
+    return miejsce_code_cli.wczytaj(miejsce)
+
+
+def _ustawienia_z_miejsca(miejsce: miejsce_code_cli.PolecenieMiejsca, ustawienia: dict) -> dict:
+    """Ustawienia biegu: ustawienia miejsca jako podstawa, pod ustawieniami zbudowanymi z uprawnień i harnessu."""
+    return miejsce_code_cli.scal_ustawienia(miejsce.ustawienia(), ustawienia)
 
 
 def _czysty_id(wartosc) -> str:
@@ -1995,11 +2005,12 @@ def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
         # Cichy blad zostawial limit z zadania, czyli mogl ubic bieg wczesniej.
         log.warning('P1-5: nie odczytano limitu czasu z ustawien (%s) — zostaje %s s',
                     blad, limit_s)
-    program = _program_claude()
-    if not program:
-        handler._json({'ok': False,
-                       'blad': 'Program claude niedostępny na serwerze.'}, 500)
+    try:
+        miejsce = _miejsce_eadmin(MIEJSCE_STRUMIENIA)
+    except miejsce_code_cli.BladMiejsca as blad:
+        handler._json({'ok': False, 'blad': str(blad)}, 500)
         return
+    program = miejsce.program
     instrukcja = _tresc_instrukcji()
     if not instrukcja:
         handler._json({'ok': False,
@@ -2032,7 +2043,7 @@ def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
     # identyczny z requestem; inaczej zamykamy starą sesję i tworzymy nową,
     # żeby zmiana uprawnień lub katalogu nie weszła do starej.
     # Zamknięcie odkładamy POZA blokadę, by nie trzymać jej przez terminację.
-    srodowisko = _srodowisko_eadmin()
+    srodowisko = _srodowisko_eadmin(miejsce)
     odcisk = _odcisk_kontekstu(katalog, uprawnienia, model, sesja, effort,
                                ','.join(sorted(w['id'] for w in srodowiska_zdalne)),
                                tryb_uprawnien,
@@ -2108,10 +2119,10 @@ def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
                       + _blok_srodowiska(katalog, uprawnienia, dodatkowe)
                       + _blok_srodowiska_zdalnego(srodowiska_zdalne))
             try:
-                plik_ustawien = _zapisz_ustawienia_tmp(
-                    _zbuduj_ustawienia(uprawnienia, katalog, dodatkowe,
-                                       narzedzia_wylaczone))
-            except OSError as blad:
+                plik_ustawien = _zapisz_ustawienia_tmp(_ustawienia_z_miejsca(
+                    miejsce, _zbuduj_ustawienia(uprawnienia, katalog, dodatkowe,
+                                                narzedzia_wylaczone)))
+            except (OSError, miejsce_code_cli.BladMiejsca) as blad:
                 _zwolnij_id_biegu(id_biegu)          # P2-19
                 handler._json({'ok': False,
                                'blad': f'Plik ustawień biegu: {blad}'}, 500)
@@ -2142,6 +2153,7 @@ def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
                     dodatkowe_argumenty=([a for a in
                                           (_harness().get('argumenty_cli') or [])
                                           if isinstance(a, str) and a]
+                                         + list(miejsce.argumenty)
                                          + (['--plugin-dir', _skille_rt_s]
                                             if (_skille_rt_s := _przebuduj_skille_runtime(skille_wybrane))
                                             else [])
@@ -2354,11 +2366,12 @@ def obsluz_czat(handler, dane: dict) -> None:
         log.warning('P1-5: nie odczytano limitu czasu z ustawien (%s) — zostaje %s s',
                     blad, limit_s)
 
-    program = _program_claude()
-    if not program:
-        handler._json({'ok': False,
-                       'blad': 'Program claude niedostępny na serwerze.'}, 500)
+    try:
+        miejsce = _miejsce_eadmin(MIEJSCE_BIEGU)
+    except miejsce_code_cli.BladMiejsca as blad:
+        handler._json({'ok': False, 'blad': str(blad)}, 500)
         return
+    program = miejsce.program
     instrukcja = _tresc_instrukcji()
     if not instrukcja:
         # fail-closed: bez instrukcji nie składamy promptu zastępczego
@@ -2379,10 +2392,10 @@ def obsluz_czat(handler, dane: dict) -> None:
               + _blok_srodowiska(katalog, uprawnienia, dodatkowe)
               + _blok_srodowiska_zdalnego(srodowiska_zdalne))
     try:
-        plik_ustawien = _zapisz_ustawienia_tmp(
-            _zbuduj_ustawienia(uprawnienia, katalog, dodatkowe,
-                                       narzedzia_wylaczone))
-    except OSError as blad:
+        plik_ustawien = _zapisz_ustawienia_tmp(_ustawienia_z_miejsca(
+            miejsce, _zbuduj_ustawienia(uprawnienia, katalog, dodatkowe,
+                                        narzedzia_wylaczone)))
+    except (OSError, miejsce_code_cli.BladMiejsca) as blad:
         _zwolnij_id_biegu(id_biegu)      # P2-19: start nieudany
         handler._json({'ok': False,
                        'blad': f'Plik ustawień biegu: {blad}'}, 500)
@@ -2423,6 +2436,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     for _a in (_harness().get('argumenty_cli') or []):
         if isinstance(_a, str) and _a:
             wywolanie.append(_a)
+    wywolanie += list(miejsce.argumenty)
     for kat in dodatkowe:
         wywolanie += ['--add-dir', kat]
     if uprawnienia.get('udostepnienie'):
@@ -2451,7 +2465,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         except Exception:
             snapshot_dir = None
 
-    srodowisko = _srodowisko_eadmin()
+    srodowisko = _srodowisko_eadmin(miejsce)
     try:
         proces = subprocess.Popen(
             wywolanie, cwd=katalog, env=srodowisko,
@@ -2722,12 +2736,17 @@ def obsluz_status(handler) -> None:
     # Status i lista zadan sa odpytywane cyklicznie, wiec GC ma teraz stale
     # tetno niezalezne od biegow.
     _sprzatnij_stare_biegi()
-    program = _program_claude()
+    miejsce, blad_miejsca = None, ''
+    try:
+        miejsce = _miejsce_eadmin()
+    except miejsce_code_cli.BladMiejsca as blad:
+        blad_miejsca = str(blad)
+    program = miejsce.program if miejsce else None
     claude_info = {'ok': False, 'program': program}
     if program:
         try:
             w = subprocess.run([program, '--version'], capture_output=True,
-                               text=True, timeout=20, env=_srodowisko_eadmin())
+                               text=True, timeout=20, env=_srodowisko_eadmin(miejsce))
             _wersja = (w.stdout or w.stderr).strip()
             claude_info = {'ok': w.returncode == 0, 'program': program,
                            'wersja': _wersja}
@@ -2740,7 +2759,7 @@ def obsluz_status(handler) -> None:
             claude_info = {'ok': False, 'program': program,
                            'blad': f'claude --version: {blad}'}
     else:
-        claude_info['blad'] = 'Nie znaleziono programu claude w PATH.'
+        claude_info['blad'] = blad_miejsca
 
     hosty_cfg = _hosty_konfig()
     hosty = []

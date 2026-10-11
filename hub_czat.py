@@ -73,6 +73,8 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+import miejsce_code_cli
+
 BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
 HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
 VAULT = Path(os.environ.get('DANACO_VAULT', BASE / 'vault.json'))
@@ -95,6 +97,7 @@ def _agenty_konfig(kanal: str) -> dict:
 
 # Etap 5/6 — instrukcje systemowe Danaco i tryby pamięci.
 KONFIGURACJA = HUB_ROOT / 'konfiguracja'
+MIEJSCE_CZATU = 'pilot/hub-czat'   # konfiguracja Code CLI czatu w danaco-config
 PLIK_INSTR_SYS = KONFIGURACJA / 'instrukcja-systemowa.txt'
 PLIK_INSTR_CZAT = KONFIGURACJA / 'instrukcja-czat.txt'
 PLIK_INSTR_JEZ = KONFIGURACJA / 'instrukcja-jezykowa.txt'
@@ -399,11 +402,9 @@ def _czekaj_na_bieg(proces: subprocess.Popen, id_biegu: str,
 
 # ── narzędzia wewnętrzne ─────────────────────────────────────────────────────
 
-def _program_claude() -> str | None:
-    sciezka = os.environ.get('DANACO_HUB_CLAUDE', '').strip()
-    if sciezka and Path(sciezka).exists():
-        return sciezka
-    return shutil.which('claude')
+def _miejsce_czatu() -> miejsce_code_cli.PolecenieMiejsca:
+    """Konfiguracja Code CLI czatu (miejsce pilot/hub-czat), pobierana przy każdej wymianie: zmiana działa od następnej."""
+    return miejsce_code_cli.wczytaj(MIEJSCE_CZATU)
 
 
 def _rola() -> str:
@@ -626,10 +627,10 @@ def _blok_kontekstu(sprawa: dict) -> str:
 
 def obsluz_status(handler) -> None:
     """GET /api/czat/status — szybki test łączności (bez zużycia tokenów)."""
-    program = _program_claude()
-    if not program:
-        handler._json({'ok': False,
-                       'blad': 'Nie znaleziono programu claude w PATH.'})
+    try:
+        program = _miejsce_czatu().program
+    except miejsce_code_cli.BladMiejsca as blad:
+        handler._json({'ok': False, 'blad': str(blad)})
         return
     try:
         w = subprocess.run([program, '--version'], capture_output=True,
@@ -708,11 +709,12 @@ def obsluz_czat(handler, dane: dict) -> None:
         tryb = (kand if kand in TRYBY_PAMIECI
                 and kand not in TRYBY_NIEDOMYSLNE else TRYB_DOMYSLNY)
 
-    program = _program_claude()
-    if not program:
-        handler._json({'ok': False,
-                       'blad': 'Program claude niedostępny na serwerze.'}, 500)
+    try:
+        miejsce = _miejsce_czatu()
+    except miejsce_code_cli.BladMiejsca as blad:
+        handler._json({'ok': False, 'blad': str(blad)}, 500)
         return
+    program = miejsce.program
 
     # Kontekst sprawy: przy nowej sesji oraz przy zmianie sprawy w trakcie.
     sprawa = _sprawa_z_vault(sprawa_id) if sprawa_id else None
@@ -767,25 +769,33 @@ def obsluz_czat(handler, dane: dict) -> None:
         'DANACO_CZAT_WYLACZ_WTYCZKI',
         'danaco-praca@danaco-local,danaco-plugin@danaco-local,'
         'danaco-expert-pro@danaco-local').split(',') if w.strip()]
-    if wylacz_wtyczki:
-        try:
-            ust = json.loads(Path(plik_ustawien).read_text(encoding='utf-8'))
+    # Ustawienia biegu = ustawienia miejsca Code CLI (podstawa) + reguły trybu pamięci i udostępnienia (pierwszeństwo ma aplikacja),
+    # z wyłączonymi wtyczkami deweloperskimi. Bieg dostaje zawsze kopię tymczasową; brak ustawień miejsca zatrzymuje bieg.
+    try:
+        ust = miejsce_code_cli.scal_ustawienia(
+            miejsce.ustawienia(), json.loads(Path(plik_ustawien).read_text(encoding='utf-8')))
+        if wylacz_wtyczki:
             if not isinstance(ust.get('enabledPlugins'), dict):
                 ust['enabledPlugins'] = {}
             ust['enabledPlugins'].update({w: False for w in wylacz_wtyczki})
-            fd_ust, nazwa_ust = tempfile.mkstemp(prefix='czat-ustawienia-',
-                                                 suffix='.settings.json')
-            with os.fdopen(fd_ust, 'w', encoding='utf-8') as plik_ust:
-                json.dump(ust, plik_ust, ensure_ascii=False)
-            if Path(plik_ustawien).name.startswith('udostepnienie-'):
-                try:
-                    os.unlink(plik_ustawien)
-                except OSError:
-                    pass
-            plik_ustawien = Path(nazwa_ust)
-        except (OSError, ValueError) as blad:
-            # Uprawnienia zostają z pliku trybu — wyłączenie wtyczek jest dodatkiem.
-            print(f'[CZAT] wyłączenie wtyczek pominięte: {type(blad).__name__}', flush=True)
+        fd_ust, nazwa_ust = tempfile.mkstemp(prefix='czat-ustawienia-',
+                                             suffix='.settings.json')
+        with os.fdopen(fd_ust, 'w', encoding='utf-8') as plik_ust:
+            json.dump(ust, plik_ust, ensure_ascii=False)
+    except (OSError, ValueError, miejsce_code_cli.BladMiejsca) as blad:
+        if Path(plik_ustawien).name.startswith('udostepnienie-'):
+            try:
+                os.unlink(plik_ustawien)
+            except OSError:
+                pass
+        handler._json({'ok': False, 'blad': f'Plik ustawień biegu: {blad}'}, 500)
+        return
+    if Path(plik_ustawien).name.startswith('udostepnienie-'):
+        try:
+            os.unlink(plik_ustawien)
+        except OSError:
+            pass
+    plik_ustawien = Path(nazwa_ust)
 
     flaga_promptu, prompt_systemowy = zloz_prompt_systemowy(tryb,
                                                             folder_sprawy)
@@ -815,7 +825,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     wywolanie = [program, '-p', wiadomosc,
                  '--output-format', 'stream-json' if PODGLAD_NA_ZYWO else 'json',
                  flaga_promptu + '-file', nazwa_prompt,
-                 '--settings', str(plik_ustawien)]
+                 '--settings', str(plik_ustawien), *miejsce.argumenty]
     mcp_konfig = os.environ.get('DANACO_MCP_KONFIG',
                                 '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/mcp-lexai.json')
     if os.path.isfile(mcp_konfig):
@@ -851,7 +861,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     if PODGLAD_NA_ZYWO:
         wywolanie += ['--verbose']   # stream-json w trybie -p wymaga --verbose
 
-    srodowisko = dict(os.environ)
+    srodowisko = {**os.environ, **miejsce.zmienne_biegu()}
     srodowisko.setdefault('HOME', str(Path.home()))
 
     # Subskrypcja kanału 'harvey' (czat boczny). Import miękki — hub_czat.py

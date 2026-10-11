@@ -38,10 +38,10 @@ _FAKE.write_text(
     '                  "num_turns": 1}))\n',
     encoding='utf-8')
 os.chmod(_FAKE, 0o755)
-os.environ['DANACO_HUB_CLAUDE'] = str(_FAKE)
 
 sys.path.insert(0, str(Path(__file__).parent))
 import hub_czat            # noqa: E402
+import miejsce_code_cli    # noqa: E402
 import hub_udostepnienia as hu  # noqa: E402
 
 # Katalog trybów z plikiem ustawień 'system' (SZEROKI allow — istotne dla RO).
@@ -58,6 +58,11 @@ hub_czat.KATALOG_TRYBOW = _TRYBY
 hub_czat.HUB_ROOT = _TMP
 hub_czat.zloz_prompt_systemowy = lambda tryb, folder=None: (
     '--append-system-prompt', 'PROMPT TESTOWY')
+# Program i ustawienia czatu pochodzą z miejsca Code CLI pilot/hub-czat: tu atrapa z fałszywym `claude`.
+_USTAWIENIA_MIEJSCA = _TMP / 'miejsce-ustawienia.json'
+_USTAWIENIA_MIEJSCA.write_text('{"cleanupPeriodDays": 30}', encoding='utf-8')
+hub_czat._miejsce_czatu = lambda: miejsce_code_cli.PolecenieMiejsca(
+    'pilot/hub-czat', str(_FAKE), (), (), str(_USTAWIENIA_MIEJSCA))
 hub_czat._dopisz_dziennik = lambda *a, **k: None
 hub_czat._migawka_pamieci = lambda folder=None: {}
 
