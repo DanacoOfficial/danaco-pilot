@@ -18,7 +18,7 @@ Dokument pomocniczy (rusztowanie). Zawiera **wyłącznie byty realnie istniejąc
 Źródła prawdy:
 - Skills: `~/.claude/skills/danaco-lexai-pro/skills/`
 - Subagenci: `~/.claude/skills/danaco-lexai-pro/agents/`
-- Narzędzia MCP: `/opt/danaco/mcp-server/serwer/narzedzia/` (dekorator `@narzedzie`), prefiks wywołań `mcp__danaco-lexai-pro__*`
+- Narzędzia MCP: `/danaco-server/danaco-projects/danaco-core/repositories/mosty-mcp/mosty/serwer-lexai-pro/serwer/narzedzia/` (usługa danaco-mcp, 127.0.0.1:8766, https://mcp.danaco-core.pl/mcp) (dekorator `@narzedzie`), prefiks wywołań `mcp__danaco-lexai-pro__*`
 
 ---
 
@@ -174,22 +174,22 @@ Prefiks wywołania: `mcp__danaco-lexai-pro__<nazwa>`. Pogrupowane rodzinami.
 
 ## D. Kanały i katalogi środowiska (grounding pomocniczy)
 
-- Skrzynka zleceń Operatora (Hub): `/srv/danaco/danaco-hub/aplikacja/zlecenia/` (`DANACO_HUB_ZLECENIA` / `DANACO_MCP_INBOX`) — zlecenia JSON, stan świeży = `NOWE`.
-- Skrzynka wyników (Hub): `/srv/danaco/danaco-hub/aplikacja/wyniki/` (`DANACO_HUB_WYNIKI` / `DANACO_MCP_OUTBOX`) — odpowiedzi JSON; magazyn spraw Hub odświeża się z tej skrzynki. Obsługę realizuje Skill `most-hub`. Zastępuje dawne `hub_outbox_zapisz`.
-- Szablony aplikacji Hub: `/srv/danaco/danaco-hub/aplikacja/aplikacja/szablony/*.md`.
-- Warstwa instrukcji: `/srv/danaco/danaco-hub/aplikacja/konfiguracja/instrukcja-*.txt`.
+- Skrzynka zleceń Operatora (Hub): `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/zlecenia/` (`DANACO_HUB_ZLECENIA` / `DANACO_MCP_INBOX`) — zlecenia JSON, stan świeży = `NOWE`.
+- Skrzynka wyników (Hub): `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wyniki/` (`DANACO_HUB_WYNIKI` / `DANACO_MCP_OUTBOX`) — odpowiedzi JSON; magazyn spraw Hub odświeża się z tej skrzynki. Obsługę realizuje Skill `most-hub`. Zastępuje dawne `hub_outbox_zapisz`.
+- Szablony aplikacji Hub: `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/szablony/*.md`.
+- Warstwa instrukcji: `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/instrukcja-*.txt`.
 - Styl redakcyjny: instrukcja językowa Danaco (`instrukcja-jezykowa.txt`) — Danaco Legal Style Supreme (przejmuje rolę dawnego pliku stylu `danaco_styl/...`).
 
 ---
 
 ## E. Mechanizm wzorca i sumy kontrolnej instrukcji (pkt 8) — DO DOMKNIĘCIA PRZEZ OPERATORA
 
-Katalog `/srv/danaco/danaco-hub/aplikacja/konfiguracja/wzorce/` jest przygotowany jako miejsce na wzorcowy egzemplarz instrukcji, do którego odwołuje się klauzula integralności (rozdz. 0 pkt 8 instrukcji systemowej). Sumy kontrolnej **nie wpisano** do żadnej instrukcji — zrobi to Operator dla swojej wersji docelowej. Domknięcie:
+Katalog `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/wzorce/` jest przygotowany jako miejsce na wzorcowy egzemplarz instrukcji, do którego odwołuje się klauzula integralności (rozdz. 0 pkt 8 instrukcji systemowej). Sumy kontrolnej **nie wpisano** do żadnej instrukcji — zrobi to Operator dla swojej wersji docelowej. Domknięcie:
 
 1. Po zatwierdzeniu docelowej instrukcji systemowej skopiuj ją do wzorca:
-   `cp /srv/danaco/danaco-hub/aplikacja/konfiguracja/instrukcja-systemowa.txt /srv/danaco/danaco-hub/aplikacja/konfiguracja/wzorce/instrukcja-systemowa.wzorzec.txt`
+   `cp /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/instrukcja-systemowa.txt /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/wzorce/instrukcja-systemowa.wzorzec.txt`
 2. Policz sumę kontrolną wzorca:
-   `sha256sum /srv/danaco/danaco-hub/aplikacja/konfiguracja/wzorce/instrukcja-systemowa.wzorzec.txt`
+   `sha256sum /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/wzorce/instrukcja-systemowa.wzorzec.txt`
 3. W treści rozdz. 0 pkt 8 wskaż realną ścieżkę wzorca (`konfiguracja/wzorce/instrukcja-systemowa.wzorzec.txt`) oraz zapisz obliczoną sumę SHA-256. Wtedy klauzula integralności ma realny punkt odniesienia.
 4. Analogicznie można utrwalić wzorce instrukcji kontraktowej i prawnej.
 

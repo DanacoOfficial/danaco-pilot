@@ -2,5 +2,35 @@
   "_opis": "Serwery MCP dostępne w biegach e-Administratora. Plik czyta hub_eadmin._mcp_konfig_biegu(): z listy poniżej usuwane są konektory ODZNACZONE przez Operatora w kompozytorze, a wynik trafia do biegu jako --mcp-config (plik tymczasowy, kasowany po biegu). Pusty obiekt mcpServers = bieg idzie BEZ serwerów MCP; razem z flagą --strict-mcp-config oznacza to, że bieg nie dziedziczy też żadnego .mcp.json z katalogu roboczego.",
   "_uwaga_P2-3": "Do 01.09.2026 tego pliku NIE BYŁO. Filtr konektorów w interfejsie działał więc na pustej liście — wyglądał na sprawny, a nie robił nic. Ten plik przywraca mechanizmowi jawność: żeby dodać konektor, wpisz go do mcpServers wzorem konfiguracja/mcp-lexai.json. WYBÓR SERWERÓW TO DECYZJA OPERATORA — nie dopisujemy tu niczego z automatu.",
   "_wzor_wpisu": "\"nazwa-serwera\": {\"command\": \"/sciezka/do/programu\", \"args\": [\"...\"], \"env\": {}}",
-  "mcpServers": {}
+  "_uwaga_2026-09-29": "Na polecenie Właściciela (29.09.2026) dopisane danaco-programy (katalog programów danaco-nexus z wtyczki danaco-plugin, tryb zdalny: uruchom liczy na nexusie jako to samo konto) i playwright (Playwright MCP na danaco-nexus przez ssh). Biegi idą z --strict-mcp-config, więc serwery MCP z profilu i wtyczek tu nie docierają.",
+  "mcpServers": {
+    "danaco-lexai-pro": {
+      "type": "http",
+      "url": "https://mcp.danaco-core.pl/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DANACO_MCP_TOKEN}"
+      }
+    },
+    "danaco-programy": {
+      "type": "stdio",
+      "command": "/usr/bin/python3",
+      "args": [
+        "/danaco-server/danaco-services/claude-code/danaco-plugin/danaco-plugin/mcp/danaco-programy.py"
+      ],
+      "env": {}
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "ssh",
+      "args": [
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ServerAliveInterval=30",
+        "danaco-nexus",
+        "/danaco-nexus/danaco-programs/bin/playwright-mcp"
+      ],
+      "env": {}
+    }
+  }
 }
