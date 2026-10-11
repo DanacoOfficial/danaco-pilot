@@ -318,7 +318,7 @@ def _cykl(exe: str, model: str = "", ids: list | None = None) -> int:
     cmd = [exe, "-p", prompt, "--allowedTools",
            # serwer zarejestrowany samodzielnie ALBO przez plugin — dwa prefiksy nazw
            "mcp__danaco-lexai-pro,mcp__danaco-core,mcp__plugin_danaco-core-crs_danaco-core"]
-    cmd += ["--mcp-config", "/srv/danaco/danaco-hub/aplikacja/konfiguracja/mcp-lexai.json"]
+    cmd += ["--mcp-config", "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/mcp-lexai.json"]
     if model:
         cmd += ["--model", model]
     env = {**os.environ, "DANACO_HUB_DIR": str(HUB_DIR)}

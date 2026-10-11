@@ -675,7 +675,7 @@
       var h = HOOK();
       var k = KARTA();
       var st = stanOkna();
-      var wybrana = st.katalog || '/opt/danaco';
+      var wybrana = st.katalog || '/danaco-server/danaco-projects';
 
       var tlo = document.createElement('div');
       tlo.style.cssText = 'position:fixed;inset:0;z-index:var(--dp-z-scrim,300);background:rgba(20,22,30,.45);'

@@ -14,7 +14,7 @@ jego zawartość na serwer Hub. Model (Harvey — hub_czat.py, Danaco Pilot
        zwrotną (manifest + pobranie różnic przez front).
 
 Przestrzeń udostępnień (DANACO_HUB_UDOSTEPNIENIA, domyślnie
-/srv/danaco/danaco-hub/aplikacja/udostepnione):
+/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/udostepnione):
   <korzeń>/<typ-czatu>/<id-rozmowy>/<nazwa-katalogu>/…   — mirror plików
   <korzeń>/<typ-czatu>/<id-rozmowy>/_udostepnienie.json  — metadane
 
@@ -52,8 +52,8 @@ import urllib.parse
 from datetime import datetime
 from pathlib import Path, PurePosixPath
 
-BASE = Path(__file__).parent                       # /srv/danaco/danaco-hub/aplikacja/aplikacja
-HUB_ROOT = BASE.parent                             # /srv/danaco/danaco-hub/aplikacja
+BASE = Path(__file__).parent                       # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
+HUB_ROOT = BASE.parent                             # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
 KORZEN = Path(os.environ.get('DANACO_HUB_UDOSTEPNIENIA',
                              str(HUB_ROOT / 'udostepnione')))
 

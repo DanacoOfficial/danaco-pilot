@@ -10,7 +10,7 @@
 
   var KEY = 'danaco_konsola_v1';
   var KEY_SZER = 'danaco_konsola_szer_v1';
-  var EADMIN_KATALOG_DOMYSLNY = '/opt/danaco';
+  var EADMIN_KATALOG_DOMYSLNY = '/danaco-server/danaco-projects';
   var EADMIN_MODELE = [['', 'Domyślny'], ['haiku', 'Haiku'], ['sonnet', 'Sonnet'],
                        ['opus', 'Opus'], ['fable', 'Fable']];
 
@@ -668,7 +668,7 @@
     var kat = el('div', 'dck-ea-kat');
     eaKatalogInput = document.createElement('input');
     eaKatalogInput.type = 'text';
-    eaKatalogInput.placeholder = 'Katalog roboczy (np. /opt/danaco)';
+    eaKatalogInput.placeholder = 'Katalog roboczy (np. /danaco-server/danaco-projects)';
     eaKatalogInput.title = 'Katalog roboczy biegu Danaco Pilota (biała lista korzeni)';
     var katBtn = el('button', '', 'Ustaw'); katBtn.type = 'button';
     function ustawKat() {
