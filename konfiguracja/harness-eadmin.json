@@ -2,10 +2,7 @@
   "_opis": "HARNESS biegów e-Administratora — wstrzykiwany do każdego biegu. env: zmienne środowiskowe procesu claude; argumenty_cli: dodatkowe flagi CLI (każdy token jako osobny wpis listy, np. [\"--setting-sources\", \"user\"]); allow/deny: dodatkowe reguły uprawnień; settings: klucze scalane do pliku --settings (attribution, hooks, includeGitInstructions itd.). Zmiana pliku obowiązuje od NASTĘPNEJ wiadomości (trwałe sesje są odtwarzane).",
   "env": {
     "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "1",
-    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1",
-    "CLAUDE_CODE_DISABLE_GIT_INSTRUCTIONS": "1",
-    "ENABLE_TOOL_SEARCH": "false",
-    "DISABLE_AUTOUPDATER": "1"
+    "ENABLE_TOOL_SEARCH": "false"
   },
   "argumenty_cli": [
     "--plugin-dir",
@@ -43,14 +40,7 @@
     "mcp__danaco-lexai-pro__zloz_pismo_procesowe_pdf",
     "mcp__danaco-lexai-pro__kontrola_uruchom"
   ],
-  "settings": {
-    "includeGitInstructions": false,
-    "attribution": {
-      "commit": "Wykonano: Danaco Pilot · Danaco Core CRS",
-      "pr": "",
-      "sessionUrl": false
-    }
-  },
+  "settings": {},
   "_opis_env": {
     "CLAUDE_CODE_DISABLE_BUNDLED_SKILLS": "Wyłącza skille dostarczane z CLI. Do biegu mają wchodzić WYŁĄCZNIE skille wybrane przez Operatora (wtyczka runtime --plugin-dir), a nie zestaw Anthropic.",
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "Wyłącza automatyczną pamięć CLI. Pamięć e-Administratora prowadzi Hub (danaco-pilot/), nie mechanizm CLI — inaczej powstałyby dwa rozjeżdżające się zapisy.",

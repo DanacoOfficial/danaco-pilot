@@ -11,14 +11,6 @@
         "Authorization": "Bearer ${DANACO_MCP_TOKEN}"
       }
     },
-    "danaco-programy": {
-      "type": "stdio",
-      "command": "/usr/bin/python3",
-      "args": [
-        "/danaco-server/danaco-services/claude-code/danaco-plugin/danaco-plugin/mcp/danaco-programy.py"
-      ],
-      "env": {}
-    },
     "playwright": {
       "type": "stdio",
       "command": "ssh",
