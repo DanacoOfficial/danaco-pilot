@@ -26,7 +26,7 @@ import urllib.request
 # wyjatku i sciezke zasobu — nigdy tresci kluczy API.
 log = logging.getLogger('danaco.pilot.srodowiska')
 
-KATALOG_KONF = '/srv/danaco/danaco-hub/aplikacja/konfiguracja'
+KATALOG_KONF = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja'
 PLIK_REJESTR = os.path.join(KATALOG_KONF, 'srodowiska.json')
 PLIK_OVH_CACHE = os.path.join(KATALOG_KONF, 'srodowiska-ovh.json')
 PLIK_OVH_API = os.path.join(KATALOG_KONF, 'ovh-api.json')
@@ -34,7 +34,7 @@ PLIK_OVH_API = os.path.join(KATALOG_KONF, 'ovh-api.json')
 # Adres typu 'ssh' to alias z ~/.ssh/config konta usługi (blok zarządzany
 # danaco-serwery: konto admin, klucz techniczny).
 KANONICZNE = [
-    {'id': 'danaco-system', 'nazwa': 'danaco-system (ten serwer)',
+    {'id': 'danaco-system', 'nazwa': 'danaco-server (ten serwer)',
      'typ': 'lokalny', 'adres': '',
      'opis': 'Serwer aplikacji — bieg wykonywany lokalnie', 'dostepne': True},
     {'id': 'danaco-nexus', 'nazwa': 'danaco-nexus',
@@ -43,22 +43,24 @@ KANONICZNE = [
      'dostepne': True},
     {'id': 'danaco-server', 'nazwa': 'danaco-server',
      'typ': 'ssh', 'adres': 'danaco-server',
-     'opis': 'Serwer narzędziowy (Ryzen 9, 62 GB RAM, bez GPU)',
+     'opis': 'Ten sam serwer co wpis lokalny, przez SSH (62 GB RAM, bez GPU)',
      'dostepne': True},
     {'id': 'danaco-data', 'nazwa': 'danaco-data',
      'typ': 'ssh', 'adres': 'danaco-data',
-     'opis': 'Serwer danych', 'dostepne': True},
+     'opis': 'Serwer danych (VPS)', 'dostepne': False,
+     'powod': 'SSH nie odpowiada (timeout, audyt 07.10.2026) — usługi przeniesione na danaco-server'},
     {'id': 'danaco-web', 'nazwa': 'danaco-web',
      'typ': 'ssh', 'adres': 'danaco-web',
-     'opis': 'Serwer WWW', 'dostepne': True},
+     'opis': 'Serwer WWW (VPS)', 'dostepne': False,
+     'powod': 'SSH nie odpowiada (timeout, audyt 07.10.2026) — usługi przeniesione na danaco-server'},
     # Windows z serwerem OpenSSH za tunelem zwrotnym na danaco-server.
     # Po wgraniu klucza technicznego skryptem właściciela: dostepne=True.
     {'id': 'moj-komputer', 'nazwa': 'Mój komputer',
      'typ': 'ssh', 'adres': 'komputer',
      'opis': 'Komputer Operatora (Windows) — praca na plikach lokalnych',
-     'dostepne': False,
-     'powod': 'komputer Operatora nie ma jeszcze klucza technicznego '
-              '(skrypt właściciela) — tunel SSH przez danaco-server nieaktywny'},
+     # Audyt 07.10.2026: klucz techniczny i tunel działają (status /api/eadmin/status:
+     # komputer-operatora = ok, PC-ADMIN) — wpis odblokowany.
+     'dostepne': True},
 ]
 
 

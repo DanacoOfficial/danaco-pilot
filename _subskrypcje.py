@@ -15,12 +15,12 @@ import time
 
 # --- Sciezki bazowe
 
-KATALOG_EADMIN = "/srv/danaco/danaco-hub/aplikacja/.claude-eadmin"
+KATALOG_EADMIN = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin"
 KATALOG_DOMYSLNY = os.path.expanduser("~/.claude")   # profil kanalu "harvey"
-KATALOG_HUB = "/srv/danaco/danaco-hub/aplikacja/.claude"
+KATALOG_HUB = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude"
 
 # Znany, wbudowany zestaw katalogow-profili (kolejnosc = priorytet wykrywania).
-# KATALOG_HUB celowo poza lista: /srv/danaco/danaco-hub/aplikacja/.claude to katalog ustawien
+# KATALOG_HUB celowo poza lista: /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude to katalog ustawien
 # (settings.json + statusline-guardrail.sh), nie profil konta — nie ma tam ani
 # .claude.json, ani tokenu. Wykrywany jako profil pokazywal sie w przelaczniku
 # jako pusty wpis bez adresu e-mail.
@@ -28,10 +28,10 @@ ZNANE_KATALOGI = [KATALOG_EADMIN, KATALOG_DOMYSLNY]
 
 # Opcjonalny rejestr dodatkowych profili: lista {"id":..., "katalog":...}.
 # Pozwala DODAC trzecia subskrypcje bez zmiany kodu.
-PLIK_REJESTR = "/srv/danaco/danaco-hub/aplikacja/konfiguracja/subskrypcje.json"
+PLIK_REJESTR = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/subskrypcje.json"
 
 # Plik stanu: aktywny profil per kanal.
-PLIK_STAN = "/srv/danaco/danaco-hub/aplikacja/konfiguracja/subskrypcje-aktywne.json"
+PLIK_STAN = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/subskrypcje-aktywne.json"
 
 # Kanaly i ich DOMYSLNE katalogi.
 KANALY = {
@@ -300,6 +300,39 @@ def oznacz_wyczerpanie(kanal, reset=None, ttl_s=None):
         _WYCZERPANE[kanal] = {"od": teraz,
                               "wygasa": teraz + ttl,
                               "reset": str(reset) if reset else None}
+    # Rotacja kont (07.10.2026): konto na limicie odpoczywa, kanal przechodzi
+    # na kolejny profil z poswiadczeniem, ktory nie jest na limicie.
+    try:
+        katalog = resolwuj(kanal)["katalog"]
+        with _WYCZERPANE_BLOKADA:
+            _WYCZERPANE_PROFILE[_canon(katalog)] = teraz + ttl
+        if _przelacz_na_kolejny(kanal, katalog):
+            wyczysc_wyczerpanie(kanal)
+    except Exception:  # noqa: BLE001 — rotacja jest best-effort
+        pass
+
+
+_WYCZERPANE_PROFILE = {}
+
+
+def _przelacz_na_kolejny(kanal, katalog_biezacy):
+    """Ustawia kanalowi kolejny profil z poswiadczeniem, ktory nie jest na limicie."""
+    teraz = time.time()
+    profile = [p for p in lista_profili() if p["zalogowany"]]
+    kanony = [p["katalog"] for p in profile]
+    start = kanony.index(_canon(katalog_biezacy)) if _canon(katalog_biezacy) in kanony else -1
+    for i in range(1, len(profile) + 1):
+        p = profile[(start + i) % len(profile)]
+        if p["katalog"] == _canon(katalog_biezacy):
+            continue
+        with _WYCZERPANE_BLOKADA:
+            if _WYCZERPANE_PROFILE.get(p["katalog"], 0) > teraz:
+                continue
+        biezace = aktywne()
+        biezace[kanal] = p["id"]
+        _zapisz_stan_atomowo(biezace)
+        return True
+    return False
 
 
 def wyczysc_wyczerpanie(kanal=None):

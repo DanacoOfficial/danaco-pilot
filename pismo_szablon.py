@@ -26,6 +26,23 @@ WARIANTY = {
     'krotki': 'szablon pism krótkich.docx',
 }
 
+# Audyt 07.10.2026: w szablony_docx serwera leżą pliki pod nazwami
+# szablon-pisma-procesowego-{obszerne,krotkie}.docx — dawne nazwy pluginu
+# nie istniały, więc eksport szablonowy i /api/pismo/szablon-tresc zwracały 404.
+# Pierwsza istniejąca nazwa z listy wygrywa.
+WARIANTY_ALIASY = {
+    'pelny': ['szablon pism.docx', 'szablon-pisma-procesowego-obszerne.docx'],
+    'krotki': ['szablon pism krótkich.docx', 'szablon-pisma-procesowego-krotkie.docx'],
+}
+
+
+def _plik_wariantu(d: Optional[Path], wariant: str) -> Tuple[Optional[str], Optional[Path]]:
+    nazwy = WARIANTY_ALIASY.get(wariant or 'pelny') or []
+    for nazwa in nazwy:
+        if d and (d / nazwa).is_file():
+            return nazwa, d / nazwa
+    return (nazwy[0] if nazwy else None), None
+
 _BASE = Path(__file__).resolve().parent
 
 # Kandydaci na katalog z szablonami DOCX (pierwszy istniejący wygrywa).
@@ -34,7 +51,7 @@ _BASE = Path(__file__).resolve().parent
 _KANDYDACI = [
     os.environ.get('DANACO_SZABLONY_DOCX', ''),
     os.environ.get('DANACO_SERWER_SZABLONY',
-                   '/srv/danaco/danaco-mcp/serwer/generatory/szablony/pisma'),
+                   '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/szablony_docx'),
     str(_BASE / 'szablony_docx'),
     str(_BASE / 'szablony'),
 ]
@@ -54,11 +71,8 @@ def szablon_path(wariant: str) -> Optional[Path]:
     d = szablony_dir()
     if not d:
         return None
-    nazwa = WARIANTY.get(wariant or 'pelny')
-    if not nazwa:
-        return None
-    fp = d / nazwa
-    return fp if fp.is_file() else None
+    _nazwa, fp = _plik_wariantu(d, wariant)
+    return fp
 
 
 def _python_docx_ok() -> bool:
@@ -76,8 +90,8 @@ def szablony_info() -> Dict:
         'python_docx': _python_docx_ok(),
         'warianty': {},
     }
-    for w, nazwa in WARIANTY.items():
-        fp = (d / nazwa) if d else None
+    for w in WARIANTY:
+        nazwa, fp = _plik_wariantu(d, w)
         out['warianty'][w] = {
             'plik': nazwa,
             'dostepny': bool(fp and fp.is_file()),

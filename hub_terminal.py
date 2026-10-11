@@ -374,6 +374,9 @@ def obsluz_strumien(handler, sid: str) -> None:
         handler.send_header('Content-Type', 'text/event-stream; charset=utf-8')
         handler.send_header('Cache-Control', 'no-cache, no-store')
         handler.send_header('Connection', 'keep-alive')
+        # Strumień SSE nie ma Content-Length: po jego końcu połączenie musi
+        # zostać zamknięte, inaczej klient nie dostanie EOF (HTTP/1.0 + keep-alive).
+        handler.close_connection = True
         handler.send_header('X-Accel-Buffering', 'no')
         handler.end_headers()
         handler.wfile.write(b'retry: 3000\n\n')
