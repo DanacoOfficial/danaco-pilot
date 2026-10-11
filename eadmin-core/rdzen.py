@@ -24,7 +24,10 @@ import time
 from collections import deque
 from pathlib import Path
 
+import miejsce_code_cli
 import silnik as silnik_mod
+
+MIEJSCE_CODE_CLI = 'pilot/eadmin-core'   # konfiguracja Code CLI sesji w danaco-config
 
 _WZORCE_ODMOWY_KONTA = ('session limit', 'usage limit', 'weekly limit', 'rate limit',
                         'failed to authenticate', 'has been revoked',
@@ -225,16 +228,18 @@ class RdzenEAdmin:
 
     def _utworz_silnik(self, katalog: str, resume: str | None):
         if self.konfig.silnik == 'claude':
+            # Program, model, narzędzia i ustawienia daje miejsce Code CLI pilot/eadmin-core, pobierane przy każdym
+            # (od)tworzeniu procesu; niedostępne miejsce kończy bieg błędem widocznym dla klientów.
+            miejsce = miejsce_code_cli.wczytaj(MIEJSCE_CODE_CLI)
             return silnik_mod.SilnikClaude(
                 katalog,
-                program=self.konfig.program_claude,
+                miejsce=miejsce,
                 system_prompt_file=self.konfig.plik_promptu,
-                settings_file=self.konfig.plik_ustawien,
                 resume=resume,
-                model=self.konfig.model or None,
                 env=silnik_mod.srodowisko_claude(
                     self.konfig.config_dir_claude,
-                    self.konfig.plik_tokenu_claude))
+                    self.konfig.plik_tokenu_claude,
+                    miejsce.zmienne_biegu()))
         return silnik_mod.SilnikAtrapa(katalog, resume=resume)
 
     # ── pętla robocza: jeden bieg naraz ────────────────────────────────────

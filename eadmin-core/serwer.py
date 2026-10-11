@@ -61,15 +61,8 @@ PROMPT_SYSTEMOWY = (
     'przeglądarki Danaco Lynx, poczty Danaco Mail i aplikacji mobilnej. '
     'Odpowiadasz zwięźle i po polsku. Gdy poproszą Cię „napisz PONG", '
     'odpowiedz dokładnie: PONG.')
-# Profil roboczy silnika (2026-07-31, polecenie Operatora „wszystko powinienes
-# miec"): pełne narzędzia — bramką pozostają role klientów WS (obserwator=RO)
-# oraz mTLS i tokeny na kanale.
-# 2026-09-29 (polecenie Właściciela): narzędzia MCP katalogu programów
-# danaco-nexus (wtyczka danaco-plugin w profilu) i Playwright na danaco-nexus.
-USTAWIENIA_RO = (
-    '{"permissions":{"allow":["Read","Grep","Glob","Write","Edit",'
-    '"NotebookEdit","Bash","mcp__plugin_danaco-plugin_danaco-programy",'
-    '"mcp__playwright"],"deny":[]}}')
+# Narzędzia, tryb uprawnień, model i ustawienia sesji wybiera miejsce Code CLI pilot/eadmin-core (danaco-config; pełne narzędzia
+# z polecenia Operatora z 31.07.2026). Bramką pozostają role klientów WS (obserwator=RO) oraz mTLS i tokeny na kanale.
 
 
 class Konfiguracja:
@@ -82,7 +75,6 @@ class Konfiguracja:
         self.katalog_domyslny = args.katalog
         self.limit_s = args.limit_s
         self.limit_kolejki = args.limit_kolejki
-        self.model = args.model or ''
         # Ścieżki utwardzenia (nadpisywalne przez środowisko/argumenty).
         self.plik_klientow = args.klienci or str(PLIK_KLIENTOW)
         self.katalog_dziennika = args.dziennik or str(KATALOG_DZIENNIKA)
@@ -94,8 +86,6 @@ class Konfiguracja:
                                                    '')
                                  or str(PLIK_HARMONOGRAM))
         self.katalog_bazowy = str(BAZA)
-        self.program_claude = (os.environ.get('DANACO_HUB_CLAUDE', '').strip()
-                               or 'claude')
         self.config_dir_claude = os.environ.get(
             'DANACO_EADMIN_CONFIG_DIR', CONFIG_DIR_CLAUDE_DOMYSLNY)
         # Osobny plik oauth-token (opcjonalny) — jeśli brak, poświadczenia
@@ -115,9 +105,8 @@ class Konfiguracja:
         self.tls = bool(args.tls)
         self.tls_katalog = args.tls_katalog or str(KATALOG_TLS)
         self.token = self._wczytaj_lub_utworz_token()
-        # Pliki pomocnicze silnika Claude (prompt + ustawienia RO) — jednorazowo.
+        # Plik pomocniczy silnika Claude (prompt) — jednorazowo.
         self.plik_promptu = None
-        self.plik_ustawien = None
         if self.silnik == 'claude':
             # Prompt bazowy + KONTEKST KOMPETENCJI z biblioteki /danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille
             # (ładowarka jest warstwą wyłącznie odczytu; awaria biblioteki nie może
@@ -139,8 +128,6 @@ class Konfiguracja:
                       file=sys.stderr)
             self.plik_promptu = str(self._zapisz_pomocniczy(
                 'system-prompt.txt', prompt))
-            self.plik_ustawien = str(self._zapisz_pomocniczy(
-                'ustawienia-ro.settings.json', USTAWIENIA_RO))
 
     def nastepne_konto_claude(self) -> str:
         """Przełącza config_dir_claude na kolejny profil z listy rotacji."""
@@ -468,7 +455,6 @@ def _parsuj_argumenty(argv):
                    default=os.environ.get('DANACO_EADMIN_DZIENNIK', ''),
                    help='Katalog trwałego dziennika biegów (jsonl). Domyślnie '
                         'dziennik/.')
-    p.add_argument('--model', default=os.environ.get('DANACO_EADMIN_MODEL', ''))
     # mTLS — DOMYŚLNIE WYŁĄCZONE; włączenie jest świadomą decyzją Operatora
     # (procedura „mTLS — włączenie" w README). Zmienna DANACO_EADMIN_TLS=1
     # pozwala włączyć przez środowisko (jednostka systemd) bez zmiany ExecStart.

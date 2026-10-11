@@ -61,6 +61,8 @@ odtwarza go z `--resume <session_id>` (kontynuacja tej samej rozmowy i pamięci)
 | `serwer.py` | usługa: konfiguracja, token, nasłuch WS, autoryzacja+role, routing |
 | `rdzen.py` | serce: trwała sesja + kolejka(+limit) + rozgłaszanie + resume/health |
 | `silnik.py` | `SilnikClaude` (trwała sesja stream-json) + `SilnikAtrapa` |
+| `miejsce_code_cli.py` | wiersz polecenia sesji z miejsca Code CLI `pilot/eadmin-core` (`danaco-code-cli polecenie`): program, model, narzędzia, tryb uprawnień, ustawienia, zmienne |
+| `test_miejsce.py` | testy adaptera miejsca, wiersza polecenia `SilnikClaude` i tworzenia silnika (bez Claude) |
 | `harmonogram.py` | **autonomia (F6)**: planista zadań + wyzwalacze plikowe (inbox) |
 | `ws_protokol.py` | kodek WebSocket RFC 6455 (serwer i klient), tylko stdlib |
 | `pamiec.py` | wspólna pamięć `pamiec-eadmin` — odczyt **oraz zapis atomowy** |
@@ -262,7 +264,7 @@ nawet po awarii; audyt). Opcjonalne, **wyłączone domyślnie**
 - **Zakaz operacji nieodwracalnych bez flagi**: zadanie/wyzwalacz z
   `nieodwracalne: true` **NIE uruchomi się**, dopóki Operator nie ustawi globalnej
   `zezwol_nieodwracalne: true`. Odmowa jest zapisana w dzienniku.
-- **Silnik pozostaje w profilu RO** (`ustawienia-ro.settings.json` — Read/Grep/Glob;
+- **Silnik pozostaje w profilu RO** (dawniej `ustawienia-ro.settings.json` — Read/Grep/Glob;
   Write/Edit/Bash zablokowane). To najmocniejsza gwarancja: nawet włączone zadanie
   strukturalnie nie zrobi nic destrukcyjnego. Rola/`zezwol_nieodwracalne` to warstwa
   polityki gotowa na przyszłe, szersze profile silnika — dziś świadomie wąska.
@@ -420,3 +422,10 @@ i zapewnij zapisywalność `pamiec-eadmin` oraz `dziennik/` dla konta `ubuntu`
   kto może pisać do `konfiguracja/inbox/`, ten steruje e-Administratorem: trzymaj
   prawa `0700`/`0600` i włączaj tylko na zaufanym hoście; (c) `zezwol_nieodwracalne`
   i `rola_wymagana: operator` włączaj tylko świadomie i z zawężonym `polecenie`.
+
+## Konfiguracja Code CLI sesji
+Program Claude, model, narzędzia, tryb uprawnień, ustawienia (`--settings`) i zmienne środowiska pochodzą z miejsca Code CLI `pilot/eadmin-core`
+w `danaco-config` (`danaco-code-cli polecenie pilot/eadmin-core`), pobieranego przy każdym tworzeniu i odtwarzaniu procesu. Rdzeń dokłada
+`--input-format stream-json`, `--system-prompt-file`, `--resume` i `--add-dir` oraz katalog konfiguracji i token bieżącego konta z rotacji.
+Niedostępne miejsce przerywa bieg zdarzeniem `blad` (`kod: wyjatek`) z przyczyną. Zmienne `DANACO_HUB_CLAUDE` i `DANACO_EADMIN_MODEL`, opcja `--model`
+i plik `konfiguracja/ustawienia-ro.settings.json` przestały działać (do usunięcia po przepięciu).
