@@ -1,0 +1,40 @@
+{
+  "_opis": "PRZYKLAD harmonogramu autonomii (F6). Skopiuj wybrane fragmenty do harmonogram.json i wlacz swiadomie. Pole 'kiedy' obsluguje: 'interwal:300' lub 'co:15m' (interwal), 'godzina:03:30' (codziennie o), 'cron:*/5 * * * *' (min godz dom mies dow). 'rola_wymagana': 'obserwator' = profil tylko-do-odczytu (domyslnie), 'operator' = wiecej uprawnien. 'nieodwracalne': true wymaga globalnej 'zezwol_nieodwracalne': true.",
+  "wlaczony": false,
+  "zezwol_nieodwracalne": false,
+  "zadania": [
+    {
+      "nazwa": "puls-zdrowia",
+      "kiedy": "co:15m",
+      "polecenie": "Napisz jednym zdaniem status: czy wszystko dziala poprawnie.",
+      "katalog": "/danaco-server/danaco-projects",
+      "rola_wymagana": "obserwator",
+      "wlaczone": false,
+      "nieodwracalne": false
+    },
+    {
+      "nazwa": "nocny-przeglad",
+      "kiedy": "godzina:03:30",
+      "polecenie": "Przejrzyj katalog /danaco-server/danaco-projects i wypisz zauwazone anomalie (tylko odczyt).",
+      "katalog": "/danaco-server/danaco-projects",
+      "rola_wymagana": "obserwator",
+      "wlaczone": false,
+      "nieodwracalne": false
+    },
+    {
+      "nazwa": "co-5-minut-cron",
+      "kiedy": "cron:*/5 * * * *",
+      "polecenie": "napisz PONG",
+      "rola_wymagana": "obserwator",
+      "wlaczone": false,
+      "nieodwracalne": false
+    }
+  ],
+  "wyzwalacze": {
+    "wlaczone": false,
+    "inbox": "konfiguracja/inbox",
+    "rola_wymagana": "obserwator",
+    "interwal_s": 5,
+    "nieodwracalne": false
+  }
+}

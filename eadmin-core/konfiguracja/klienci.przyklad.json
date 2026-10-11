@@ -1,0 +1,23 @@
+{
+  "_opis": "Klienci rdzenia danaco-eadmin-core z rolami. Skopiuj do klienci.json i wpisz realne tokeny (np. z: python3 -c \"import secrets;print(secrets.token_urlsafe(32))\"). Role: 'operator' = pelny dostep (polecenia, stop, zapis pamieci); 'obserwator' = tylko odczyt (stan, historia, odczyt pamieci, ping). Domyslny token z konfiguracja/token nadal dziala jako operator (wsteczna kompatybilnosc).",
+  "klienci": [
+    {
+      "nazwa": "operator-lynx",
+      "token": "WSTAW-DLUGI-LOSOWY-TOKEN-1",
+      "rola": "operator",
+      "opis": "Przegladarka Danaco Lynx — pelne sterowanie e-Administratorem."
+    },
+    {
+      "nazwa": "operator-mobil",
+      "token": "WSTAW-DLUGI-LOSOWY-TOKEN-2",
+      "rola": "operator",
+      "opis": "Aplikacja mobilna — pelne sterowanie."
+    },
+    {
+      "nazwa": "obserwator-mail",
+      "token": "WSTAW-DLUGI-LOSOWY-TOKEN-3",
+      "rola": "obserwator",
+      "opis": "Danaco Mail — podglad strumienia i pamieci, bez zlecania polecen."
+    }
+  ]
+}

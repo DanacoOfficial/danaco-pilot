@@ -1,0 +1,41 @@
+{
+  "_opis": "PROPOZYCJA e-Administratora (Fala D, z4) — pierwszy, waski zestaw autonomii F6. NIEAKTYWNA: to nie jest harmonogram.json. Po akceptacji Operatora: skopiowac zawartosc do harmonogram.json, ustawic 'wlaczony': true i 'wlaczone': true przy wybranych zadaniach. Wszystkie zadania w roli 'obserwator' (tylko odczyt), zadnych 'nieodwracalne'. Rdzen przeladowuje harmonogram bez restartu uslugi.",
+  "wlaczony": true,
+  "zezwol_nieodwracalne": false,
+  "zadania": [
+    {
+      "nazwa": "puls-zdrowia-uslug",
+      "kiedy": "co:30m",
+      "polecenie": "Sprawdz (tylko odczyt): systemctl list-units 'danaco-*' na danaco-system oraz przez ssh ubuntu@10.66.0.2 stan danaco-mail i caddy na danaco-data. Jezeli COS nie jest active — napisz zwiezly alarm z nazwa uslugi i ostatnimi liniami journalctl. Jezeli wszystko active — napisz jedno zdanie OK.",
+      "katalog": "/opt/danaco",
+      "rola_wymagana": "obserwator",
+      "wlaczone": true,
+      "nieodwracalne": false
+    },
+    {
+      "nazwa": "kontrola-nocnego-backupu",
+      "kiedy": "godzina:04:30",
+      "polecenie": "Sprawdz (tylko odczyt) wynik nocnych kopii: systemctl status danaco-backup na danaco-data (ssh ubuntu@10.66.0.2) i lokalny timer danaco-kopia. Zglos, czy backup przeszedl, ile wazy najnowsza kopia i czy nie bylo OOM/SIGTERM.",
+      "katalog": "/opt/danaco",
+      "rola_wymagana": "obserwator",
+      "wlaczone": true,
+      "nieodwracalne": false
+    },
+    {
+      "nazwa": "dobowy-przeglad-dziennikow",
+      "kiedy": "godzina:06:00",
+      "polecenie": "Przejrzyj (tylko odczyt) journalctl -p err --since '-24h' dla uslug danaco-* na obu serwerach oraz miejsce na dyskach (df -h). Wypisz anomalie albo jedno zdanie OK.",
+      "katalog": "/opt/danaco",
+      "rola_wymagana": "obserwator",
+      "wlaczone": true,
+      "nieodwracalne": false
+    }
+  ],
+  "wyzwalacze": {
+    "wlaczone": false,
+    "inbox": "konfiguracja/inbox",
+    "rola_wymagana": "obserwator",
+    "interwal_s": 5,
+    "nieodwracalne": false
+  }
+}

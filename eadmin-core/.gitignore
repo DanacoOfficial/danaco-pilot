@@ -1,0 +1,19 @@
+# Sekrety i pliki generowane w czasie działania — poza repozytorium.
+konfiguracja/token
+konfiguracja/system-prompt.txt
+konfiguracja/ustawienia-ro.settings.json
+# Realna konfiguracja klientów zawiera tokeny — trzymamy tylko przyklad.
+konfiguracja/klienci.json
+# Zapisane id ostatniej sesji Claude (do --resume po restarcie usługi).
+konfiguracja/ostatnia-sesja
+konfiguracja/ostatnia-sesja.tmp
+# Autonomia (F6): żywy harmonogram edytowany przez Operatora (w repo tylko
+# wzór harmonogram.przyklad.json). Inbox wyzwalaczy to dane operacyjne.
+konfiguracja/harmonogram.json
+konfiguracja/inbox/
+# Trwały dziennik biegów (jsonl) — dane operacyjne, nie do repo.
+dziennik/
+__pycache__/
+*.pyc
+# Kopie zapasowe przed edycją (falaC).
+*.bak-falaC-*
