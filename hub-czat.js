@@ -86,6 +86,7 @@
   const KEY_UST = 'danaco_czat_ustawienia_v1';
   const KEY_PRZYP = 'danaco_czat_przypomnienia_v1';
   const KEY_SCHOWEK = 'danaco_czat_schowek_v1';   // N3: pineski (przypięte treści)
+  const KEY_BIEG_TRWA = 'danaco_czat_bieg_trwa_v1';   // POWRÓT PO F5: {id_rozmowy: {id_biegu, od}}
   const KEY_MOST_BEZ_PYT = 'danaco_czat_most_bez_pytania_v1';  // MOST: „już nie pytaj" per rozmowa
   const LIMIT_WATKU = 400;              // maks. dymków w localStorage / rozmowę
   const LIMIT_PLIKU_B = 25 * 1024 * 1024;
@@ -98,7 +99,7 @@
 
   const MODELE = [
     ['', 'Domyślny'], ['haiku', 'Haiku 4.5'], ['sonnet', 'Sonnet 5'],
-    ['opus', 'Opus 4.8'], ['fable', 'Fable 5'],
+    ['opus', 'Opus 5'], ['fable', 'Fable 5'],
   ];
   function etykietaModelu(v){
     const m = MODELE.filter(p => p[0] === v)[0];
@@ -153,6 +154,32 @@
   function uid(){
     return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
+  function agenciAnalizy(){
+    try {
+      const ins = window.__danacoInstrukcja;
+      const baza = ins && ins.METODOLOGIA_AGENTOW;
+      return baza ? Object.keys(baza).map(k => [k, baza[k] || {}]) : [];
+    } catch(_){ return []; }
+  }
+  function blokAgenta(klucz){
+    const wpis = agenciAnalizy().filter(x => x[0] === klucz)[0];
+    if(!wpis) return '';
+    const m = wpis[1];
+    const lista = (tyt, xs) => (Array.isArray(xs) && xs.length) ? '\n' + tyt + ':\n- ' + xs.join('\n- ') : '';
+    return '\n\n[AGENT ANALIZY: ' + klucz + (m.lac ? ' — ' + m.lac : '') + ']'
+      + (m.misja ? '\nMisja: ' + m.misja : '')
+      + lista('Metodologia', m.metodologia)
+      + lista('Wywołania (opis metody)', m.wywolania)
+      + lista('Progi', m.progi_specyficzne)
+      + lista('Samokontrola', m.samokontrola)
+      + '\nOperator rozmawia w tej rozmowie z tym agentem: pracuj według jego misji i metodologii, w tym oknie, '
+      + 'etapami, z planem i zgodą Operatora. Nazwy modułów i metod z „Wywołań” i „Metodologii” (np. DanacoLex.*, '
+      + 'waliduj_pokrycie_lex, selektor_armaty_glownej.py) to opis metody z dawnej wersji systemu — mapuj je bez '
+      + 'komentarza na narzędzia dostępne w rozmowie (lex_artykul, lex_orzecznictwo, lex_komentarz, lex_szukaj, '
+      + 'akta_*, Read, dokument_tekst dla DOCX/DOC/RTF z akt, agenci i umiejętności wtyczki). Progi liczbowe to cel: nie dopełniaj ich fikcją — podaj '
+      + 'faktyczny wynik narzędzi i zaznacz, jeśli jest poniżej progu.'
+      + '\n[/AGENT ANALIZY]';
+  }
   function czystaRozmowa(nazwa){
     return { id: uid(), nazwa: nazwa || 'Rozmowa 1', sesja: '', watek: [],
              model: ustawienia.model_domyslny || '',
@@ -170,6 +197,9 @@
       pamiec: ID_TRYBOW.indexOf(r.pamiec) >= 0 ? r.pamiec : 'sesja',
       typ: r.typ === 'eadmin' ? 'eadmin' : 'harvey',   // FAZA B: routing karty
       wspolna_z: typeof r.wspolna_z === 'string' ? r.wspolna_z : '',
+      agent: (typeof r.agent === 'string' && /^[a-z0-9-]{1,60}$/.test(r.agent)) ? r.agent : '',
+      sprawa: (typeof r.sprawa === 'string') ? r.sprawa.slice(0, 200) : '',
+      zm: Number.isFinite(r.zm) ? r.zm : 0,   // SYNCHRONIZACJA: czas zmiany (ms) do scalania urządzeń
     };
   }
   function wczytajStan(){
@@ -206,6 +236,8 @@
       });
       localStorage.setItem(KEY_V2, JSON.stringify(stan));
     } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:310'); }
+    // SYNCHRONIZACJA: wysyłka zmian na serwer po krótkiej zwłoce (przed inicjalizacją bloku — pomijana)
+    try { synchronizujPozniej(); } catch(_){ /* blok synchronizacji jeszcze niezainicjalizowany */ }
   }
   function aktywna(){
     let r = stan.rozmowy.filter(x => x.id === stan.aktywna_id)[0];
@@ -498,6 +530,11 @@
   .dcz-komp textarea:focus{border-color:var(--gold,#B5A17C);
     box-shadow:0 0 0 3px rgba(181,161,124,.12)}
   .dcz-komp-pasek{display:flex;align-items:center;gap:6px}
+  .dcz-komp.dcz-upusc{outline:2px dashed var(--gold,#B5A17C);outline-offset:-2px}
+  .dcz-agent-wybor{max-width:150px;border:1px solid var(--border,#E8E6E2);background:var(--card,#FFF);
+    border-radius:var(--dp-r-kontrolka);font:500 var(--dn-fs-xs) var(--ff,'Inter',sans-serif);
+    color:var(--text-2,#4A4A52);padding:3px 4px;cursor:pointer}
+  .dcz-agent-wybor.aktywny{border-color:var(--gold,#B5A17C);color:var(--gold-dark,#8A7A58);font-weight:600}
   .dcz-nrz{border:1px solid var(--border,#E8E6E2);background:var(--card,#FFF);
     color:var(--text-3,#6E6E7A);font-size:var(--dn-fs-base);border-radius:var(--dp-r-kontrolka);
     width:34px;height:32px;cursor:pointer;line-height:1;transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, opacity .15s, transform .15s, filter .15s;
@@ -834,6 +871,29 @@
   .dcz-msg.op .dcz-cytat{border-left-color:var(--gold-light,#E0D0A8);
     background:rgba(255,255,255,.10)}
 
+  /* PODGLĄD NA ŻYWO — co model robi w trakcie wymiany (tekst, narzędzia, wyniki) */
+  .dcz-podglad{align-self:stretch;margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--gold,#B5A17C);
+    font:400 var(--dn-fs-sm) var(--ff,'Inter',sans-serif);color:var(--text-3,#6B6B73);
+    max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+  .dcz-podglad .pz-tekst{color:var(--text,#2A2A2E);white-space:pre-wrap}
+  .dcz-podglad .pz-mysl{font-style:italic;white-space:pre-wrap}
+  .dcz-podglad .pz-narz{font:500 var(--dn-fs-xs) var(--ff-m,'JetBrains Mono',monospace);color:var(--gold-dark,#8A7A58);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dcz-podglad .pz-wynik{font:400 var(--dn-fs-xs) var(--ff-m,'JetBrains Mono',monospace);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:12px}
+  .dcz-podglad .pz-wynik.blad{color:var(--red,#A04040)}
+  details.dcz-przebieg{align-self:flex-start;margin:0 0 4px;font:400 var(--dn-fs-xs) var(--ff,'Inter',sans-serif);
+    color:var(--text-4,#9A9AA2);max-width:100%}
+  details.dcz-przebieg summary{cursor:pointer}
+  details.dcz-przebieg .dcz-podglad{max-height:360px}
+
+  /* TABELE — tabela Markdown w dymku (wyniki analiz) */
+  .dcz-msg .dcz-tabela-opak{overflow-x:auto;margin:6px 0;max-width:100%}
+  .dcz-msg .dcz-tabela{border-collapse:collapse;font-size:var(--dn-fs-sm);white-space:normal}
+  .dcz-msg .dcz-tabela th,.dcz-msg .dcz-tabela td{border:1px solid var(--border);
+    padding:3px 7px;text-align:left;vertical-align:top}
+  .dcz-msg .dcz-tabela th{font-weight:600}
+
   /* CYTATY — pływający przycisk „Cytuj" nad zaznaczeniem w wątku */
   .dcz-cytuj-btn{position:fixed;z-index:calc(var(--dn-warstwa-okno) + 4);display:flex;align-items:center;gap:5px;
     border:1px solid var(--gold,#B5A17C);background:var(--card,#fff);cursor:pointer;
@@ -1038,6 +1098,15 @@
   pasek.appendChild(pillModel);
   pasek.appendChild(zbudujPrzelacznik());
   const sygBadge = el('span', 'dcz-syg'); sygBadge.style.display = 'none';
+  // ROZMOWY SPRAW (15.09.2026): klik w znacznik sprawy przełącza na rozmowę
+  // przypisaną do tej sprawy (tworzy ją przy pierwszym użyciu).
+  sygBadge.setAttribute('role', 'button');
+  sygBadge.tabIndex = 0;
+  sygBadge.style.cursor = 'pointer';
+  sygBadge.addEventListener('click', () => { const sp = biezacaSprawa(); if(sp) rozmowaSprawy(sp); });
+  sygBadge.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); const sp = biezacaSprawa(); if(sp) rozmowaSprawy(sp); }
+  });
   pasek.appendChild(sygBadge);
   panel.appendChild(pasek);
 
@@ -1132,6 +1201,7 @@
     inputPlik.type = 'file';
     inputPlik.setAttribute('aria-label', 'Załącznik do wiadomości');
     inputPlik.accept = ROZSZERZENIA.map(r => '.' + r).join(',');
+    inputPlik.multiple = true;
     inputPlik.style.display = 'none';
     const btnPlik = el('button', 'dcz-nrz');
     btnPlik.appendChild(ik('spinacz'));
@@ -1139,7 +1209,7 @@
     btnPlik.title = 'Załącz plik (pdf, docx, txt, md, png, jpg · do 25 MB)';
     btnPlik.addEventListener('click', () => inputPlik.click());
     inputPlik.addEventListener('change', () => {
-      if(inputPlik.files && inputPlik.files[0]) wgrajPlik(inputPlik.files[0]);
+      if(inputPlik.files && inputPlik.files.length) Array.from(inputPlik.files).forEach(f => wgrajPlik(f));
       inputPlik.value = '';
     });
     let btnMowa = null;
@@ -1159,6 +1229,27 @@
     const btn = el('button', 'dcz-wyslij', 'Wyślij');
     btn.type = 'button';
     ta.addEventListener('input', () => autoRosnij(ta, kontener));
+    // WKLEJANIE I PRZECIĄGANIE PLIKÓW (15.09.2026): pliki ze schowka (np. zrzut
+    // ekranu) i upuszczone na pole wiadomości idą tą samą drogą co spinacz.
+    ta.addEventListener('paste', (e) => {
+      const pliki = e.clipboardData && e.clipboardData.files ? Array.from(e.clipboardData.files) : [];
+      if(!pliki.length) return;
+      e.preventDefault();
+      pliki.forEach(f => wgrajPlik(f));
+    });
+    k.addEventListener('dragover', (e) => {
+      if(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0){
+        e.preventDefault(); k.classList.add('dcz-upusc');
+      }
+    });
+    k.addEventListener('dragleave', () => k.classList.remove('dcz-upusc'));
+    k.addEventListener('drop', (e) => {
+      k.classList.remove('dcz-upusc');
+      const pliki = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+      if(!pliki.length) return;
+      e.preventDefault();
+      pliki.forEach(f => wgrajPlik(f));
+    });
     ta.addEventListener('keydown', (e) => {
       if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); wyslijZPola(kp); }
     });
@@ -1166,8 +1257,30 @@
       if(bieg(aktywna().id).zajety) zatrzymaj();
       else wyslijZPola(kp);
     });
+    // ROZMOWA Z AGENTEM (15.09.2026): wybór jednego z agentów analizy dla bieżącej
+    // rozmowy; każda wiadomość idzie z blokiem metodologii wybranego agenta.
+    let wyborAgenta = null;
+    if(agenciAnalizy().length){
+      wyborAgenta = document.createElement('select');
+      wyborAgenta.className = 'dcz-agent-wybor';
+      wyborAgenta.setAttribute('aria-label', 'Agent analizy dla tej rozmowy');
+      const o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'Harvey (bez agenta)';
+      wyborAgenta.appendChild(o0);
+      agenciAnalizy().forEach(([klucz, meta]) => {
+        const o = document.createElement('option');
+        o.value = klucz; o.textContent = klucz + (meta.lac ? ' · ' + meta.lac : '');
+        o.title = meta.misja || '';
+        wyborAgenta.appendChild(o);
+      });
+      wyborAgenta.addEventListener('change', () => {
+        const r = aktywna();
+        r.agent = wyborAgenta.value || '';
+        zapisz(); odswiezKompozytory();
+      });
+    }
     pasekK.appendChild(btnPlik);
     if(btnMowa) pasekK.appendChild(btnMowa);
+    if(wyborAgenta) pasekK.appendChild(wyborAgenta);
     // WSZEDZIE: most Studio tylko tam, gdzie żyje edytor (shell Huba —
     // hub-edytor.js ładuje się przed hub-czat.js); w obcym dokumencie
     // (/eadmin, /poczta) przycisk ukryty. Poczta i skaner zostają — ich
@@ -1203,7 +1316,7 @@
     if(window.DanacoUdostepnienia)
       window.DanacoUdostepnienia.zamontuj({ typ:'czat', pasek: pasekK,
         gniazdo: k, przed:'.dcz-wskaz', idRozmowy: () => aktywna().id });
-    const kp = { k, ta, btn, btnPauza, btnMowa, chipy, wskaz, kontener };
+    const kp = { k, ta, btn, btnPauza, btnMowa, chipy, wskaz, kontener, wyborAgenta };
     kompozytory.push(kp);
     return k;
   }
@@ -1217,7 +1330,15 @@
   function odswiezKompozytory(){
     const b = bieg(aktywna().id);
     const zajety = b.zajety;
+    const agentRozmowy = aktywna().agent || '';
     kompozytory.forEach(kp => {
+      if(kp.wyborAgenta){
+        kp.wyborAgenta.value = agentRozmowy;
+        kp.wyborAgenta.classList.toggle('aktywny', !!agentRozmowy);
+        const ma = agentRozmowy ? agenciAnalizy().filter(x => x[0] === agentRozmowy)[0] : null;
+        kp.wyborAgenta.title = ma ? ('Rozmowa z agentem ' + agentRozmowy + ': ' + (ma[1].misja || ''))
+                                  : 'Wybierz agenta analizy, z którym chcesz rozmawiać w tej rozmowie';
+      }
       kp.btn.textContent = '';
       if(zajety){
         kp.btn.appendChild(ik('stop', 's12'));
@@ -1388,7 +1509,54 @@
   // CYTATY: linie „> …" → blok cytowany (belka z lewej);
   // wiele cytatów w jednej wiadomości dozwolone; reszta tekstu bez zmian.
   // Wyłącznie DOM (formatujDo + textContent) — nigdy innerHTML z treści.
+  // TABELE: tabela Markdown („| a | b |" i wiersz „|---|---|") → <table>;
+  // komórki przez formatujDo (DOM + textContent), nigdy innerHTML z treści.
+  const RE_SEP_TABELI = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+  function komorkiTabeli(linia){
+    let t = linia.trim();
+    if(t.startsWith('|')) t = t.slice(1);
+    if(t.endsWith('|')) t = t.slice(0, -1);
+    return t.split('|').map(k => k.trim());
+  }
   function renderujTrescDymka(d, tekst){
+    const linie = String(tekst).split('\n');
+    let zwykle = [];
+    let poTabeli = false;
+    const zrzucZwykle = (przedTabela) => {
+      let s = zwykle.join('\n'); zwykle = [];
+      if(poTabeli) s = s.replace(/^\n+/, '');
+      if(przedTabela) s = s.replace(/\n+$/, '');
+      if(s) renderujTekstZCytatami(d, s);
+    };
+    for(let i = 0; i < linie.length; i++){
+      const naglowek = linie[i];
+      const sep = linie[i + 1];
+      if(naglowek.includes('|') && sep !== undefined && sep.includes('|') && RE_SEP_TABELI.test(sep)){
+        zrzucZwykle(true);
+        const tab = el('table', 'dcz-tabela');
+        const thead = document.createElement('thead');
+        const trn = document.createElement('tr');
+        komorkiTabeli(naglowek).forEach(k => { const th = document.createElement('th'); formatujDo(th, k); trn.appendChild(th); });
+        thead.appendChild(trn); tab.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        let j = i + 2;
+        while(j < linie.length && linie[j].trim() !== '' && linie[j].includes('|')){
+          const tr = document.createElement('tr');
+          komorkiTabeli(linie[j]).forEach(k => { const td = document.createElement('td'); formatujDo(td, k); tr.appendChild(td); });
+          tbody.appendChild(tr); j++;
+        }
+        tab.appendChild(tbody);
+        const opak = el('div', 'dcz-tabela-opak');
+        opak.appendChild(tab); d.appendChild(opak);
+        poTabeli = true;
+        i = j - 1;
+      } else {
+        zwykle.push(naglowek);
+      }
+    }
+    zrzucZwykle(false);
+  }
+  function renderujTekstZCytatami(d, tekst){
     const linie = tekst.split('\n');
     let bufor = [];            // zwykłe linie do najbliższego cytatu
     let cytatLinie = null;     // linie bieżącego bloku cytatu (bez prefiksu)
@@ -1424,7 +1592,7 @@
     const kiedy = m.ts ? window.__danacoData.sformatujGodzine(m.ts, {hour:'2-digit', minute:'2-digit'}) : '';
     const kto = m.r === 'op' ? 'właściciel'
       : (m.nota ? 'nota'
-      : (m.model === 'przypomnienie' ? 'przypomnienie na żywo' : 'Harvey'));
+      : (m.model === 'przypomnienie' ? 'przypomnienie na żywo' : ('Harvey' + (m.agent ? ' · ' + m.agent : ''))));
     const d = el('div', 'dcz-meta ' + (m.r === 'op' ? 'op' : 'ai'));
     if(m.r !== 'op' && m.model === 'przypomnienie') d.appendChild(ik('dzwonek', 's10'));
     // nazwa modelu nie zaśmieca etykiety — informacja w tooltipie
@@ -1471,6 +1639,13 @@
        () => powtorz(m));
     mk('pinezka', 'Zapisz do schowka (pineski)',
        (b) => { if(schowekDodaj(m.t, 'Harvey')) migniecie(b, 'Przypięto do schowka'); });
+    // PRZEKAZANIE MIĘDZY AGENTAMI (15.09.2026): wynik tej odpowiedzi trafia jako
+    // polecenie do pola wiadomości, a rozmowa przełącza się na wybranego agenta.
+    // Operator widzi i poprawia treść przekazania, zanim ją wyśle.
+    if(agenciAnalizy().length){
+      mk('model', 'Przekaż wynik tej odpowiedzi innemu agentowi analizy (polecenie do sprawdzenia i wysłania)',
+         (b) => przekazAgentowi(m, b));
+    }
     // WSZEDZIE: mosty Studio ukryte w dokumencie bez edytora (jak przycisk
     // kompozytora) — sprawdzane przy każdym renderze paska.
     if(typeof window.edytorStudioOdczyt === 'function'){
@@ -1484,11 +1659,51 @@
     mk('kosz', TYTUL_USUN, () => usunWiadomosc(m));
     return bar;
   }
+  function przekazAgentowi(m, kotwica){
+    otworzMenu(kotwica, (menu) => {
+      menu.style.minWidth = '280px';
+      menu.appendChild(tytulMenu('model', 'Przekaż wynik agentowi'));
+      agenciAnalizy().forEach(([klucz, meta]) => {
+        const poz = el('button', 'dcz-menu-poz');
+        poz.type = 'button';
+        poz.title = meta.misja || '';
+        poz.appendChild(el('span', '', klucz + (meta.lac ? ' · ' + meta.lac : '')));
+        poz.addEventListener('click', () => {
+          zamknijMenu();
+          const r = aktywna();
+          const od = m.agent || 'Harvey';
+          r.agent = klucz;
+          zapisz(); odswiezKompozytory();
+          const kp = kompozytorWidoczny();
+          if(!kp) return;
+          const cytat = String(m.t || '').split('\n').map(l => '> ' + l).join('\n');
+          kp.ta.value = 'Przekazuję wynik od: ' + od + '. Przejmij go jako ' + klucz
+            + ', oceń według swojej metodologii i zaproponuj plan dalszej pracy (poczekaj na moją akceptację).\n\n'
+            + cytat;
+          autoRosnij(kp.ta, kp.kontener);
+          kp.ta.focus();
+          migniecie(kotwica, 'Przygotowano przekazanie do ' + klucz);
+        });
+        menu.appendChild(poz);
+      });
+    });
+  }
   // pasek akcji dymka operatora: Kopiuj + Cofnij wysłanie (warunkowo) + Usuń
   function paskAkcjiOp(m){
     const bar = el('div', 'dcz-msg-akcje');
     akcjaBtn(bar, 'kopiuj', 'Kopiuj całą treść do schowka systemowego',
       (b) => kopiujDoSchowka(m.t).then(ok => migniecie(b, ok ? 'Skopiowano' : 'Nie udało się')));
+    // EDYCJA (15.09.2026): treść wiadomości wraca do pola do poprawki i ponownej
+    // wysyłki; poprzednia wymiana zostaje w wątku (model pamięta ją w sesji).
+    akcjaBtn(bar, 'olowek', 'Edytuj i wyślij ponownie — wstaw treść tej wiadomości do pola wiadomości',
+      (b) => {
+        const kp = kompozytorWidoczny();
+        if(!kp) return;
+        kp.ta.value = String(m.t || '');
+        autoRosnij(kp.ta, kp.kontener);
+        kp.ta.focus();
+        migniecie(b, 'Treść w polu wiadomości');
+      });
     if(mozliweCofniecie(m))
       akcjaBtn(bar, 'cofnij', 'Cofnij wysłanie — zatrzymaj doręczanie tej '
         + 'wiadomości i przywróć jej treść do pola kompozytora',
@@ -1593,6 +1808,34 @@
 
   // adnotacja „zapisano do pamięci" + chipy pobrania plików OD modelu —
   // wspólne dla zwykłego dymka odpowiedzi i karty Studio
+  // PODGLĄD NA ŻYWO: zdarzenia z GET /api/czat-live/podglad/<id_biegu>.
+  // Wyłącznie DOM + textContent (treść od modelu i z narzędzi to dane).
+  function nazwaNarzedziaCzytelna(n){
+    const m = /^mcp__(.+?)__(.+)$/.exec(String(n || ''));
+    return m ? m[2] + ' · ' + m[1] : String(n || '?');
+  }
+  function panelPodgladu(zdarzenia){
+    const pan = el('div', 'dcz-podglad');
+    (zdarzenia || []).forEach(z => {
+      if(z.t === 'tekst') pan.appendChild(el('div', 'pz-tekst', z.v));
+      else if(z.t === 'mysl') pan.appendChild(el('div', 'pz-mysl', 'myśli: ' + z.v));
+      else if(z.t === 'narzedzie') pan.appendChild(el('div', 'pz-narz', '⚙ ' + nazwaNarzedziaCzytelna(z.nazwa) + ' ' + (z.we || '')));
+      else if(z.t === 'wynik') pan.appendChild(el('div', 'pz-wynik' + (z.blad ? ' blad' : ''), (z.blad ? '↳ błąd: ' : '↳ ') + (z.v || '')));
+      else if(z.t === 'start') pan.appendChild(el('div', 'pz-wynik', 'start: ' + (z.model || '') + (z.mcp && z.mcp.length ? ' · ' + z.mcp.join(', ') : '')));
+    });
+    return pan;
+  }
+  function dorenderujPrzebieg(lista, m){
+    if(m.r === 'op' || !Array.isArray(m.przebieg) || !m.przebieg.length) return;
+    const narz = m.przebieg.filter(z => z.t === 'narzedzie').length;
+    const det = document.createElement('details');
+    det.className = 'dcz-przebieg';
+    const sum = document.createElement('summary');
+    sum.textContent = 'Przebieg pracy: ' + m.przebieg.length + ' zdarzeń, narzędzia: ' + narz;
+    det.appendChild(sum);
+    det.appendChild(panelPodgladu(m.przebieg));
+    lista.appendChild(det);
+  }
   function dorenderujZapisIPliki(lista, m){
     if(m.r === 'op') return;
     if(m.zapis){
@@ -1734,6 +1977,7 @@
           lista.appendChild(rzad);
         }
         lista.appendChild(meta(m));
+        dorenderujPrzebieg(lista, m);
         dorenderujZapisIPliki(lista, m);
       });
       if(zajety){
@@ -1750,6 +1994,12 @@
         et.appendChild(document.createTextNode(wstrzymany ? ' wstrzymany' : ' pisze…'));
         t.appendChild(et);
         lista.appendChild(t);
+        const pz = bieg(r.id).podglad;
+        if(Array.isArray(pz) && pz.length){
+          const pan = panelPodgladu(pz.slice(-40));
+          lista.appendChild(pan);
+          pan.scrollTop = pan.scrollHeight;
+        }
       }
       lista.appendChild(sl.pill);
       const nowaWiadomosc = taSamaRozmowa && r.watek.length > sl.dlugosc;
@@ -1779,9 +2029,12 @@
   function odswiezKontekst(){
     const sp = biezacaSprawa();
     if(sp && ustawienia.kontekst){
-      sygBadge.textContent = sp.sygnatura;
+      const naSprawie = aktywna().sprawa === sp.id;
+      sygBadge.textContent = (naSprawie ? '● ' : '') + sp.sygnatura;
       sygBadge.style.display = '';
-      sygBadge.title = 'Harvey otrzymuje kontekst tej sprawy';
+      sygBadge.title = naSprawie
+        ? 'Rozmowa przypisana do tej sprawy — Harvey otrzymuje jej kontekst'
+        : 'Harvey otrzymuje kontekst tej sprawy · kliknij, aby przejść do rozmowy przypisanej do tej sprawy';
     } else {
       sygBadge.style.display = 'none';
     }
@@ -1835,6 +2088,7 @@
     // FAZA B: doklej „bieżący widok Hub" do wiadomości wysyłanej do modelu
     // (gdy kontekst włączony) — widoczny dymek pozostaje czysty.
     let wiadDoModelu = tekstDoModelu;
+    if(r.agent) wiadDoModelu += blokAgenta(r.agent);
     if(ustawienia.kontekst){
       const wk = widokHubKontekst();
       if(wk) wiadDoModelu += wk;
@@ -1870,6 +2124,25 @@
     if(window.DanacoUdostepnienia)
       await window.DanacoUdostepnienia.przedWyslaniem('czat', r.id, cialo);
     let odp;
+    biegTrwaZapisz(r.id, b.id_biegu);
+    b.podglad = [];
+    let podgladOd = 0, podgladAktywny = true;
+    const idPodgladu = b.id_biegu;
+    const odpytajPodglad = async () => {
+      if(!podgladAktywny) return;
+      try {
+        const rp = await fetch('/api/czat-live/podglad/' + encodeURIComponent(idPodgladu) + '?od=' + podgladOd,
+                               { cache: 'no-store' });
+        const jp = await rp.json();
+        if(podgladAktywny && jp && jp.ok && Array.isArray(jp.zdarzenia) && jp.zdarzenia.length){
+          b.podglad = b.podglad.concat(jp.zdarzenia).slice(-400);
+          podgladOd = jp.nastepny;
+          if(r.id === stan.aktywna_id) renderuj();
+        }
+      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:podglad'); }
+      if(podgladAktywny) setTimeout(odpytajPodglad, 1500);
+    };
+    setTimeout(odpytajPodglad, 1200);
     try {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 3660000);
@@ -1886,6 +2159,15 @@
         ? 'Przekroczono czas oczekiwania na odpowiedź.'
         : 'Błąd połączenia z serwerem Hub.' };
     }
+    podgladAktywny = false;
+    // Karta zamykana/odświeżana w trakcie: fetch przerwany przez przeglądarkę —
+    // wpis zostaje, odbiór po ponownym wczytaniu. Odpowiedź dotarła — kasujemy.
+    if(!(odp && odp.blad === 'Błąd połączenia z serwerem Hub.')) biegTrwaUsun(r.id);
+    // zapis w historii rozmowy (localStorage) — przycięty, żeby nie puchła
+    const przebiegWymiany = (b.podglad || []).slice(-80).map(z => Object.assign({}, z, {
+      v: (z.v != null) ? String(z.v).slice(0, 300) : z.v,
+      we: (z.we != null) ? String(z.we).slice(0, 200) : z.we }));
+    b.podglad = [];
     b.zajety = false;
     b.id_biegu = null;
     b.wstrzymany = false;
@@ -1896,7 +2178,8 @@
       const zapisanych = plikiZmienione.length;
       // meta wymiany (koszt/zapis/pliki) — tylko na PIERWSZYM dymku odpowiedzi
       const metaWymiany = {
-        ts: Date.now(), model: odp.model,
+        ts: Date.now(), model: odp.model, agent: r.agent || undefined,
+        przebieg: przebiegWymiany.length ? przebiegWymiany : undefined,
         koszt: (typeof odp.koszt_usd === 'number') ? odp.koszt_usd : undefined,
         zapis: zapisanych || undefined,
         pliki: zapisanych ? plikiZmienione : undefined,
@@ -1965,7 +2248,8 @@
       r.watek.push({ r:'ai', t: 'Przerwano przez właściciela.',
                      ts: Date.now(), neutralny: true });
     } else {
-      r.watek.push({ r:'ai', t: 'Błąd: ' + ((odp && (odp.blad || odp.error)) || 'nieznany'),
+      r.watek.push({ r:'ai', t: 'Błąd: ' + ((odp && (odp.blad || odp.error || odp.odpowiedz))
+                     || 'serwer nie podał przyczyny (sprawdź dziennik [CZAT-BIEG])'),
                      ts: Date.now(), blad: true });
     }
     // SESJE: bieg zakończony w NIEaktywnej rozmowie → plakietka na karcie
@@ -2907,6 +3191,21 @@
     zapisz(); renderuj(); odswiezTryby(); odswiezKompozytory();
     powiadom('aktywna', id);
   }
+  function rozmowaSprawy(sp){
+    let r = stan.rozmowy.filter(x => x.sprawa === sp.id && x.typ !== 'eadmin')[0];
+    if(!r){
+      r = czystaRozmowa(('Sprawa ' + (sp.sygnatura || sp.id)).slice(0, 60));
+      r.sprawa = sp.id;
+      r.pamiec = 'sprawa';
+      r.watek.push({ r: 'ai', neutralny: true, nota: true, ts: Date.now(),
+        t: 'Rozmowa przypisana do sprawy ' + (sp.sygnatura || sp.id) + '. Harvey dostaje kontekst tej sprawy, '
+          + 'a pamięć rozmowy zapisuje się w aktach sprawy (tryb „sprawa”). Możesz wybrać agenta analizy w pasku pola wiadomości.' });
+      stan.rozmowy.push(r);
+    }
+    przelaczRozmowe(r.id);
+    otworzPanel();
+    return r;
+  }
   function nowaRozmowa(){
     const n = czystaRozmowa('Rozmowa ' + (stan.rozmowy.length + 1));
     stan.rozmowy.push(n);
@@ -2941,10 +3240,25 @@
     powiadom('wspolna', n.id);
     return n.id;
   }
+  function tekstDoSzukania(s){
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+  }
   function menuRozmow(kotwica){
     otworzMenu(kotwica, (m) => {
       m.style.minWidth = '250px';
       m.appendChild(tytulMenu('rozmowy', 'Rozmowy'));
+      // WYSZUKIWANIE ROZMÓW (15.09.2026): z synchronizacją urządzeń lista rośnie —
+      // filtr po nazwie i treści wątku, bez rozróżniania wielkości liter i polskich znaków.
+      const rzedyRozmow = [];
+      let szukajRozmow = null;
+      if(stan.rozmowy.length > 5){
+        szukajRozmow = document.createElement('input');
+        szukajRozmow.type = 'search';
+        szukajRozmow.className = 'dcz-szukaj';
+        szukajRozmow.placeholder = 'Szukaj rozmowy (nazwa lub treść)…';
+        szukajRozmow.setAttribute('aria-label', 'Szukaj rozmowy');
+        m.appendChild(szukajRozmow);
+      }
       stan.rozmowy.forEach(r => {
         const rzad = el('div', 'dcz-rozmowa-rzad');
         const p = el('button', 'dcz-menu-poz');
@@ -2994,7 +3308,18 @@
         });
         rzad.appendChild(us);
         m.appendChild(rzad);
+        if(szukajRozmow){
+          rzedyRozmow.push({ rzad: rzad, tekst: tekstDoSzukania(r.nazwa + ' '
+            + r.watek.map(x => (x && typeof x.t === 'string') ? x.t : '').join(' ')) });
+        }
       });
+      if(szukajRozmow){
+        szukajRozmow.addEventListener('input', () => {
+          const f = tekstDoSzukania(szukajRozmow.value.trim());
+          rzedyRozmow.forEach(o => { o.rzad.style.display = (!f || o.tekst.indexOf(f) >= 0) ? '' : 'none'; });
+        });
+        setTimeout(() => { try { szukajRozmow.focus(); } catch(_){ /* menu zamknięte */ } }, 0);
+      }
       m.appendChild(el('div', 'dcz-menu-sep'));
       const nowy = el('button', 'dcz-menu-poz');
       nowy.type = 'button';
@@ -3431,6 +3756,25 @@
     }
   }
 
+  // ZLECENIE → ROZMOWA (15.09.2026): przyciski „Zleć analizę”, agentów i presetów
+  // nie wysyłają już pracy w tle; przygotowują polecenie w polu wiadomości.
+  // Operator czyta, poprawia i sam wysyła — model zaczyna od planu (instrukcja czatu §5).
+  window.__danacoCzatPrzygotuj = function(tekst){
+    try {
+      const spZ = biezacaSprawa();
+      if(spZ) rozmowaSprawy(spZ);
+      otworzPanel();
+      const kp = kompozytory.filter(x => x.kontener === panel)[0] || kompozytorWidoczny();
+      if(!kp) return false;
+      const obecny = kp.ta.value.trim();
+      kp.ta.value = (obecny ? obecny + '\n\n' : '') + String(tekst || '');
+      autoRosnij(kp.ta, kp.kontener);
+      kp.ta.focus();
+      kp.ta.setSelectionRange(kp.ta.value.length, kp.ta.value.length);
+      return true;
+    } catch(e){ window.__danacoUsterka && window.__danacoUsterka(e, 'hub-czat.js:przygotuj'); return false; }
+  };
+
   window.__danacoCzatPrzypomnienie = async function(dane){
     try {
       dane = dane || {};
@@ -3444,20 +3788,9 @@
         .forEach(k => delete mapa[k]);
       try { localStorage.setItem(KEY_PRZYP, JSON.stringify(mapa)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:3566'); }
 
+      // Decyzja Operatora 15.09.2026: żaden model nie pracuje bez jego wiedzy —
+      // przypomnienie składane z szablonu (dane.awaryjny), bez wywołania modelu.
       let tekst = null;
-      try {
-        const r = await fetch('/api/czat-live', { method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            wiadomosc: '[PRZYPOMNIENIE SYSTEMOWE] Sformułuj dla Właściciela zwięzłe '
-              + '(2–3 zdania) przypomnienie po polsku: co, kiedy (data i godzina), '
-              + 'sygnatura; bez wstępów i bez pytań. Dane: '
-              + JSON.stringify(dane.dane || dane),
-            sesja: '', model: 'haiku', pamiec: 'incognito'
-          }) });
-        const j = await r.json();
-        if(j && j.ok && j.odpowiedz) tekst = j.odpowiedz;
-      } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:3581'); }
       if(!tekst) tekst = dane.awaryjny || 'Przypomnienie: sprawdź najbliższe terminy w aplikacji.';
 
       aktywna().watek.push({ r: 'ai', t: tekst, ts: Date.now(), model: 'przypomnienie',
@@ -3469,11 +3802,86 @@
     } catch(e){ console.warn('[czat przypomnienie]', e); }
   };
 
+  // POWRÓT PO F5: wymiana trwająca w chwili odświeżenia strony biegnie dalej
+  // na serwerze; tu wracamy do jej podglądu i odbieramy odpowiedź z bufora.
+  function biegTrwaCzytaj(){
+    try { return JSON.parse(localStorage.getItem(KEY_BIEG_TRWA) || '{}') || {}; }
+    catch(_){ return {}; }
+  }
+  function biegTrwaZapisz(idRozmowy, idBiegu){
+    try { const m = biegTrwaCzytaj(); m[idRozmowy] = { id_biegu: idBiegu, ts: Date.now() };
+          localStorage.setItem(KEY_BIEG_TRWA, JSON.stringify(m)); }
+    catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:biegTrwaZapisz'); }
+  }
+  function biegTrwaUsun(idRozmowy){
+    try { const m = biegTrwaCzytaj(); delete m[idRozmowy];
+          localStorage.setItem(KEY_BIEG_TRWA, JSON.stringify(m)); }
+    catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:biegTrwaUsun'); }
+  }
+  function wznowOdbiorBiegow(){
+    const m = biegTrwaCzytaj();
+    Object.keys(m).forEach(idRozmowy => {
+      const wpis = m[idRozmowy];
+      const r = stan.rozmowy.filter(x => x.id === idRozmowy)[0];
+      if(!r || !wpis || !wpis.id_biegu || (Date.now() - (wpis.ts || 0)) > 3 * 3600 * 1000){
+        biegTrwaUsun(idRozmowy); return;
+      }
+      const b = bieg(r.id);
+      b.zajety = true; b.id_biegu = wpis.id_biegu; b.podglad = [];
+      let od = 0;
+      const krok = async () => {
+        let jp = null;
+        try {
+          const rp = await fetch('/api/czat-live/podglad/' + encodeURIComponent(wpis.id_biegu) + '?od=' + od,
+                                 { cache: 'no-store' });
+          jp = await rp.json();
+        } catch(_){ jp = null; }
+        if(jp && jp.ok && jp.znany === false){
+          // serwer nie zna biegu (restart usługi albo bieg dawno zamknięty)
+          b.zajety = false; b.id_biegu = null; b.podglad = [];
+          biegTrwaUsun(r.id);
+          r.watek.push({ r:'ai', t: 'Odpowiedź na wiadomość wysłaną przed odświeżeniem strony nie jest już dostępna (serwer nie zna tej wymiany). Wyślij ją ponownie.', ts: Date.now(), blad: true });
+          zapisz(); renderuj(); odswiezKompozytory(); return;
+        }
+        if(jp && jp.ok){
+          if(Array.isArray(jp.zdarzenia) && jp.zdarzenia.length){
+            b.podglad = b.podglad.concat(jp.zdarzenia).slice(-400); od = jp.nastepny;
+          }
+          if(jp.koniec){
+            const w = jp.wynik;
+            const przebieg = (b.podglad || []).slice(-80).map(z => Object.assign({}, z, {
+              v: (z.v != null) ? String(z.v).slice(0, 300) : z.v,
+              we: (z.we != null) ? String(z.we).slice(0, 200) : z.we }));
+            b.zajety = false; b.id_biegu = null; b.podglad = [];
+            biegTrwaUsun(r.id);
+            if(w && w.ok){
+              if(w.sesja) r.sesja = w.sesja;
+              r.watek.push({ r:'ai', t: w.odpowiedz || '', ts: Date.now(), model: w.model,
+                             koszt: (typeof w.koszt_usd === 'number') ? w.koszt_usd : undefined,
+                             przebieg: przebieg.length ? przebieg : undefined, odebranaPoOdswiezeniu: true });
+            } else {
+              r.watek.push({ r:'ai', t: 'Błąd: ' + ((w && (w.blad || w.odpowiedz)) || 'wymiana zakończona bez odpowiedzi (np. przerwana)'),
+                             ts: Date.now(), blad: true });
+            }
+            zapisz(); renderuj(); odswiezKompozytory();
+            powiadom('bieg', r.id);
+            return;
+          }
+        }
+        renderuj(); odswiezKompozytory();
+        setTimeout(krok, 1500);
+      };
+      renderuj(); odswiezKompozytory();
+      setTimeout(krok, 300);
+    });
+  }
+
   zapisz();               // utrwal ewentualną migrację v1 → v2
   renderuj();
   odswiezKontekst();
   odswiezTryby();
   odswiezKompozytory();
+  wznowOdbiorBiegow();
 
   // MOST: reconnect strumieni silnika po odświeżeniu
   // strony — bieg mógł trwać dalej po stronie obserwatora (proces
@@ -3580,6 +3988,146 @@
     renderuj(); odswiezTryby(); odswiezKompozytory();
     powiadom('sync', stan.aktywna_id);   // konsola kart odświeży pasek
   }
+  // ── SYNCHRONIZACJA ROZMÓW MIĘDZY URZĄDZENIAMI (15.09.2026) ──
+  // Lista rozmów i wątki mają kopię na serwerze Huba (/api/czat-live/rozmowy),
+  // więc rozmowa zaczęta na komputerze jest też na telefonie. Scalanie per
+  // rozmowa: nowszy znacznik `zm` wygrywa; usunięcie wysyłamy jako nagrobek.
+  // Rozmowy z biegiem w toku nie są podmieniane; wybór aktywnej rozmowy
+  // zostaje w tym oknie (inne urządzenie go nie przełącza).
+  // Zmiany wykrywamy odciskiem treści (bez `zm`), więc nie trzeba znakować
+  // każdego miejsca, które modyfikuje stan — wystarcza zapisz().
+  const KEY_SYNC = 'danaco_czat_sync_v1';
+  const SYNC_ZWLOKA_MS = 2500;
+  const SYNC_CO_MS = 60000;
+  let syncTimer = 0, syncWToku = false, syncPonownie = false;
+  function odciskRozmowy(r){
+    const s = JSON.stringify(r, (k, v) => (k === 'zm' ? undefined : v));
+    let h = 2166136261;
+    for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36) + ':' + s.length;
+  }
+  // Pusta rozmowa domyślna („Rozmowa N” bez wątku, sesji, sprawy i agenta) zostaje lokalna —
+  // inaczej każde nowe urządzenie dokładałoby wszystkim swoją pustą „Rozmowę 1”.
+  function rozmowaPusta(r){
+    return !(r.watek && r.watek.length) && !r.sesja && !r.sprawa && !r.agent && !r.wspolna_z
+      && /^Rozmowa \d+$/.test(r.nazwa || '');
+  }
+  function syncStanWczytaj(){
+    try {
+      const s = JSON.parse(localStorage.getItem(KEY_SYNC) || '{}') || {};
+      return { odciski: (s.odciski && typeof s.odciski === 'object') ? s.odciski : {},
+               licznik: Number.isFinite(s.licznik) ? s.licznik : 0 };
+    } catch(_){ return { odciski: {}, licznik: 0 }; }
+  }
+  function syncStanZapisz(s){
+    try { localStorage.setItem(KEY_SYNC, JSON.stringify(s)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:sync-stan'); }
+  }
+  function synchronizujPozniej(){
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(synchronizuj, SYNC_ZWLOKA_MS);
+  }
+  async function synchronizuj(){
+    if(syncWToku){ syncPonownie = true; return; }
+    syncWToku = true;
+    try {
+      const s = syncStanWczytaj();
+      const teraz = Date.now();
+      const obecne = {};
+      const zmienione = [];
+      stan.rozmowy.forEach(r => {
+        if(rozmowaPusta(r) && !s.odciski[r.id]) return;   // nigdy niewysłana pusta — bez synchronizacji
+        const o = odciskRozmowy(r);
+        obecne[r.id] = true;
+        if(s.odciski[r.id] !== o){
+          r.zm = Math.max(teraz, (r.zm || 0) + 1);
+          zmienione.push(r);
+        }
+      });
+      const usuniete = Object.keys(s.odciski).filter(id => !obecne[id]).map(id => ({ id: id, ts: teraz }));
+      if(usuniete.length > 3 && usuniete.length * 2 >= Object.keys(s.odciski).length){
+        // Straż: tyle usunięć naraz wygląda na utratę lokalnego stanu, nie na decyzję Operatora —
+        // bez kasowania na serwerze; pełne pobranie przywróci rozmowy z serwera.
+        usuniete.length = 0;
+        s.licznik = 0;
+      }
+      const rq = await fetch('/api/czat-live/rozmowy', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ od: s.licznik, zmienione: zmienione, usuniete: usuniete })
+      });
+      if(!rq.ok) return;                      // brak logowania / serwer bez synchronizacji — lokalnie jak dotąd
+      const odp = await rq.json();
+      if(!odp || !odp.ok) return;
+      if((Number(odp.licznik) || 0) < s.licznik){
+        // serwer ma starszy stan niż znany temu urządzeniu (np. odtworzony z kopii) — pełna synchronizacja od zera
+        syncStanZapisz({ odciski: {}, licznik: 0 });
+        syncPonownie = true;
+        return;
+      }
+      if(zmienione.length){
+        try { localStorage.setItem(KEY_V2, JSON.stringify(stan)); } catch(_){ /* zm zapisze kolejny zapisz() */ }
+      }
+      const odebrane = {};
+      (odp.rozmowy || []).forEach(r => { if(r && r.id) odebrane[r.id] = true; });
+      const zmianaWidoku = scalZSerwera(odp.rozmowy || [], odp.nagrobki || []);
+      const noweOdciski = {};
+      stan.rozmowy.forEach(r => { if(!(rozmowaPusta(r) && !s.odciski[r.id] && !odebrane[r.id])) noweOdciski[r.id] = odciskRozmowy(r); });
+      // rozmowy odrzucone przez serwer (np. za duże) zostają „brudne” i wrócą przy kolejnej próbie
+      (odp.bledy || []).forEach(b => {
+        const id = String(b).split(':')[0];
+        if(noweOdciski[id]) delete noweOdciski[id];
+      });
+      syncStanZapisz({ odciski: noweOdciski, licznik: Number(odp.licznik) || s.licznik });
+      if(zmianaWidoku){
+        try { localStorage.setItem(KEY_V2, JSON.stringify(stan)); } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:sync-zapis'); }
+        if(zadenBiegNieTrwa()){ renderuj(); odswiezTryby(); odswiezKompozytory(); powiadom('sync', stan.aktywna_id); }
+        else { syncOczekuje = true; }        // przerysowanie po zakończeniu biegu
+      }
+    } catch(_){
+      /* sieć albo serwer niedostępny — spróbujemy przy kolejnym zapisie lub cyklu */
+    } finally {
+      syncWToku = false;
+      if(syncPonownie){ syncPonownie = false; synchronizujPozniej(); }
+    }
+  }
+  function scalZSerwera(rozmowySerwera, nagrobki){
+    let zmiana = false;
+    const wgId = {};
+    stan.rozmowy.forEach((r, i) => { wgId[r.id] = i; });
+    rozmowySerwera.forEach(sr => {
+      if(!sr || typeof sr.id !== 'string') return;
+      const zm = Number(sr.zm) || 0;
+      const i = wgId[sr.id];
+      if(i === undefined){
+        const nowa = normalizujRozmowe(sr, stan.rozmowy.length);
+        nowa.zm = zm;
+        stan.rozmowy.push(nowa);
+        wgId[nowa.id] = stan.rozmowy.length - 1;
+        zmiana = true;
+        return;
+      }
+      const lok = stan.rozmowy[i];
+      if(zm <= (lok.zm || 0) || (biegi[lok.id] && biegi[lok.id].zajety)) return;
+      const nowa = normalizujRozmowe(sr, i);
+      nowa.zm = zm;
+      stan.rozmowy[i] = nowa;
+      zmiana = true;
+    });
+    (nagrobki || []).forEach(n => {
+      if(!n || typeof n.id !== 'string') return;
+      const r = stan.rozmowy.filter(x => x.id === n.id)[0];
+      if(!r || (r.zm || 0) > (Number(n.ts) || 0) || (biegi[r.id] && biegi[r.id].zajety)) return;
+      stan.rozmowy = stan.rozmowy.filter(x => x.id !== n.id);
+      zmiana = true;
+    });
+    if(zmiana){
+      if(!stan.rozmowy.length) stan.rozmowy.push(czystaRozmowa('Rozmowa 1'));
+      if(!stan.rozmowy.some(r => r.id === stan.aktywna_id)) stan.aktywna_id = stan.rozmowy[0].id;
+    }
+    return zmiana;
+  }
+  setTimeout(synchronizuj, 1500);
+  setInterval(() => { if(!document.hidden) synchronizuj(); }, SYNC_CO_MS);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) synchronizujPozniej(); });
   window.addEventListener('storage', (e) => {
     if(e.key !== KEY_V2 || e.newValue === null) return;
     syncOczekuje = true;

@@ -32,7 +32,7 @@
 
   const MODELE = [
     ['', 'Domyślny'], ['haiku', 'Haiku 4.5'], ['sonnet', 'Sonnet 5'],
-    ['opus', 'Opus 4.8'], ['fable', 'Fable 5'],
+    ['opus', 'Opus 5'], ['fable', 'Fable 5'],
   ];
   // Tryby dopuszczalne jako DOMYŚLNY tryb pamięci — 'serwisowy' celowo
   // nieobecny (tryb napraw aplikacji nie może być domyślny; backend też

@@ -1074,6 +1074,10 @@
   window.__danacoChatBoot = function () { ensureDock(); };
 
   function boot() {
+    // Dok wyłączony 15.09.2026: wysyłał zlecenia do skrzynki (/api/inbox), czyli
+    // pracę modelu w tle, którą Właściciel wyłączył, i odpowiadał błędem 400.
+    // Rozmowa o sprawie idzie oknem czatu Harveya. Przywrócenie: usuń ten return.
+    if (!window.__DANACO_DOK_CZATU_PULPITU) return;
     // Pokaż zakładkę tylko na pulpicie sprawy (kontekst sprawy potrzebny dla czatu).
     function hook() {
       if (typeof window.goTab !== 'function') { setTimeout(hook, 300); return; }

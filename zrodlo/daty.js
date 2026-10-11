@@ -46,6 +46,13 @@ function zeSkladnikow(rok, miesiac, dzien){
 export function parsuj(wartosc){
   if(wartosc == null || wartosc === '') return null;
   if(wartosc instanceof Date) return isNaN(wartosc.getTime()) ? null : wartosc;
+  // Znacznik czasu jako liczba milisekund (Date.now() w wiadomościach czatu).
+  // Przez String() szedł do new Date('1789…') i kończył jako „data nieczytelna”.
+  if(typeof wartosc === 'number'){
+    if(!Number.isFinite(wartosc)) return null;
+    const d = new Date(wartosc);
+    return isNaN(d.getTime()) ? null : d;
+  }
   const tekst = String(wartosc).trim();
   if(!tekst) return null;
 

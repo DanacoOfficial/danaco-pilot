@@ -106,3 +106,13 @@ test('obiekt Date wchodzi i wychodzi bez zmiany', () => {
   assert.equal(daty.parsuj(d).getTime(), d.getTime());
   assert.equal(daty.parsuj(new Date('nic')), null);
 });
+
+test('znacznik czasu w milisekundach (Date.now()) jest datą czytelną', () => {
+  const ts = Date.UTC(2026, 8, 15, 3, 30);
+  assert.equal(daty.parsuj(ts).getTime(), ts);
+  assert.notEqual(daty.sformatujGodzine(ts), daty.NIECZYTELNA);
+  assert.notEqual(daty.sformatujZCzasem(ts), daty.NIECZYTELNA);
+  assert.equal(daty.parsuj(NaN), null);
+  assert.equal(daty.parsuj(Infinity), null);
+  assert.equal(daty.sformatuj(NaN), daty.NIECZYTELNA);
+});

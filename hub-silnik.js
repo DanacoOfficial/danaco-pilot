@@ -468,6 +468,27 @@
                               punkt_kontrolny: !!punkt_kontrolny}),
       });
       const data = await r.json();
+      if(r.status === 409 && typeof window.__danacoCzatPrzygotuj === 'function'){
+        // Analiza w tle wyłączona decyzją Właściciela — to samo zlecenie jako
+        // polecenie w oknie rozmowy; nic nie rusza bez wysłania przez Operatora.
+        const opis = [];
+        if(parametry && typeof parametry === 'object'){
+          if(parametry.tresc) opis.push('Treść zlecenia: ' + parametry.tresc);
+          if(parametry.zlecenie) opis.push('Zlecenie: ' + parametry.zlecenie);
+          if(parametry.klaster) opis.push('Obszar: ' + parametry.klaster);
+          if(parametry.narzedzie) opis.push('Narzędzie: ' + parametry.narzedzie);
+          if(parametry.nazwa) opis.push('Dokument: ' + parametry.nazwa + (parametry.akcja ? ' (' + parametry.akcja + ')' : ''));
+          if(parametry.uwagi) opis.push('Uwagi Operatora: ' + parametry.uwagi);
+          if(Array.isArray(parametry.moduly) && parametry.moduly.length) opis.push('Moduły: ' + parametry.moduly.map(m => (m && (m.nazwa || m.modul)) ? (m.nazwa || m.modul) + (m.poziom ? ' — ' + m.poziom : '') : String(m)).join('; '));
+        }
+        const polecenie = 'Zlecenie z widoku sprawy: „' + preset + '”'
+          + (sygnatura ? ' w sprawie ' + sygnatura : '') + ' (folder: ' + case_folder + ').\n'
+          + (opis.length ? opis.join('\n') + '\n' : '')
+          + 'Najpierw przedstaw plan pracy (etapy, akta, narzędzia, agenci, przewidywane zapisy) i poczekaj na moją akceptację.';
+        window.__danacoCzatPrzygotuj(polecenie);
+        _mostStatus('Analiza w tle jest wyłączona — polecenie „' + preset + '” czeka w oknie czatu Harveya. Sprawdź je i wyślij.');
+        return;
+      }
       if(data.ok){
         const par = parametry && parametry.klaster ? ' [' + parametry.klaster + ']' : '';
         _mostStatus('<span style="color:#34d399">✓</span> Zlecenie „' + preset + par +

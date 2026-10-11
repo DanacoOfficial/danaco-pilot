@@ -472,7 +472,7 @@ class TestSesje(unittest.TestCase):
     SID = 'abc12345-1111-2222-3333-444455556666'
 
     def setUp(self):
-        self.kat = hck.PROJEKTY_DIR / '-opt-danaco-hub'
+        self.kat = hck.PROJEKTY_DIR / hck.SLUG_DOMYSLNY   # po migracji do /srv (15.09.2026)
         self.kat.mkdir(parents=True, exist_ok=True)
         rekordy = [
             {'type': 'user', 'timestamp': '2026-07-16T09:00:00Z',
