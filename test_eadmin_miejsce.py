@@ -197,5 +197,14 @@ class PolecenieBiegu(unittest.TestCase):
         self.assertEqual((h.odpowiedzi[0][1]['claude']['ok'], h.odpowiedzi[0][1]['claude']['blad']), (False, 'brak konfiguracji'))
 
 
+class TestBlokSrodowiskaProgramy(unittest.TestCase):
+    def test_programy_wskazane_przez_mcp_danaco_programy(self):
+        blok = hub_eadmin._blok_srodowiska(str(KATALOG_ROBOCZY), {'zapis': False, 'powloka': True, 'serwery_ssh': False}, [])
+        self.assertIn('MCP `danaco-programy`', blok)
+        self.assertIn('WYŁĄCZNIE na danaco-nexus', blok)
+        self.assertNotIn('arsenal-serwera', blok)
+        self.assertNotIn('ffmpeg/ffprobe', blok)
+
+
 if __name__ == '__main__':
     unittest.main()

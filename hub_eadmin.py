@@ -855,15 +855,12 @@ def _blok_srodowiska(katalog: str, uprawnienia: dict,
     ]
     if powloka:
         linie.append(
-            '- Arsenał narzędzi (Danaco Console, zainstalowane na tym '
-            'serwerze, wywołuj z powłoki): ffmpeg/ffprobe, tesseract '
-            '(OCR), pandoc, ImageMagick (magick), LibreOffice (headless), '
-            'poppler (pdftotext/pdftoppm), 7z, rembg (usuwanie tła), '
-            'realesrgan-ncnn-vulkan (upscaling), piper + espeak-ng (mowa), '
-            'chromium-browser (headless), docker, kubectl, shellcheck/shfmt, '
-            'eslint/prettier, gofmt/goimports/gopls/golangci-lint/staticcheck/'
-            'dlv, pwsh, tela skanera (scanimage). Pełny wykaz: '
-            '`bash /danaco-server/danaco-projects/danaco-console/environments/production/app/aplikacja/scripts/arsenal-serwera.sh sprawdz`.')
+            '- Programy Danaco (grafika, wideo, dźwięk, 3D, dokumenty, '
+            'kod, dane, web, devops, AI; ponad 1000 poleceń) są '
+            'WYŁĄCZNIE na danaco-nexus; na tym serwerze ich nie ma i nie '
+            'wolno ich tu instalować. Znajdziesz je i uruchomisz '
+            'narzędziami MCP `danaco-programy` (szukaj → opis → uruchom), '
+            'które liczą na nexusie i odsyłają wyniki.')
     if ssh:
         linie.append('- Dostęp SSH do serwerów: tak — danaco-nexus: '
                      f'{SSH_DANACO_NEXUS} (klucz skonfigurowany). VPS '
