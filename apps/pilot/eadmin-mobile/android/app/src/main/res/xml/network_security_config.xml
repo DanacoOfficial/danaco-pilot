@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Konfiguracja bezpieczeństwa sieci (Fala E/z5, wg BUDOWA-ANDROID.md):
+     - cleartext (ws://) dozwolony WYŁĄCZNIE dla rdzenia w tunelu WireGuard
+       (10.66.0.1) — na wypadek powrotu rdzenia do czystego ws://;
+     - dla 10.66.0.1 zaufanie rozszerzone o lokalne CA Danaco (serwer mTLS
+       ma cert podpisany tym CA) — dotyczy stosu sieciowego WebView;
+     - cała reszta ruchu: bez cleartext, wyłącznie systemowe CA. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">10.66.0.1</domain>
+        <trust-anchors>
+            <certificates src="@raw/danaco_ca"/>
+            <certificates src="system"/>
+        </trust-anchors>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false"/>
+</network-security-config>

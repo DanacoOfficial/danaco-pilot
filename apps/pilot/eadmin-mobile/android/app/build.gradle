@@ -1,0 +1,90 @@
+apply plugin: 'com.android.application'
+
+// Sekrety spoza repozytorium (Fala E/z5):
+// - android/mtls.properties     → hasło PKCS#12 z certem klienta mTLS,
+// - android/keystore.properties → podpis release (danaco-eadmin.keystore).
+def wlasciwosciMtls = new Properties()
+def plikMtls = rootProject.file("mtls.properties")
+if (plikMtls.exists()) {
+    plikMtls.withInputStream { wlasciwosciMtls.load(it) }
+}
+def wlasciwosciPodpisu = new Properties()
+def plikPodpisu = rootProject.file("keystore.properties")
+if (plikPodpisu.exists()) {
+    plikPodpisu.withInputStream { wlasciwosciPodpisu.load(it) }
+}
+
+android {
+    namespace "pl.danaco.eadmin"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "pl.danaco.eadmin"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Hasło do res/raw/klient_mobilna.p12 (mTLS rdzenia) — patrz MagazynMTLS.
+        buildConfigField "String", "MTLS_HASLO",
+            "\"${wlasciwosciMtls.getProperty('mtlsHaslo', '')}\""
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    buildFeatures {
+        // Wymagane dla buildConfigField (AGP 8+ domyślnie wyłącza BuildConfig).
+        buildConfig true
+    }
+    signingConfigs {
+        release {
+            if (plikPodpisu.exists()) {
+                storeFile rootProject.file(wlasciwosciPodpisu['storeFile'])
+                storePassword wlasciwosciPodpisu['storePassword']
+                keyAlias wlasciwosciPodpisu['keyAlias']
+                keyPassword wlasciwosciPodpisu['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (plikPodpisu.exists()) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    // Natywne gniazdo WebSocket z mTLS (wtyczka GniazdoTls).
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

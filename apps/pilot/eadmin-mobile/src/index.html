@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>Danaco e-Administrator</title>
+  <link rel="stylesheet" href="./assets/tokens.css" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- ===================== SPLASH (ładowanie) ===================== -->
+  <div id="ekran-splash" class="ekran-splash">
+    <img class="godlo-splash" src="./assets/logo-danaco.svg" alt="Danaco" width="88" height="88" />
+    <div class="splash-tytul tytul-serif">Danaco e-Administrator</div>
+    <div class="splash-spinner" aria-hidden="true"></div>
+  </div>
+
+  <!-- ===================== EKRAN GŁÓWNY: CZAT ===================== -->
+  <div id="ekran-czat" class="ekran">
+    <!-- Górny pasek -->
+    <header class="pasek-gora">
+      <div class="marka">
+        <img class="godlo" src="./assets/logo-danaco.svg" alt="Danaco" width="28" height="28" />
+        <div class="marka-tekst">
+          <span class="marka-tytul">e-Administrator</span>
+          <span id="wskaznik-status" class="wskaznik" data-stan="rozlaczony">
+            <span class="kropka"></span><span id="wskaznik-etykieta">rozłączony</span>
+          </span>
+        </div>
+      </div>
+      <button id="btn-ustawienia" class="ikona-btn" aria-label="Ustawienia" title="Ustawienia">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M12 3v2.2M12 18.8V21M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M3 12h2.2M18.8 12H21M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Strumień rozmowy -->
+    <main id="strumien" class="strumien" aria-live="polite">
+      <div class="powitanie" id="powitanie-puste">
+        <img class="godlo-duze" src="./assets/logo-danaco.svg" alt="" width="64" height="64" />
+        <h1 class="tytul-serif">Danaco e-Administrator</h1>
+        <p class="podtytul">Jeden asystent — zawsze przy Tobie. Wspólna sesja i pamięć z Hubem, Mailem i Lynxem.</p>
+        <p class="podpowiedz">Napisz polecenie lub przytrzymaj mikrofon, aby mówić.</p>
+      </div>
+    </main>
+
+    <!-- Podgląd rozpoznawanej mowy -->
+    <div id="podglad-mowy" class="podglad-mowy" hidden></div>
+
+    <!-- Dolny pasek: mikrofon + pole + wyślij -->
+    <footer class="pasek-dol">
+      <button id="btn-mikrofon" class="mikrofon" aria-label="Sterowanie głosem" aria-pressed="false" title="Przytrzymaj lub kliknij, aby mówić">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/>
+          <path d="M6 11a6 6 0 0 0 12 0"/>
+          <path d="M12 17v3M9 20h6"/>
+        </svg>
+      </button>
+      <div class="pole-wejscia">
+        <textarea id="pole-tekst" rows="1" placeholder="Napisz do e-Administratora…" enterkeyhint="send" autocomplete="off"></textarea>
+      </div>
+      <button id="btn-wyslij" class="wyslij" aria-label="Wyślij" title="Wyślij">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12l16-8-6 16-3-7-7-1z"/>
+        </svg>
+      </button>
+      <button id="btn-stop" class="wyslij stop" aria-label="Przerwij bieg" title="Przerwij bieg" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ===================== EKRAN USTAWIEŃ ===================== -->
+  <div id="ekran-ustawienia" class="ekran nakladka" hidden>
+    <header class="pasek-gora">
+      <button id="btn-wroc" class="ikona-btn" aria-label="Wróć" title="Wróć">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 5l-7 7 7 7"/>
+        </svg>
+      </button>
+      <h2 class="tytul-panelu tytul-serif">Ustawienia</h2>
+      <span style="width:40px"></span>
+    </header>
+
+    <div class="ustawienia-tresc">
+      <section class="karta">
+        <h3 class="naglowek-sekcji">Połączenie z rdzeniem</h3>
+        <label class="pole">
+          <span class="etykieta">Adres rdzenia (WebSocket)</span>
+          <input id="in-adres" type="text" inputmode="url" spellcheck="false" autocapitalize="off" placeholder="wss://10.66.0.1:8790" />
+          <span class="pomoc">Domyślnie przez WireGuard: <code>wss://10.66.0.1:8790</code> (rdzeń wymaga mTLS — certyfikat klienta jest wbudowany w aplikację).</span>
+        </label>
+        <label class="pole">
+          <span class="etykieta">Token dostępu</span>
+          <input id="in-token" type="password" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="token z konfiguracja/token rdzenia" />
+          <span class="pomoc">Współdzielony token rdzenia (plik <code>konfiguracja/token</code>).</span>
+        </label>
+        <label class="pole">
+          <span class="etykieta">Katalog roboczy poleceń (opcjonalnie)</span>
+          <input id="in-katalog" type="text" spellcheck="false" autocapitalize="off" placeholder="/danaco-server/danaco-projects" />
+        </label>
+      </section>
+
+      <section class="karta">
+        <h3 class="naglowek-sekcji">Głos</h3>
+        <label class="pole">
+          <span class="etykieta">Język rozpoznawania mowy</span>
+          <select id="in-jezyk">
+            <option value="pl-PL">Polski (pl-PL)</option>
+            <option value="en-US">Angielski (en-US)</option>
+            <option value="de-DE">Niemiecki (de-DE)</option>
+            <option value="uk-UA">Ukraiński (uk-UA)</option>
+          </select>
+        </label>
+        <label class="przelacznik">
+          <input id="in-auto-wyslij" type="checkbox" />
+          <span>Wyślij automatycznie po zakończeniu dyktowania</span>
+        </label>
+      </section>
+
+      <section class="karta">
+        <h3 class="naglowek-sekcji">Powiadomienia</h3>
+        <label class="przelacznik">
+          <input id="in-powiadomienia" type="checkbox" />
+          <span>Powiadamiaj o zakończeniu biegu, gdy aplikacja jest w tle</span>
+        </label>
+        <button id="btn-test-powiadomienie" class="btn btn-wtorny">Wyślij testowe powiadomienie</button>
+      </section>
+
+      <div class="akcje-ustawien">
+        <button id="btn-zapisz" class="btn btn-zloty">Zapisz i połącz</button>
+      </div>
+      <p class="stopka-wersja">Danaco e-Administrator mobilny · szkielet 0.1 · model M1</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="./ts/main.js"></script>
+</body>
+</html>

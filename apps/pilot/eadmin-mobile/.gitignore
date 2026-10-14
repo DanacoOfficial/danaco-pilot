@@ -1,0 +1,25 @@
+# Zależności i artefakty budowy (regenerowalne)
+node_modules/
+www/
+dist/
+
+# Artefakty budowy Android (projekt natywny android/ commitujemy, buildów nie)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/capacitor-cordova-android-plugins/build/
+
+# Sekrety podpisu i mTLS — NIGDY w repo
+*.keystore
+keystore.properties
+mtls.properties
+*.p12
+*.klucz
+
+# Kopie zapasowe robocze
+*.bak-*
+
+# Wydania (APK trzymamy poza repo)
+wydania/
