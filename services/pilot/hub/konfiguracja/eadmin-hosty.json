@@ -1,0 +1,10 @@
+{
+  "komputer-operatora": {
+    "dostep": "ssh komputer",
+    "_uwaga": "Alias komputer z ~/.ssh/config konta admin (tunel zwrotny przez danaco-server, 127.0.0.1:2222). Test w /eadmin pokaże „ok”, gdy komputer dostanie klucz techniczny skryptem właściciela i tunel będzie włączony."
+  },
+  "danaco-nexus": {
+    "dostep": "ssh danaco-nexus",
+    "_uwaga": "Audyt 07.10.2026: VPS danaco-data nie odpowiada po SSH (usługi na danaco-server); w tym miejscu host programów danaco-nexus, alias z ~/.ssh/config konta admin."
+  }
+}

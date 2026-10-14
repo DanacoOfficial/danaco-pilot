@@ -1,0 +1,62 @@
+# ── Zagnieżdżone repozytorium aplikacji (własny git — NIE dołączać) ──
+aplikacja/
+
+# ── Sekrety i poświadczenia — NIGDY w repo ──
+.env
+.env.*
+*.env
+!hub.env.wzorzec
+.auth-sesje.json
+oauth-token*
+*.key
+*.pem
+*credential*
+*secret*
+.claude-eadmin/
+
+# ── Dane runtime / magazyny / pamięć ──
+Katalog spraw procesowych/
+magazyn-spraw.json
+pamiec/
+pamiec-eadmin/
+udostepnione/
+zlecenia/
+wyniki/
+robocze/
+_eadmin_snapshoty/
+_eadmin_zadania/
+eadmin-biblioteka/
+eadmin-skille/
+_audyt_higiena_raporty/
+
+# ── Kopie zapasowe i archiwa ──
+_backups/
+_backups_archiwum/
+_backup*
+*.bak
+*.bak-*
+
+# ── Środowiska, cache, logi ──
+.venv*/
+__pycache__/
+*.pyc
+*.log
+
+# ── Poświadczenia dostawców (plik 0600, poza VCS) ──
+konfiguracja/ovh-api.json
+
+# ── Stan sesji modeli i katalogi robocze pilota ──
+.claude-eadmin*/
+danaco-pilot/
+_eadmin_zadania
+pamiec-eadmin
+
+# ── Stan runtime warstwy AI ──
+konfiguracja/subskrypcje-aktywne.json
+automatyzacja/_mcp_licznik
+automatyzacja/_mcp_niedostepny.flag
+
+# ── Kopie robocze konfiguracji ──
+konfiguracja/_kopie/
+*.bak2-*
+*.bak3-*

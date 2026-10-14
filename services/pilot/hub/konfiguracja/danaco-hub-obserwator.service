@@ -1,0 +1,40 @@
+# Usługa systemd obserwatora skrzynki zleceń Danaco Hub · Danaco Core CRS.
+# Instalacja: /etc/systemd/system/danaco-hub-obserwator.service
+# Uruchamia obserwator_zlecen.py w trybie ciągłym: skanuje skrzynkę zleceń
+# i dla każdego zlecenia NOWE uruchamia Claude Code bezokienkowo.
+# Wymagania: katalog /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/integracja z modułami integracyjnymi,
+# plik środowiskowy /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env (wzorzec: hub.env.wzorzec) oraz
+# zalogowany program claude dostępny dla użytkownika usługi.
+
+[Unit]
+Description=Danaco Hub — obserwator skrzynki zleceń · Danaco Core CRS
+After=network-online.target danaco-hub.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/integracja
+EnvironmentFile=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env
+ExecStart=/usr/bin/python3 /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/integracja/obserwator_zlecen.py
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=120
+StandardOutput=journal
+StandardError=journal
+NoNewPrivileges=true
+
+# Utwardzenie usługi (nie łamie soffice/claude — bez ProtectHome tam, gdzie
+# potrzebny katalog domowy: profil LibreOffice, autoryzacja Claude Code).
+PrivateTmp=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

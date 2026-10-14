@@ -1,0 +1,49 @@
+[
+ {
+  "id": "ovh-vps-9cc5cfa6.vps.ovh.net",
+  "nazwa": "danaco-data",
+  "typ": "ssh",
+  "adres": "ubuntu@162.19.226.145",
+  "opis": "OVH VPS",
+  "dostepne": true,
+  "wirtualne": false
+ },
+ {
+  "id": "ovh-vps-9ebd2783.vps.ovh.net",
+  "nazwa": "danaco-system",
+  "typ": "ssh",
+  "adres": "ubuntu@57.128.253.74",
+  "opis": "OVH VPS",
+  "dostepne": true,
+  "wirtualne": false
+ },
+ {
+  "id": "ovh-vps-f2b6f7b7.vps.ovh.net",
+  "nazwa": "danaco-web",
+  "typ": "ssh",
+  "adres": "ubuntu@137.74.41.149",
+  "opis": "OVH VPS",
+  "dostepne": true,
+  "wirtualne": false
+ },
+ {
+  "id": "ovh-cloud-b3-32-2026_07_21-23-58",
+  "nazwa": "b3-32-2026_07_21-23-58",
+  "typ": "ssh",
+  "adres": "ubuntu@145.239.28.83",
+  "opis": "OVH Public Cloud",
+  "dostepne": false,
+  "wirtualne": false,
+  "powod": "SSH nie odpowiada (timeout, audyt 07.10.2026); pamięć podręczna OVH nieodświeżalna — API OVH 403"
+ },
+ {
+  "id": "ovh-cloud-r3-128",
+  "nazwa": "r3-128",
+  "typ": "ssh",
+  "adres": "ubuntu@51.75.62.180",
+  "opis": "środowisko wirtualne (r3) · OVH Public Cloud",
+  "dostepne": false,
+  "wirtualne": true,
+  "powod": "SSH nie odpowiada (timeout, audyt 07.10.2026); pamięć podręczna OVH nieodświeżalna — API OVH 403"
+ }
+]

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "danaco-lexai-pro": {
+      "type": "http",
+      "url": "https://mcp.danaco-core.pl/mcp",
+      "headers": {
+        "Authorization": "Bearer ${DANACO_MCP_TOKEN}"
+      }
+    },
+    "hub-dokumenty": {
+      "type": "stdio",
+      "command": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.venv-ocr/bin/python3",
+      "args": [
+        "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/mcp_dokumenty.py"
+      ],
+      "env": {}
+    }
+  }
+}
