@@ -1400,7 +1400,9 @@ def create_new_case(upload_id: str, klient: str, sygnatura: str = '',
 # ─── BUDOWA PROMPTU DO CLAUDE.AI (wg silnika danaco-core-crs) ────
 def _load_vault_case(case_id: str) -> Optional[dict]:
     """Helper — wczytaj sprawę z vault.json po jej id/folder."""
-    vault_path = Path(__file__).parent / 'vault.json'
+    # Ten sam plik co VAULT serwera Huba (dane Huba, nie katalog wydania): po zapisie
+    # atomowym podmontowana kopia w katalogu wydania wskazywałaby stary i-węzeł.
+    vault_path = Path(os.environ.get('DANACO_VAULT', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/app/vault.json'))
     if not vault_path.exists():
         return None
     try:

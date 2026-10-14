@@ -874,7 +874,9 @@
   /* PODGLĄD NA ŻYWO — co model robi w trakcie wymiany (tekst, narzędzia, wyniki) */
   .dcz-podglad{align-self:stretch;margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--gold,#B5A17C);
     font:400 var(--dn-fs-sm) var(--ff,'Inter',sans-serif);color:var(--text-3,#6B6B73);
-    max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+    max-height:min(45vh,420px);overflow-y:auto;display:flex;flex-direction:column;gap:3px;
+    /* w kolumnie flex .dcz-lista panel z overflow ściskał się do jednej linii przy długiej rozmowie */
+    flex-shrink:0}
   .dcz-podglad .pz-tekst{color:var(--text,#2A2A2E);white-space:pre-wrap}
   .dcz-podglad .pz-mysl{font-style:italic;white-space:pre-wrap}
   .dcz-podglad .pz-narz{font:500 var(--dn-fs-xs) var(--ff-m,'JetBrains Mono',monospace);color:var(--gold-dark,#8A7A58);

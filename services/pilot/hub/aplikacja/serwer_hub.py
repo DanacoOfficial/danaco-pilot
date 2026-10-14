@@ -26,7 +26,9 @@ import queue
 # ─── KONFIG ──────────────────────────────────────────────────────
 BASE = Path(__file__).parent
 SPRAWY_DIR = Path(os.environ.get('DANACO_SPRAWY_DIR', BASE.parent / 'Katalog spraw procesowych'))
-VAULT = Path(os.environ.get('DANACO_VAULT', BASE / 'vault.json'))
+# Vault leży w danych Huba: katalog wydania jest tylko do odczytu, a obok vault.json
+# powstają vault.json.lock (blokada międzyprocesowa) i plik tymczasowy zapisu atomowego.
+VAULT = Path(os.environ.get('DANACO_VAULT', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/app/vault.json'))
 # K7 (DEC-3): domyślny shell = BEZWARUNKOWO redesign (jedyne produkcyjne UI), NIE legacy.
 # Legacy DanacoHub.html (zawierał POPULOWANY DOC_PELNE = 18 fikcyjnych dokumentów sprawy
 # Kowalski) jest kasowany przez inny zespół — fallback do niego USUNIĘTY, by serwer nie

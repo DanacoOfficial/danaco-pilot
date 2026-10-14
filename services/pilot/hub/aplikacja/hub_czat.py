@@ -77,7 +77,7 @@ import miejsce_code_cli
 
 BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja
 HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub
-VAULT = Path(os.environ.get('DANACO_VAULT', BASE / 'vault.json'))
+VAULT = Path(os.environ.get('DANACO_VAULT', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/app/vault.json'))
 PLIK_ROLI = HUB_ROOT / 'konfiguracja' / 'czat-rola.txt'
 PLIK_SESJI = BASE / '_czat_sesje.json'            # sesja CLI → id ostatniej sprawy
 LIMIT_CZASU_S = int(os.environ.get('DANACO_CZAT_LIMIT_CZASU', '300'))

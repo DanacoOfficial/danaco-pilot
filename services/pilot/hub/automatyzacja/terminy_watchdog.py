@@ -7,7 +7,7 @@ T-7 / T-3 / T-1 (oraz T-0) wrzuca do skrzynki zleceń jedno zlecenie preset
 alert na (sprawa, termin, data_uplywu, próg)).
 
 Konfiguracja ze zmiennych środowiskowych (/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env):
-  DANACO_VAULT           (domyślnie /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/vault.json)
+  DANACO_VAULT           (domyślnie /danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/app/vault.json)
   DANACO_HUB_ZLECENIA    (skrzynka zleceń; = DANACO_MCP_INBOX — jeden kanał)
 
 Tryb domyślny: DRY-RUN (pokazuje, co by wrzucił). Realne: --apply.
@@ -64,7 +64,7 @@ def marker(case_folder, termin, prog):
 def main():
     apply = '--apply' in sys.argv
     cfg = wczytaj_env()
-    vault = Path(cfg.get('DANACO_VAULT', HUB / 'aplikacja' / 'vault.json'))
+    vault = Path(cfg.get('DANACO_VAULT', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/app/vault.json'))
     skrzynka = Path(cfg.get('DANACO_HUB_ZLECENIA') or cfg.get('DANACO_MCP_INBOX')
                     or (HUB / 'zlecenia'))
     if not vault.exists():
