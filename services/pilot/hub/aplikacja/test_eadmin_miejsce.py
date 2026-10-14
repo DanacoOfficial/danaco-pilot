@@ -24,7 +24,7 @@ KATALOG_ROBOCZY.mkdir()
 def miejsce(nazwa='pilot/hub-eadmin', argumenty=(), zmienne=None):
     return miejsce_code_cli.PolecenieMiejsca(
         nazwa, str(PROGRAM), tuple(argumenty),
-        tuple(sorted((zmienne or {'DISABLE_AUTOUPDATER': '1', 'DANACO_MIEJSCE': nazwa}).items())), str(USTAWIENIA_MIEJSCA))
+        tuple(sorted((zmienne or {'DISABLE_AUTOUPDATER': '1', 'DANACO_PROFILE': nazwa}).items())), str(USTAWIENIA_MIEJSCA))
 
 
 HOSTY = {'danaco-system': {'etykieta': 'danaco-system'}, 'danaco-nexus': {'etykieta': 'danaco-nexus', 'dostep': 'danaco-nexus'},
@@ -100,7 +100,7 @@ class PolecenieBiegu(unittest.TestCase):
         bieg = uruchomienia[0]
         self.assertEqual(bieg['wywolanie'][:3], [str(PROGRAM), '-p', 'Cześć'])
         self.assertEqual(bieg['env']['DISABLE_AUTOUPDATER'], '1')
-        self.assertEqual(bieg['env']['DANACO_MIEJSCE'], 'pilot/hub-eadmin')
+        self.assertEqual(bieg['env']['DANACO_PROFILE'], 'pilot/hub-eadmin')
         self.assertEqual((bieg['ustawienia']['cleanupPeriodDays'], bieg['ustawienia']['autoMemoryEnabled']), (30, False))
 
     def test_model_i_tryb_uprawnien_zostaja_wyborem_okna(self):
@@ -174,7 +174,7 @@ class PolecenieBiegu(unittest.TestCase):
         opcje = sesje[0].opcje
         self.assertEqual(opcje['program'], str(PROGRAM))
         self.assertIn('--mcp-config', opcje['dodatkowe_argumenty'])
-        self.assertEqual(opcje['env']['DANACO_MIEJSCE'], hub_eadmin.MIEJSCE_STRUMIENIA)
+        self.assertEqual(opcje['env']['DANACO_PROFILE'], hub_eadmin.MIEJSCE_STRUMIENIA)
         self.assertEqual(sesje[0].ustawienia['cleanupPeriodDays'], 30)
 
     def test_status_pokazuje_program_z_miejsca(self):

@@ -5,7 +5,7 @@ Jeden długożyjący proces przyjmuje kolejne tury przez stdin
 (`--input-format stream-json`), zamiast startu na każdą wiadomość.
 
 Moduł jest wpięty w produkcję (hub_eadmin.py); flagę
-DANACO_EADMIN_STRUMIEN dziś wyłączono.
+DANACO_EADMIN_STREAM dziś wyłączono.
 
 Szczegóły: 15-decyzje-subskrypcje-strumien.md
 """

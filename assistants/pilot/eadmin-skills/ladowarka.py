@@ -38,7 +38,7 @@ import sys
 from pathlib import Path
 
 # Katalog biblioteki: domyślnie ten, w którym leży ładowarka; nadpisywalny
-# zmienną środowiskową DANACO_EADMIN_SKILLE (analogicznie do DANACO_EADMIN_PAMIEC
+# zmienną środowiskową DANACO_EADMIN_SKILLE (analogicznie do DANACO_EADMIN_MEMORY
 # w rdzeniu).
 KATALOG_DOMYSLNY = os.environ.get(
     'DANACO_EADMIN_SKILLE', str(Path(__file__).resolve().parent))

@@ -92,12 +92,12 @@ class Konfiguracja:
         # bierze z config_dir_claude/.credentials.json.
         token_c = Path(self.config_dir_claude) / 'oauth-token'
         self.plik_tokenu_claude = str(token_c) if token_c.is_file() else None
-        # Rotacja kont (07.10.2026): DANACO_EADMIN_CONFIG_DIRY = katalogi profili
+        # Rotacja kont (07.10.2026): DANACO_EADMIN_CONFIG_DIRS = katalogi profili
         # po przecinku; przy limicie albo odmowie konta rdzeń przechodzi na kolejny.
         self.config_diry_claude = [k.strip() for k in os.environ.get(
-            'DANACO_EADMIN_CONFIG_DIRY', '').split(',') if k.strip()] \
+            'DANACO_EADMIN_CONFIG_DIRS', '').split(',') if k.strip()] \
             or [self.config_dir_claude]
-        self.katalog_pamieci = os.environ.get('DANACO_EADMIN_PAMIEC',
+        self.katalog_pamieci = os.environ.get('DANACO_EADMIN_MEMORY',
                                               PAMIEC_DOMYSLNA)
         # ── mTLS (DOMYŚLNIE WYŁĄCZONE — włącza świadomie Operator) ──────────
         # Po włączeniu (--tls) każdy klient MUSI okazać certyfikat podpisany
@@ -448,11 +448,11 @@ def _parsuj_argumenty(argv):
                                               '100')),
                    help='Maks. liczba oczekujących poleceń w kolejce.')
     p.add_argument('--klienci',
-                   default=os.environ.get('DANACO_EADMIN_KLIENCI', ''),
+                   default=os.environ.get('DANACO_EADMIN_CLIENTS', ''),
                    help='Ścieżka do klienci.json (role per token). Domyślnie '
                         'konfiguracja/klienci.json.')
     p.add_argument('--dziennik',
-                   default=os.environ.get('DANACO_EADMIN_DZIENNIK', ''),
+                   default=os.environ.get('DANACO_EADMIN_LOG', ''),
                    help='Katalog trwałego dziennika biegów (jsonl). Domyślnie '
                         'dziennik/.')
     # mTLS — DOMYŚLNIE WYŁĄCZONE; włączenie jest świadomą decyzją Operatora

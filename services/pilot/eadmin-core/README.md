@@ -190,7 +190,7 @@ Kody błędu: `autoryzacja`, `brak_uprawnien`, `kolejka_pelna`, `puste`,
 
 ## Wspólna pamięć (odczyt + zapis)
 Rdzeń korzysta z tej samej warstwy co e-Admin: `/danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory`
-(nadpisywalne `DANACO_EADMIN_PAMIEC`). Teraz **odczyt ORAZ zapis**:
+(nadpisywalne `DANACO_EADMIN_MEMORY`). Teraz **odczyt ORAZ zapis**:
 - **Zapis atomowy**: notatka trafia do pliku tymczasowego w tym samym katalogu,
   następnie `os.replace()` (nigdy połowicznego pliku, nawet przy awarii).
 - **Jeden fakt = jeden plik `.md`** z nagłówkiem H1 i datą UTC (dopisujemy
@@ -204,7 +204,7 @@ Rdzeń korzysta z tej samej warstwy co e-Admin: `/danaco-server/danaco-projects/
 
 ## Trwały dziennik biegów
 `dziennik/biegi-RRRR-MM-DD.jsonl` (rotacja dzienna, nadpisywalne
-`DANACO_EADMIN_DZIENNIK`). Każdy zakończony bieg i każdy zapis pamięci to jedna
+`DANACO_EADMIN_LOG`). Każdy zakończony bieg i każdy zapis pamięci to jedna
 linia JSON dopisywana z `flush` (przeżywa awarię procesu). **Bez sekretów** —
 nie logujemy tokenów ani poświadczeń; treść polecenia i odpowiedzi jest skracana.
 Katalog jest tworzony automatycznie; błąd zapisu nie przerywa biegu.

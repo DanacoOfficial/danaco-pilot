@@ -41,7 +41,7 @@ echo "== smoke-test danaco-eadmin-core (silnik=$SILNIK, port=$PORT) =="
 echo "   pamięć TEST:  $PAMIEC_TEST"
 echo "   dziennik TEST:$DZIENNIK_TEST"
 
-DANACO_EADMIN_PAMIEC="$PAMIEC_TEST" \
+DANACO_EADMIN_MEMORY="$PAMIEC_TEST" \
 "$PY" "$BAZA/serwer.py" --silnik "$SILNIK" --host 127.0.0.1 \
     --port "$PORT" --katalog /danaco-server/danaco-projects --limit-s 120 \
     --klienci "$KLIENCI_TEST" --dziennik "$DZIENNIK_TEST" \

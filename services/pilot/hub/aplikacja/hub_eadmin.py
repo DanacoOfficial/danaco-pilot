@@ -52,7 +52,7 @@ if not logging.getLogger().handlers and not log.handlers:
 # OFF → obsluz_czat działa bajtowo jak dotąd; ON + id_rozmowy → jeden żywy
 # proces `claude` per rozmowa, wyjście istniejącym SSE.
 # Patrz 12-decyzje-backend.md.
-_STRUMIEN_WLACZONY = str(os.environ.get('DANACO_EADMIN_STRUMIEN', '')
+_STRUMIEN_WLACZONY = str(os.environ.get('DANACO_EADMIN_STREAM', '')
                          ).strip().lower() in ('1', 'true', 'tak', 'on', 'yes')
 try:  # lazy/miękko: brak modułu NIE może wywalić backendu
     import _eadmin_strumien
@@ -1892,7 +1892,7 @@ def _czytaj_ture_strumien(id_biegu: str, bieg: dict, sesja_obj,
 
 def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
     """POST /api/eadmin/czat — ścieżka TRWAŁEJ sesji strumieniowej (T0 krok 2).
-    Aktywna tylko przy DANACO_EADMIN_STRUMIEN=on i gdy request niesie
+    Aktywna tylko przy DANACO_EADMIN_STREAM=on i gdy request niesie
     id_rozmowy. Walidacja, prompt, ustawienia i środowisko budowane tak samo
     jak w obsluz_czat; wyjście płynie tym samym SSE."""
     # ── walidacja (parytet z obsluz_czat) ──────────────────────────────────

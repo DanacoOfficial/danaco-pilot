@@ -28,7 +28,7 @@ KATALOG_TRYBOW.mkdir()
 def miejsce(argumenty=(), zmienne=None):
     return miejsce_code_cli.PolecenieMiejsca(
         'pilot/hub-czat', str(PROGRAM), tuple(argumenty),
-        tuple(sorted((zmienne or {'DISABLE_AUTOUPDATER': '1', 'DANACO_MIEJSCE': 'pilot/hub-czat'}).items())), str(USTAWIENIA_MIEJSCA))
+        tuple(sorted((zmienne or {'DISABLE_AUTOUPDATER': '1', 'DANACO_PROFILE': 'pilot/hub-czat'}).items())), str(USTAWIENIA_MIEJSCA))
 
 
 class Handler:
@@ -80,7 +80,7 @@ class PolecenieCzatu(unittest.TestCase):
         bieg = uruchomienia[0]
         self.assertEqual(bieg['wywolanie'][:3], [str(PROGRAM), '-p', 'Cześć'])
         self.assertEqual(bieg['env']['DISABLE_AUTOUPDATER'], '1')
-        self.assertEqual(bieg['env']['DANACO_MIEJSCE'], 'pilot/hub-czat')
+        self.assertEqual(bieg['env']['DANACO_PROFILE'], 'pilot/hub-czat')
         ust = bieg['ustawienia']
         self.assertEqual((ust['cleanupPeriodDays'], ust['autoMemoryEnabled']), (30, False))
         self.assertEqual(ust['permissions'], {'allow': ['Read'], 'deny': ['Bash']})

@@ -27,7 +27,7 @@ ARGUMENTY = ['-p', '--output-format', 'stream-json', '--verbose', '--include-par
              '--disable-slash-commands', '--system-prompt-snapshot', 'off', '--model', 'claude-opus-5-5', '--setting-sources', '',
              '--settings', '/m/eadmin-core/ustawienia.json', '--tools', 'Read,Grep,Glob,Write,Edit,NotebookEdit,Bash',
              '--permission-mode', 'bypassPermissions', '--strict-mcp-config']
-ZMIENNE = {'DISABLE_AUTOUPDATER': '1', 'DANACO_MIEJSCE': 'pilot/eadmin-core', 'CLAUDE_CONFIG_DIR': '<katalog konfiguracji miejsca>'}
+ZMIENNE = {'DISABLE_AUTOUPDATER': '1', 'DANACO_PROFILE': 'pilot/eadmin-core', 'CLAUDE_CONFIG_DIR': '<katalog konfiguracji miejsca>'}
 
 
 def dane(**zmiany):
@@ -55,7 +55,7 @@ class Adapter(unittest.TestCase):
     def test_poprawne_polecenie(self):
         p = miejsce()
         self.assertEqual((p.model, p.katalog), ('claude-opus-5-5', '/m/eadmin-core'))
-        self.assertEqual(p.zmienne_biegu(), {'DISABLE_AUTOUPDATER': '1', 'DANACO_MIEJSCE': 'pilot/eadmin-core'})
+        self.assertEqual(p.zmienne_biegu(), {'DISABLE_AUTOUPDATER': '1', 'DANACO_PROFILE': 'pilot/eadmin-core'})
 
     def test_argumenty_trwalej_sesji(self):
         a = miejsce().argumenty_trwalej_sesji()
@@ -122,7 +122,7 @@ class SilnikZMiejsca(unittest.TestCase):
     def test_srodowisko_zawiera_zmienne_miejsca_a_konto_ustawia_aplikacja(self):
         with mock.patch.dict(os.environ, {'CLAUDE_CODE_OAUTH_TOKEN': 'odziedziczony', 'DISABLE_AUTOUPDATER': '0'}):
             env = silnik.srodowisko_claude('/profil/konto', None, miejsce().zmienne_biegu())
-        self.assertEqual((env['DISABLE_AUTOUPDATER'], env['DANACO_MIEJSCE']), ('1', 'pilot/eadmin-core'))
+        self.assertEqual((env['DISABLE_AUTOUPDATER'], env['DANACO_PROFILE']), ('1', 'pilot/eadmin-core'))
         self.assertEqual(env['CLAUDE_CONFIG_DIR'], '/profil/konto')
         self.assertNotIn('CLAUDE_CODE_OAUTH_TOKEN', env)
 
@@ -142,7 +142,7 @@ class RdzenZMiejsca(unittest.TestCase):
         opcje = klasa.call_args[1]
         self.assertEqual((opcje['resume'], opcje['system_prompt_file']), ('sesja-1', '/tmp/prompt.txt'))
         self.assertEqual(opcje['miejsce'].model, 'claude-opus-5-5')
-        self.assertEqual(opcje['env']['DANACO_MIEJSCE'], 'pilot/eadmin-core')
+        self.assertEqual(opcje['env']['DANACO_PROFILE'], 'pilot/eadmin-core')
         for usuniete in ('program', 'settings_file', 'model'):
             self.assertNotIn(usuniete, opcje)
 

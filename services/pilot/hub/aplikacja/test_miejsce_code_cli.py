@@ -22,7 +22,7 @@ with open(USTAWIENIA, 'w', encoding='utf-8') as f:
 def dane(**zmiany):
     wynik = {
         'miejsce': 'pilot/hub-czat', 'program': PROGRAM, 'argumenty': [], 'tryb': 'nakladka', 'ustawienia': USTAWIENIA,
-        'zmienne': {'DISABLE_AUTOUPDATER': '1', 'DANACO_MIEJSCE': 'pilot/hub-czat'},
+        'zmienne': {'DISABLE_AUTOUPDATER': '1', 'DANACO_PROFILE': 'pilot/hub-czat'},
     }
     wynik.update(zmiany)
     return wynik
@@ -42,7 +42,7 @@ class SprawdzanieWyniku(unittest.TestCase):
     def test_poprawna_nakladka(self):
         p = m.z_danych(dane(argumenty=['--mcp-config', '/m/mcp.json']), 'pilot/hub-czat')
         self.assertEqual((p.program, p.argumenty, p.plik_ustawien), (PROGRAM, ('--mcp-config', '/m/mcp.json'), USTAWIENIA))
-        self.assertEqual(p.zmienne_biegu(), {'DISABLE_AUTOUPDATER': '1', 'DANACO_MIEJSCE': 'pilot/hub-czat'})
+        self.assertEqual(p.zmienne_biegu(), {'DISABLE_AUTOUPDATER': '1', 'DANACO_PROFILE': 'pilot/hub-czat'})
 
     def test_odrzuca_niepoprawne_dane(self):
         przypadki = {
