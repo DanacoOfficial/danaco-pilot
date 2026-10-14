@@ -1,4 +1,4 @@
-# repositories/danaco-pilot/apps — aplikacje projektu
+# danaco-pilot/repository/apps — aplikacje projektu
 
 ## Cel
 Katalog `apps/` monorepo `danaco-pilot`: aplikacje projektu (`apps/<produkt>/<aplikacja>`).

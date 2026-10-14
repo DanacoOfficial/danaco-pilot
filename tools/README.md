@@ -1,4 +1,4 @@
-# repositories/danaco-pilot/tools — narzędzia pracy z projektem
+# danaco-pilot/repository/tools — narzędzia pracy z projektem
 
 ## Cel
 Katalog `tools/` monorepo `danaco-pilot`: narzędzia pracy z projektem (skrypty administracyjne, budowy, kopii, kontroli), nie są częścią wydania usług.

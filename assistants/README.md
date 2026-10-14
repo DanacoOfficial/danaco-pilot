@@ -1,4 +1,4 @@
-# repositories/danaco-pilot/assistants — asystenci projektu
+# danaco-pilot/repository/assistants — asystenci projektu
 
 ## Cel
 Katalog `assistants/` monorepo `danaco-pilot`: asystenci projektu (instrukcje, pamięć, narzędzia).

@@ -1,4 +1,4 @@
-# repositories/danaco-pilot/services — usługi projektu
+# danaco-pilot/repository/services — usługi projektu
 
 ## Cel
 Katalog `services/` monorepo `danaco-pilot`: usługi projektu (`services/<produkt>/<usługa>`) uruchamiane z wydania przez `environments/<etap>/current`.

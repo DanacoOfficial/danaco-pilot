@@ -1,4 +1,4 @@
-# repositories/danaco-pilot — monorepo projektu danaco-pilot
+# danaco-pilot/repository — monorepo projektu danaco-pilot
 
 ## Cel
 Jedno repozytorium git projektu `danaco-pilot` (standard katalogów rozdz. 8) = GitHub `DanacoGroup/danaco-pilot` (prywatne,
