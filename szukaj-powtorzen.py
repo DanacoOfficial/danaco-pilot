@@ -4,7 +4,7 @@ import glob, io, re, hashlib
 from collections import defaultdict
 
 bloki = defaultdict(list)
-for p in sorted(glob.glob('/srv/danaco/danaco-pilot/nowy/js/*.js')):
+for p in sorted(glob.glob('/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu/przebudowa-modulu/js/*.js')):
     s = io.open(p, encoding='utf-8').read()
     s = re.sub(r'/\*.*?\*/', '', s, flags=re.S)
     s = re.sub(r'//[^\n]*', '', s)

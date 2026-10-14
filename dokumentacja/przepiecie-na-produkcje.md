@@ -27,14 +27,14 @@ Pierwsza pozycja jest jedyną, którą da się zamknąć bez zmian w zapleczu.
 
 - `hub_eadmin.py` (254 KB) — **zaplecze nietknięte**; moduł korzysta wyłącznie
   z istniejących tras.
-- `/srv/danaco/danaco-hub/aplikacja/aplikacja` — produkcja nietknięta przez cały czas prac.
+- `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja` — produkcja nietknięta przez cały czas prac.
 - Konfiguracja Huba, ustawienia, konta modeli — próby przechwytują zapisy,
   więc nic nie zostało zmienione.
 
 ## Jak wyglądałoby przepięcie
 
 1. Kopia produkcyjnego katalogu (jak przy każdej zmianie w Hubie).
-2. Wgranie `nowy/` jako plików modułu; **arkusze i ikony systemu zostają
+2. Wgranie `przebudowa-modulu/` jako plików modułu; **arkusze i ikony systemu zostają
    te same** — moduł ich nie kopiuje, tylko z nich korzysta.
 3. Podbicie `?v=` przy plikach modułu w powłoce Huba.
 4. `sprawdz-wszystko.sh` z adresem produkcyjnym zamiast podglądu.

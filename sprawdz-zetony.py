@@ -7,10 +7,10 @@ a nic tego nie sygnalizuje. Jeden taki siedział w arkuszu niezauważony.
 import glob, os, re, sys
 
 KAT = os.path.dirname(os.path.abspath(__file__))
-ARKUSZ = os.path.join(KAT, 'nowy/css/modul.css')
+ARKUSZ = os.path.join(KAT, 'przebudowa-modulu/css/modul.css')
 
 system = ''
-for f in glob.glob(os.path.join(KAT, 'nowy/assets/pilot/**/*.css'), recursive=True):
+for f in glob.glob(os.path.join(KAT, 'przebudowa-modulu/assets/pilot/**/*.css'), recursive=True):
     system += open(f, encoding='utf-8').read()
 
 tresc = open(ARKUSZ, encoding='utf-8').read()

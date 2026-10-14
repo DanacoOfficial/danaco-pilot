@@ -13,7 +13,7 @@
 set -u
 
 ADRES="${1:-http://127.0.0.1:8612/index.html}"
-PY=/srv/danaco/danaco-hub/aplikacja/.venv-ocr/bin/python3
+PY=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.venv-ocr/bin/python3
 KATALOG="$(cd "$(dirname "$0")" && pwd)"
 LIMIT="${ROWNOLEGLE:-6}"
 ROBOCZY=$(mktemp -d)
@@ -43,7 +43,7 @@ uruchom() {
 echo "Kontrola modułu — $ADRES"
 echo
 uruchom "brama wyglądu"      sprawdz.py
-uruchom "zachowanie"          proba.py
+uruchom "zachowanie"          proba-zachowania-modulu.py
 uruchom "wysyłka i strumień"  proba-strumienia.py
 uruchom "zatrzymanie biegu"   proba-stop.py
 uruchom "trwałość po F5"      proba-trwalosci.py

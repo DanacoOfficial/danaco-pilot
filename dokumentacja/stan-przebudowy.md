@@ -11,8 +11,8 @@ mark: przebudowa
 
 ## Co powstało
 
-Moduł wyciągnięty poza produkt do `/srv/danaco/danaco-pilot/`:
-`zrodlo-oryginal/` (127 plików, 1,9 MB, kopia odniesienia) i `nowy/` (przebudowa).
+Moduł wyciągnięty poza produkt do `/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu/`:
+`zrodlo-oryginal/` (127 plików, 1,9 MB, kopia odniesienia) i `przebudowa-modulu/` (przebudowa).
 
 | Miara | Produkcja | Nowy moduł |
 |---|---|---|
@@ -149,9 +149,9 @@ ma **jedną definicję i dwa wystąpienia**.
 | Brama | Zakres | Wynik |
 |---|---|---|
 | `sprawdz.py` | 11 warunków × 4 szerokości, jedna i dwie kolumny | **0 naruszeń** |
-| `proba.py` | 7 prób zachowania | **0 naruszeń** |
+| `proba-zachowania-modulu.py` | 7 prób zachowania | **0 naruszeń** |
 
-`proba.py` sprawdza: otwieranie i zamykanie menu chipa, brak martwych nasłuchów
+`proba-zachowania-modulu.py` sprawdza: otwieranie i zamykanie menu chipa, brak martwych nasłuchów
 po dziesięciu otwarciach, wzrost pola z treścią, dodanie i zamknięcie karty
 oraz to, że brak zaplecza kończy się komunikatem, a nie milczeniem.
 
@@ -190,7 +190,7 @@ wad; wcześniejszy zapis w tej sprawie był błędny.
 | Brama | Serwer statyczny | Żywe zaplecze |
 |---|---|---|
 | `sprawdz.py` (11 warunków × 4 szerokości × 2 układy) | 0 naruszeń | **0 naruszeń** |
-| `proba.py` (8 prób zachowania) | 0 naruszeń | **0 naruszeń** |
+| `proba-zachowania-modulu.py` (8 prób zachowania) | 0 naruszeń | **0 naruszeń** |
 
 ## Panele Sesje / Zadania / Ustawienia / Pliki — działają na żywych danych
 
@@ -365,7 +365,7 @@ biegnie teraz, tylko czeka.
 | Kontrola | Zakres | Wynik |
 |---|---|---|
 | `sprawdz.py` | 12 warunków × 4 szerokości × 3 układy | **0 naruszeń** |
-| `proba.py` | 8 prób zachowania | **0 naruszeń** |
+| `proba-zachowania-modulu.py` | 8 prób zachowania | **0 naruszeń** |
 | `proba-strumienia.py` | wysyłka + składanie odpowiedzi, bez kosztu tury | **udana** |
 | `proba-stop.py` | zatrzymanie biegu, blokada wysyłki w trakcie | **udana** |
 | `proba-trwalosci.py` | karty i ustawienia po `F5` | **udana** |
@@ -1803,7 +1803,7 @@ nagłówki, listy, akapity. Przebudowa tego nie przeniosła.
 ### Przeniesienie, nie wymyślanie
 
 Zgodnie z regułą Operatora („budujesz z gotowych elementów") logika została
-**przeniesiona z produkcji** do `nowy/js/tresc.js` bez zmian zakresu. Zmieniły
+**przeniesiona z produkcji** do `przebudowa-modulu/js/tresc.js` bez zmian zakresu. Zmieniły
 się wyłącznie klasy — z własnych `ea-*` na komponenty systemu — oraz dwie
 rzeczy wynikające z porządku modułu:
 

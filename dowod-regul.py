@@ -11,7 +11,7 @@ Nic nie trafia na dysk: zmiany żyją w jednej karcie przeglądarki.
 import asyncio, importlib.util, sys
 from playwright.async_api import async_playwright
 
-spec = importlib.util.spec_from_file_location('sprawdz', '/srv/danaco/danaco-pilot/sprawdz.py')
+spec = importlib.util.spec_from_file_location('sprawdz', '/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu/sprawdz.py')
 brama = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(brama)
 

@@ -28,7 +28,7 @@ for plik in sorted(glob.glob(os.path.join(KAT, 'proba*.py')) + glob.glob(os.path
         znalezione.setdefault(sel, set()).add(os.path.basename(plik))
 
 ZRODLA = []
-for wz in ('nowy/js/*.js', 'nowy/*.html', 'nowy/css/*.css', 'nowy/assets/pilot/css/*.css'):
+for wz in ('przebudowa-modulu/js/*.js', 'przebudowa-modulu/*.html', 'przebudowa-modulu/css/*.css', 'przebudowa-modulu/assets/pilot/css/*.css'):
     for f in glob.glob(os.path.join(KAT, wz)):
         ZRODLA.append(open(f, encoding='utf-8').read())
 ZRODLA = '\n'.join(ZRODLA)

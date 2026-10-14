@@ -12,7 +12,7 @@ w zapleczu wprost, więc rozstrzygnięcie jest jednoznaczne.
 import glob, os, re, sys
 
 KAT = os.path.dirname(os.path.abspath(__file__))
-ZAPLECZE = '/srv/danaco/danaco-hub/aplikacja/aplikacja'
+ZAPLECZE = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja'
 # Pliki zaplecza, które wystawiają zdarzenia strumienia.
 ZRODLA = ('hub_eadmin.py', '_eadmin_strumien.py')
 
@@ -39,7 +39,7 @@ klucze |= set(re.findall(r'"([a-z_][a-z0-9_]*)"\s*:', tresc_zaplecza))
 PLIKI_STRUMIENIA = ('start.js', 'api.js', 'strumien.js')
 
 czytane = {}
-for plik in sorted(glob.glob(os.path.join(KAT, 'nowy/js/*.js'))):
+for plik in sorted(glob.glob(os.path.join(KAT, 'przebudowa-modulu/js/*.js'))):
     if os.path.basename(plik) not in PLIKI_STRUMIENIA:
         continue
     tekst = open(plik, encoding='utf-8').read()

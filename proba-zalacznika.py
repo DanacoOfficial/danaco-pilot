@@ -30,7 +30,7 @@ async def main():
         # ustawiamy katalog przez chip i próbujemy ponownie
         await pg.evaluate("""() => {
           const s = window.__stanPilota;
-          s.rozmowy[0].katalog = '/srv/danaco/danaco-hub/aplikacja/danaco-pilot';
+          s.rozmowy[0].katalog = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/danaco-pilot';
         }""")
         await pg.set_input_files(".pilot-kompozytor__wnetrze input[type=file]",
                                  {"name": "notatka.txt", "mimeType": "text/plain",

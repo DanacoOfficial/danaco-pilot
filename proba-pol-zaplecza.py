@@ -17,7 +17,7 @@ from playwright.async_api import async_playwright
 ADRES = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8612/index.html'
 BLEDY = []
 
-POLECENIE = 'ls -la /srv/danaco/danaco-pilot'
+POLECENIE = 'ls -la /danaco-server/danaco-projects/danaco-pilot/skrypty-audytu'
 WYNIK = 'plik-001.txt  137 B\nplik-002.txt  274 B'
 
 ZDARZENIA = [
@@ -26,7 +26,7 @@ ZDARZENIA = [
     ('narzedzie', {'nazwa': 'Bash', 'wejscie': POLECENIE, 'id_wywolania': 'w1'}),
     ('wynik_narzedzia', {'skrot': WYNIK, 'blad': False, 'id_wywolania': 'w1'}),
     # `wejscie` jako obiekt — tak robi `_eadmin_strumien.py`.
-    ('narzedzie', {'nazwa': 'Read', 'wejscie': {'file_path': 'nowy/css/modul.css'},
+    ('narzedzie', {'nazwa': 'Read', 'wejscie': {'file_path': 'przebudowa-modulu/css/modul.css'},
                    'id_wywolania': 'w2'}),
     ('wynik_narzedzia', {'skrot': 'Nie znaleziono pliku.', 'blad': True,
                          'id_wywolania': 'w2'}),
@@ -89,7 +89,7 @@ async def main():
         polaczone = ' '.join(w['tekstTechnicznych'])
         if POLECENIE not in polaczone:
             BLEDY.append('polecenie narzędzia niewidoczne (pole `wejscie` jako napis)')
-        if 'nowy/css/modul.css' not in polaczone:
+        if 'przebudowa-modulu/css/modul.css' not in polaczone:
             BLEDY.append('ścieżka narzędzia niewidoczna (pole `wejscie` jako obiekt)')
         if 'plik-001.txt' not in polaczone:
             BLEDY.append('wynik narzędzia niewidoczny (pole `skrot`)')

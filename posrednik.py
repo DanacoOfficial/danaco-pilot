@@ -6,7 +6,7 @@ Uruchomienie:  python3 posrednik.py [port]
 """
 import http.server, os, socketserver, sys, urllib.error, urllib.request
 
-KATALOG = '/srv/danaco/danaco-pilot/nowy'
+KATALOG = '/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu/przebudowa-modulu'
 HUB = 'http://127.0.0.1:18765'
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8612
 
@@ -14,7 +14,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8612
 # korzystają kontrole modułu produkcyjnego.
 def token():
     try:
-        with open('/srv/danaco/danaco-hub/aplikacja/.env', encoding='utf-8') as f:
+        with open('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env', encoding='utf-8') as f:
             for w in f:
                 if w.startswith('DANACO_SERVICE_TOKEN='):
                     return w.split('=', 1)[1].strip().strip('"')

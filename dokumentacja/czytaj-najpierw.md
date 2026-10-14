@@ -12,8 +12,8 @@ mark: wewnętrzny
 ## Co to jest
 
 Moduł Danaco Pilota napisany **od nowa**, w katalogu roboczym
-`/srv/danaco/danaco-pilot`, poza produktem. Produkcja
-(`/srv/danaco/danaco-hub/aplikacja/aplikacja/eadmin.*`) jest **nietknięta** i czeka na decyzję
+`/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu`, poza produktem. Produkcja
+(`/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/eadmin.*`) jest **nietknięta** i czeka na decyzję
 Operatora o przepięciu.
 
 |                     | produkcja | przebudowa |
@@ -30,7 +30,7 @@ rozrzucony po czterech miejscach, więc system nie miał gdzie zadziałać.
 ## Jak sprawdzić
 
 ```bash
-cd /srv/danaco/danaco-pilot && ./sprawdz-wszystko.sh
+cd /danaco-server/danaco-projects/danaco-pilot/skrypty-audytu && ./sprawdz-wszystko.sh
 ```
 
 39 kontroli, ok. 70 s, kod wyjścia 1 przy pierwszym naruszeniu. Wymaga

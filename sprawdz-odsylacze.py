@@ -2,14 +2,14 @@
 po sprzątaniu rusztowania to realne ryzyko."""
 import glob, io, os, re
 
-KATALOG = '/srv/danaco/danaco-pilot'
+KATALOG = '/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu'
 wzor = re.compile(r'`([A-Za-z0-9_.\-/]+\.(?:py|sh|css|js|md|svg))`')
 
 # Dokumentacja odsyła też do plików ZAPLECZA (`hub_eadmin.py`,
 # `_eadmin_strumien.py`) — one nie leżą w katalogu przebudowy, a odsyłacz
 # do nich jest poprawny. Bez tego kontrola zgłaszała istniejący plik jako
 # brakujący: fałszywy alarm własnego narzędzia.
-ZAPLECZE = '/srv/danaco/danaco-hub/aplikacja/aplikacja'
+ZAPLECZE = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja'
 
 istnieje = set()
 for sciezka in glob.glob(f'{KATALOG}/**/*', recursive=True):
