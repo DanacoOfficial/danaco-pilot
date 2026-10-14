@@ -176,7 +176,7 @@ _biegi_blokada = threading.Lock()
 # Końcowa odpowiedź POST /api/czat-live bez zmian (to samo pole po polu).
 # Wyłącznik awaryjny: DANACO_CZAT_PODGLAD=0 → dawny tryb --output-format json.
 PODGLAD_NA_ZYWO = os.environ.get('DANACO_CZAT_PODGLAD', '1') == '1'
-PODGLAD_LIMIT_ZDARZEN = 400
+PODGLAD_LIMIT_ZDARZEN = 3000
 PODGLAD_LIMIT_ZNAKOW = 1200
 PODGLAD_WAZNOSC_S = 1800
 _PODGLAD: dict[str, dict] = {}
@@ -190,7 +190,8 @@ def _podglad_otworz(id_biegu: str) -> None:
     with _podglad_blokada:
         for k in [k for k, v in _PODGLAD.items() if teraz - v['ts'] > PODGLAD_WAZNOSC_S]:
             _PODGLAD.pop(k, None)
-        _PODGLAD[id_biegu] = {'zdarzenia': [], 'koniec': False, 'ts': teraz}
+        _PODGLAD[id_biegu] = {'zdarzenia': [], 'koniec': False, 'ts': teraz,
+                              'szkic': {'tekst': '', 'mysl': ''}}
 
 
 def _podglad_dopisz(id_biegu: str, zdarzenie: dict) -> None:
@@ -202,6 +203,20 @@ def _podglad_dopisz(id_biegu: str, zdarzenie: dict) -> None:
             return
         zdarzenie['ts'] = round(time.time(), 1)
         wpis['zdarzenia'].append(zdarzenie)
+
+
+def _podglad_szkic(id_biegu: str, rodzaj: str, tresc: str, wyczysc: bool = False) -> None:
+    """Tekst albo myśl pisane właśnie przez Harveya (fragmenty z --include-partial-messages).
+    Szkic nie zajmuje miejsca w liście zdarzeń: pełny blok przychodzi potem jako 'tekst' / 'mysl'
+    i wtedy szkic się czyści."""
+    if not id_biegu:
+        return
+    with _podglad_blokada:
+        wpis = _PODGLAD.get(id_biegu)
+        if wpis is None:
+            return
+        szkic = wpis.setdefault('szkic', {'tekst': '', 'mysl': ''})
+        szkic[rodzaj] = '' if wyczysc else (szkic.get(rodzaj, '') + tresc)[-20000:]
 
 
 def _podglad_zamknij(id_biegu: str) -> None:
@@ -236,18 +251,31 @@ def _zdarzenia_z_linii(dane: dict) -> list:
     """Linia stream-json CLI → zdarzenia podglądu (bez treści promptu)."""
     typ = dane.get('type')
     wynik = []
+    # Zdarzenia podagenta (wiadomości z parent_tool_use_id) dostają znacznik 'pod' — przeglądarka
+    # pokazuje je wcięte pod wywołaniem agenta.
+    pod = {'pod': True, 'rodzic': dane.get('parent_tool_use_id')} if dane.get('parent_tool_use_id') else {}
+    if typ == 'stream_event':
+        # Fragment pisanego właśnie tekstu lub myśli Harveya (bez podagentów) — do szkicu, nie do listy.
+        zd = dane.get('event') or {}
+        delta = zd.get('delta') or {}
+        if not pod and zd.get('type') == 'content_block_delta':
+            if delta.get('type') == 'text_delta' and delta.get('text'):
+                wynik.append({'t': '_szkic', 'rodzaj': 'tekst', 'v': delta['text']})
+            elif delta.get('type') == 'thinking_delta' and delta.get('thinking'):
+                wynik.append({'t': '_szkic', 'rodzaj': 'mysl', 'v': delta['thinking']})
+        return wynik
     if typ == 'system' and dane.get('subtype') == 'init':
         wynik.append({'t': 'start', 'model': dane.get('model'),
                       'mcp': [f"{s.get('name')}:{s.get('status')}" for s in (dane.get('mcp_servers') or [])]})
     elif typ == 'assistant':
         for c in (dane.get('message') or {}).get('content') or []:
             if c.get('type') == 'text' and (c.get('text') or '').strip():
-                wynik.append({'t': 'tekst', 'v': _skrot(c['text'], 4000)})
+                wynik.append({'t': 'tekst', 'v': _skrot(c['text'], 8000), **pod})
             elif c.get('type') == 'thinking' and (c.get('thinking') or '').strip():
-                wynik.append({'t': 'mysl', 'v': _skrot(c['thinking'], 2000)})
+                wynik.append({'t': 'mysl', 'v': _skrot(c['thinking'], 6000), **pod})
             elif c.get('type') == 'tool_use':
                 wynik.append({'t': 'narzedzie', 'id': c.get('id'), 'nazwa': c.get('name'),
-                              'we': _skrot(c.get('input') or {}, 400)})
+                              'we': _skrot(c.get('input') or {}, 1500), **pod})
     elif typ == 'user':
         tresc = (dane.get('message') or {}).get('content')
         if isinstance(tresc, list):
@@ -257,7 +285,7 @@ def _zdarzenia_z_linii(dane: dict) -> list:
                     if isinstance(wart, list):
                         wart = ' '.join(str(x.get('text') or x.get('tool_name') or '') for x in wart if isinstance(x, dict))
                     wynik.append({'t': 'wynik', 'id': c.get('tool_use_id'),
-                                  'blad': bool(c.get('is_error')), 'v': _skrot(wart or '', 600)})
+                                  'blad': bool(c.get('is_error')), 'v': _skrot(wart or '', 3000), **pod})
     return wynik
 
 
@@ -286,6 +314,11 @@ def _czekaj_na_bieg_strumien(proces: subprocess.Popen, id_biegu: str,
                     continue
                 if isinstance(dane, dict):
                     for z in _zdarzenia_z_linii(dane):
+                        if z.get('t') == '_szkic':
+                            _podglad_szkic(id_biegu, z['rodzaj'], z['v'])
+                            continue
+                        if z.get('t') in ('tekst', 'mysl') and not z.get('pod'):
+                            _podglad_szkic(id_biegu, 'tekst' if z['t'] == 'tekst' else 'mysl', '', wyczysc=True)
                         _podglad_dopisz(id_biegu, z)
         except (ValueError, OSError):
             pass
@@ -330,7 +363,8 @@ def obsluz_podglad(handler, id_biegu: str) -> None:
             return
         zdarzenia = wpis['zdarzenia'][od:]
         odp = {'ok': True, 'znany': True, 'zdarzenia': zdarzenia,
-               'nastepny': od + len(zdarzenia), 'koniec': wpis['koniec']}
+               'nastepny': od + len(zdarzenia), 'koniec': wpis['koniec'],
+               'szkic': dict(wpis.get('szkic') or {})}
         if wpis['koniec'] and 'wynik' in wpis:
             odp['wynik'] = wpis['wynik']
         handler._json(odp)
@@ -863,6 +897,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         wywolanie += ['--add-dir', udostepnienie['sciezka']]
     if PODGLAD_NA_ZYWO:
         wywolanie += ['--verbose']   # stream-json w trybie -p wymaga --verbose
+        wywolanie += ['--include-partial-messages']   # tekst i myśli Harveya na bieżąco (szkic podglądu)
 
     srodowisko = {**os.environ, **miejsce.zmienne_biegu()}
     srodowisko.setdefault('HOME', str(Path.home()))

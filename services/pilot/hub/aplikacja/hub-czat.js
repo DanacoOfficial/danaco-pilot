@@ -888,6 +888,26 @@
     color:var(--text-4,#9A9AA2);max-width:100%}
   details.dcz-przebieg summary{cursor:pointer}
   details.dcz-przebieg .dcz-podglad{max-height:360px}
+  /* PODGLĄD JAK CZAT — przebieg trwającej wymiany, rozwinięty */
+  .dcz-nz-mysl{align-self:stretch;margin:2px 0;padding:6px 10px;border-left:3px solid var(--plat-300,#D0D0D6);
+    font:italic 400 var(--dn-fs-sm)/1.5 var(--ff,'Inter',sans-serif);color:var(--text-3,#6B6B73);white-space:pre-wrap;
+    overflow-wrap:anywhere;flex-shrink:0}
+  .dcz-nz-narz{align-self:stretch;margin:2px 0;padding:5px 10px;border-left:3px solid var(--gold,#B5A17C);
+    background:var(--gold-ghost,#F7F5F0);border-radius:var(--dp-r-mikro);flex-shrink:0}
+  .dcz-nz-narz-gl{font:600 var(--dn-fs-sm) var(--ff,'Inter',sans-serif);color:var(--gold-dark,#8A7A58)}
+  .dcz-nz-we{margin-top:2px;font:400 var(--dn-fs-xs)/1.45 var(--ff-m,'JetBrains Mono',monospace);color:var(--text-3,#6B6B73);
+    white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow-y:auto}
+  .dcz-nz-wynik{align-self:stretch;margin:0 0 4px 14px;padding:4px 10px;border-left:2px solid var(--plat-300,#D0D0D6);
+    font:400 var(--dn-fs-xs)/1.45 var(--ff-m,'JetBrains Mono',monospace);color:var(--text-2,#4A4A52);
+    white-space:pre-wrap;overflow-wrap:anywhere;max-height:16em;overflow-y:auto;flex-shrink:0}
+  .dcz-nz-wynik.blad{color:var(--red,#A04040);border-left-color:var(--red,#A04040)}
+  .dcz-nz-podagent{align-self:stretch;margin:2px 0 6px 18px;padding:4px 0 4px 10px;border-left:2px dashed var(--gold,#B5A17C);
+    display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+  .dcz-nz-podagent-et{font:600 var(--dn-fs-xs) var(--ff,'Inter',sans-serif);color:var(--text-4,#9A9AA2);
+    text-transform:uppercase;letter-spacing:.04em}
+  .dcz-nz-tekst{font:400 var(--dn-fs-sm)/1.5 var(--ff,'Inter',sans-serif);color:var(--text,#2A2A2E);white-space:pre-wrap;
+    overflow-wrap:anywhere}
+  .dcz-nz-pisze::after{content:'▍';margin-left:2px;color:var(--gold-dark,#8A7A58);animation:dczPulse 1s infinite}
 
   /* TABELE — tabela Markdown w dymku (wyniki analiz) */
   .dcz-msg .dcz-tabela-opak{overflow-x:auto;margin:6px 0;max-width:100%}
@@ -1827,6 +1847,67 @@
     });
     return pan;
   }
+  // PODGLĄD JAK CZAT: cały przebieg trwającej wymiany, rozwinięty i czytelny — tekst Harveya w dymku
+  // odpowiedzi (ten sam format co gotowa odpowiedź), myśli, każde narzędzie z parametrami i wynikiem,
+  // zdarzenia podagentów wcięte pod wywołaniem agenta, a na końcu tekst pisany właśnie teraz (szkic).
+  // Wyłącznie DOM + textContent: treść od modelu i z narzędzi to dane.
+  function wpisNarzedzia(z){
+    const w = el('div', 'dcz-nz-narz');
+    const gl = el('div', 'dcz-nz-narz-gl');
+    gl.appendChild(document.createTextNode('⚙ ' + nazwaNarzedziaCzytelna(z.nazwa)));
+    w.appendChild(gl);
+    if(z.we && z.we !== '{}') w.appendChild(el('div', 'dcz-nz-we', z.we));
+    return w;
+  }
+  function wpisWyniku(z){
+    return el('div', 'dcz-nz-wynik' + (z.blad ? ' blad' : ''), (z.blad ? '↳ błąd: ' : '↳ ') + (z.v || '(pusty wynik)'));
+  }
+  function podgladJakCzat(lista, zdarzenia, b){
+    let tekst = [];
+    let podagent = null;     // kontener zdarzeń bieżącego podagenta (wcięty)
+    const doceluj = (z) => {
+      if(z.pod){
+        if(!podagent || podagent.dataset.rodzic !== String(z.rodzic || '')){
+          podagent = el('div', 'dcz-nz-podagent');
+          podagent.dataset.rodzic = String(z.rodzic || '');
+          podagent.appendChild(el('div', 'dcz-nz-podagent-et', 'podagent'));
+          lista.appendChild(podagent);
+        }
+        return podagent;
+      }
+      podagent = null;
+      return lista;
+    };
+    const zrzucTekst = () => {
+      const s = tekst.join('\n\n').trim(); tekst = [];
+      if(!s) return;
+      const d = el('div', 'dcz-msg ai dcz-msg-na-zywo');
+      renderujTrescDymka(d, s);
+      const wrap = el('div', 'dcz-ai-wrap');
+      wrap.appendChild(d);
+      lista.appendChild(wrap);
+    };
+    zdarzenia.forEach(z => {
+      if(z.t === 'start') return;
+      if(z.t === 'tekst' && !z.pod){ tekst.push(z.v || ''); return; }
+      zrzucTekst();
+      const cel = doceluj(z);
+      if(z.t === 'tekst') cel.appendChild(el('div', 'dcz-nz-tekst', z.v || ''));
+      else if(z.t === 'mysl') cel.appendChild(el('div', 'dcz-nz-mysl', z.v || ''));
+      else if(z.t === 'narzedzie') cel.appendChild(wpisNarzedzia(z));
+      else if(z.t === 'wynik') cel.appendChild(wpisWyniku(z));
+    });
+    zrzucTekst();
+    const szkic = (b && b.szkic) || {};
+    if(szkic.mysl) lista.appendChild(el('div', 'dcz-nz-mysl dcz-nz-pisze', szkic.mysl));
+    if(szkic.tekst){
+      const d = el('div', 'dcz-msg ai dcz-msg-na-zywo dcz-nz-pisze');
+      renderujTrescDymka(d, szkic.tekst);
+      const wrap = el('div', 'dcz-ai-wrap');
+      wrap.appendChild(d);
+      lista.appendChild(wrap);
+    }
+  }
   function dorenderujPrzebieg(lista, m){
     if(m.r === 'op' || !Array.isArray(m.przebieg) || !m.przebieg.length) return;
     const narz = m.przebieg.filter(z => z.t === 'narzedzie').length;
@@ -1983,6 +2064,10 @@
         dorenderujZapisIPliki(lista, m);
       });
       if(zajety){
+        // PODGLĄD JAK CZAT: treść pisana przez Harveya w zwykłych dymkach odpowiedzi,
+        // kroki pracy (narzędzia, wyniki) zwinięte między nimi; „pisze…” na dole.
+        const pz = bieg(r.id).podglad;
+        if(Array.isArray(pz) && pz.length) podgladJakCzat(lista, pz, bieg(r.id));
         // N5: „Harvey pisze…" obok animowanych kropek (ikona, nie emoji);
         // przy pauzie „Harvey wstrzymany" i kropki bez animacji
         const wstrzymany = bieg(r.id).wstrzymany;
@@ -1996,12 +2081,6 @@
         et.appendChild(document.createTextNode(wstrzymany ? ' wstrzymany' : ' pisze…'));
         t.appendChild(et);
         lista.appendChild(t);
-        const pz = bieg(r.id).podglad;
-        if(Array.isArray(pz) && pz.length){
-          const pan = panelPodgladu(pz.slice(-40));
-          lista.appendChild(pan);
-          pan.scrollTop = pan.scrollHeight;
-        }
       }
       lista.appendChild(sl.pill);
       const nowaWiadomosc = taSamaRozmowa && r.watek.length > sl.dlugosc;
@@ -2136,15 +2215,23 @@
         const rp = await fetch('/api/czat-live/podglad/' + encodeURIComponent(idPodgladu) + '?od=' + podgladOd,
                                { cache: 'no-store' });
         const jp = await rp.json();
-        if(podgladAktywny && jp && jp.ok && Array.isArray(jp.zdarzenia) && jp.zdarzenia.length){
-          b.podglad = b.podglad.concat(jp.zdarzenia).slice(-400);
-          podgladOd = jp.nastepny;
-          if(r.id === stan.aktywna_id) renderuj();
+        if(podgladAktywny && jp && jp.ok){
+          // szkic: tekst i myśl pisane właśnie przez Harveya (rośnie między zdarzeniami)
+          const szkic = jp.szkic || {};
+          const zmianaSzkicu = (szkic.tekst || '') !== ((b.szkic || {}).tekst || '')
+                            || (szkic.mysl || '') !== ((b.szkic || {}).mysl || '');
+          b.szkic = szkic;
+          const nowe = Array.isArray(jp.zdarzenia) && jp.zdarzenia.length;
+          if(nowe){
+            b.podglad = b.podglad.concat(jp.zdarzenia).slice(-3000);
+            podgladOd = jp.nastepny;
+          }
+          if((nowe || zmianaSzkicu) && r.id === stan.aktywna_id) renderuj();
         }
       } catch(_){ window.__danacoUsterka && window.__danacoUsterka(_, 'hub-czat.js:podglad'); }
-      if(podgladAktywny) setTimeout(odpytajPodglad, 1500);
+      if(podgladAktywny) setTimeout(odpytajPodglad, 800);
     };
-    setTimeout(odpytajPodglad, 1200);
+    setTimeout(odpytajPodglad, 700);
     try {
       const ctrl = new AbortController();
       const tm = setTimeout(() => ctrl.abort(), 3660000);
@@ -2170,6 +2257,7 @@
       v: (z.v != null) ? String(z.v).slice(0, 300) : z.v,
       we: (z.we != null) ? String(z.we).slice(0, 200) : z.we }));
     b.podglad = [];
+    b.szkic = null;
     b.zajety = false;
     b.id_biegu = null;
     b.wstrzymany = false;
@@ -3846,8 +3934,9 @@
           zapisz(); renderuj(); odswiezKompozytory(); return;
         }
         if(jp && jp.ok){
+          b.szkic = jp.szkic || null;
           if(Array.isArray(jp.zdarzenia) && jp.zdarzenia.length){
-            b.podglad = b.podglad.concat(jp.zdarzenia).slice(-400); od = jp.nastepny;
+            b.podglad = b.podglad.concat(jp.zdarzenia).slice(-3000); od = jp.nastepny;
           }
           if(jp.koniec){
             const w = jp.wynik;
