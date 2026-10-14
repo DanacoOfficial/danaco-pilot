@@ -94,6 +94,9 @@ PLIK_HTML = BASE / 'eadmin.html'
 KORZENIE_DOZWOLONE = ('/danaco-server/danaco-projects', '/danaco-server/danaco-services', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home', '/etc', '/var/log')
 
 MODELE = ('haiku', 'sonnet', 'opus', 'claude-opus-5', 'fable')
+# Decyzja Operatora 14.10.2026: wszyscy agenci Danaco Core działają na Opus 5.5.
+# Wybór z okna przechodzi walidację (MODELE), ale do CLI zawsze idzie ten model.
+MODEL_WYMUSZONY = 'claude-opus-5-5'
 EFFORTY = ('low', 'medium', 'high', 'xhigh', 'max')
 TRYBY_UPRAWNIEN = ('default', 'acceptEdits', 'plan', 'auto', 'dontAsk',
                    'bypassPermissions')
@@ -2413,8 +2416,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         wywolanie += ['--resume', sesja]
         if fork_sesji:
             wywolanie += ['--fork-session']   # nowa gałąź — oryginał nietknięty
-    if model:
-        wywolanie += ['--model', model]
+    wywolanie += ['--model', MODEL_WYMUSZONY]
     if effort:
         wywolanie += ['--effort', effort]
     if tryb_uprawnien:
@@ -2471,7 +2473,7 @@ def obsluz_czat(handler, dane: dict) -> None:
             start_new_session=True)   # P1-2: wlasna grupa procesow biegu
     except OSError as blad:
         log.exception('START biegu nieudany (katalog=%s, model=%s)',
-                      katalog, model or 'domyslny')
+                      katalog, MODEL_WYMUSZONY)
         for _p in (str(plik_ustawien), nazwa_prompt):
             try:
                 Path(_p).unlink(missing_ok=True)
@@ -2511,7 +2513,7 @@ def obsluz_czat(handler, dane: dict) -> None:
                              name=f'eadmin-bieg-{id_biegu}', daemon=True)
     watek.start()
     log.info('START biegu %s: katalog=%s model=%s limit=%s s pid=%s',
-             id_biegu, katalog, model or 'domyslny', limit_s,
+             id_biegu, katalog, MODEL_WYMUSZONY, limit_s,
              getattr(proces, 'pid', '?'))
     handler._json({'ok': True, 'id_biegu': id_biegu, 'katalog': katalog,
                    'uprawnienia': uprawnienia, 'limit_s': limit_s})

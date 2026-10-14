@@ -92,10 +92,12 @@ class PolecenieCzatu(unittest.TestCase):
         self.assertEqual(wywolanie[wywolanie.index('/m/mcp.json') - 1], '--mcp-config')
         self.assertEqual(sum(1 for a in wywolanie if a.endswith('system-prompt-file')), 1)
 
-    def test_model_i_wysilek_zostaja_wyborem_okna_czatu(self):
+    def test_model_jest_wymuszony_mimo_wyboru_okna_czatu(self):
+        # Decyzja Operatora 14.10.2026: okno wybrało 'sonnet', do CLI idzie Opus 5.5.
         _, uruchomienia = self.wymiana()
         wywolanie = uruchomienia[0]['wywolanie']
-        self.assertEqual(wywolanie[wywolanie.index('--model') + 1], 'sonnet')
+        self.assertEqual(wywolanie.count('--model'), 1)
+        self.assertEqual(wywolanie[wywolanie.index('--model') + 1], 'claude-opus-5-5')
 
     def test_kopia_ustawien_jest_sprzatana_po_biegu(self):
         _, uruchomienia = self.wymiana()

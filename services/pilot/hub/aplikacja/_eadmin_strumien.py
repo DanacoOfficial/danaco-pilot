@@ -27,6 +27,10 @@ from typing import Callable, Optional
 # (hub_eadmin / serwer_hub); tutaj wylacznie nazwany logger.
 log = logging.getLogger('danaco.pilot.strumien')
 
+# Decyzja Operatora 14.10.2026: wszyscy agenci Danaco Core działają na Opus 5.5;
+# sesja strumieniowa zawsze dostaje ten model (parametr `model` jest pomijany).
+MODEL_WYMUSZONY = 'claude-opus-5-5'
+
 
 # Zdarzenia wystawiane przez czytnik
 # Kolejka/callback dostaje krotki (typ, dane): 'wynik' kończy bieżącą turę,
@@ -128,8 +132,7 @@ class SesjaStrumieniowa:
             w += ['--settings', str(self.settings_file)]
         if self.resume:
             w += ['--resume', self.resume]
-        if self.model:
-            w += ['--model', self.model]
+        w += ['--model', MODEL_WYMUSZONY]
         if self.effort:
             w += ['--effort', self.effort]
         if self.permission_mode:

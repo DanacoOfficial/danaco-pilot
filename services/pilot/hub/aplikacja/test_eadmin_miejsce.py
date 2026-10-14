@@ -103,10 +103,12 @@ class PolecenieBiegu(unittest.TestCase):
         self.assertEqual(bieg['env']['DANACO_PROFILE'], 'pilot/hub-eadmin')
         self.assertEqual((bieg['ustawienia']['cleanupPeriodDays'], bieg['ustawienia']['autoMemoryEnabled']), (30, False))
 
-    def test_model_i_tryb_uprawnien_zostaja_wyborem_okna(self):
+    def test_model_wymuszony_tryb_uprawnien_z_okna(self):
+        # Decyzja Operatora 14.10.2026: okno wybrało 'sonnet', do CLI idzie Opus 5.5.
         _, uruchomienia = self.start()
         wywolanie = uruchomienia[0]['wywolanie']
-        self.assertEqual(wywolanie[wywolanie.index('--model') + 1], 'sonnet')
+        self.assertEqual(wywolanie.count('--model'), 1)
+        self.assertEqual(wywolanie[wywolanie.index('--model') + 1], 'claude-opus-5-5')
         self.assertEqual(wywolanie[wywolanie.index('--permission-mode') + 1], 'plan')
         self.assertEqual(wywolanie.count('--settings'), 1)
 

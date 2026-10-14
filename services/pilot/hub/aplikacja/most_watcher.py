@@ -243,9 +243,13 @@ def _oznacz_blad(ids: list[str], powod: str) -> int:
 #  Priorytet: parametry.model (wybór operatora w UI) > mapa presetów.
 #  Domyślnie: Opus 4.8; praca analityczna i pisma procesowe: Fable 5.
 #  Nadpisanie globalne: env DANACO_CLAUDE_MODEL (wyłącza routing).
+#  Decyzja Operatora 14.10.2026: wszyscy agenci Danaco Core działają na
+#  Opus 5.5 — każde zlecenie dostaje MODEL_WYMUSZONY; wybór z UI, mapa
+#  presetów i DANACO_CLAUDE_MODEL nie zmieniają modelu.
 # ════════════════════════════════════════════════════════════════
-MODEL_OPUS = "claude-opus-4-8"
-MODEL_FABLE = "claude-fable-5"
+MODEL_WYMUSZONY = "claude-opus-5-5"
+MODEL_OPUS = MODEL_WYMUSZONY
+MODEL_FABLE = MODEL_WYMUSZONY
 MODEL_ALIASY = {"opus": MODEL_OPUS, "opus-4-8": MODEL_OPUS, MODEL_OPUS: MODEL_OPUS,
                 "fable": MODEL_FABLE, "fable-5": MODEL_FABLE, MODEL_FABLE: MODEL_FABLE}
 # Presety analityczne / pisma → Fable 5; reszta (operacyjne) → Opus 4.8
@@ -257,6 +261,11 @@ KLASTRY_FABLE = ("diagnost", "prawo", "lex", "subsumpcj", "ratio", "kontra",
 
 
 def _model_dla_zlecenia(z: dict) -> str:
+    return MODEL_WYMUSZONY
+
+
+def _model_dla_zlecenia_routing(z: dict) -> str:
+    """Dawny routing modeli (przed 14.10.2026), nieużywany — zostaje do wglądu."""
     glob = os.environ.get("DANACO_CLAUDE_MODEL", "").strip()
     if glob:
         return MODEL_ALIASY.get(glob.lower(), glob)

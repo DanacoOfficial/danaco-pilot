@@ -325,11 +325,14 @@ def budzet_myslenia_tokenow() -> int:
     return max(BUDZET_MYSLENIA_MIN, min(BUDZET_MYSLENIA_MAX, w))
 
 
-def model_obserwatora() -> str | None:
-    """Alias modelu Claude dla kanału skrzynki (agenty.json 'obserwator.model';
-    domyślnie 'fable' — Senior Partner Harvey)."""
-    model = str(_agenty_konfig_obserwatora().get("model") or "").strip()
-    return model if model in ("haiku", "sonnet", "opus", "fable") else None
+# Decyzja Operatora 14.10.2026: wszyscy agenci Danaco Core działają na Opus 5.5.
+MODEL_WYMUSZONY = "claude-opus-5-5"
+
+
+def model_obserwatora() -> str:
+    """Model Claude kanału skrzynki (Senior Partner Harvey): zawsze
+    MODEL_WYMUSZONY; pole agenty.json 'obserwator.model' nie zmienia modelu."""
+    return MODEL_WYMUSZONY
 
 
 def teraz() -> str:

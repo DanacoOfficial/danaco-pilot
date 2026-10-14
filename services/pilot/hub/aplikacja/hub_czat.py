@@ -126,7 +126,11 @@ MODELE = {
 # ale do CLI idzie pełny identyfikator tam, gdzie alias CLI 2.1.207 wskazuje
 # starszy model ('opus' → claude-opus-4-8). Decyzja Operatora 15.09.2026:
 # analizy na Opus 5 z wysiłkiem High.
-MODELE_CLI = {'opus': 'claude-opus-5'}
+# Decyzja Operatora 14.10.2026: wszyscy agenci Danaco Core działają na Opus 5.5.
+# Każdy bieg czatu dostaje `--model claude-opus-5-5` niezależnie od wyboru
+# w oknie i od agenty.json; alias z okna decyduje już tylko o wysiłku.
+MODEL_WYMUSZONY = 'claude-opus-5-5'
+MODELE_CLI = {alias: MODEL_WYMUSZONY for alias in MODELE}
 WYSILEK = {'opus': 'high'}
 
 ROLA_SYSTEMOWA = (
@@ -852,10 +856,9 @@ def obsluz_czat(handler, dane: dict) -> None:
             wywolanie += ['--plugin-dir', dodatkowa]
     if sesja:
         wywolanie += ['--resume', sesja]
-    if model in MODELE:
-        wywolanie += ['--model', MODELE_CLI.get(model, model)]
-        if model in WYSILEK:
-            wywolanie += ['--effort', WYSILEK[model]]
+    wywolanie += ['--model', MODEL_WYMUSZONY]
+    if model in WYSILEK:
+        wywolanie += ['--effort', WYSILEK[model]]
     if udostepnienie:
         wywolanie += ['--add-dir', udostepnienie['sciezka']]
     if PODGLAD_NA_ZYWO:
@@ -895,7 +898,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     if PODGLAD_NA_ZYWO:
         _podglad_otworz(id_biegu)
     _log_biegu('start', id_biegu=id_biegu, tryb=tryb, sprawa=folder_sprawy or sprawa_id or None,
-               model=MODELE_CLI.get(model, model) or 'domyślny', wtyczka='--plugin-dir' in wywolanie,
+               model=MODEL_WYMUSZONY, wtyczka='--plugin-dir' in wywolanie,
                wznowienie=bool(sesja))
     try:
         limit_biegu = _limit_czatu()   # zamrożony na starcie — komunikat musi
@@ -933,7 +936,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         _dopisz_dziennik({
             'czas': datetime.now().isoformat(timespec='seconds'),
             'tryb': tryb, 'sprawa': folder_sprawy or sprawa_id or None,
-            'model': model or 'domyślny', 'przerwano': True,
+            'model': MODEL_WYMUSZONY, 'przerwano': True,
         }, tryb, folder_sprawy)
         handler._json({'ok': False, 'przerwano': True, 'sesja': sesja,
                        'blad': 'Wymiana przerwana przez operatora.'})
@@ -972,7 +975,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         'czas': datetime.now().isoformat(timespec='seconds'),
         'tryb': tryb,
         'sprawa': folder_sprawy or sprawa_id or None,
-        'model': model or 'domyślny',
+        'model': MODEL_WYMUSZONY,
         'koszt_usd': wynik.get('total_cost_usd'),
         'tury': wynik.get('num_turns'),
         'pliki_pamieci_zmienione': zmienione,
@@ -997,7 +1000,7 @@ def obsluz_czat(handler, dane: dict) -> None:
         'sesja': nowa_sesja,
         'koszt_usd': wynik.get('total_cost_usd'),
         'tury': wynik.get('num_turns'),
-        'model': model or 'domyślny',
+        'model': MODEL_WYMUSZONY,
         'tryb': tryb,
         'pliki_pamieci_zmienione': zmienione,
     }

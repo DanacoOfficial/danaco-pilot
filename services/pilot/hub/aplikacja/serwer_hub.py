@@ -1548,9 +1548,9 @@ def _ob_save_response(case_folder: str, tool: str, result: dict):
 import secrets as _secrets
 import threading as _threading
 
-# Ścieżka pliku stanu sesji — konfigurowalna; domyślnie w katalogu hub/ (poza repo
-# aplikacja/). Prawa pliku 600 (tylko właściciel).
-AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.auth-sesje.json'))
+# Ścieżka pliku stanu sesji — konfigurowalna; domyślnie w danych Huba (data/hub),
+# bo katalog wydania (current/…) jest tylko do odczytu. Prawa pliku 600 (tylko właściciel).
+AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/.auth-sesje.json'))
 AUTH_LOCK = _threading.Lock()
 # TTL sesji (min) — auto-lock po bezczynności. Nowy env DANACO_AUTH_TTL_MIN ma
 # pierwszeństwo; zgodność wstecz z DANACO_SESSION_TTL_MIN; domyślnie 480 = 8 h.
