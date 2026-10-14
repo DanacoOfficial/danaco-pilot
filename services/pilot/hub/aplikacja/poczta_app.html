@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Danaco Poczta · klient mailowy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="icon" type="image/png" sizes="256x256" href="/assets/favicon.png">
+<link rel="shortcut icon" href="/favicon.ico">
+<link rel="stylesheet" href="/poczta_client.css">
+</head>
+<body>
+
+<!-- ═══ APP — układ jak DanacoHub (sidebar lewy + main prawy) ═══ -->
+<div class="app" id="app">
+
+  <!-- ════════ SIDEBAR LEWY (zgodny z HUB .sidebar) ════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Brand u góry — IDENTYCZNY jak HUB (tylko HUB → MAIL w trzeciej linijce) -->
+    <div class="sb-brand" onclick="location.href='/poczta'" role="button" tabindex="0" title="Danaco Core — Mail" style="cursor:pointer" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();location.href='/poczta'}">
+      <div class="sb-logo">
+        <svg class="sb-mark" width="44" height="44" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="sb-sg-mail" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1A4D2E"/><stop offset="100%" stop-color="#0C1F14"/></linearGradient>
+            <linearGradient id="sb-gg-mail" x1="0" y1="0" x2="120" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#96762A"/><stop offset="45%" stop-color="#C9A84C"/><stop offset="100%" stop-color="#96762A"/></linearGradient>
+            <clipPath id="sb-mkc-mail"><path d="M24,0 L96,0 A24,24 0 0 1 120,24 L120,120 L24,120 A24,24 0 0 1 0,96 L0,24 A24,24 0 0 1 24,0 Z"/></clipPath>
+          </defs>
+          <path d="M24,0 L96,0 A24,24 0 0 1 120,24 L120,120 L24,120 A24,24 0 0 1 0,96 L0,24 A24,24 0 0 1 24,0 Z" fill="url(#sb-sg-mail)"/>
+          <rect x="0" y="103" width="120" height="17" fill="url(#sb-gg-mail)" clip-path="url(#sb-mkc-mail)"/>
+          <text x="112" y="96" font-family="'Inter',sans-serif" font-weight="900" font-size="22" fill="#C9A84C" text-anchor="end" letter-spacing="0.5">CRS</text>
+        </svg>
+        <div>
+          <div class="sb-brand-name">Danaco&nbsp;<span class="sb-brand-accent">Core</span></div>
+          <div class="sb-brand-sys">Case Reasoning System</div>
+          <div class="sb-brand-hub">MAIL</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sekcja: KONTA (zwijana) -->
+    <div class="sb-sec" data-sec="konta">
+      <button class="sb-sec-head" type="button" onclick="__pocztaToggleSec('konta')">
+        <span class="sb-sec-label">Konta</span>
+        <span class="sb-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="sb-sec-body">
+        <div class="acct-list" id="acct-list"><div class="muted-pad">Brak skonfigurowanych kont</div></div>
+      </div>
+    </div>
+
+    <!-- Sekcja: FOLDERY (zwijana) -->
+    <div class="sb-sec" data-sec="foldery">
+      <button class="sb-sec-head" type="button" onclick="__pocztaToggleSec('foldery')">
+        <span class="sb-sec-label">Foldery</span>
+        <span class="sb-sec-head-actions">
+          <span class="sidebar-add-btn" id="btn-cleanup-folders" data-tip="Likwidacja duplikatów folderów" title="Sprzątaj duplikaty" onclick="event.stopPropagation();window.__poczta&&window.__poczta.autoSprzatajFoldery&&window.__poczta.autoSprzatajFoldery()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </span>
+          <span class="sidebar-add-btn" id="btn-new-folder" data-tip="Utwórz folder" title="Nowy folder" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </span>
+        </span>
+        <span class="sb-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="sb-sec-body">
+        <div class="folder-list" id="folder-list"><div class="muted-pad">—</div></div>
+      </div>
+    </div>
+
+    <!-- Sekcja: NARZĘDZIA (zwijana) -->
+    <div class="sb-sec" data-sec="narzedzia">
+      <button class="sb-sec-head" type="button" onclick="__pocztaToggleSec('narzedzia')">
+        <span class="sb-sec-label">Narzędzia</span>
+        <span class="sb-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></span>
+      </button>
+      <div class="sb-sec-body">
+        <button class="sb-link" id="btn-kontakty" data-tip="Książka adresowa (Ctrl+K)">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><circle cx="12" cy="9" r="2"/><path d="M9 14a3 3 0 0 1 6 0"/></svg></span><span>Kontakty</span>
+        </button>
+        <button class="sb-link" id="btn-snippety" data-tip="Snippety / szablony wstawiane">
+          <span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg></span><span>Snippety</span>
+        </button>
+        <button class="sb-link" id="btn-signature" data-tip="Edytuj stopki HTML">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg></span><span>Stopki</span>
+        </button>
+        <button class="sb-link" id="btn-accounts" data-tip="Konta pocztowe">
+          <span class="ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span>Konta</span>
+        </button>
+        <button class="sb-link" id="btn-settings" data-tip="Ustawienia ogólne">
+          <span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>Ustawienia</span>
+        </button>
+        <button class="sb-link" id="btn-diag" data-tip="Diagnoza konta — sprawdza co nie działa">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span>Diagnoza</span>
+        </button>
+        <button class="sb-link sb-link-gold" id="btn-cleanup-top" data-tip="Likwidacja duplikatów folderów (automatyczna)" onclick="if(window.__poczta&&window.__poczta.autoSprzatajFoldery){window.__poczta.autoSprzatajFoldery()}else{alert('Skrypt JS się nie załadował — wciśnij Ctrl+Shift+R')}">
+          <span class="ic"><svg viewBox="0 0 24 24"><path d="M19.4 7.34 16.66 4.6A2 2 0 0 0 14 4.53l-9 9a2 2 0 0 0 0 2.83l3.11 3.11a2 2 0 0 0 2.83 0l9-9a2 2 0 0 0-.07-2.66z"/><path d="m15 5 3 3"/><path d="M2 22l5-5"/></svg></span><span>Sprzątaj foldery</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom: user profile + powrót do HUB -->
+    <div class="sb-bottom">
+      <a class="sb-user" href="/" title="Powrót do Danaco HUB">
+        <div class="sb-ava">DN</div>
+        <div style="display:flex;flex-direction:column">
+          <span class="sb-user-name">Dariusz Naharnowicz</span>
+          <span class="sb-user-role">← Wróć do HUB</span>
+        </div>
+      </a>
+    </div>
+
+  </aside>
+
+  <!-- ════════ MAIN PRAWY (zgodny z HUB .main) ════════ -->
+  <main class="main" id="main">
+
+    <!-- Header (zgodny z HUB .header) -->
+    <header class="header">
+      <div class="h-left">
+        <div class="h-title" id="ml-title">Skrzynka odbiorcza</div>
+        <div class="h-crumb">
+          <span>Danaco Poczta</span>
+          <span class="h-sep">›</span>
+          <span id="page-crumb">Folder</span>
+          <span class="h-sep">›</span>
+          <span class="h-date" id="page-date"></span>
+        </div>
+      </div>
+      <div class="h-center">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" id="ml-search" placeholder="Szukaj w nadawcy i temacie…">
+          <span class="search-kbd">Ctrl+F</span>
+        </div>
+      </div>
+      <div class="h-right">
+        <div class="h-status" id="h-status" title="Status konta pocztowego">
+          <span class="h-dot" id="h-status-dot"></span>
+          <span id="h-status-text">Poczta</span>
+        </div>
+        <button class="btn icon" id="btn-refresh-top" data-tip="Odśwież (F5)" title="Odśwież">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button class="btn gold sm" id="btn-compose-top" data-tip="Nowa wiadomość (Ctrl+N)">✉ Nowa wiadomość</button>
+      </div>
+    </header>
+
+    <!-- ════════ RIBBON — pasek narzędzi (sekcje jak Outlook) ════════ -->
+    <div class="ribbon" id="ribbon">
+      <!-- NOWY -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn rb-big" id="rb-compose"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/></svg></span><span class="rb-lbl">Nowa<br>wiadomość</span></button>
+          <button class="rb-btn" id="rb-newfolder"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg></span><span class="rb-lbl">Nowy<br>folder</span></button>
+        </div>
+        <div class="rb-sec-label">Nowy</div>
+      </div>
+
+      <!-- USUŃ -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn" id="rb-trash" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span><span class="rb-lbl">Usuń</span></button>
+          <button class="rb-btn" id="rb-archive" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span><span class="rb-lbl">Archiwizuj</span></button>
+          <button class="rb-btn" id="rb-spam" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="rb-lbl">SPAM</span></button>
+        </div>
+        <div class="rb-sec-label">Usuń</div>
+      </div>
+
+      <!-- ODPOWIADANIE -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn rb-big" id="rb-reply" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg></span><span class="rb-lbl">Odpowiedz</span></button>
+          <button class="rb-btn" id="rb-reply-all" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><polyline points="7 17 2 12 7 7"/><polyline points="12 17 7 12 12 7"/><path d="M22 18v-2a4 4 0 0 0-4-4H7"/></svg></span><span class="rb-lbl">Odpowiedz<br>wszystkim</span></button>
+          <button class="rb-btn" id="rb-forward" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg></span><span class="rb-lbl">Prześlij<br>dalej</span></button>
+        </div>
+        <div class="rb-sec-label">Odpowiadanie</div>
+      </div>
+
+      <!-- PRZENOSZENIE -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn" id="rb-move" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="14 11 17 14 14 17"/><line x1="9" y1="14" x2="17" y2="14"/></svg></span><span class="rb-lbl">Przenieś</span></button>
+          <button class="rb-btn" id="rb-rules"><span class="rb-ic"><svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span><span class="rb-lbl">Reguły</span></button>
+        </div>
+        <div class="rb-sec-label">Przenoszenie</div>
+      </div>
+
+      <!-- TAGI -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn" id="rb-unread" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 5L2 7"/></svg></span><span class="rb-lbl">Nieprzeczytane<br>/przeczytane</span></button>
+          <button class="rb-btn" id="rb-flag" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg></span><span class="rb-lbl">Flaga</span></button>
+          <button class="rb-btn" id="rb-tag" data-need-msg="1"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span><span class="rb-lbl">Etykieta</span></button>
+        </div>
+        <div class="rb-sec-label">Tagi</div>
+      </div>
+
+      <!-- EKSPORT PDF -->
+      <div class="rb-sec rb-sec-accent">
+        <div class="rb-items">
+          <button class="rb-btn rb-big" id="rb-pdf-msg" data-need-msg="1" title="Eksportuj otwartą wiadomość do PDF"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="18" x2="13" y2="18"/></svg></span><span class="rb-lbl">PDF<br>wiadomość</span></button>
+          <button class="rb-btn" id="rb-pdf-folder" title="Eksportuj całą historię folderu do PDF"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg></span><span class="rb-lbl">PDF<br>historia</span></button>
+        </div>
+        <div class="rb-sec-label">Eksport</div>
+      </div>
+
+      <!-- WIDOK -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn" id="rb-conv" title="Grupuj wg konwersacji"><span class="rb-ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="rb-lbl">Konwersacje</span></button>
+          <button class="rb-btn" id="rb-density" title="Gęstość listy"><span class="rb-ic"><svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></span><span class="rb-lbl">Gęstość</span></button>
+          <button class="rb-btn" id="rb-unified" title="Wszystkie konta w jednym widoku"><span class="rb-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="rb-lbl">Wszystkie<br>konta</span></button>
+        </div>
+        <div class="rb-sec-label">Widok</div>
+      </div>
+
+      <!-- WYSYŁANIE/ODBIERANIE -->
+      <div class="rb-sec">
+        <div class="rb-items">
+          <button class="rb-btn rb-big" id="rb-sync"><span class="rb-ic"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></span><span class="rb-lbl">Wyślij/Odbierz<br>wszystkie</span></button>
+        </div>
+        <div class="rb-sec-label">Wysyłanie</div>
+      </div>
+    </div>
+
+    <!-- 2-kolumnowy układ pod headerem: lista + preview -->
+    <div class="mail-layout">
+
+      <!-- KOLUMNA: lista maili -->
+      <section class="maillist" id="maillist">
+        <div class="maillist-head">
+          <div class="maillist-title-row">
+            <select class="sort-select" id="ml-sort">
+              <option value="date_desc">📅 Data ↓ (najnowsze)</option>
+              <option value="date_asc">📅 Data ↑ (najstarsze)</option>
+              <option value="from_asc">👤 Nadawca A→Z</option>
+              <option value="from_desc">👤 Nadawca Z→A</option>
+              <option value="subject_asc">📋 Temat A→Z</option>
+              <option value="size_desc">📏 Rozmiar ↓</option>
+            </select>
+          </div>
+          <div class="filter-chips">
+            <button class="chip active" data-filter="all">Wszystkie</button>
+            <button class="chip" data-filter="unread">📩 Nieprzeczytane</button>
+            <button class="chip" data-filter="flagged">⭐ Oflagowane</button>
+            <button class="chip" data-filter="attachments">📎 Z załącznikiem</button>
+          </div>
+        </div>
+        <div class="bulk-bar" id="bulk-bar" style="display:none">
+          <span id="bulk-count">0 zaznaczonych</span>
+          <button class="btn ghost sm" data-bulk="mark_read">✓ Przeczytane</button>
+          <button class="btn ghost sm" data-bulk="mark_unread">✉ Nieprzeczytane</button>
+          <button class="btn ghost sm" data-bulk="archive">📦 Archiwizuj</button>
+          <button class="btn ghost sm" data-bulk="spam">⚠ SPAM</button>
+          <button class="btn ghost sm" data-bulk="move">📁 Przenieś</button>
+          <button class="btn danger sm" data-bulk="trash">🗑 Do kosza</button>
+          <button class="btn ghost sm" id="bulk-clear">✕</button>
+        </div>
+        <div class="maillist-items" id="ml-items">
+          <div class="mail-list-empty">
+            <div class="ic">📬</div>
+            <div>Wybierz konto i folder</div>
+          </div>
+        </div>
+        <div class="pagination" id="ml-pagination"></div>
+      </section>
+
+      <!-- RESIZE HANDLE między listą a podglądem -->
+      <div class="resize-handle" data-target="maillist"></div>
+
+      <!-- KOLUMNA: podgląd -->
+      <section class="preview" id="preview">
+        <div class="preview-empty">
+          <div class="ic">📭</div>
+          <div class="txt">Wybierz wiadomość z listy aby zobaczyć podgląd</div>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+</div>
+
+<div id="modals"></div>
+<div id="ctx-menu" class="ctx-menu" style="display:none"></div>
+<div id="toasts"></div>
+
+<!-- Zwijanie sekcji sidebara + data w breadcrumb -->
+<script>
+// Zwijanie sekcji (jak HUB __toggleSec) — zapamiętuje stan w localStorage
+window.__pocztaToggleSec = function(name){
+  const sec = document.querySelector('.sb-sec[data-sec="'+name+'"]');
+  if(!sec) return;
+  sec.classList.toggle('collapsed');
+  try{
+    const key = '__poczta_sec_'+name;
+    localStorage.setItem(key, sec.classList.contains('collapsed') ? '1' : '0');
+  }catch(e){}
+};
+// Przywróć zapamiętany stan zwinięcia
+(function(){
+  ['konta','foldery','narzedzia'].forEach(name=>{
+    try{
+      if(localStorage.getItem('__poczta_sec_'+name) === '1'){
+        const sec = document.querySelector('.sb-sec[data-sec="'+name+'"]');
+        if(sec) sec.classList.add('collapsed');
+      }
+    }catch(e){}
+  });
+  // Data w breadcrumb
+  const d = new Date();
+  const dni = ['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
+  const dz = String(d.getDate()).padStart(2,'0');
+  const mc = String(d.getMonth()+1).padStart(2,'0');
+  const el = document.getElementById('page-date');
+  if(el) el.textContent = `${dni[d.getDay()]} ${dz}.${mc}.${d.getFullYear()}`;
+})();
+</script>
+
+<script src="/poczta_client.js"></script>
+
+<!-- WSZEDZIE (pkt 5): czat Harveya także w oknie Mail (osobne okno
+     window.open — ten sam origin, więc cookie danaco_sess, endpointy
+     /api/czat-live/* i localStorage rozmów działają spod /poczta).
+     Kolejność: udostępnienia i ustawienia PRZED hub-czat.js. Montaż
+     w trybie gościnnym (fixed do body); gdyby strona trafiła do iframe
+     w Hubie, guard rodzica zapobiega drugiemu panelowi. -->
+<script src="/czat-udostepnienia.js?v=1"></script>
+<script src="/hub-czat-ustawienia.js?v=2"></script>
+<!-- Parsery [STUDIO-*] i [MOST-*] (DanacoStudioParser, DanacoMostParser) z wyniku budowy;
+     dawny /hub-studio-parser.js przeniesiono do zrodlo/studio-parser.js (09.2026) i zwracał 404. -->
+<script src="/assets/zbudowane/wspolne.js"></script>
+<script src="/hub-czat.js?v=13"></script>
+</body>
+</html>

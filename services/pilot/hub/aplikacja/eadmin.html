@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="pl" data-modul="pilot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danaco Pilot · Danaco Group</title>
+<script>
+/* Wybór motywu wg 02-tokeny.md §3. Skrypt stoi w <head> przed arkuszami, więc atrybut jest
+   gotowy, zanim przeglądarka cokolwiek namaluje. Przy braku wskazania atrybut jest USUWANY —
+   inaczej preferencja systemowa przestaje działać. data-theme ustawiany równolegle i zgodnie z
+   data-motyw. Szczegóły: 10-decyzje-eadmin-html.md §1. */
+(function () {
+  'use strict';
+  var H = document.documentElement;
+
+  function znormalizuj(v) {
+    if (!v) return null;
+    v = String(v).trim().toLowerCase();
+    if (v === 'dark' || v === 'ciemny') return 'ciemny';
+    if (v === 'light' || v === 'jasny') return 'jasny';
+    return null;
+  }
+
+  /* <html> Huba — tylko gdy naprawde jesteśmy w ramce i origin sie zgadza.
+     Dostep do window.parent.document z obcego origin rzuca wyjatkiem,
+     dlatego calosc w try/catch: brak dostepu = po prostu brak wskazania. */
+  function zRodzica() {
+    try {
+      if (window.parent === window) return null;
+      var d = window.parent.document;
+      if (!d || !d.documentElement) return null;
+      return znormalizuj(d.documentElement.getAttribute('data-theme'));
+    } catch (e) { return null; }
+  }
+
+  function zPamieci() {
+    try { return znormalizuj(localStorage.getItem('danaco_theme')); } catch (e) { return null; }
+  }
+
+  function wybierz() { return zRodzica() || zPamieci(); }
+
+  function zastosuj(m) {
+    if (m === 'ciemny' || m === 'jasny') {
+      H.setAttribute('data-motyw', m);
+      H.setAttribute('data-theme', m === 'ciemny' ? 'dark' : 'light');
+    } else {
+      /* Brak wskazania — oddajemy glos preferencji systemowej.
+         Oba atrybuty musza zniknac razem: zetony.css pyta o data-motyw,
+         tokens.css o data-theme, a kazdy z nich ma wlasna galaz
+         prefers-color-scheme, ktora dziala TYLKO przy braku atrybutu. */
+      H.removeAttribute('data-motyw');
+      H.removeAttribute('data-theme');
+    }
+  }
+
+  zastosuj(wybierz());
+
+  /* Trzy niezależne kanały nasłuchu, bo Hub przełącza motyw dwiema drogami: przełącznik
+     zapisuje localStorage i atrybut rodzica, a zmiana w ustawieniach tylko atrybut. Zdarzenie
+     storage obsługuje drugą kartę, matchMedia wariant bez wskazania. Szczegóły: 10-decyzje-
+     eadmin-html.md §2. */
+  try {
+    if (window.parent !== window && window.parent.document) {
+      new MutationObserver(function () { zastosuj(wybierz()); })
+        .observe(window.parent.document.documentElement,
+                 { attributes: true, attributeFilter: ['data-theme'] });
+    }
+  } catch (e) {}
+
+  window.addEventListener('storage', function (e) {
+    if (!e || e.key === null || e.key === 'danaco_theme') zastosuj(wybierz());
+  });
+
+  try {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var reaguj = function () { zastosuj(wybierz()); };
+    if (mq.addEventListener) mq.addEventListener('change', reaguj);
+    else if (mq.addListener) mq.addListener(reaguj);
+  } catch (e) {}
+})();
+</script>
+<link rel="icon" type="image/svg+xml" href="/assets/pilot/marka/logo/sygnet.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<style>
+/* Kroje ładowane z dysku (/assets/fonts), bez ruchu do fonts.googleapis.com. Pliki Cormorant
+   noszą nazwę rodziny żądaną przez CSS modułu — nie zmieniać bez zmiany mostka. Cztery odmiany
+   Cormorant i dwie JetBrains Mono to kopie jednego pliku, więc deklarowana jest jedna waga.
+   Szczegóły: 10-decyzje-eadmin-html.md §3. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:300;font-display:swap;src:url('/assets/fonts/Inter-Light.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/Inter-Regular.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/assets/fonts/Inter-Medium.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/assets/fonts/Inter-SemiBold.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('/assets/fonts/Inter-Bold.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url('/assets/fonts/Inter-ExtraBold.woff2') format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:900;font-display:swap;src:url('/assets/fonts/Inter-Black.woff2') format('woff2')}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/Cormorant-Regular.woff2') format('woff2')}
+@font-face{font-family:'Cormorant';font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/Cormorant-Regular.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('/assets/fonts/JetBrainsMono-Regular.woff2') format('woff2')}
+</style>
+<!-- Kolejność arkuszy systemu jest WIĄŻĄCA (03-standard-css.md §1): żetony, podstawa, układ,
+   komponenty; blok stoi przed arkuszem modułu, żeby reguła modułu wygrywała remis kaskadowy.
+   Motyw ustawia skrypt w nagłówku dokumentu, nie ten blok. Parametr ?v= podbijać przy każdej
+   zmianie pliku w /assets/pilot/. Szczegóły: 10-decyzje-eadmin-html.md §4. -->
+<link rel="stylesheet" href="/assets/pilot/zetony/zetony.css">
+<link rel="stylesheet" href="/assets/pilot/css/podstawa.css">
+<link rel="stylesheet" href="/assets/pilot/css/uklad.css">
+<link rel="stylesheet" href="/assets/pilot/css/komponenty.css">
+<link rel="stylesheet" href="/assets/tokens.css"><!-- tokeny systemu projektowego Danaco (przed arkuszem aplikacji) -->
+<style>
+/* Blok :root modułu jest wyłącznie ścieżką awaryjną: nie niesie wartości własnych, wskazuje na
+   te same żetony semantyczne co mapa Pilota w mostku. Przy działającym mostku nie zmienia nic —
+   mostek wygrywa kaskadą (0,1,1 wobec 0,1,0). Barwę dobierać z mostka, nie stąd. Szczegóły:
+   10-decyzje-eadmin-html.md §5. */
+:root{
+  --bg:var(--dp-tlo); --surface:var(--dp-powierzchnia); --card:var(--dp-panel);
+  --sidebar-bg:var(--dp-powierzchnia);
+  --border:var(--dp-obrys); --border-subtle:var(--dp-obrys); --hover:var(--dp-powierzchnia-2);
+  --text:var(--dp-tekst); --text-2:var(--dp-tekst-2); --text-3:var(--dp-tekst-2); --text-4:var(--dp-tekst-2); --text-inv:var(--dp-tekst-na-dzialaniu);
+  --gold:var(--dp-akcent); --gold-dark:var(--dp-akcent-tekst); --gold-ghost:var(--dp-akcent-tlo); --gold-light:var(--dp-akcent);
+  --forest:var(--dp-dzialanie); --forest-2:var(--dp-dzialanie-najechanie); --forest-light:var(--dp-obrys-marki);
+  --plat-700:var(--dp-tekst-2); --plat-500:var(--dp-obrys-kontrolki); --plat-300:var(--dp-obrys-mocny); --plat-100:var(--dp-powierzchnia-2);
+  --green:var(--dp-sukces); --red:var(--dp-blad); --amber:var(--dp-uwaga); --steel:var(--dp-tekst-2); --purple:var(--dp-tekst-2); --blue:var(--dp-tekst-2);
+  --sh-1:0 1px 2px rgba(0,0,0,0.03);
+  --sh-2:0 2px 8px rgba(0,0,0,0.04);
+  --sh-3:0 8px 24px rgba(0,0,0,0.06);
+  --sh-gold:0 4px 20px rgba(181,161,124,0.15);
+  --ff:'Inter',system-ui,sans-serif;
+  --ff-s:'Cormorant Garamond',Georgia,serif;
+  --ff-m:'JetBrains Mono',Consolas,monospace;
+  --ease:cubic-bezier(0.4,0,0.2,1);
+  --r-sm:8px;
+  /* Decyzja Operatora 02.09: modul dzieli krój z powloka Huba, zamiast trzymac
+     wlasny. Nadpisujemy trzy zetony pisma tutaj, a nie w zetony.css — system
+     projektowy zostaje nienaruszony dla pozostalych zastosowan. Wszystkie trzy
+     rodziny sa juz zadeklarowane nizej jako @font-face i leza na dysku. */
+  --dp-ff-bazowa:'Inter',system-ui,sans-serif;
+  --dp-ff-naglowek:'Cormorant Garamond',Georgia,serif;
+  --dp-ff-mono:'JetBrains Mono',Consolas,monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:var(--ff)}
+body{font-family:var(--ff);background:var(--bg);color:var(--text);line-height:var(--dp-lh-bazowa);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;color:inherit}
+::-webkit-scrollbar{width:8px;height:8px}
+/* Uchwyt paska przewijania: rgba czerni — a 02-tokeny.md §5 zabrania czerni
+   absolutnej („skala kończy się na 07171B; czerń halacjuje na OLED”).
+   Obrys mocny to najbliższa rola: plama neutralna, widoczna, bez informacji. */
+::-webkit-scrollbar-thumb{background:var(--dp-obrys-mocny);border-radius:var(--dp-r-pigulka)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* SZKIELET */
+.ea-app{display:flex;flex-direction:column;height:100vh}
+.ea-header{display:flex;align-items:center;gap:18px;padding:10px 20px;
+  background:var(--card);border-bottom:1px solid var(--border);box-shadow:var(--sh-1);flex-shrink:0}
+.ea-body{display:flex;flex:1;min-height:0}
+
+/* NAGŁÓWEK */
+.ea-logo{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.ea-logo .ea-sygnet{flex-shrink:0;color:var(--dp-tekst,#0E3A43)}
+.ea-pusty .herb .ea-sygnet,.ea-pusty .herb .ea-herb-sygnet{color:var(--dp-tekst,#0E3A43);display:inline-flex;line-height:0}
+.ea-logo .marka{display:inline-flex;align-items:center;gap:9px;font-family:var(--ff);color:var(--dp-tekst,#0E3A43)}
+.ea-logo .marka .nazwa{font-size:var(--dp-fs-xl);font-weight:var(--dp-waga-mocna);letter-spacing:-0.01em}
+.ea-logo .marka .kreska{width:2px;height:19px;background:var(--gold);border-radius:1px;flex:0 0 2px}
+.ea-logo .marka .dom{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:2.2px;text-transform:uppercase}
+.ea-logo .dopisek{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:2.5px;text-transform:uppercase;color:var(--text-4)}
+.ea-hosty{display:flex;align-items:center;gap:14px;margin-left:6px}
+.ea-host{display:flex;align-items:center;gap:6px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--text-3);cursor:default}
+.ea-kropka{width:9px;height:9px;border-radius:var(--dp-r-kolo);background:var(--plat-300);box-shadow:0 0 0 2px var(--plat-100)}
+.ea-kropka.ok{background:var(--green);box-shadow:0 0 0 2px rgba(74,122,96,0.18)}
+.ea-kropka.blad{background:var(--red);box-shadow:0 0 0 2px rgba(160,64,64,0.18)}
+.ea-kropka.konfig{background:var(--amber);box-shadow:0 0 0 2px rgba(138,104,32,0.18)}
+.ea-header-prawa{margin-left:auto;display:flex;align-items:center;gap:10px}
+/* MIEJSCE 4 i 5: przyciski przeniesione do menu ⋯ (Pamięć, Dziennik, Biblioteka,
+   Skille). Zostają w dokumencie, bo menu otwiera je przez `.click()`; `display:none`
+   wyjmuje je z układu I z kolejności Tab, więc nie zostaje po nich pusty przystanek
+   dla klawiatury. Patrz komentarz przy samych przyciskach w <header>. */
+.ea-header-prawa .ea-w-menu{display:none}
+/* Grot rozwijania rysują dwa gradienty na currentColor, a nie obraz z wmurowaną barwą — obraz
+   nie dziedziczy color i w motywie ciemnym zostawał ciemny na ciemnym polu. background-color
+   musi być wypisany osobno, bo skrót background wyżej wyzerowałby background-image. Szczegóły:
+   10-decyzje-eadmin-html.md §6. */
+.ea-select,.ea-rozmowy select{appearance:none;background-color:var(--surface);border:1px solid var(--border);
+  border-radius:var(--dp-r-kontrolka);padding:7px 30px 7px 12px;font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text-2);
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),
+                   linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 16px) 55%,calc(100% - 11px) 55%;
+  background-size:5px 5px,5px 5px;
+  background-repeat:no-repeat;max-width:260px;
+  transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+/* Najechanie: pole nie miało go wcale — `.dp-pole:hover{border-color:var(--dp-tekst-3)}`. */
+.ea-select:hover,.ea-rozmowy select:hover{border-color:var(--dp-tekst-3)}
+/* Pola nie rysują własnego pierścienia fokusa: moduł ma jeden wspólny wskaźnik
+   (:where(…):focus-visible, kontur 2 px), a poświata na --gold-ghost dawała ok. 1,05:1.
+   Wyjątkiem jest .ea-kompozytor-wnetrze:focus-within, gdzie fokus przyjmuje textarea w środku.
+   Szczegóły: 10-decyzje-eadmin-html.md §7. */
+.ea-select:focus,.ea-rozmowy select:focus{border-color:var(--dp-fokus)}
+.ea-select:disabled,.ea-rozmowy select:disabled{background-color:var(--dp-wglebienie);color:var(--dp-tekst-3);cursor:not-allowed}
+.ea-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--dp-r-kontrolka);
+  font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);letter-spacing:0.02em;transition: background-color .18s var(--ease), border-color .18s var(--ease), color .18s var(--ease), box-shadow .18s var(--ease), opacity .18s var(--ease), transform .18s var(--ease), filter .18s var(--ease);
+  /* P1-26 + KROK 1 PILOT — akcja główna na atramencie marki.
+     --dp-tekst-na-dzialaniu na --dp-dzialanie = 11,88:1 (pomiar
+     z kontrasty.json, próg AA 4,5:1). Poprzednio granat Huba
+     --dn-marka, jeszcze wcześniej biel na złocie = 2,40:1.
+     Bursztyn zostaje obrysem i akcentem; jako TEKST wyłącznie
+     w odcieniu --dp-akcent-tekst (reguła wiążąca 02-tokeny.md §4). */
+  background:var(--dp-dzialanie);color:var(--dp-tekst-na-dzialaniu);
+  border:1px solid var(--dp-dzialanie);box-shadow:var(--sh-2)}
+.ea-btn:hover{background:var(--dp-dzialanie-najechanie);border-color:var(--gold);transform:translateY(-1px)}
+/* Czwarty stan przycisku (:active) wg .dp-przycisk z komponenty.css. translateY(0), nie (1px),
+   bo przycisk jest tu podniesiony o 1 px na najechaniu — powrót do zera to ten sam ruch w dół i
+   nie schodzi poniżej linii spoczynku (03-standard-css.md §4). Szczegóły: 10-decyzje-eadmin-
+   html.md §8. */
+.ea-btn:active{background:var(--dp-dzialanie-wcisniecie);transform:translateY(0)}
+.ea-btn.ghost{background:var(--surface);color:var(--text-2);border:1px solid var(--border);box-shadow:none}
+.ea-btn.ghost:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--text)}
+.ea-btn.ghost:active{background:var(--dp-powierzchnia-2);color:var(--text)}
+/* Odmiana niebezpieczna: tło i obrys z rodziny błędu, najechanie przez filter:brightness(),
+   tekst na --dp-tekst-na-bledzie. Kaskada: .ea-btn:hover (0,2,0) stoi wyżej niż .ea-btn.stop,
+   więc .ea-btn.stop:hover (0,2,1) musi jawnie powtórzyć tło. Szczegóły: 10-decyzje-eadmin-
+   html.md §9. */
+.ea-btn.stop{background:var(--dp-blad);border-color:var(--dp-blad);color:var(--dp-tekst-na-bledzie)}
+.ea-btn.stop:hover{background:var(--dp-blad);border-color:var(--dp-blad);filter:brightness(1.08)}
+.ea-btn.stop:active{filter:brightness(.94)}
+.ea-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+/* Przycisk nieaktywny nie może zostawiać śladu po najechaniu: .ea-btn:hover ma tę samą
+   specyficzność co :disabled i stoi wyżej. 04-komponenty.md wymaga, by pozostawał widoczny i
+   nie zmieniał położenia. Szczegóły: 10-decyzje-eadmin-html.md §10. */
+.ea-btn:disabled:hover{transform:none;filter:none;background:var(--dp-dzialanie);border-color:var(--dp-dzialanie)}
+.ea-btn.ghost:disabled:hover{background:var(--surface);border-color:var(--border);color:var(--text-2)}
+.ea-btn.stop:disabled:hover{background:var(--dp-blad);border-color:var(--dp-blad)}
+/* Jedyny odnośnik z klasą przycisku pozostaje elementem <a>, a podstawa.css podkreśla każdy
+   <a>. Selektor a.ea-btn (0,1,1) zdejmuje dekorację, nie ruszając deklaracji komponentu.
+   Szczegóły: 10-decyzje-eadmin-html.md §11. */
+a.ea-btn{text-decoration:none}
+
+/* E-1..E-4: panele boczne zwijalne (sesje / zadania w tle / pliki) */
+#ea-sesje-panel{width:0;flex-shrink:0;overflow:hidden;background:var(--sidebar-bg);
+  border-right:1px solid var(--border);display:flex;flex-direction:column;
+  transition:width .24s var(--ease)}
+#ea-sesje-panel.otwarty{width:260px}
+#ea-rail-prawy{width:0;flex-shrink:0;overflow:hidden;background:var(--sidebar-bg);
+  border-left:1px solid var(--border);display:flex;flex-direction:column;
+  transition:width .24s var(--ease)}
+#ea-rail-prawy.otwarty{width:380px}
+/* Zakładki railu są szerokie na własną treść (flex:0 0 auto), a nie dzielone po równo — przy
+   podziale dłuższa etykieta ucinała się. Sztywne min-width paska zdjęte: o szerokości decyduje
+   wyłącznie #ea-rail-prawy. Szczegóły: 10-decyzje-eadmin-html.md §12. */
+.ea-rail-tabbar{display:flex;align-items:stretch;gap:0;
+  border-bottom:1px solid var(--border);flex-shrink:0;min-width:0;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  scrollbar-width:none;-ms-overflow-style:none}
+.ea-rail-tabbar::-webkit-scrollbar{height:0;width:0}
+.ea-rail-tab{flex:0 0 auto;padding:11px 10px;background:none;border:none;cursor:pointer;
+  font:var(--dp-waga-mocna) var(--dp-fs-2xs)/var(--dp-lh-ciasna) var(--ff);letter-spacing:.04em;text-transform:uppercase;color:var(--text-3);
+  border-bottom:2px solid transparent;white-space:nowrap}
+.ea-rail-tab:hover:not(:disabled){color:var(--text)}
+.ea-rail-tab.aktywna{color:var(--gold-dark);border-bottom-color:var(--gold)}
+.ea-rail-tab:disabled{opacity:.4;cursor:not-allowed}
+.ea-rail-tresc{flex:1;overflow-y:auto;display:none;flex-direction:column;
+  padding:14px 12px 12px;min-width:380px}
+.ea-rail-tresc.aktywna{display:flex}
+.ea-rail-pusty{color:var(--text-4);font-size:var(--dp-fs-xs);text-align:center;padding:24px 12px}
+#ea-sesje-lista{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:4px}
+.ea-sesja-wiersz{display:flex;flex-direction:column;gap:3px;text-align:left;
+  background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);
+  padding:9px 11px;cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-sesja-wiersz:hover{border-color:var(--gold);background:var(--gold-ghost)}
+.ea-sesja-wiersz:disabled{opacity:.5;cursor:wait}
+.ea-sesja-tytul{font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ea-sesja-meta{display:flex;justify-content:space-between;gap:8px;
+  font-size:var(--dp-fs-2xs);color:var(--text-4)}
+.ea-sesja-meta code{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;max-width:140px}
+
+.ea-zad-wiersz{display:flex;flex-direction:column;gap:5px;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 11px;margin-bottom:6px}
+.ea-zad-gora{display:flex;align-items:center;justify-content:space-between;font-size:var(--dp-fs-2xs)}
+.ea-zad-stan{display:inline-flex;align-items:center;gap:5px;font-weight:var(--dp-waga-mocna);
+  text-transform:uppercase;letter-spacing:.03em;font-size:var(--dp-fs-2xs);padding:2px 7px;border-radius:var(--dp-r-pigulka);
+  border:1px solid var(--border);color:var(--text-3)}
+.ea-zad-stan.biegnie{color:var(--gold-dark);border-color:var(--gold)}
+/* KROK 3 PILOT, TYP 3 — stan „zakończone” niósł atrament działania
+   (--forest-2), a nie rodzinę SUKCESU. Plakietka opisuje stan rzeczy
+   (04-komponenty.md), więc bierze `.dp-plakietka--sukces`. Słowo w plakietce
+   („Zakończone” z ETYKIETY_STANU w eadmin-zadania.js) niesie stan niezależnie
+   od barwy — sprawdzone w kodzie, drugi nośnik jest. */
+.ea-zad-stan.ok{color:var(--dp-sukces);border-color:var(--dp-sukces)}
+.ea-zad-stan.blad{color:var(--red);border-color:var(--red)}
+.ea-zad-stan.przerw{color:var(--text-4)}
+.ea-zad-czas{color:var(--text-4);font-size:var(--dp-fs-2xs)}
+.ea-zad-kat{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--gold-dark)}
+.ea-zad-dol{display:flex;gap:10px;font-size:var(--dp-fs-2xs);color:var(--text-3);flex-wrap:wrap}
+.ea-zad-sub{color:var(--steel);font-weight:var(--dp-waga-mocna)}
+.ea-zad-wznow{align-self:flex-start;margin-top:2px;font-size:var(--dp-fs-2xs);color:var(--gold-dark);
+  background:none;border:none;cursor:pointer;text-decoration:underline;padding:0}
+.ea-zad-wznow:disabled{opacity:.5;cursor:wait}
+.ea-badge-licznik{position:absolute;top:-4px;right:-4px;background:var(--dp-akcent);color:var(--dp-tekst-na-akcencie);
+  font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);min-width:15px;height:15px;border-radius:var(--dp-r-pigulka);
+  display:flex;align-items:center;justify-content:center;padding:0 3px;border:1.5px solid var(--card)}
+#ea-toggle-zadania{position:relative}
+
+#ea-toggle-czynnosci{position:relative}
+#ea-toggle-czynnosci.zywy::after{content:'';position:absolute;top:5px;right:5px;
+  width:7px;height:7px;border-radius:var(--dp-r-kolo);background:var(--forest-2);
+  animation:ea-puls 1.2s infinite}
+/* MIEJSCE 1, druga wstęga: filtry Czynności stoją bezpośrednio pod paskiem
+   zakładek. Dwa rzędy nawigacji potrzebują oddechu, inaczej czytają się jako
+   jeden zlepek. Chipy zawijają się (zamiast wychodzić poza panel), mają
+   realny cel dotykowy (24 px zamiast ~19 px) i skalę --dp-fs-* z Fali 2. */
+.ea-czyn-filtry{display:flex;flex-wrap:wrap;align-items:center;gap:5px;flex-shrink:0;
+  margin:0 -12px 12px;padding:0 12px 11px;border-bottom:1px solid var(--border)}
+.ea-czyn-filtr{flex:0 0 auto;display:inline-flex;align-items:center;
+  border:1px solid var(--border);background:var(--surface);border-radius:var(--dp-r-karta);
+  padding:4px 10px;min-height:24px;
+  font:var(--dp-waga-mocna) var(--dp-fs-2xs)/1 var(--ff);letter-spacing:.02em;
+  color:var(--text-3);cursor:pointer;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-czyn-filtr:hover{background:var(--gold-ghost);color:var(--gold-dark)}
+/* Stan bieżący chipa nie może wisieć na samej barwie (04-komponenty.md, wymóg wspólny nr 3).
+   Drugim nośnikiem jest ptaszek z ::before oraz obrys w pełnym bursztynie, trzecim aria-pressed
+   z eadmin-czynnosci.js. Szczegóły: 10-decyzje-eadmin-html.md §13. */
+.ea-czyn-filtr.aktywny{background:var(--dp-akcent);border-color:var(--dp-akcent-tekst);color:var(--dp-tekst-na-akcencie)}
+.ea-czyn-filtr.aktywny::before{content:"\2713";margin-right:4px;font-weight:var(--dp-waga-mocna);line-height:1}
+/* Kaskada: `.ea-czyn-filtr:hover` (0,2,0) stoi WYŻEJ od `.aktywny` (też 0,2,0),
+   więc chip włączony nie zmieniał się pod kursorem — i tak ma zostać. Reguła
+   niżej (0,3,0) tylko to utrwala, żeby przyszła zmiana kolejności w arkuszu
+   nie zabrała włączonemu chipowi wyróżnienia. */
+.ea-czyn-filtr.aktywny:hover{background:var(--dp-akcent);color:var(--dp-tekst-na-akcencie)}
+.ea-czyn-lista{padding:0;overflow:auto}
+.ea-czyn-wiersz{background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);
+  padding:7px 10px;margin-bottom:6px}
+.ea-czyn-wiersz.blad{border-color:var(--dp-blad)}
+.ea-czyn-wiersz.ok{border-left:2px solid var(--forest-2)}
+.ea-czyn-wiersz .gora{display:flex;align-items:center;gap:6px}
+.ea-czyn-op{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);text-transform:uppercase;letter-spacing:.04em;
+  padding:1px 7px;border-radius:var(--dp-r-kontrolka);background:var(--surface);
+  border:1px solid var(--border);color:var(--text-3)}
+.ea-czyn-op.zapis{color:var(--dp-akcent-tekst);border-color:var(--dp-akcent);background:var(--dp-akcent-tlo)}
+.ea-czyn-op.odczyt{color:var(--steel)}
+.ea-czyn-op.subagent{color:var(--purple)}
+.ea-czyn-kat{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);text-transform:uppercase;color:var(--gold-dark)}
+.ea-czyn-wiersz .czas{margin-left:auto;font-size:var(--dp-fs-2xs);color:var(--text-4);font-family:var(--ff-m)}
+.ea-czyn-wiersz .opis{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--text-2);margin-top:3px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.ea-plik-wiersz{display:block;width:100%;text-align:left;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 11px;margin-bottom:6px;
+  cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-plik-wiersz:hover{border-color:var(--gold);background:var(--gold-ghost)}
+.ea-plik-gora{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ea-plik-rel{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--text);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ea-plik-stan{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);text-transform:uppercase;color:var(--steel);white-space:nowrap}
+.ea-plik-stan.nowy{color:var(--dp-sukces)}
+.ea-plik-dol{font-size:var(--dp-fs-2xs);color:var(--text-4);margin-top:3px}
+.ea-pliki-diff{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);min-height:300px}
+.ea-pliki-kol{background:var(--card);padding:12px;overflow:auto}
+.ea-pliki-kol h5{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);text-transform:uppercase;letter-spacing:.05em;
+  color:var(--text-3);margin-bottom:8px}
+.ea-pliki-kol pre{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);white-space:pre-wrap;
+  word-break:break-word;color:var(--text-2);line-height:var(--dp-lh-bazowa)}
+
+.ea-upr-grupa{display:flex;align-items:center;gap:2px;padding:2px;
+  border:1px solid var(--border);border-radius:var(--dp-r-lg);background:var(--surface);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.02)}
+.ea-upr-pig{border:1px solid transparent;background:none;cursor:pointer;
+  padding:3px 9px;border-radius:var(--dp-r-karta);font:var(--dp-waga-mocna) var(--dp-fs-2xs)/var(--dp-lh-ciasna) var(--ff);color:var(--text-3);
+  /* KROK 2 PILOT — interlinia CELOWO nadpisuje tę ze skrótu `font` wyżej.
+     Pigułka jest jednowierszowa (`nowrap`), więc interlinia decyduje wyłącznie
+     o jej wysokości. Ze skali systemu bierzemy stopień najbliższy dawnym 1,4:
+     --dp-lh-naglowka 1,25 (Δ −1,7 px), a nie --dp-lh-bazowa 1,6 (Δ +2,2 px) —
+     ta druga rozepchnęłaby świeżo uporządkowany pasek uprawnień. */
+  line-height:var(--dp-lh-naglowka);white-space:nowrap;display:flex;align-items:center;gap:5px;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-upr-pig:hover{background:var(--gold-ghost);color:var(--gold-dark)}
+/* Ten sam brak drugiego nośnika co w filtrze wyżej. Reguły .ea-upr-pig, .ea-upr-grupa i .ea-
+   upr-profil nie mają dziś kodu, który by je tworzył — doprowadzone do zgodności, nie usunięte;
+   usuwanie martwych reguł to osobna decyzja. Szczegóły: 10-decyzje-eadmin-html.md §14. */
+.ea-upr-pig.aktywna{background:var(--dp-akcent);border-color:var(--dp-akcent-tekst);
+  color:var(--dp-tekst-na-akcencie);box-shadow:var(--sh-1)}
+.ea-upr-pig.aktywna::before{content:"\2713";margin-right:2px;line-height:1}
+.ea-upr-profil{font:var(--dp-waga-mocna) var(--dp-fs-2xs)/var(--dp-lh-ciasna) var(--ff);color:var(--text-3);background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--dp-r-karta);padding:3px 8px;cursor:pointer}
+/* Poniżej progu panele nie znikają (było width:0, czyli przyciski nagłówka były bez efektu),
+   tylko otwierają się jako szuflada nakładkowa: sesje od lewej, rail od prawej. Zamykanie
+   klikiem poza panelem: eadmin-most.js. Szczegóły: 10-decyzje-eadmin-html.md §15. */
+@media(max-width:1400px){
+  .ea-body{position:relative}
+  #ea-sesje-panel.otwarty,#ea-rail-prawy.otwarty{position:absolute;top:0;bottom:0;
+    width:min(380px,92vw);z-index:var(--dp-z-popover,100);box-shadow:var(--sh-3);
+    transition:none}
+  #ea-sesje-panel.otwarty{left:0;right:auto}
+  #ea-rail-prawy.otwarty{right:0;left:auto}
+  /* Treść railu ma sztywne 380 px, żeby przy animacji otwierania panel nie przelewał się przez
+     reflow. W trybie szuflady panel bywa węższy, więc minimum musi zejść tu do zera — inaczej
+     rodzic z overflow:hidden ucinałby prawą krawędź listy. Szczegóły: 10-decyzje-eadmin-html.md
+     §16. */
+  #ea-rail-prawy.otwarty .ea-rail-tresc{min-width:0}
+}
+
+/* LEWY PANEL: ŚRODOWISKO */
+.ea-panel{width:308px;flex-shrink:0;background:var(--sidebar-bg);border-right:1px solid var(--border);
+  overflow-y:auto;padding:16px 14px 24px;display:flex;flex-direction:column;gap:18px}
+.ea-sekcja h3{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:2px;text-transform:uppercase;
+  color:var(--gold-dark);margin-bottom:9px;display:flex;align-items:center;gap:8px}
+.ea-sekcja h3::after{content:'';flex:1;height:1px;background:var(--border)}
+.ea-karta{background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:11px;box-shadow:var(--sh-1)}
+
+.ea-katalog-plakietka{display:flex;align-items:center;gap:8px;background:var(--gold-ghost);
+  border:1px solid var(--gold-light);border-radius:var(--dp-r-kontrolka);padding:8px 10px;margin-bottom:9px}
+.ea-katalog-plakietka .ik{color:var(--gold-dark);flex-shrink:0}
+.ea-katalog-plakietka code{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--gold-dark);
+  font-weight:var(--dp-waga-srednia);word-break:break-all;line-height:var(--dp-lh-bazowa)}
+.ea-sciezka-wiersz{display:flex;gap:6px;margin-bottom:8px}
+.ea-sciezka-wiersz input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);
+  padding:7px 10px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);min-width:0}
+.ea-sciezka-wiersz input:focus{border-color:var(--dp-fokus)}
+.ea-korzenie{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.ea-korzen{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-srednia);padding:3px 8px;border-radius:var(--dp-r-pigulka);
+  background:var(--surface);border:1px solid var(--border);color:var(--text-3);transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-korzen:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-ghost)}
+.ea-drzewo{max-height:260px;overflow-y:auto;border:1px solid var(--border-subtle);border-radius:var(--dp-r-kontrolka);
+  background:var(--surface);font-family:var(--ff-m);font-size:var(--dp-fs-2xs)}
+.ea-drzewo-naglowek{position:sticky;top:0;display:flex;align-items:center;gap:6px;background:var(--card);
+  border-bottom:1px solid var(--border-subtle);padding:5px 8px;color:var(--text-3);font-size:var(--dp-fs-2xs)}
+.ea-drzewo-naglowek button{color:var(--gold-dark);font-weight:var(--dp-waga-mocna)}
+.ea-drzewo-naglowek code{word-break:break-all}
+.ea-wpis{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:4px 8px;
+  border-bottom:1px solid var(--border-subtle);transition:background .12s}
+.ea-wpis:hover{background:var(--gold-ghost)}
+.ea-wpis .ik{flex-shrink:0;color:var(--gold-dark)}
+.ea-wpis.plik{color:var(--text-4);cursor:default}
+.ea-wpis.plik .ik{color:var(--plat-500)}
+.ea-wpis span.nazwa{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ea-wpis span.rozm{font-size:var(--dp-fs-2xs);color:var(--text-4)}
+
+.ea-przelacznik{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 4px}
+.ea-przelacznik + .ea-przelacznik{border-top:1px solid var(--border-subtle)}
+.ea-przelacznik .op{display:flex;flex-direction:column;gap:1px}
+.ea-przelacznik .op b{font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text)}
+.ea-przelacznik .op small{font-size:var(--dp-fs-2xs);color:var(--text-4);line-height:var(--dp-lh-naglowka)}
+.ea-suwak{position:relative;width:38px;height:21px;border-radius:var(--dp-r-pigulka);background:var(--plat-300);
+  transition:background .18s var(--ease);flex-shrink:0}
+/* Przełącznik: płaski bursztyn zamiast gradientu (zakaz z 02-tokeny.md §5) i gałka bez wpisanej
+   bieli. Drugim nośnikiem stanu jest położenie gałki, nie barwa. Szczegóły: 10-decyzje-eadmin-
+   html.md §17. */
+.ea-suwak::after{content:'';position:absolute;top:2.5px;left:3px;width:16px;height:16px;border-radius:var(--dp-r-kolo);
+  background:var(--dp-panel);box-shadow:var(--sh-2);transition:transform .18s var(--ease)}
+.ea-suwak.wl{background:var(--dp-akcent)}
+.ea-suwak.wl::after{transform:translateX(16px)}
+/* KROK 3 PILOT, TYP 4 — komunikat (`.dp-komunikat--uwaga`). Tło i obrys były
+   mieszankami rgba(138,104,32,…), czyli dawnym --amber przy 7% i 20% krycia.
+   Rodzina uwagi ma w systemie własne tło (--dp-uwaga-tlo) i własny obrys. */
+.ea-uwaga{font-size:var(--dp-fs-2xs);color:var(--dp-uwaga);background:var(--dp-uwaga-tlo);border:1px solid var(--dp-uwaga);
+  border-radius:var(--dp-r-kontrolka);padding:6px 9px;margin-top:8px;line-height:var(--dp-lh-bazowa);display:none}
+.ea-uwaga.widoczna{display:block}
+.ea-plakietka-zmiana{display:none;margin-top:8px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--gold-dark);
+  background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:var(--dp-r-pigulka);padding:4px 10px;text-align:center}
+.ea-plakietka-zmiana.widoczna{display:block;animation:ea-mig .4s var(--ease)}
+@keyframes ea-mig{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+.ea-dodatkowe{margin-top:6px}
+.ea-dodatkowe .wiersz{display:flex;align-items:center;gap:6px;padding:4px 0;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--text-2)}
+.ea-dodatkowe .wiersz code{flex:1;word-break:break-all}
+.ea-dodatkowe .wiersz button{color:var(--red);font-weight:var(--dp-waga-mocna);font-size:var(--dp-fs-sm);padding:0 4px}
+.ea-dodatkowe .dodaj{display:flex;gap:6px;margin-top:6px}
+.ea-dodatkowe .dodaj input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);
+  padding:5px 8px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);min-width:0}
+.ea-dodatkowe .dodaj input:focus{border-color:var(--gold)}
+.ea-btn.maly{padding:5px 10px;font-size:var(--dp-fs-2xs)}
+
+.ea-profile{display:flex;flex-direction:column;gap:7px}
+.ea-profil{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);
+  border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 12px;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-profil:hover{border-color:var(--gold);box-shadow:var(--sh-gold);transform:translateY(-1px)}
+.ea-profil .ik{width:30px;height:30px;border-radius:var(--dp-r-kontrolka);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ea-profil.pelny .ik{background:var(--dp-dzialanie);color:var(--dp-tekst-na-dzialaniu)}
+.ea-profil.odczyt .ik{background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-profil.zamkniety .ik{background:var(--plat-100);color:var(--plat-700)}
+.ea-profil b{font-size:var(--dp-fs-xs);display:block}
+.ea-profil small{font-size:var(--dp-fs-2xs);color:var(--text-4)}
+
+/* GŁÓWNA KOLUMNA */
+.ea-glowna{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--bg);position:relative}
+.ea-transkrypt{flex:1;overflow-y:auto;padding:26px 34px 14px;scroll-behavior:smooth}
+/* B2: przycisk „↓ nowe wiadomości" — ukryty domyślnie, nad paskiem stanu */
+.ea-nowe-wiadomosci{position:absolute;left:50%;transform:translateX(-50%) translateY(6px);
+  /* P3-17: odstep liczony od realnej wysokosci dolnej strefy (pasek stanu +
+     kompozytor), ktora mierzy eadmin.js i podaje w --ea-dol-h. Wartosc
+     zapasowa 138px+12px = dotychczasowe 150px, gdy JS nie zdazy zmierzyc. */
+  bottom:calc(var(--ea-dol-h,138px) + 12px);z-index:var(--dp-z-pasek,20);display:none;align-items:center;gap:7px;padding:7px 14px;
+  font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--bg);background:var(--gold-dark);
+  border:none;border-radius:var(--dp-r-pigulka);box-shadow:var(--sh-3);cursor:pointer;
+  opacity:0;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+.ea-nowe-wiadomosci.widoczny{display:inline-flex;opacity:1;transform:translateX(-50%) translateY(0)}
+.ea-nowe-wiadomosci:hover{background:var(--gold)}
+.ea-nowe-wiadomosci svg{flex-shrink:0}
+/* B1: dyskretny wskaźnik „wiadomość w kolejce" */
+.ea-kolejka-wskaznik{font-size:var(--dp-fs-2xs);color:var(--gold-dark);font-weight:var(--dp-waga-mocna);
+  margin-bottom:8px;padding:5px 9px;border-radius:var(--dp-r-kontrolka);
+  background:var(--gold-ghost);border:1px solid var(--gold-ghost)}
+/* B1+: miękka pauza auto-kolejki (Wstrzymaj / Wznów) */
+.ea-pauza-pasek{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ea-btn-pauza{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);padding:4px 11px;border-radius:var(--dp-r-kontrolka);
+  border:1px solid var(--border);background:var(--card);color:var(--text-3);cursor:pointer;
+  transition:background .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.ea-btn-pauza:hover:not(:disabled){background:var(--gold-ghost);color:var(--text-2);border-color:var(--gold-light)}
+.ea-btn-pauza:disabled{opacity:.42;cursor:default}
+.ea-btn-pauza.aktywny{background:var(--gold-dark);color:var(--text-inv);border-color:var(--gold-dark)}
+.ea-pauza-plakietka{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--text-inv);
+  background:var(--gold-dark);padding:3px 10px;border-radius:var(--dp-r-pigulka);letter-spacing:.02em}
+.ea-kompozytor.wstrzymane .ea-pauza-pasek{background:var(--gold-ghost);
+  border:1px solid var(--gold-light);border-radius:var(--dp-r-kontrolka);padding:6px 8px}
+/* Auto-kolejka w nagłówku: stan podany słowem, nie samą barwą (04-komponenty.md, wymóg wspólny
+   nr 3), i jeden przycisk działania. Para Wstrzymaj/Wznów jest przełącznikiem, więc pokazywane
+   jest tylko działanie dostępne. Szczegóły: 10-decyzje-eadmin-html.md §18. */
+.ea-autokolejka{display:inline-flex;align-items:center;gap:8px;font-size:var(--dp-fs-2xs);color:var(--text-3);white-space:nowrap}
+.ea-autokolejka:empty{display:none}
+.ea-autokolejka .ea-pauza-pasek{display:inline-flex;align-items:center;gap:8px;margin:0}
+.ea-autokolejka .ea-autokolejka-etyk{font-weight:var(--dp-waga-mocna);letter-spacing:.06em;text-transform:uppercase;color:var(--text-4)}
+.ea-autokolejka .ea-autokolejka-stan{font-weight:var(--dp-waga-srednia);color:var(--text-3)}
+.ea-autokolejka .ea-autokolejka-stan::before{content:'\25CB';margin-right:4px}
+.ea-autokolejka .ea-autokolejka-stan::after{content:'wstrzymana'}
+.ea-autokolejka:has(#ea-wstrzymaj:not(:disabled)) .ea-autokolejka-stan{display:none}
+.ea-autokolejka .ea-pauza-plakietka{background:var(--dp-sukces-tlo);color:var(--dp-sukces);padding:3px 9px;letter-spacing:0;font-weight:var(--dp-waga-srednia)}
+.ea-autokolejka .ea-btn-pauza{height:32px;padding:0 12px;border-radius:var(--dp-r-kontrolka);font-size:var(--dp-fs-xs);
+  background:transparent;color:var(--text-2);border-color:var(--border)}
+.ea-autokolejka .ea-btn-pauza.aktywny{background:transparent;color:var(--text-2);border-color:var(--border)}
+.ea-autokolejka .ea-btn-pauza.aktywny:hover{background:var(--dp-powierzchnia-2);color:var(--text);border-color:var(--dp-obrys-kontrolki,var(--border))}
+.ea-autokolejka .ea-btn-pauza:disabled{display:none}
+/* Nagłówek ma stałą listę kontrolek i nie zawija; w nakładce Huba moduł bywa
+   węższy o pasek boczny. Poniżej 1320 px schodzi słowo stanu (przycisk sam
+   mówi, co można zrobić), poniżej 1120 px także etykieta modułowa — zostaje
+   przycisk z pełnym `title` i plakietka „aktywna” z aria-live. */
+@media(max-width:1320px){.ea-autokolejka .ea-autokolejka-stan{display:none}}
+@media(max-width:1120px){.ea-autokolejka .ea-autokolejka-etyk{display:none}}
+/* Poniżej 900 px kompozytor nie miał żadnej reguły: chipy łamały się na trzy
+   wiersze, a pływający element powłoki (offset 172 px) wchodził na pole wpisu. */
+@media(max-width:900px){
+  .ea-kompozytor{padding:4px 12px 12px}
+  .ea-kompozytor-wnetrze{padding:6px 8px 8px}
+  .ea-kompozytor .ea-chipy{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 4px 2px}
+  .ea-kompozytor .ea-chipy::-webkit-scrollbar{height:0}
+  /* Pasek przewijania jest tu celowo ukryty, więc jedynym znakiem, że rząd
+     chipów ma ciąg dalszy, jest wygaszona krawędź. Wygaszamy TĘ stronę, po
+     której coś jeszcze jest: bez tego chip przy krawędzi zostaje ucięty w pół
+     słowa twardą linią i wygląda jak błąd rysowania. Klasy zakłada
+     eadmin-kompozytor.js po pomiarze. Układ i wysokość bez zmian — decyzja
+     o zawijaniu (§20.8, §20.14) zostaje przy Operatorze. */
+  .ea-kompozytor .ea-chipy.ea-chipy-prawo{
+    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  .ea-kompozytor .ea-chipy.ea-chipy-lewo{
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);
+    mask-image:linear-gradient(90deg,transparent,#000 26px)}
+  .ea-kompozytor .ea-chipy.ea-chipy-lewo.ea-chipy-prawo{
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
+  .ea-kompozytor .ea-chipy .odstep{flex:0 0 4px}
+  .ea-kompozytor .ea-chipy .ea-chip{flex-shrink:0}
+  .ea-kompozytor .ea-chipy .ea-chip-katalog{flex-shrink:1;min-width:6rem}
+  .ea-kompozytor .ea-chipy .ea-chip-katalog .ea-chip-tekst{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ea-kompozytor textarea{min-height:44px}
+  html body.dcz-gosc-eadmin #dcz-fab{bottom:225px}
+  html body.dcz-gosc-eadmin #dcz-pop{bottom:290px;max-height:calc(100vh - 330px)}
+}
+@media(max-width:430px){
+  .ea-kompozytor-stopka{gap:6px;margin-top:6px}
+  .ea-kompozytor-stopka .prawa{gap:6px}
+  .ea-kompozytor .ea-chipy .ea-chip-katalog{min-width:4.5rem}
+  html body.dcz-gosc-eadmin #dcz-fab{bottom:265px}
+  html body.dcz-gosc-eadmin #dcz-pop{bottom:330px;max-height:calc(100vh - 370px)}
+}
+/* Pasek górny nie miał reguły węższej niż 1120 px: grupa prawa ma stałe 640 px
+   i nie kurczy się, więc dokument dostawał twardą podłogę 896 px i przewijał się
+   w poziomie na każdym oknie węższym. Grupa zachowuje się teraz jak rząd chipów
+   kompozytora — jeden wiersz z przewijaniem — a nagłówek łamie się na dwa rzędy. */
+@media(max-width:900px){
+  .ea-header{flex-wrap:wrap;row-gap:8px;gap:10px;padding:8px 12px}
+  .ea-hosty{margin-left:0;gap:8px}
+  .ea-header-prawa{margin-left:0;width:100%;justify-content:flex-start;
+    flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding-bottom:2px}
+  .ea-header-prawa::-webkit-scrollbar{height:0}
+  .ea-header-prawa>*{flex-shrink:0}
+}
+@media(max-width:560px){
+  .ea-header{padding:8px 10px;gap:8px}
+  .ea-logo .dopisek{display:none}
+}
+/* Skala wysokosci kontrolek — trzy stopnie (chipy i zakładki; przyciski
+   i ikony; akcja główna), wymuszane przez min-height. Powód, wcześniejsze
+   osiem wysokości i wyjątek listy (.ea-sesja-wiersz):
+   robocze/audyt-pilot/10-decyzje-eadmin-html.md §47. */
+:root{--dp-h-kontrolka-sm:28px;--dp-h-kontrolka:34px;--dp-h-kontrolka-lg:40px}
+/* Prefiks body podnosi swoistosc do 0,1,1: arkusze wstrzykiwane przez skrypty
+   modulu sa jednoklasowe (0,1,0) i ladowane pozniej, wiec bez tego wygrywalyby
+   kolejnoscia. Ten sam mechanizm opisuje komentarz przy mostku zetonow. */
+body .ea-tab-odswiez,body .ea-tab-reset,body .ea-chip,body .ea-karta-nowa,
+body .ea-uzycie,body .ea-tab-btn,body .ea-btn,body .ea-ikona-btn,
+body .ea-btn-pauza,body .ea-spinacz,body .ea-rail-tab{
+  padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;justify-content:center}
+body .ea-tab-odswiez,body .ea-tab-reset,body .ea-chip,body .ea-karta-nowa,
+body .ea-uzycie,body .ea-tab-btn{height:var(--dp-h-kontrolka-sm)}
+body .ea-btn,body .ea-ikona-btn,body .ea-btn-pauza,body .ea-spinacz,
+body .ea-rail-tab{height:var(--dp-h-kontrolka)}
+body .ea-btn.ea-wyslij,body .ea-btn.ea-grot{height:var(--dp-h-kontrolka-lg)}
+
+.ea-header-prawa .ea-btn{white-space:nowrap}
+.ea-transkrypt-wnetrze{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+
+.ea-pusty{margin:60px auto;text-align:center;color:var(--text-4);max-width:460px}
+.ea-pusty .herb{font-family:var(--ff-s);font-size:var(--dp-fs-3xl);color:var(--gold);margin-bottom:6px}
+.ea-pusty h2{font-family:var(--ff-s);font-size:var(--dp-fs-xl);font-weight:var(--dp-waga-mocna);color:var(--text-2);margin-bottom:8px}
+.ea-pusty p{font-size:var(--dp-fs-base);line-height:var(--dp-lh-luzna)}
+
+/* Otoczka wpisu Operatora musi być kolumną flex dociśniętą do prawej: align-self dymka działa
+   wyłącznie względem rodzica flex, a otoczka była bezstylowym blokiem — wypowiedzi Operatora
+   lądowały po lewej, a pasek mini-akcji rozciągał się na całą szerokość. Szczegóły: 10-decyzje-
+   eadmin-html.md §19. */
+.ea-wpis-operatora-otoczka{align-self:stretch;display:flex;flex-direction:column;
+  align-items:flex-end;gap:5px;min-width:0}
+/* Dymek Operatora: płaska plama akcentu zamiast gradientu (zakaz 02-tokeny.md §5) i tekst na
+   --dp-tekst-na-akcencie. Biel na --dp-akcent dawała ok. 2,0:1, więc górna część dymka była
+   poniżej progu AA. Szczegóły: 10-decyzje-eadmin-html.md §20. */
+.ea-wpis-operatora{align-self:flex-end;max-width:78%;background:var(--dp-akcent);
+  color:var(--dp-tekst-na-akcencie);border-radius:var(--dp-r-karta) var(--dp-r-karta) var(--dp-r-mikro) var(--dp-r-karta);padding:11px 16px;font-size:var(--dp-fs-sm);
+  box-shadow:var(--dp-cien-2);white-space:pre-wrap;word-break:break-word}
+.ea-wpis-info{align-self:center;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--text-4);background:var(--surface);
+  border:1px dashed var(--border);border-radius:var(--dp-r-pigulka);padding:4px 14px}
+.ea-wpis-modelu{align-self:stretch;max-width:100%}
+.ea-wpis-modelu .naglowek-biegu{display:flex;align-items:center;gap:8px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);
+  color:var(--text-4);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px}
+.ea-wpis-modelu .naglowek-biegu .znak{font-family:var(--ff-s);font-size:var(--dp-fs-base);color:var(--gold);text-transform:none;letter-spacing:0}
+.ea-tresc{background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-mikro) var(--dp-r-karta) var(--dp-r-karta) var(--dp-r-karta);
+  padding:14px 18px;font-size:var(--dp-fs-sm);box-shadow:var(--sh-1);overflow-wrap:break-word}
+.ea-tresc p{margin:0 0 9px}.ea-tresc p:last-child{margin-bottom:0}
+.ea-tresc ul,.ea-tresc ol{margin:0 0 9px 20px}
+/* Nagłówki transkryptu mają rozmiary wypisane jawnie (20/17/15), bo podstawa.css stopniuje
+   h1-h3 do 38/30/24 px, co nad treścią 13 px nie jest hierarchią. Wartości bezwzględne czynią
+   je niezależnymi od suwaka wielkości pisma. Szczegóły: 10-decyzje-eadmin-html.md §21. */
+.ea-tresc h1,.ea-tresc h2,.ea-tresc h3{font-family:var(--ff-s);color:var(--text);
+  line-height:var(--dp-lh-naglowka);margin:10px 0 6px}
+.ea-tresc h1{font-size:var(--dp-fs-lg)}
+.ea-tresc h2{font-size:var(--dp-fs-md)}
+.ea-tresc h3{font-size:var(--dp-fs-base)}
+.ea-tresc code{font-family:var(--ff-m);font-size:var(--dp-fs-xs);background:var(--gold-ghost);color:var(--gold-dark);
+  padding:1px 5px;border-radius:var(--dp-r-mikro);border:1px solid var(--border)}
+.ea-blok-kodu{position:relative;margin:10px 0;border-radius:var(--dp-r-kontrolka);overflow:hidden;border:1px solid var(--forest-2)}
+/* Powierzchnia atramentowa: tekst bierze żetony --dp-atrament-*, a nie zielonkawe biele dobrane
+   ręcznie do zieleni sprzed zmiany marki. Cztery role tej powierzchni nazwane są w bloku
+   żetonów kroku 3. Szczegóły: 10-decyzje-eadmin-html.md §22. */
+.ea-blok-kodu pre{background:var(--dp-atrament);color:var(--dp-atrament-tekst);font-family:var(--ff-m);font-size:var(--dp-fs-xs);
+  line-height:var(--dp-lh-bazowa);padding:14px 16px;overflow-x:auto;white-space:pre}
+.ea-blok-kodu pre code{background:none;border:none;color:inherit;padding:0;font-size:inherit}
+/* Przycisk „Kopiuj” nad blokiem kodu: tło i obrys były dwiema mieszankami
+   rgba na dawnym złocie (E0D0A8 przy 35% i 18%), więc po zmianie marki
+   dobierały się do niczego. Teraz obrys i etykieta biorą żeton bursztynu
+   na atramencie (7,68:1), a najechanie niesie WYPEŁNIENIE zamiast innej
+   przezroczystości — czyli zmianę widoczną, a nie odcieniową. */
+.ea-kopiuj{position:absolute;top:7px;right:7px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--dp-atrament-akcent);
+  background:transparent;border:1px solid var(--dp-atrament-obrys);border-radius:var(--dp-r-mikro);padding:3px 9px;
+  transition:background .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease)}
+.ea-kopiuj:hover{background:var(--dp-atrament-obrys);color:var(--dp-atrament-tekst);border-color:var(--dp-atrament-akcent)}
+
+.ea-dzialanie{margin:7px 0;border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);background:var(--surface);overflow:hidden}
+.ea-dzialanie summary{list-style:none;display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;
+  font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--text-2);user-select:none}
+.ea-dzialanie summary::-webkit-details-marker{display:none}
+.ea-dzialanie summary .strzalka{color:var(--gold-dark);font-size:var(--dp-fs-2xs);transition:transform .15s;flex-shrink:0}
+.ea-dzialanie[open] summary .strzalka{transform:rotate(90deg)}
+.ea-dzialanie summary .narz{font-weight:var(--dp-waga-mocna);color:var(--gold-dark);flex-shrink:0}
+.ea-dzialanie summary .arg{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-3)}
+.ea-dzialanie .wynik{border-top:1px solid var(--border-subtle);background:var(--dp-atrament);color:var(--dp-atrament-tekst-2);
+  font-family:var(--ff-m);font-size:var(--dp-fs-2xs);line-height:var(--dp-lh-bazowa);padding:9px 12px;white-space:pre-wrap;word-break:break-word}
+.ea-dzialanie .wynik.czeka{color:var(--text-4);background:var(--card);font-style:italic}
+/* Błąd narzędzia na ciemnym tle. --dp-blad (99201A) jest stopniem DO TEKSTU
+   NA JASNYM tle — na atramencie dałby 1,4:1. Rodzina błędu ma jaśniejszy
+   stopień i to on siedzi pod nazwą --dp-atrament-blad (8,74:1).
+   Sama barwa i tak nie jest jedynym nośnikiem: treść wyniku zaczyna się od
+   komunikatu błędu narzędzia, a wiersz nagłówka niesie nazwę narzędzia. */
+.ea-dzialanie .wynik.blad{color:var(--dp-atrament-blad)}
+.ea-migacz{display:inline-block;width:8px;height:15px;background:var(--gold);margin-left:2px;
+  vertical-align:text-bottom;animation:ea-kursor 1s steps(2) infinite}
+@keyframes ea-kursor{0%{opacity:1}50%{opacity:0}}
+.ea-stopka-biegu{display:flex;align-items:center;flex-wrap:wrap;gap:14px;min-height:26px;font-size:var(--dp-fs-2xs);color:var(--text-4);margin-top:4px;padding-left:4px}
+.ea-stopka-biegu b{color:var(--text-3)}
+.ea-stopka-biegu .blad{color:var(--red);font-weight:var(--dp-waga-mocna)}
+
+/* PASEK STANU BIEGU */
+/* Wskaźnik biegu na karcie: zdjęty !important (03-standard-css.md §3 dopuszcza go w dwóch
+   miejscach, a tu nie bronił niczego) oraz dwie wartości sprzed zmiany marki. Drugi nośnik przy
+   wyłączonym ruchu wymaga oględzin na ekranie. Szczegóły: 10-decyzje-eadmin-html.md §23. */
+.ea-karta .kropka-sesji.bieg{background:var(--dp-akcent);box-shadow:0 0 0 3px var(--dp-akcent-tlo);animation:eaKartaBieg 1.2s ease-in-out infinite}
+@keyframes eaKartaBieg{0%,100%{opacity:1}50%{opacity:.35}}
+.ea-pasek-stanu{display:none}
+.ea-pasek-stanu.bieg-trwa{flex-shrink:0;background:var(--surface);border-top:1px solid var(--border);
+  font-size:var(--dp-fs-2xs);color:var(--text-3)}
+/* treść paska wyrównana do TEJ SAMEJ wyśrodkowanej kolumny 920px co kompozytor
+   (wcięcie 15px = 1px ramka + 14px padding karty kompozytora → wyrównanie treści). */
+.ea-pasek-stanu-wnetrze{max-width:920px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:7px 15px}
+.ea-tryb-btn{display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:var(--dp-r-pigulka);
+  border:1px solid var(--border);background:var(--card);color:var(--text-3);font-size:var(--dp-fs-2xs);
+  font-weight:var(--dp-waga-mocna);cursor:pointer;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-tryb-btn:hover{border-color:var(--gold);color:var(--gold-dark)}
+/* Blok myślenia schodzi z fioletu na powierzchnię neutralną: fiolet byłby szóstą rodziną
+   barwną, zakazaną przez 02-tokeny.md §5. Odrębność niosą obrys po lewej, kursywa, mniejszy
+   stopień pisma i nagłówek z ikoną. Szczegóły: 10-decyzje-eadmin-html.md §24. */
+.ea-mysl{margin:8px 0;padding:10px 14px;border-left:3px solid var(--dp-obrys-mocny);
+  background:var(--dp-powierzchnia-2);border-radius:0 var(--dp-r-kontrolka) var(--dp-r-kontrolka) 0;
+  font-style:italic;color:var(--text-3);font-size:var(--dp-fs-xs);line-height:var(--dp-lh-bazowa);white-space:pre-wrap}
+.ea-mysl .etyk{font-style:normal;font-weight:var(--dp-waga-mocna);font-size:var(--dp-fs-2xs);letter-spacing:1px;
+  text-transform:uppercase;color:var(--purple);margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.ea-verbose-link{display:inline-block;margin-top:4px;font-size:var(--dp-fs-2xs);color:var(--gold-dark);
+  cursor:pointer;text-decoration:underline;background:none;border:none;padding:0}
+.ea-akcje-skrot{padding:8px 12px;background:var(--surface);border-radius:var(--dp-r-kontrolka);font-size:var(--dp-fs-xs);
+  color:var(--text-3);cursor:pointer;margin:6px 0}
+.ea-akcje-skrot:hover{background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-pasek-stanu .kat{display:flex;align-items:center;gap:6px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);
+  color:var(--gold-dark);font-weight:var(--dp-waga-srednia);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:44%}
+.ea-znaczki{display:flex;gap:6px}
+.ea-znaczek{display:inline-flex;align-items:center;gap:4px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:.5px;
+  padding:2.5px 9px;border-radius:var(--dp-r-pigulka);border:1px solid var(--border);background:var(--card);color:var(--text-4)}
+.ea-znaczek.wl{background:var(--gold-ghost);border-color:var(--gold-light);color:var(--gold-dark)}
+/* Gradient jako tło komponentu jest zakazany (02-tokeny.md §5). Tu i w czterech miejscach niżej
+   wchodzi płaska plama atramentu z żetonu, a tekst bierze żeton pary do niej. Odróżnienie .wl
+   od .wl.pelny niesie przeciwstawienie plam. Szczegóły: 10-decyzje-eadmin-html.md §25. */
+.ea-znaczek.wl.pelny{background:var(--dp-dzialanie);color:var(--dp-tekst-na-dzialaniu);border-color:var(--dp-dzialanie)}
+.ea-czas-biegu{margin-left:auto;display:none;align-items:center;gap:7px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--gold-dark);font-weight:var(--dp-waga-mocna)}
+.ea-czas-biegu.aktywny{display:inline-flex}
+.ea-czas-biegu .pulsar{width:8px;height:8px;border-radius:var(--dp-r-kolo);background:var(--gold);animation:ea-puls 1.1s infinite}
+@keyframes ea-puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.75)}}
+
+/* KOMPOZYTOR */
+/* Kompozytor jest polem zadokowanym pod kolumną rozmowy, w tej samej szerokości i na tym samym
+   tle — nie kartą pływającą. Obrys jak kontrolki, bez cienia. Szczegóły: 10-decyzje-eadmin-
+   html.md §26. */
+.ea-kompozytor{flex-shrink:0;padding:4px 34px 16px;background:var(--bg)}
+.ea-kompozytor-wnetrze{max-width:920px;margin:0 auto;background:var(--card);border:1px solid var(--dp-obrys-kontrolki,var(--border));
+  border-radius:var(--dp-r-md);box-shadow:none;padding:8px 12px 10px;transition:border-color .18s,box-shadow .18s}
+.ea-kompozytor-wnetrze:focus-within{border-color:var(--dp-fokus);box-shadow:var(--sh-3),var(--dp-cien-fokus)}
+.ea-kompozytor textarea{width:100%;border:none;background:none;resize:none;font-size:var(--dp-fs-sm);line-height:var(--dp-lh-bazowa);
+  min-height:58px;max-height:220px;color:var(--text)}
+/* Stopka kompozytora musi zawijać: chip z etykietą zajmuje ok. 95 px i w wąskiej nakładce Huba
+   ostatnie elementy byłyby wypychane poza obrys karty zamiast zejść do drugiego rzędu.
+   Szczegóły: 10-decyzje-eadmin-html.md §27. */
+.ea-kompozytor-stopka{display:flex;align-items:center;gap:10px;margin-top:8px;
+  flex-wrap:wrap;row-gap:8px}
+.ea-kompozytor-stopka small{color:var(--text-4);font-size:var(--dp-fs-2xs)}
+.ea-kompozytor-stopka .prawa{margin-left:auto;display:flex;gap:8px;align-items:center;
+  flex-wrap:wrap;row-gap:8px;justify-content:flex-end}
+/* Hierarchia stopki wg 04-komponenty.md: dokładnie jedno działanie główne. Wyślij ma wysokość
+   bazową 40 px z doklejonym grotem, reszta stopki to pasek narzędzi 32 px w odmianie cichej.
+   Selektory stoją na czterech klasach, żeby wygrać z regułą z eadmin-kompozytor.js. Szczegóły:
+   10-decyzje-eadmin-html.md §28. */
+.ea-kompozytor-stopka .ea-spinacz,.ea-kompozytor-stopka .ea-mikrofon{width:32px;height:32px;
+  border-color:transparent;background:transparent;box-shadow:none;color:var(--text-3)}
+.ea-kompozytor-stopka .ea-spinacz:hover,.ea-kompozytor-stopka .ea-mikrofon:hover{border-color:transparent;
+  background:var(--dp-powierzchnia-2);color:var(--text)}
+.ea-kompozytor-stopka .prawa .ea-btn.ghost{height:32px;padding:0 12px;background:transparent;box-shadow:none}
+.ea-kompozytor-stopka .prawa .ea-btn.stop{height:32px;padding:0 12px}
+.ea-kompozytor-stopka .prawa .ea-btn.ea-wyslij{height:40px;padding:0 18px;box-shadow:var(--sh-2);
+  border-radius:var(--dp-r-kontrolka) 0 0 var(--dp-r-kontrolka)}
+.ea-kompozytor-stopka .prawa .ea-btn.ea-grot{height:40px;margin-left:-8px;padding:0 9px!important;box-shadow:var(--sh-2);
+  border-radius:0 var(--dp-r-kontrolka) var(--dp-r-kontrolka) 0;border-left-color:var(--dp-obrys-mocny)}
+.ea-kompozytor-stopka .prawa .ea-btn.ea-wyslij:hover,.ea-kompozytor-stopka .prawa .ea-btn.ea-grot:hover{transform:none}
+
+/* FAZA C1 FALA 1 — ikony nagłówka, popovery, dziennik, załączniki */
+.ea-ikona-btn{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);
+  background:var(--surface);color:var(--text-2);font-size:var(--dp-fs-md);display:inline-flex;align-items:center;justify-content:center;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-ikona-btn:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-uzycie{display:inline-flex;align-items:center;gap:5px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);
+  color:var(--gold-dark);background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:var(--dp-r-pigulka);padding:5px 11px;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+/* Najechanie na chip niosło samą ciemniejszą plamę dobraną do dawnego złota. Tło zostaje na
+   żetonie, a różnicę niosą obrys w pełnym bursztynie i pociemnienie napisu — dwa nośniki
+   zamiast jednej plamy. Szczegóły: 10-decyzje-eadmin-html.md §29. */
+.ea-uzycie:hover{background:var(--dp-akcent-tlo);border-color:var(--dp-akcent);color:var(--dp-tekst)}
+.ea-uz-ik{font-size:var(--dp-fs-xs)}
+.ea-uz-lab{color:var(--text-4);font-weight:var(--dp-waga-mocna)}
+
+/* Popover to warstwa nad treścią, nie modal: nie przyciemnia tła i nie więzi
+   fokusu. Zostawiam go jako jest — zmieniam wyłącznie odstęp wewnętrzny 16 px
+   na żeton skali (--dp-od-4, ta sama wartość) i wysokość paska nagłówka
+   w `top` na --dp-wys-paska (56 px, też ta sama wartość co do piksela). */
+.ea-popover{position:fixed;top:var(--dp-wys-paska);right:20px;width:330px;z-index:var(--dp-z-popover,100);background:var(--card);border:1px solid var(--border);
+  border-radius:var(--dp-r-karta);box-shadow:var(--sh-3);padding:var(--dp-od-4);display:none}
+.ea-popover.otwarty{display:block;animation:ea-mig .18s var(--ease)}
+.ea-popover h4{font-family:var(--ff-s);font-size:var(--dp-fs-md);font-weight:var(--dp-waga-mocna);color:var(--text);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.ea-popover h4 .zamknij{font-size:var(--dp-fs-md);color:var(--text-4);width:24px;height:24px;border-radius:var(--dp-r-mikro)}
+.ea-popover h4 .zamknij:hover{background:var(--hover);color:var(--text)}
+.ea-pole{margin-bottom:11px}
+.ea-pole > label{display:block;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--text-3);margin-bottom:4px}
+.ea-pole select,.ea-pole input[type=text],.ea-pole input[type=number]{width:100%;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--dp-r-kontrolka);padding:7px 10px;font-size:var(--dp-fs-xs);font-family:var(--ff-m)}
+.ea-pole select:focus,.ea-pole input:focus{border-color:var(--dp-fokus)}
+/* Trzy brakujące stany pól (najechanie, nieaktywność, barwa podpowiedzi) wg .dp-pole z
+   komponenty.css. Reguły stoją wspólnie dla sześciu rodzin pól, bo to jeden komponent w sześciu
+   miejscach; rozproszenie było źródłem rozjazdu. Szczegóły: 10-decyzje-eadmin-html.md §30. */
+.ea-pole select:hover,.ea-pole input:hover,
+.ea-sciezka-wiersz input:hover,.ea-dodatkowe .dodaj input:hover,
+.ea-pamiec-nazwa:hover,.ea-pamiec-textarea:hover{border-color:var(--dp-tekst-3)}
+.ea-pole select:disabled,.ea-pole input:disabled,
+.ea-sciezka-wiersz input:disabled,.ea-dodatkowe .dodaj input:disabled,
+.ea-pamiec-nazwa:disabled,.ea-pamiec-textarea:disabled,
+.ea-kompozytor textarea:disabled{background:var(--dp-wglebienie);color:var(--dp-tekst-3);
+  border-color:var(--border);cursor:not-allowed}
+.ea-pole input::placeholder,.ea-sciezka-wiersz input::placeholder,
+.ea-dodatkowe .dodaj input::placeholder,.ea-pamiec-nazwa::placeholder,
+.ea-pamiec-textarea::placeholder,.ea-kompozytor textarea::placeholder{color:var(--dp-tekst-3);opacity:1}
+.ea-pole-check{display:flex;gap:14px;flex-wrap:wrap}
+.ea-pole-check label{display:flex;align-items:center;gap:5px;font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text-2);cursor:pointer}
+.ea-pole-range{display:flex;align-items:center;gap:10px}
+.ea-pole-range input[type=range]{flex:1}
+.ea-pole-range span{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--gold-dark);font-weight:var(--dp-waga-mocna);min-width:44px}
+.ea-ust-status{font-size:var(--dp-fs-2xs);margin-top:4px;min-height:15px;color:var(--text-4)}
+.ea-ust-status.ok{color:var(--green)}
+.ea-ust-status.blad{color:var(--red)}
+.ea-popover-akcje{display:flex;justify-content:flex-end;margin-top:6px}
+.ea-sub-sekcja{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.ea-sub-naglowek{font-family:var(--ff-s);font-size:var(--dp-fs-base);font-weight:var(--dp-waga-mocna);color:var(--text);margin-bottom:10px}
+.ea-sub-notka{font-size:var(--dp-fs-2xs);color:var(--text-4);margin-top:4px;line-height:var(--dp-lh-naglowka)}
+.ea-pole select option:disabled{color:var(--text-4)}
+
+.ea-zz-siatka{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ea-zz-blok{background:var(--surface);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);padding:9px 11px}
+.ea-zz-tyt{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:1px;text-transform:uppercase;color:var(--text-4)}
+.ea-zz-koszt{font-family:var(--ff-m);font-size:var(--dp-fs-md);font-weight:var(--dp-waga-mocna);color:var(--gold-dark);margin:2px 0}
+.ea-zz-meta{font-size:var(--dp-fs-2xs);color:var(--text-3)}
+.ea-zz-tempo{font-size:var(--dp-fs-2xs);color:var(--text-2);margin-bottom:8px}
+.ea-zz-uwaga{font-size:var(--dp-fs-2xs);line-height:var(--dp-lh-bazowa);color:var(--dp-uwaga);background:var(--dp-uwaga-tlo);border:1px solid var(--dp-uwaga);border-radius:var(--dp-r-kontrolka);padding:7px 9px}
+
+/* Modal: przyciemnienie na żetonie --dp-scrim zamiast zieleni sprzed zmiany marki. Promień 16
+   px zamieniony na --dp-r-lg — ta sama wartość co do piksela, więc kształt okna się nie rusza.
+   Świadomie nie --dp-r-okno: to byłaby druga zmiana przy okazji pierwszej. Szczegóły:
+   10-decyzje-eadmin-html.md §31. */
+.ea-modal{position:fixed;inset:0;z-index:var(--dp-z-modal,310);background:var(--dp-scrim);backdrop-filter:blur(2px);display:none;align-items:center;justify-content:center;padding:28px}
+.ea-modal.otwarty{display:flex}
+.ea-modal-okno{background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-lg);box-shadow:var(--sh-3);width:100%;max-width:1080px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden}
+.ea-modal-naglowek{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.ea-modal-naglowek h3{font-family:var(--ff-s);font-size:var(--dp-fs-lg);font-weight:var(--dp-waga-mocna);color:var(--text)}
+.ea-modal-naglowek .prawa{margin-left:auto;display:flex;gap:8px}
+.ea-modal-tresc{overflow:auto;padding:0}
+.ea-dz-pusto{padding:34px;text-align:center;color:var(--text-4);font-size:var(--dp-fs-xs)}
+.ea-dz-pusto.blad{color:var(--red)}
+.ea-dz-tabela{width:100%;border-collapse:collapse;font-size:var(--dp-fs-2xs)}
+.ea-dz-tabela th{position:sticky;top:0;background:var(--surface);text-align:left;padding:9px 12px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:.5px;text-transform:uppercase;color:var(--text-3);border-bottom:1px solid var(--border)}
+.ea-dz-tabela td{padding:8px 12px;border-bottom:1px solid var(--border-subtle);vertical-align:top}
+.ea-dz-tabela tr:hover td{background:var(--gold-ghost)}
+.ea-dz-czas{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--text-3);white-space:nowrap}
+.ea-dz-kat code{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);color:var(--gold-dark)}
+.ea-dz-num{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);text-align:right;white-space:nowrap}
+.ea-dz-upry{white-space:nowrap}
+.ea-dz-upr{display:inline-block;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);padding:1.5px 5px;border-radius:var(--dp-r-pigulka);margin-right:3px;border:1px solid var(--border);background:var(--card);color:var(--text-4)}
+.ea-dz-upr.wl{background:var(--dp-dzialanie);color:var(--dp-tekst-na-dzialaniu);border-color:var(--dp-dzialanie)}
+.ea-dz-zm{color:var(--steel);font-weight:var(--dp-waga-mocna);cursor:help}
+.ea-dz-none{color:var(--text-4)}
+.ea-dz-przerw{color:var(--red)}
+
+.ea-spinacz{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);background:var(--surface);font-size:var(--dp-fs-base);color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-spinacz:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-zalaczniki{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ea-zal-chip{display:inline-flex;align-items:center;gap:6px;background:var(--gold-ghost);border:1px solid var(--gold-light);border-radius:var(--dp-r-pigulka);padding:4px 6px 4px 11px;font-size:var(--dp-fs-2xs);color:var(--gold-dark);font-weight:var(--dp-waga-mocna)}
+.ea-zal-chip .nz{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ea-zal-chip .rz{font-size:var(--dp-fs-2xs);color:var(--text-4)}
+.ea-zal-chip button{color:var(--red);font-weight:var(--dp-waga-mocna);font-size:var(--dp-fs-sm);width:18px;height:18px;border-radius:var(--dp-r-kolo)}
+.ea-zal-chip button:hover{background:var(--dp-blad-tlo)}
+.ea-pobrania{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ea-pobrania:empty{display:none}
+.ea-pobierz-chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-pigulka);padding:4px 12px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--forest-2);text-decoration:none;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-pobierz-chip:hover{border-color:var(--forest-light);background:var(--gold-ghost);transform:translateY(-1px)}
+.ea-pobierz-chip .ik{font-size:var(--dp-fs-xs)}
+.ea-pobierz-chip .nz{font-family:var(--ff-m);font-size:var(--dp-fs-2xs);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* FAZA C2 FALA 2 — karty (G2), mikrofon (G1), pamięć (G5), cofanie (G6) */
+/* G2: pasek KART sesji równoległych */
+.ea-karty-pasek{display:flex;align-items:flex-end;gap:6px;padding:6px 16px 0;background:var(--surface);
+  border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto;overflow-y:hidden}
+.ea-karty-pasek::-webkit-scrollbar{height:5px}
+.ea-karty{display:flex;align-items:flex-end;gap:4px;min-width:0}
+.ea-karty .ea-karta{display:flex;align-items:center;gap:8px;max-width:230px;padding:7px 8px 7px 13px;cursor:pointer;
+  background:var(--card);border:1px solid var(--border);border-bottom:none;border-radius:var(--dp-r-kontrolka) var(--dp-r-kontrolka) 0 0;
+  color:var(--text-3);font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);transition:background .15s var(--ease),color .15s var(--ease);
+  position:relative;top:1px;white-space:nowrap;user-select:none}
+.ea-karty .ea-karta:hover{background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-karty .ea-karta.aktywna{background:var(--bg);color:var(--text);border-color:var(--border);top:1px;
+  box-shadow:0 -2px 6px rgba(0,0,0,0.03)}
+/* Podkreślenie karty bieżącej: gradient → płaski bursztyn. Sam pasek jest
+   przy okazji DRUGIM NOŚNIKIEM stanu „ta karta jest otwarta” obok jaśniejszego
+   tła — kształt, nie barwa — więc wymóg wspólny nr 3 jest spełniony. */
+.ea-karty .ea-karta.aktywna::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;
+  background:var(--dp-akcent);border-radius:var(--dp-r-kontrolka) var(--dp-r-kontrolka) 0 0}
+.ea-karty .ea-karta .nz{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.ea-karty .ea-karta .kropka-sesji{width:6px;height:6px;border-radius:var(--dp-r-kolo);background:var(--gold);flex-shrink:0;opacity:.5}
+.ea-karty .ea-karta.aktywna .kropka-sesji{opacity:1}
+.ea-karty .ea-karta .x{width:24px;height:24px;border-radius:var(--dp-r-kolo);font-size:var(--dp-fs-sm);line-height:1;color:var(--text-4);
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ea-karty .ea-karta .x:hover{background:var(--dp-blad-tlo);color:var(--dp-blad)}
+.ea-karty .ea-karta input.ea-karta-edycja{font-family:inherit;font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text);
+  border:1px solid var(--gold);border-radius:var(--dp-r-mikro);padding:1px 5px;max-width:150px;background:var(--card)}
+.ea-karta-nowa{width:28px;height:28px;flex-shrink:0;margin-bottom:3px;border-radius:var(--dp-r-mikro);border:1px solid var(--border);
+  background:var(--card);color:var(--gold-dark);font-size:var(--dp-fs-md);font-weight:var(--dp-waga-mocna);line-height:1;
+  display:inline-flex;align-items:center;justify-content:center;transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-karta-nowa:hover{border-color:var(--gold);background:var(--gold-ghost)}
+
+/* G1: mikrofon (mowa na tekst) */
+.ea-mikrofon{width:34px;height:34px;border-radius:var(--dp-r-kontrolka);border:1px solid var(--border);background:var(--surface);
+  font-size:var(--dp-fs-sm);color:var(--text-3);display:inline-flex;align-items:center;justify-content:center;position:relative;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-mikrofon:hover{border-color:var(--gold);background:var(--gold-ghost);color:var(--gold-dark)}
+.ea-mikrofon .kropka{display:none}
+.ea-mikrofon.nagrywa{border-color:var(--dp-blad);color:var(--dp-blad);background:var(--dp-blad-tlo)}
+.ea-mikrofon.nagrywa .kropka{display:block;position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:var(--dp-r-kolo);
+  background:var(--red);animation:ea-puls-mik 1.1s infinite}
+@keyframes ea-puls-mik{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.7)}}
+
+/* G5: panel pamięci (modal dwupanelowy) */
+.ea-pamiec-okno{max-width:1000px}
+.ea-pamiec-tresc{display:flex;height:70vh;max-height:70vh;overflow:hidden;padding:0}
+.ea-pamiec-lista{width:300px;flex-shrink:0;border-right:1px solid var(--border);overflow-y:auto;background:var(--sidebar-bg)}
+.ea-pamiec-poz{display:block;width:100%;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border-subtle);
+  cursor:pointer;transition:background .12s}
+.ea-pamiec-poz:hover{background:var(--gold-ghost)}
+.ea-pamiec-poz.aktywna{background:var(--gold-ghost);box-shadow:inset 3px 0 0 var(--gold)}
+.ea-pamiec-poz .nz{font-family:var(--ff-m);font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna);color:var(--text);word-break:break-all}
+.ea-pamiec-poz .mt{font-size:var(--dp-fs-2xs);color:var(--text-4);margin:2px 0}
+.ea-pamiec-poz .zj{font-size:var(--dp-fs-2xs);color:var(--text-3);line-height:var(--dp-lh-bazowa);overflow:hidden;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ea-pamiec-lista-pusto{padding:24px 16px;text-align:center;color:var(--text-4);font-size:var(--dp-fs-xs)}
+.ea-pamiec-edytor{flex:1;display:flex;flex-direction:column;min-width:0}
+.ea-pamiec-pusto{margin:auto;color:var(--text-4);font-size:var(--dp-fs-sm);padding:30px;text-align:center}
+.ea-pamiec-panel{flex:1;display:flex;flex-direction:column;min-height:0;padding:14px 18px}
+.ea-pamiec-pasek{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ea-pamiec-nazwa{flex:1;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--dp-r-kontrolka);
+  padding:7px 10px;font-family:var(--ff-m);font-size:var(--dp-fs-xs);font-weight:var(--dp-waga-mocna)}
+.ea-pamiec-nazwa:focus{border-color:var(--dp-fokus)}
+.ea-pamiec-meta{font-size:var(--dp-fs-2xs);color:var(--text-4);white-space:nowrap}
+.ea-pamiec-textarea{flex:1;min-height:0;resize:none;width:100%;background:var(--card);border:1px solid var(--border);
+  border-radius:var(--dp-r-kontrolka);padding:12px 14px;font-family:var(--ff-m);font-size:var(--dp-fs-xs);line-height:var(--dp-lh-bazowa);color:var(--text)}
+.ea-pamiec-textarea:focus{border-color:var(--dp-fokus)}
+.ea-pamiec-akcje{display:flex;align-items:center;gap:10px;margin-top:10px}
+.ea-pamiec-akcje .prawa{margin-left:auto;display:flex;gap:8px}
+.ea-pamiec-status{font-size:var(--dp-fs-2xs);color:var(--text-4)}
+.ea-pamiec-status.ok{color:var(--green)}
+.ea-pamiec-status.blad{color:var(--red)}
+/* KROK 3 PILOT, TYP 1 — trzy przyciski kasujące (pamięć, dialog, odepnij)
+   miały to samo tło FBF1F1 wpisane wprost, dobrane do czerwieni sprzed
+   zmiany marki. Rodzina błędu ma własne tło w systemie: --dp-blad-tlo. */
+.ea-btn.ghost.ea-pamiec-usun:hover{border-color:var(--dp-blad);background:var(--dp-blad-tlo);color:var(--dp-blad)}
+
+/* G6: przycisk cofania zmian biegu */
+.ea-cofnij{display:inline-flex;align-items:center;gap:6px;margin-top:7px;padding:5px 12px;border-radius:var(--dp-r-pigulka);
+  font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--steel);background:var(--card);border:1px solid var(--border);
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+/* Przycisk w odmianie drugorzędnej: najechanie bierze --dp-powierzchnia-2, a wyróżnienie niesie
+   obrys marki; wcześniej tło było dobrane do zmiennej bez roli. Krycie nieaktywności 0.45,
+   jedyny stopień znany 03-standard-css.md §4. Szczegóły: 10-decyzje-eadmin-html.md §32. */
+.ea-cofnij:hover{border-color:var(--dp-obrys-marki);background:var(--dp-powierzchnia-2);color:var(--dp-tekst);transform:translateY(-1px)}
+.ea-cofnij:disabled{opacity:.45;cursor:default;transform:none}
+.ea-cofnij:disabled:hover{background:var(--card);border-color:var(--border);color:var(--steel);transform:none}
+.ea-cofnij .ik{display:inline-flex;line-height:0}
+
+/* E1–E5: ikony SVG, pasek akcji, wskaźnik pisania, schowek, dialog */
+/* E1: wyrównanie inline-SVG w kontrolkach */
+.ea-ik{flex-shrink:0}
+.ea-btn svg,.ea-ikona-btn svg,.ea-spinacz svg,.ea-karta-nowa svg,.ea-uzycie svg{flex-shrink:0}
+.ea-uz-ik{display:inline-flex;line-height:0}
+.ea-mikrofon .ik{display:inline-flex;line-height:0}
+.ea-pobierz-chip .ik{display:inline-flex;line-height:0}
+.ea-katalog-plakietka .ik{display:inline-flex;line-height:0}
+.ea-drzewo-uzyj{display:inline-flex;align-items:center;gap:4px}
+.ea-dzialanie summary .strzalka{display:inline-flex;line-height:0}
+.ea-karty .ea-karta .x svg{display:block}
+.ea-dodatkowe .wiersz button svg,.ea-zal-chip button svg{display:block}
+
+/* E2: pasek akcji pod odpowiedzią modelu (podświetlany na hover) */
+/* Krycie 0.45 dawało ok. 2,1:1 — pastylki czytały się jak wyłączone. Patrz 10-decyzje-eadmin-
+   html.md §33. */
+/* Odmiana cicha: bez obrysu i tła w spoczynku (§33). */
+/* Pasek ukryty w spoczynku, wraca po najechaniu lub fokusie wewnątrz; ukrycie kryciem, więc
+   kolejność Tab zostaje (§33). */
+.ea-akcje{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto;
+  opacity:0;transition:opacity .15s var(--ease)}
+.ea-wpis-modelu:hover .ea-akcje,.ea-akcje:focus-within{opacity:1}
+.ea-akcja span{display:none}
+.ea-akcja.ok{width:auto;padding:0 8px}
+.ea-akcja.ok span{display:inline}
+.ea-akcja{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:28px;height:28px;padding:0;border-radius:var(--dp-r-kontrolka);
+  font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-srednia);color:var(--dp-tekst-2,var(--text-3));background:transparent;border:1px solid transparent;
+  transition:background-color .15s var(--ease),color .15s var(--ease)}
+.ea-akcja:hover{background:var(--dp-powierzchnia-2);color:var(--text)}
+.ea-akcja.ok{color:var(--dp-sukces);background:var(--dp-sukces-tlo)}
+.ea-akcja svg{flex-shrink:0}
+
+/* E4: wskaźnik „Danaco Pilot pisze…” */
+.ea-stan-prawa{margin-left:auto;display:flex;align-items:center;gap:16px}
+.ea-stan-prawa .ea-czas-biegu{margin-left:0}
+.ea-pisze{display:none;align-items:center;gap:8px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);color:var(--gold-dark)}
+.ea-pisze.aktywny{display:inline-flex;animation:ea-mig .3s var(--ease)}
+.ea-pisze-kropki{display:inline-flex;gap:3px}
+.ea-pisze-kropki i{width:5px;height:5px;border-radius:var(--dp-r-kolo);background:var(--gold);display:inline-block;
+  animation:ea-pisze-b 1.2s infinite ease-in-out}
+.ea-pisze-kropki i:nth-child(2){animation-delay:.18s}
+.ea-pisze-kropki i:nth-child(3){animation-delay:.36s}
+@keyframes ea-pisze-b{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+/* E5: dialog zakończenia rozmowy */
+.ea-dialog-modal .ea-dialog-okno{background:var(--card);border:1px solid var(--border);border-radius:var(--dp-r-lg);
+  box-shadow:var(--sh-3);width:100%;max-width:440px;padding:26px 26px 20px;text-align:center;
+  animation:ea-mig .18s var(--ease)}
+.ea-dialog-ikona{width:52px;height:52px;margin:0 auto 14px;border-radius:var(--dp-r-karta);display:flex;align-items:center;
+  justify-content:center;color:var(--gold-dark);background:var(--gold-ghost);border:1px solid var(--gold-light)}
+.ea-dialog-okno h3{font-family:var(--ff-s);font-size:var(--dp-fs-xl);font-weight:var(--dp-waga-mocna);color:var(--text);margin-bottom:8px}
+.ea-dialog-okno p{font-size:var(--dp-fs-xs);color:var(--text-3);line-height:var(--dp-lh-bazowa);margin-bottom:20px}
+.ea-dialog-akcje{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.ea-dialog-usun:hover{border-color:var(--dp-blad);background:var(--dp-blad-tlo);color:var(--dp-blad)}
+
+/* E3: schowek z pineskami */
+.ea-schowek-okno{max-width:720px}
+.ea-schowek-tresc{padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:220px;max-height:74vh}
+.ea-schowek-pusto{margin:auto;text-align:center;color:var(--text-4);font-size:var(--dp-fs-sm);padding:40px 20px;line-height:var(--dp-lh-bazowa)}
+.ea-schowek-poz{border:1px solid var(--border);border-radius:var(--dp-r-karta);background:var(--surface);padding:11px 13px;
+  transition:border-color .15s var(--ease)}
+.ea-schowek-poz:hover{border-color:var(--gold-light)}
+.ea-schowek-poz .gora{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ea-schowek-poz .meta{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);letter-spacing:.5px;text-transform:uppercase;color:var(--text-4)}
+.ea-schowek-poz .akcje{margin-left:auto;display:flex;gap:5px}
+.ea-schowek-poz .podglad{font-size:var(--dp-fs-xs);color:var(--text-2);line-height:var(--dp-lh-bazowa);white-space:pre-wrap;word-break:break-word;
+  max-height:130px;overflow:auto;background:var(--card);border:1px solid var(--border-subtle);border-radius:var(--dp-r-kontrolka);padding:8px 10px}
+.ea-schowek-mini{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:var(--dp-r-pigulka);font-size:var(--dp-fs-2xs);
+  font-weight:var(--dp-waga-mocna);color:var(--text-3);background:var(--card);border:1px solid var(--border);transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), box-shadow .15s var(--ease), opacity .15s var(--ease), transform .15s var(--ease), filter .15s var(--ease)}
+.ea-schowek-mini:hover{border-color:var(--gold);color:var(--gold-dark);background:var(--gold-ghost)}
+.ea-schowek-mini.odepnij:hover{border-color:var(--dp-blad);color:var(--dp-blad);background:var(--dp-blad-tlo)}
+.ea-schowek-mini svg{flex-shrink:0}
+/* Licznik na bursztynie bierze --dp-tekst-na-akcencie (atrament), NIE
+   --text-inv (biel): biel na F0A03A to ok. 2,0:1, czyli poniżej każdego progu.
+   To ta sama reguła wiążąca, którą 02-tokeny.md §4 zapisuje dla tekstu na
+   bursztynie — i ten sam błąd, który krok 1 naprawił już w `.ea-btn`. */
+.ea-schowek-licznik{margin-left:5px;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);min-width:16px;height:16px;padding:0 4px;
+  border-radius:var(--dp-r-pigulka);background:var(--dp-akcent);color:var(--dp-tekst-na-akcencie);
+  display:inline-flex;align-items:center;justify-content:center;line-height:1}
+</style>
+<link rel="stylesheet" href="/assets/mostek-tokeny.css"><!-- mostek zgodności: zmienne aplikacji → tokeny --dn-* -->
+<style>
+/* FALA 1 — warstwa naprawcza design (P1-27, P1-28).
+   Wpięta PO mostku, więc wygrywa kaskadą nad arkuszem aplikacji.
+   Wyłącznie dodatki: skala warstw --dp-z-* i wskaźnik fokusa. */
+:root{
+  /* P1-28 — skala warstw. Reguła: żaden moduł nie zapisuje liczby.
+     Mapowanie ze stanu sprzed Fali 1:
+     20→pasek · 60(popover)→popover · 70(.ea-modal)→modal ·
+     1200(.ea-chip-menu)→menu · 1300(nakładki JS)→scrim · 1400(Duo)→dymek */
+  --dp-z-tresc:1;      --dp-z-przyklejone:10;  --dp-z-pasek:20;
+  --dp-z-popover:100;  --dp-z-menu:200;        --dp-z-scrim:300;
+  --dp-z-modal:310;    --dp-z-dymek:400;       --dp-z-nakladka-hub:1000;
+
+  /* Alias żetonu --dp-fokus, jedna nazwa dla całego modułu; wartość i pomiar mieszkają w
+     zetony.css (próg WCAG 1.4.11 to 3:1). Z reguł outline niżej zdjęto wartość zapasową sprzed
+     zmiany marki — na tle ciemnym dawała 1,3:1. Szczegóły: 10-decyzje-eadmin-html.md §34. */
+  --dp-fokus-obrys: var(--dp-fokus);
+  --dp-fokus-cien:  var(--dp-cien-fokus);
+
+  /* Warstwa semantyczna jest wyłącznie addytywna: nadaje nazwy wartościom, które kanon już ma,
+     i nie zmienia żadnej istniejącej reguły. Moduł odwołuje się do nazw, nigdy do liczby ani
+     wartości szesnastkowej; każde użycie z wartością zapasową. Szczegóły: 10-decyzje-eadmin-
+     html.md §35. */
+
+  /* Skala odstępów 4 px to alias skali kanonu; migracja komponentów idzie osobno, plik po
+     pliku. */
+  /* Dziesięć deklaracji --dp-od-* usunięto stąd — były drugą definicją tych samych nazw i
+     wygrywały kaskadę z systemem przy identycznych wartościach. Szczegóły: 10-decyzje-eadmin-
+     html.md §36. */
+  --dp-pad-chip:      3px 10px;
+  --dp-pad-btn:       8px 16px;
+  --dp-pad-btn-maly:  5px 12px;
+  --dp-pad-karta:     12px 14px;
+  --dp-pad-modal:     14px 20px;
+
+  /* Rodziny modułu wskazują na żetony rodzin systemu, więc 61 użyć zmiennych krojów działa bez
+     zmiany reguł komponentów. Blok stoi PO mostku i wygrywa późniejszym wpięciem —
+     przeniesienie go wyżej cofnęłoby podmianę krojów. Szczegóły: 10-decyzje-eadmin-html.md §37. */
+  --ff:   var(--dp-ff-bazowa);
+  --ff-s: var(--dp-ff-naglowek);
+  --ff-m: var(--dp-ff-mono);
+
+  /* Skala wielkości i wag mieszka wyłącznie w zetony.css; deklaracje modułu usunięto jako
+     drugie źródło prawdy. Wszystko poniżej 11 px podniesiono do 11 px (granica czytelności
+     skali), a wagi 700-900 do 600, bo tych odmian nie ma na dysku. Szczegóły: 10-decyzje-
+     eadmin-html.md §38. */
+
+  /* P2-49 — promienie. Stan zastany: 23 różne wartości. */
+  --dp-r-mikro:     var(--dp-r-xs);
+  --dp-r-kontrolka: var(--dp-r-sm);
+  --dp-r-karta:     var(--dp-r-md);
+  --dp-r-okno:      var(--dp-r-xl);
+  --dp-r-pigulka:   var(--dp-r-pill);
+
+  /* P2-50 / P2-51 — barwy semantyczne komponentów. Likwidują
+     cztery równoległe zestawy statusów (aplikacja, tablice,
+     konfiguracja, mowa). Wartości zapasowe = kanon jasny. */
+  --dp-ok-fg:    var(--dp-sukces);
+  --dp-ok-bg:    var(--dp-sukces-tlo);
+  --dp-ok-br:    var(--dp-sukces);
+  --dp-ostrz-fg: var(--dp-uwaga);
+  --dp-ostrz-bg: var(--dp-uwaga-tlo);
+  --dp-ostrz-br: var(--dp-uwaga);
+  --dp-blad-fg:  var(--dp-blad);
+  --dp-blad-bg:  var(--dp-blad-tlo);
+  --dp-blad-br:  var(--dp-blad);
+  --dp-info-fg:  var(--dp-tekst);
+  --dp-info-bg:  var(--dp-powierzchnia-2);
+  --dp-info-br:  var(--dp-obrys-mocny);
+
+  /* P2-50 — tekst pomocniczy. Zastępuje `#889` (#888899 = 3,48:1
+     na białym, poniżej AA) z eadmin-konfiguracja.js. Wskazuje na
+     ten sam stopień, który mostek ustawia dla --text-3 (5,77:1). */
+  --dp-tekst-pomoc: var(--dp-tekst-2);
+
+  /* Dymki modułu mowy schodzą z trzech wartości surowych na żetony rodzin stanu — dymek to ten
+     sam komponent co .dp-powiadomienie i ma nieść jedną z pięciu rodzin, nie własną barwę.
+     Kontrast tekstu ponad próg AA. Szczegóły: 10-decyzje-eadmin-html.md §39. */
+  --dp-dymek-blad-tlo:  var(--dp-blad);
+  --dp-dymek-ostrz-tlo: var(--dp-uwaga);
+  --dp-dymek-ok-tlo:    var(--dp-sukces);
+  --dp-dymek-tekst:     var(--dp-tekst-na-dzialaniu);
+
+  /* P2-49 — przyciemnienie tła modali. Zastępuje dwa równoległe
+     (rgba(12,31,20,.28) — zielone, sprzed zmiany marki — oraz
+     rgba(20,22,30,.45)). */
+  --dp-scrim: var(--dn-nakladka,rgba(11,17,32,0.42));
+
+  /* Cztery role powierzchni atramentowej nazwane tutaj — system nie ma żetonu tekstu na
+     atramencie, a reguła 2 zabrania prymitywu w komponencie, nie w warstwie żetonów. */
+  /* Rodzina --dp-atrament-* stoi na prymitywach, żeby powierzchnia pozostała ciemna w obu
+     motywach; w jasnym wartości bez zmian. Szczegóły: 10-decyzje-eadmin-html.md §40. */
+  --dp-atrament:         var(--dp-marka-700);
+  --dp-atrament-tekst:   var(--dp-neutralny-25);
+  --dp-atrament-tekst-2: var(--dp-neutralny-300);
+  --dp-atrament-blad:    var(--dp-blad-100);
+  --dp-atrament-akcent:  var(--dp-akcent-300);
+  --dp-atrament-obrys:   var(--dp-neutralny-700);
+  --dp-atrament-ok:      var(--dp-sukces-100);   /* 10,60:1 na atramencie */
+
+  /* Tekst na pełnej plamie stanu. System ma parę pomiarową dla błędu i dla działania, ale nie
+     dla uwagi, a wartość jest w obu ta sama. Kontrast na uwadze 7,17:1, na błędzie 8,16:1.
+     Szczegóły: 10-decyzje-eadmin-html.md §41. */
+  --dp-tekst-na-stanie:  var(--dp-tekst-na-bledzie);
+
+  /* Trzy zmienne bez roli w mostku. 02-tokeny.md §5 zakazuje szóstej rodziny stanu, więc
+     wszystkie schodzą do stopnia neutralnego, a informację niesie w tych miejscach słowo albo
+     ikona. Szczegóły: 10-decyzje-eadmin-html.md §42. */
+  --steel:  var(--dp-tekst-2);
+  --purple: var(--dp-tekst-2);
+  --blue:   var(--dp-tekst-2);
+}
+/* P1-27 — jeden widoczny wskaźnik fokusa dla całego modułu (WCAG 1.4.11).
+   Zerowa specyficzność (:where) — nie zabiera stylu żadnemu komponentowi,
+   dokłada wyłącznie kontur. Dziewięć reguł zdejmujących kontur usunięto. */
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{
+  outline:2px solid var(--dp-fokus-obrys);
+  outline-offset:2px;
+}
+/* P1-27, wyjątek: jedyna w module reguła dekoracyjna z własnym `outline`
+   (.ea-tab-prio-btn.aktywny — znacznik wyboru priorytetu, wstrzykiwany
+   z eadmin-tablice.js) ma wyższą specyficzność niż reguła powyżej i bez
+   tego zabierałaby przyciskowi wskaźnik fokusa. */
+.ea-tab-prio-btn.aktywny:focus-visible{
+  outline:2px solid var(--dp-fokus-obrys);
+  outline-offset:2px;
+}
+
+/* Poszanowanie prefers-reduced-motion (WCAG 2.3.3): osiem z dziewięciu zestawów klatek biegło w
+   pętli bez końca. Wybrano czas 1 ms z jedną iteracją, a nie animation:none — element dobiega
+   do klatki końcowej i żaden nie znika. Szczegóły: 10-decyzje-eadmin-html.md §43. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:1ms!important;
+    animation-delay:0s!important;
+    animation-iteration-count:1!important;
+    transition-duration:1ms!important;
+    transition-delay:0s!important;
+  }
+  html{scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<div class="ea-app">
+
+  <!-- NAGŁÓWEK -->
+  <header class="ea-header">
+    <button class="ea-ikona-btn" id="ea-toggle-sesje" title="Sesje — historia rozmów" aria-label="Sesje"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></button>
+    <div class="ea-logo">
+      <svg class="ea-sygnet" width="26" height="26" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path fill="var(--dp-akcent,#F0A03A)" d="M48.0 54.5 L36.20 36.04 A14.0 14.0 0 1 1 59.80 36.04 Z"/><path fill="currentColor" d="M48.0 54.5 L37.91 73.95 A14.0 14.0 0 1 1 26.11 53.51 Z"/><path fill="currentColor" d="M48.0 54.5 L69.89 53.51 A14.0 14.0 0 1 1 58.09 73.95 Z"/></svg>
+      <span class="marka"><span class="nazwa">Pilot</span><span class="kreska" aria-hidden="true"></span><span class="dom">Danaco</span></span>
+    </div>
+    <div class="ea-header-prawa">
+      <button class="ea-uzycie" id="ea-uzycie" title="Zużycie liczone lokalnie z dziennika"><span class="ea-uz-ik"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14a2 2 0 1 0 0-4"/><path d="M13.4 12.6 18 8"/><path d="M4.5 18a8 8 0 1 1 15 0"/></svg></span>—</button>
+      <!-- POPRAWKA UI 01.09: sterowanie auto-kolejką (Wstrzymaj / Wznów) mieszka
+           TUTAJ, nie w kompozytorze. Auto-kolejka to ustawienie MODUŁU (klucz
+           ea-autokolejka, wspólny dla wszystkich kart), a kompozytor jest per
+           karta. Warunek P0-2 zachowany: nagłówek jest zawsze widoczny, przy
+           każdej szerokości. Zawartość renderuje eadmin-tablice.js. -->
+      <span class="ea-autokolejka" id="ea-autokolejka-host"></span>
+      <button class="ea-btn ghost" id="ea-otworz-schowek" title="Schowek — przypięte odpowiedzi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 15v6"/></svg>Schowek</button>
+      <!-- Cztery przyciski otwierające okna modalne były duplikatem pozycji z menu i nie niosą
+         stanu na żywo, więc klasa ea-w-menu chowa je z UKŁADU, ale zostawia W DOKUMENCIE — menu
+         wywołuje je przez .click(), co działa także na elemencie display:none. Szczegóły:
+         10-decyzje-eadmin-html.md §44. -->
+      <button class="ea-btn ghost ea-w-menu" id="ea-otworz-pamiec" title="Pamięć Danaco Pilota — przegląd, edycja, kosz">Pamięć</button>
+      <button class="ea-btn ghost ea-w-menu" id="ea-otworz-dziennik" title="Dziennik czynności Danaco Pilota">Dziennik</button>
+      <button class="ea-btn ghost ea-w-menu" id="ea-otworz-biblioteka" title="Biblioteka skryptów Danaco Pilota — zapis i uruchamianie">Biblioteka</button>
+      <button class="ea-btn ghost ea-w-menu" id="ea-otworz-skille" title="Skille — katalog przejściowy (wgrywanie, lista)">Skille</button>
+      <button class="ea-ikona-btn" id="ea-otworz-ustawienia" title="Ustawienia Danaco Pilota" aria-label="Ustawienia Danaco Pilota"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .32 1.77l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.6 1.6 0 0 0-1.77-.32 1.6 1.6 0 0 0-.97 1.47V21a2 2 0 0 1-4 0v-.09a1.6 1.6 0 0 0-1.05-1.47 1.6 1.6 0 0 0-1.77.32l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.6 1.6 0 0 0 .32-1.77 1.6 1.6 0 0 0-1.47-.97H3a2 2 0 0 1 0-4h.09a1.6 1.6 0 0 0 1.47-1.05 1.6 1.6 0 0 0-.32-1.77l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.6 1.6 0 0 0 1.77.32H9a1.6 1.6 0 0 0 .97-1.47V3a2 2 0 0 1 4 0v.09a1.6 1.6 0 0 0 .97 1.47 1.6 1.6 0 0 0 1.77-.32l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.6 1.6 0 0 0-.32 1.77V9a1.6 1.6 0 0 0 1.47.97H21a2 2 0 0 1 0 4h-.09a1.6 1.6 0 0 0-1.47.97z"/></svg></button>
+      <button class="ea-ikona-btn" id="ea-toggle-czynnosci" title="Czynności — żywy podgląd działań modelu" aria-label="Czynności"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></button>
+      <button class="ea-ikona-btn" id="ea-toggle-zadania" title="Zadania w tle — biegi aktywne i historia" aria-label="Zadania w tle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+      <button class="ea-ikona-btn" id="ea-toggle-pliki" title="Pliki zmienione w sesji" aria-label="Pliki zmienione w sesji"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+      <button class="ea-btn ghost" id="ea-nowa-rozmowa"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nowa karta</button>
+    </div>
+  </header>
+
+  <!-- FAZA C2 fala 2 (G2): pasek KART sesji równoległych (jak w przeglądarce) -->
+  <div class="ea-karty-pasek" id="ea-karty-pasek">
+    <div class="ea-karty" id="ea-karty" role="tablist"></div>
+    <button class="ea-karta-nowa" id="ea-karta-nowa" title="Nowa karta (sesja równoległa)" aria-label="Nowa karta"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </div>
+
+  <div class="ea-body">
+
+    <!-- E-2: sesje serwerowe (historia, wypelniana przez eadmin-sesje.js) -->
+    <aside id="ea-sesje-panel">
+      <div class="ea-rail-tabbar" style="min-width:0"><span class="ea-rail-tab aktywna" style="cursor:default;flex:1">Sesje</span></div>
+      <div id="ea-sesje-lista"><div class="ea-rail-pusty">Wczytywanie…</div></div>
+    </aside>
+
+    <!-- Lewy panel Środowisko USUNIĘTY — katalog, drzewo, uprawnienia,
+         profile i katalogi dodatkowe obsługuje pasek chipów kompozytora
+         (eadmin-kompozytor.js przez window.EADMIN_HOOK). -->
+
+    <!-- GŁÓWNA KOLUMNA -->
+    <main class="ea-glowna">
+      <div class="ea-transkrypt" id="ea-transkrypt">
+        <div class="ea-transkrypt-wnetrze" id="ea-transkrypt-wnetrze">
+          <div class="ea-pusty" id="ea-pusty">
+            <div class="herb"><svg class="ea-sygnet" width="72" height="72" viewBox="0 0 96 96" aria-hidden="true" focusable="false"><path fill="var(--dp-akcent,#F0A03A)" d="M48.0 54.5 L36.20 36.04 A14.0 14.0 0 1 1 59.80 36.04 Z"/><path fill="currentColor" d="M48.0 54.5 L37.91 73.95 A14.0 14.0 0 1 1 26.11 53.51 Z"/><path fill="currentColor" d="M48.0 54.5 L69.89 53.51 A14.0 14.0 0 1 1 58.09 73.95 Z"/></svg></div>
+            <h2>Danaco Pilot</h2>
+            <!-- P1-18: panel „Środowisko" nie istnieje (patrz komentarz niżej) —
+                 kierujemy do chipów kompozytora. Ten blok widać wyłącznie do
+                 pierwszego przerysowania transkryptu; wersję docelową, wraz z
+                 podsumowaniem ODZIEDZICZONYCH uprawnień (P1-24), buduje
+                 budujPusty() w eadmin.js. -->
+            <p>Wybierz <b>katalog roboczy</b> chipem <b>„Wybierz katalog…”</b> nad polem
+               wiadomości, nadaj uprawnienia chipem obok i wydaj polecenie. Uprawnienia
+               oraz katalog możesz zmieniać w każdej chwili — także w trakcie rozmowy.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- B2: przycisk „↓ nowe wiadomości" (widoczny gdy Operator czyta historię
+           w górze transkryptu, a dochodzą nowe treści) -->
+      <button type="button" class="ea-nowe-wiadomosci" id="ea-nowe-wiadomosci" title="Przewiń do najnowszych wiadomości">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/></svg>
+        <span>Nowe wiadomości</span>
+      </button>
+
+      <!-- PASEK STANU BIEGU -->
+      <div class="ea-pasek-stanu">
+        <div class="ea-pasek-stanu-wnetrze">
+        <span class="ea-stan-prawa">
+          <span class="ea-pisze" id="ea-pisze" aria-live="polite">
+            <span class="ea-pisze-kropki"><i></i><i></i><i></i></span>
+            <span id="ea-pisze-tekst">Danaco Pilot pisze…</span>
+          </span>
+          <span class="ea-czas-biegu" id="ea-czas-biegu"><span class="pulsar"></span><span id="ea-czas-wartosc">0:00</span></span>
+        </span>
+        </div>
+      </div>
+
+      <!-- KOMPOZYTOR -->
+      <div class="ea-kompozytor">
+        <div class="ea-kompozytor-wnetrze">
+          <div class="ea-zalaczniki" id="ea-zalaczniki"></div>
+          <div class="ea-kolejka-wskaznik" id="ea-kolejka-wskaznik" style="display:none" aria-live="polite"></div>
+          <!-- Sterowanie auto-kolejką (Wstrzymaj / Wznów) przeniesione do panelu Tablice,
+               do nagłówka sekcji „Kolejka" (renderuje je eadmin-tablice.js). -->
+          <textarea id="ea-wiadomosc" aria-label="Polecenie dla Danaco Pilota" placeholder="Polecenie dla Danaco Pilota… (Enter — wyślij, Shift+Enter — nowa linia)"></textarea>
+          <input type="file" id="ea-plik-input" aria-label="Pliki do dołączenia" multiple hidden>
+          <div class="ea-kompozytor-stopka">
+            <button class="ea-spinacz" id="ea-spinacz" title="Załącz plik do katalogu roboczego (wgranie na serwer)" aria-label="Załącz plik do katalogu roboczego"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21.4 11.05 12.2 20.24a6 6 0 0 1-8.49-8.49l9.2-9.19a4 4 0 0 1 5.65 5.66l-9.19 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+            <button class="ea-mikrofon" id="ea-mikrofon" title="Wprowadzanie głosowe (pl-PL) — kliknij, mów, kliknij ponownie by zakończyć" style="display:none" aria-label="Wprowadzanie głosowe"><span class="ik"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4M8 22h8"/></svg></span><span class="kropka"></span></button>
+            <span class="prawa">
+              <button class="ea-btn stop" id="ea-stop" style="display:none"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>Stop</button>
+              <button class="ea-btn ea-wyslij" id="ea-wyslij">Wyślij<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- FAZA 2: dwie tablice (Wymiana / Kolejka) obok czatu, renderowane
+         przez eadmin-tablice.js. Montaż i odświeżanie sam moduł; zmianę
+         rozmowy zgłasza eadmin.js przez window.eaTablice.naZmianeRozmowy. -->
+    <aside id="ea-tablice-panel"></aside>
+
+    <!-- E-3+E-4: rail prawy (Zadania w tle / Pliki), wypelniany przez
+         eadmin-zadania.js / eadmin-pliki.js. Terminal — osobna faza. -->
+    <aside id="ea-rail-prawy">
+      <div class="ea-rail-tabbar" id="ea-rail-tabbar">
+        <button type="button" class="ea-rail-tab" id="ea-rail-tab-czynnosci">Czynności</button>
+        <button type="button" class="ea-rail-tab" id="ea-rail-tab-zadania">Zadania w tle</button>
+        <button type="button" class="ea-rail-tab" id="ea-rail-tab-pliki">Pliki</button>
+        <button type="button" class="ea-rail-tab" id="ea-rail-tab-terminal" title="Terminal — powłoka systemowa danaco-system">Terminal</button>
+      </div>
+      <div class="ea-rail-tresc" id="ea-rail-tresc-czynnosci"></div>
+      <div class="ea-rail-tresc" id="ea-rail-tresc-zadania"><div class="ea-rail-pusty">Wczytywanie…</div></div>
+      <div class="ea-rail-tresc" id="ea-rail-tresc-pliki"><div class="ea-rail-pusty">Wczytywanie…</div></div>
+    </aside>
+
+  </div>
+</div>
+<!-- FAZA C1: popover ustawień (F2) -->
+<div class="ea-popover" id="ea-ust-popover">
+  <h4>Ustawienia Danaco Pilota <button class="zamknij" id="ea-ust-zamknij" title="Zamknij"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h4>
+  <div class="ea-pole">
+    <label for="ea-ust-model">Model domyślny</label>
+    <select id="ea-ust-model">
+      <option value="">— domyślny konta —</option>
+      <option value="haiku">Haiku 4.5</option>
+      <option value="sonnet">Sonnet 5</option>
+      <option value="claude-opus-5">Opus 5</option>
+        <option value="opus">Opus 4.8</option>
+      <option value="fable">Fable 5</option>
+    </select>
+  </div>
+  <div class="ea-pole">
+    <label>Domyślne uprawnienia nowej rozmowy</label>
+    <div class="ea-pole-check">
+      <label><input type="checkbox" id="ea-ust-zapis"> Zapis (RW)</label>
+      <label><input type="checkbox" id="ea-ust-powloka"> Bash</label>
+      <label><input type="checkbox" id="ea-ust-ssh"> SSH</label>
+    </div>
+  </div>
+  <div class="ea-pole">
+    <label for="ea-ust-katalog">Domyślny katalog startowy</label>
+    <input type="text" id="ea-ust-katalog" placeholder="/srv/danaco/… (opcjonalnie)" spellcheck="false">
+  </div>
+  <div class="ea-pole">
+    <label>Rozmiar czcionki transkryptu</label>
+    <div class="ea-pole-range">
+      <input type="range" id="ea-ust-czcionka" aria-label="Rozmiar pisma" min="11" max="20" step="1" value="13">
+      <span id="ea-ust-czcionka-val">13 px</span>
+    </div>
+  </div>
+  <div class="ea-pole">
+    <label for="ea-ust-limit">Limit czasu biegu (s)</label>
+    <input type="number" id="ea-ust-limit" min="30" max="3600" step="30" value="600">
+  </div>
+  <div class="ea-ust-status" id="ea-ust-status"></div>
+  <div class="ea-popover-akcje"><button class="ea-btn" id="ea-ust-zapisz">Zapisz<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button></div>
+
+  <div class="ea-sub-sekcja">
+    <div class="ea-sub-naglowek">Subskrypcja</div>
+    <div class="ea-pole">
+      <label for="ea-sub-eadmin">Danaco Pilot</label>
+      <select id="ea-sub-eadmin"></select>
+    </div>
+    <div class="ea-pole">
+      <label for="ea-sub-harvey">Harvey</label>
+      <select id="ea-sub-harvey"></select>
+      <div class="ea-sub-notka">czat boczny + obserwator w tle (wspólna pamięć)</div>
+    </div>
+    <div class="ea-ust-status" id="ea-sub-status"></div>
+  </div>
+</div>
+
+<!-- E-1: popover trybu widoku transkryptu -->
+<!-- Popover trybu widoku USUNIĘTY — wybór trybu w menu grota kompozytora (EATRYB) -->
+
+<!-- FAZA C1: popover zużycia (F4) -->
+<div class="ea-popover" id="ea-zuzycie-popover">
+  <h4>Zużycie (lokalnie) <button class="zamknij" id="ea-zuzycie-zamknij" title="Zamknij"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></h4>
+  <div id="ea-zuzycie-tresc"><div class="ea-zz-uwaga">Wczytywanie…</div></div>
+</div>
+
+<!-- FAZA C1: modal Dziennik (F3) -->
+<div class="ea-modal" id="ea-dziennik-modal">
+  <div class="ea-modal-okno" role="dialog" aria-modal="true" aria-labelledby="ea-dziennik-tytul">
+    <div class="ea-modal-naglowek">
+      <h3 id="ea-dziennik-tytul">Dziennik czynności</h3>
+      <span class="prawa">
+        <button class="ea-btn ghost" id="ea-dziennik-odswiez">Odśwież</button>
+        <button class="ea-ikona-btn" id="ea-dziennik-zamknij" title="Zamknij" aria-label="Zamknij"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+    <div class="ea-modal-tresc" id="ea-dziennik-tresc"></div>
+  </div>
+</div>
+
+<!-- FAZA C2 fala 2 (G5): modal Pamięć — przegląd + edycja + kosz -->
+<div class="ea-modal" id="ea-pamiec-modal">
+  <div class="ea-modal-okno ea-pamiec-okno" role="dialog" aria-modal="true" aria-labelledby="ea-pamiec-tytul">
+    <div class="ea-modal-naglowek">
+      <h3 id="ea-pamiec-tytul">Pamięć Danaco Pilota</h3>
+      <span class="prawa">
+        <button class="ea-btn ghost" id="ea-pamiec-nowy" title="Utwórz nową notatkę"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nowa notatka</button>
+        <button class="ea-btn ghost" id="ea-pamiec-odswiez" title="Odśwież listę">Odśwież</button>
+        <button class="ea-ikona-btn" id="ea-pamiec-zamknij" title="Zamknij" aria-label="Zamknij"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+    <div class="ea-modal-tresc ea-pamiec-tresc">
+      <div class="ea-pamiec-lista" id="ea-pamiec-lista"></div>
+      <div class="ea-pamiec-edytor" id="ea-pamiec-edytor">
+        <div class="ea-pamiec-pusto" id="ea-pamiec-pusto">Wybierz notatkę z listy albo utwórz nową.</div>
+        <div class="ea-pamiec-panel" id="ea-pamiec-panel" style="display:none">
+          <div class="ea-pamiec-pasek">
+            <input type="text" id="ea-pamiec-nazwa" aria-label="Nazwa pliku pamięci" class="ea-pamiec-nazwa" placeholder="nazwa-pliku.md" spellcheck="false">
+            <span class="ea-pamiec-meta" id="ea-pamiec-meta"></span>
+          </div>
+          <textarea id="ea-pamiec-tekst" aria-label="Treść notatki" class="ea-pamiec-textarea" spellcheck="false" placeholder="Treść notatki (Markdown)…"></textarea>
+          <div class="ea-pamiec-akcje">
+            <span class="ea-pamiec-status" id="ea-pamiec-status"></span>
+            <span class="prawa">
+              <button class="ea-btn ghost ea-pamiec-usun" id="ea-pamiec-usun" title="Przenieś do kosza (odwracalne)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>Do kosza</button>
+              <button class="ea-btn" id="ea-pamiec-zapisz">Zapisz<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- E5: dialog zakończenia rozmowy (zapis historii albo usunięcie) -->
+<div class="ea-modal ea-dialog-modal" id="ea-zakoncz-modal">
+  <div class="ea-dialog-okno" role="alertdialog" aria-modal="true" aria-labelledby="ea-zakoncz-tytul" aria-describedby="ea-zakoncz-opis">
+    <div class="ea-dialog-ikona">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8z"/></svg>
+    </div>
+    <h3 id="ea-zakoncz-tytul">Zakończyć rozmowę?</h3>
+    <p id="ea-zakoncz-opis">Zapisać historię czy usunąć rozmowę?</p>
+    <div class="ea-dialog-akcje">
+      <button class="ea-btn ghost" id="ea-zakoncz-anuluj">Anuluj</button>
+      <button class="ea-btn ghost ea-dialog-usun" id="ea-zakoncz-usun"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>Usuń rozmowę</button>
+      <button class="ea-btn" id="ea-zakoncz-zapisz"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h7"/></svg>Zapisz historię</button>
+    </div>
+  </div>
+</div>
+
+<!-- E3: modal Schowek — przypięte odpowiedzi (pineski, localStorage) -->
+<div class="ea-modal" id="ea-schowek-modal">
+  <div class="ea-modal-okno ea-schowek-okno" role="dialog" aria-modal="true" aria-labelledby="ea-schowek-tytul">
+    <div class="ea-modal-naglowek">
+      <h3 id="ea-schowek-tytul"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 15v6"/></svg>Schowek</h3>
+      <span class="prawa">
+        <button class="ea-btn ghost" id="ea-schowek-czysc" title="Odepnij wszystkie wpisy">Wyczyść</button>
+        <button class="ea-ikona-btn" id="ea-schowek-zamknij" title="Zamknij" aria-label="Zamknij"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+    <div class="ea-modal-tresc ea-schowek-tresc" id="ea-schowek-lista"></div>
+  </div>
+</div>
+
+<!-- FUNKCJA 1 + 2: style paneli Biblioteka / Skille -->
+<style>
+.ea-bib-okno{max-width:1040px}
+/* Czwarta powierzchnia atramentowa: sześć wartości szesnastkowych schodzi na role atramentowe z
+   bloku żetonów kroku 3, więc trzy konsole modułu przestają mieć trzy palety. Drugi nośnik: kod
+   wyjścia wypisany liczbą. Szczegóły: 10-decyzje-eadmin-html.md §45. */
+.ea-bib-wyjscie{margin-top:10px;max-height:240px;overflow:auto;background:var(--dp-atrament);border:1px solid var(--border);
+  border-radius:var(--dp-r-kontrolka);padding:10px 12px;font-family:var(--ff-m);font-size:var(--dp-fs-2xs);line-height:var(--dp-lh-bazowa);color:var(--dp-atrament-tekst-2);
+  white-space:pre-wrap;word-break:break-word}
+.ea-bib-wyjscie .nag{color:var(--dp-atrament-akcent);font-weight:var(--dp-waga-mocna);margin:6px 0 3px}
+.ea-bib-wyjscie .nag:first-child{margin-top:0}
+.ea-bib-wyjscie .err{color:var(--dp-atrament-blad)}
+.ea-bib-wyjscie .kod-ok{color:var(--dp-atrament-ok);font-weight:var(--dp-waga-mocna)}
+.ea-bib-wyjscie .kod-zle{color:var(--dp-atrament-blad);font-weight:var(--dp-waga-mocna)}
+.ea-bib-poz .typ{display:inline-block;font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);padding:1px 5px;border-radius:var(--dp-r-mikro);
+  background:var(--gold-ghost);color:var(--gold-dark);margin-left:6px;vertical-align:1px;text-transform:uppercase}
+.ea-btn.ghost#ea-bib-uruchom:hover{border-color:var(--forest-light);background:var(--gold-ghost);color:var(--forest-2)}
+.ea-skille-okno{max-width:760px}
+.ea-skille-tresc{padding:16px 18px;max-height:70vh;overflow:auto;display:block}
+.ea-skille-info{font-size:var(--dp-fs-2xs);color:var(--text-3);background:var(--gold-ghost);border:1px solid var(--gold-light);
+  border-radius:var(--dp-r-kontrolka);padding:9px 12px;margin-bottom:12px;line-height:var(--dp-lh-bazowa)}
+.ea-skille-status{font-size:var(--dp-fs-2xs);margin-bottom:10px;min-height:16px}
+.ea-skille-status.ok{color:var(--green)}
+.ea-skille-status.blad{color:var(--red)}
+.ea-skille-poz{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--border);
+  border-radius:var(--dp-r-kontrolka);margin-bottom:8px;background:var(--card)}
+.ea-skille-poz .nz{font-family:var(--ff-m);font-weight:var(--dp-waga-mocna);font-size:var(--dp-fs-xs);color:var(--text);word-break:break-all}
+.ea-skille-poz .mt{font-size:var(--dp-fs-2xs);color:var(--text-4);margin-top:2px}
+.ea-skille-poz .prawa{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ea-skille-poz .znak{font-size:var(--dp-fs-2xs);font-weight:var(--dp-waga-mocna);padding:2px 7px;border-radius:var(--dp-r-mikro);white-space:nowrap}
+/* Plakietka obecności skilla: „OK” niosło tło akcentu i atrament, „BRAK”
+   — tło FBF1F1 wpisane wprost. To są dwa STANY rzeczy, więc biorą odmiany
+   `.dp-plakietka--sukces` i `--blad` z komponenty.css. Drugim nośnikiem jest
+   słowo w plakietce, które było tam od początku. */
+.ea-skille-poz .znak.ok{background:var(--dp-sukces-tlo);color:var(--dp-sukces)}
+.ea-skille-poz .znak.brak{background:var(--dp-blad-tlo);color:var(--dp-blad)}
+.ea-skille-lista-pusto{padding:22px 10px;text-align:center;color:var(--text-4);font-size:var(--dp-fs-xs)}
+</style>
+
+<!-- FUNKCJA 1: modal Biblioteka skryptów — lista + edytor + uruchamianie -->
+<div class="ea-modal" id="ea-bib-modal">
+  <div class="ea-modal-okno ea-pamiec-okno ea-bib-okno" role="dialog" aria-modal="true" aria-labelledby="ea-bib-tytul">
+    <div class="ea-modal-naglowek">
+      <h3 id="ea-bib-tytul">Biblioteka skryptów</h3>
+      <span class="prawa">
+        <button class="ea-btn ghost" id="ea-bib-nowy" title="Nowy skrypt"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nowy skrypt</button>
+        <button class="ea-btn ghost" id="ea-bib-odswiez" title="Odśwież listę">Odśwież</button>
+        <button class="ea-ikona-btn" id="ea-bib-zamknij" title="Zamknij" aria-label="Zamknij"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+    <div class="ea-modal-tresc ea-pamiec-tresc">
+      <div class="ea-pamiec-lista" id="ea-bib-lista"></div>
+      <div class="ea-pamiec-edytor">
+        <div class="ea-pamiec-pusto" id="ea-bib-pusto">Wybierz skrypt z listy albo utwórz nowy. Skrypty (.sh/.py) uruchamiasz na danaco-system — uruchomienie wymaga włączonej „Powłoki (Bash)" w bieżącym oknie.</div>
+        <div class="ea-pamiec-panel" id="ea-bib-panel" style="display:none">
+          <div class="ea-pamiec-pasek">
+            <input type="text" id="ea-bib-nazwa" aria-label="Nazwa skryptu" class="ea-pamiec-nazwa" placeholder="nazwa_skryptu.sh" spellcheck="false">
+            <span class="ea-pamiec-meta" id="ea-bib-meta"></span>
+          </div>
+          <textarea id="ea-bib-tekst" aria-label="Treść skryptu" class="ea-pamiec-textarea" spellcheck="false" placeholder="#!/usr/bin/env bash&#10;echo danaco-test; date"></textarea>
+          <div class="ea-pamiec-akcje">
+            <span class="ea-pamiec-status" id="ea-bib-status"></span>
+            <span class="prawa">
+              <button class="ea-btn ghost ea-pamiec-usun" id="ea-bib-usun" title="Przenieś do kosza (odwracalne)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Do kosza</button>
+              <button class="ea-btn ghost" id="ea-bib-uruchom" title="Uruchom skrypt na danaco-system (wymaga włączonej Powłoki (Bash) w oknie)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>Uruchom</button>
+              <button class="ea-btn" id="ea-bib-zapisz">Zapisz<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+            </span>
+          </div>
+          <div class="ea-bib-wyjscie" id="ea-bib-wyjscie" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FUNKCJA 2: modal Skille — katalog przejściowy (upload + lista + usuń) -->
+<div class="ea-modal" id="ea-skille-modal">
+  <div class="ea-modal-okno ea-skille-okno" role="dialog" aria-modal="true" aria-labelledby="ea-skille-tytul">
+    <div class="ea-modal-naglowek">
+      <h3 id="ea-skille-tytul">Skille (katalog przejściowy)</h3>
+      <span class="prawa">
+        <button class="ea-btn ghost" id="ea-skille-wgraj" title="Wgraj skill jako archiwum ZIP z plikiem SKILL.md"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>Wgraj skill (.zip)</button>
+        <button class="ea-btn ghost" id="ea-skille-odswiez" title="Odśwież listę">Odśwież</button>
+        <button class="ea-ikona-btn" id="ea-skille-zamknij" title="Zamknij" aria-label="Zamknij"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </span>
+    </div>
+    <div class="ea-modal-tresc ea-skille-tresc">
+      <div class="ea-skille-info">Skille wgrane tutaj trafiają do katalogu przejściowego (staging: <code>/srv/danaco/danaco-hub/aplikacja/eadmin-skille</code>) i <b>nie są automatycznie aktywne</b> w żadnym agencie. Archiwum ZIP musi zawierać plik <code>SKILL.md</code>. Aktywacja skilla to osobna, świadoma decyzja poza tym panelem.</div>
+      <div class="ea-skille-status" id="ea-skille-status"></div>
+      <div class="ea-skille-lista" id="ea-skille-lista"></div>
+    </div>
+    <input type="file" id="ea-skille-plik" aria-label="Archiwum skillu" accept=".zip,application/zip" hidden>
+  </div>
+</div>
+
+<!-- Udostępnianie katalogu Operatora (wspólny moduł czatów: Harvey + Danaco Pilot);
+     MUSI być załadowany PRZED eadmin.js — hak montażowy kompozytora. -->
+<script src="/czat-udostepnienia.js"></script>
+<script src="/eadmin.js"></script>
+<script src="/eadmin-panele.js"></script>
+<script src="/eadmin-mowa.js"></script>
+<script src="/eadmin-pamiec.js"></script>
+<script src="/eadmin-schowek.js"></script>
+<script src="/eadmin-biblioteka.js"></script>
+<script src="/eadmin-skille.js"></script>
+<script src="/eadmin-most.js"></script>
+<script src="/eadmin-transkrypt-tryb.js"></script>
+<script src="/eadmin-sesje.js"></script>
+<script src="/eadmin-zadania.js"></script>
+<script src="/eadmin-pliki.js"></script>
+<script src="/eadmin-czynnosci.js"></script>
+<script src="/eadmin-tablice.js"></script>
+<!-- Hak kompozytora Danaco Pilota (dryf produkcyjny 17:18 — zachowany). -->
+<script src="/eadmin-do-kompozytora.js"></script>
+<script src="/eadmin-kompozytor.js"></script>
+<script src="/eadmin-konfiguracja.js"></script>
+<script src="/eadmin-duo.js"></script>
+<script src="/eadmin-terminal-link.js"></script>
+
+<!-- Komplet czatu ładowany PO skryptach Danaco Pilota; hub-czat-ustawienia.js musi poprzedzać hub-
+   czat.js. hub-czat.js sam rozpoznaje tryb: montaż panelu do body w oknie samodzielnym, brak
+   drugiego panelu w nakładce Huba. Szczegóły: 10-decyzje-eadmin-html.md §46. -->
+<script src="/hub-czat-ustawienia.js"></script>
+<!-- Część wspólna z Hubem (zrodlo/wejscie-wspolne.js): parsery bloków
+     sterujących [STUDIO-*] i [URUCHOM-SILNIK] oraz formatowanie dat, które
+     hub-czat.js woła NIESTRZEŻENIE przy każdej wiadomości. Podstawy Huba
+     E-Admin nie ładuje: ta owija window.fetch, a zachowania sieciowego tej
+     powłoki nikt nie mierzył — audyt rozstrzygnął, że E-Admin jest wzorcem,
+     nie przedmiotem naprawy (I-22). -->
+<script src="/assets/zbudowane/wspolne.js"></script>
+<script src="/hub-czat.js"></script>
+</body>
+</html>

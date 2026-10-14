@@ -1,0 +1,92 @@
+# ══════════════════════════════════════════════════════════════════
+# Danaco Hub — aplikacja operatora. Repo = KOD. Dane/sekrety/backupy poza VCS.
+# ══════════════════════════════════════════════════════════════════
+
+# ── Sekrety (NIGDY do VCS) ──
+.env
+.env.*
+vault.json
+vault.json.*
+settings.json
+_poczta_konta.json
+_poczta_*.json
+secrets.json
+*.key
+*.age
+# ── Trwałość sesji autoryzacji (stan runtime, plik żyje w hub/ POZA tym repo;
+#    wpis defensywny na wypadek przeniesienia pliku do katalogu aplikacja/) ──
+.auth-sesje.json
+.auth-sesje.json.*
+
+# ── Dane runtime spraw / bibliotek / skanów (to nie kod) ──
+sprawy/
+_lex/
+_biblioteka/
+_panel/
+_poczta_sig/
+_skaner_repo/
+_konwersja_cache/
+_czat_sesje.json
+_tablice/
+# webmail (osobna aplikacja z własnymi danymi/konfiguracją)
+danaco-mail/
+
+# ── assets/ — system projektowy wchodzi do repozytorium, dane runtime zostają poza.
+#    Bez tokenów, mostka i krojów pisma świeży klon nie odtwarza wyglądu aplikacji;
+#    bez assets/pilot/ nie renderuje się E-Admin (eadmin.html ładuje stamtąd cztery
+#    arkusze i sygnet). Wynik budowy podstawy (assets/zbudowane/) też wchodzi:
+#    aplikacja nie ma kroku wdrożeniowego, serwer oddaje pliki wprost z katalogu
+#    roboczego, więc bez niego świeży klon nie wystartowałby — świeżości pilnuje
+#    narzedzia/kontrola-budowy.py. Reguła wyklucza katalog i wpuszcza pozycje. ──
+assets/*
+!assets/tokens.css
+!assets/mostek-tokeny.css
+!assets/favicon.ico
+!assets/favicon.png
+!assets/fonts/
+!assets/pilot/
+!assets/zbudowane/
+assets/podglady/
+assets/cache/
+assets/_tmp/
+
+# ── Zrzuty kontrolne porównań wizualnych (wytwarzane narzędziem) ──
+_zrzuty-kontrolne/
+
+# ── Backupy i archiwa ──
+_backups/
+_old_backups/
+_backups_archiwum/
+_kopie-*/
+# (raporty i skrypty audytu higieny — poza aplikacja/, ale na wszelki wypadek)
+_audyt_higiena_raporty/
+_audyt_higiena_skrypty/
+
+# ── Logi i stan rotacji ──
+*.log
+_audit.log
+_server.log
+_most_watcher.log
+_poczta_*.log
+_logrotate.state
+
+# ── Zależności i wynik budowy (odtwarzalne z package-lock.json) ──
+node_modules/
+dist/
+
+# ── Cache/artefakty Pythona ──
+__pycache__/
+*.pyc
+*.pyo
+
+# ── Kopie robocze / tymczasowe ──
+*.bak
+*.bak-*
+*.bak_*
+*.przed
+*.przed-*
+*.tmp
+*.~lock.*#
+desktop.ini
+Thumbs.db
+.DS_Store

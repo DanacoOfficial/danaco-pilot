@@ -1,0 +1,317 @@
+/* ════════════════════════════════════════════════════════════
+   DANACO HUB — MOSTEK ZGODNOŚCI z systemem projektowym Danaco
+   Mapuje dotychczasowe zmienne aplikacji (paleta „Platinum
+   Premium”: taupe-złoto + zieleń leśna) na tokeny --dn-*
+   (kanon: design-system/tokens.css, marka GRANAT + ZŁOTO).
+   ------------------------------------------------------------
+   Kolejność ładowania (wymagana):
+     1. /assets/tokens.css        — PRZED arkuszem aplikacji,
+     2. wewnętrzny <style> aplikacji,
+     3. /assets/mostek-tokeny.css — PO arkuszu (nadpisuje :root).
+   Nie przepisujemy komponentów — nadpisujemy wyłącznie bazowe
+   zmienne. Wartości zapasowe = dotychczasowa paleta aplikacji
+   (zadziałają, gdyby tokens.css nie został wczytany).
+   ════════════════════════════════════════════════════════════ */
+:root{
+  /* ── Tła i powierzchnie ── */
+  --bg:         var(--dn-tlo, #F9F9F7);
+  --surface:    var(--dn-powierzchnia-2, #F3F3F1);
+  --card:       var(--dn-panel, #FFFFFF);
+  --sidebar-bg: var(--dn-tlo, #FAFAF8);
+  --hover:      var(--dn-hover, #F5F4F2);
+
+  /* ── Obrysy ── */
+  --border:        var(--dn-obrys, #E8E6E2);
+  --border-subtle: var(--dn-obrys-subtelny, #EDEDEB);
+
+  /* ── Tekst ── */
+  --text:     var(--dn-tekst, #1A1A24);
+  --text-2:   var(--dn-tekst-2, #4A4A56);
+  /* P1-30 — czwarty stopień szarości przywrócony. Do 30.08 oba stopnie
+     wskazywały ten sam token --dn-tekst-3 (#6E7A93 = 4,31:1 na białym),
+     więc hierarchia czterech stopni redukowała się wizualnie do trzech,
+     a 104 użycia przy rozmiarach 9–11,5 px leżały poniżej progu AA.
+     Teraz: --text-3 = 5,77:1, --text-4 = 4,89:1 (obliczone na --card
+     #FFFFFF; na --bg #F7F8FA odpowiednio 5,43:1 i 4,60:1).
+     Kanon nie ma jeszcze --dn-tekst-3-aa ani --dn-tekst-4 — do czasu
+     ich dodania w tokens.css działają wartości zapasowe poniżej. */
+  --text-3:   var(--dn-tekst-3-aa, #5A667E);
+  --text-4:   var(--dn-tekst-4,    #66718A);
+  --text-inv: var(--dn-tekst-inv, #FFFFFF);
+
+  /* ── Złoto — akcent sygnaturowy marki ── */
+  --gold:       var(--dn-zloto-500, #B5A17C);
+  --gold-dark:  var(--dn-zloto-700, #8A7A58);
+  --gold-ghost: var(--dn-akcent-tlo, #F7F5F0);
+  --gold-light: var(--dn-zloto-300, #E0D0A8);
+
+  /* ── Zieleń „forest” → GRANAT marki (ujednolicenie akcentu) ── */
+  --forest:       var(--dn-marka, #0C1F14);
+  --forest-2:     var(--dn-marka-hover, #1A4D2E);
+  --forest-light: var(--dn-granat-300, #3D8B66);
+
+  /* ── Platyna → szarości Danaco (chłodne, z domieszką granatu) ── */
+  --plat-700: var(--dn-szary-600, #6A6A76);
+  --plat-500: var(--dn-szary-500, #A0A0AC);
+  --plat-300: var(--dn-szary-300, #D0D0D6);
+  --plat-100: var(--dn-szary-100, #F0F0F2);
+
+  /* ── Statusy semantyczne ── */
+  --green: var(--dn-sukces-fg, #4A7A60);
+  --red:   var(--dn-blad-fg, #A04040);
+  --amber: var(--dn-ostrz-fg, #8A6820);
+  /* --steel / --blue / --purple bez mapowania — brak odpowiedników
+     w tokenach; pozostają w dotychczasowych wartościach aplikacji. */
+
+  /* ── Cienie ── */
+  --sh-1:    var(--dn-cien-1, 0 1px 2px rgba(0,0,0,0.03));
+  --sh-2:    var(--dn-cien-2, 0 2px 8px rgba(0,0,0,0.04));
+  --sh-3:    var(--dn-cien-3, 0 8px 24px rgba(0,0,0,0.06));
+  --sh-gold: var(--dn-cien-zloto, 0 4px 20px rgba(181,161,124,0.15));
+
+  /* ── Typografia i ruch (te same rodziny — pełniejsze fallbacki) ── */
+  --ff:   var(--dn-ff-bazowa, 'Inter',system-ui,sans-serif);
+  --ff-s: var(--dn-ff-naglowek, 'Cormorant Garamond',Georgia,serif);
+  --ff-m: var(--dn-ff-mono, 'JetBrains Mono',Consolas,monospace);
+  --ease:     var(--dn-ease, cubic-bezier(0.4,0,0.2,1));
+  --ease-out: var(--dn-ease-wyjscie, cubic-bezier(0,0,0.2,1));
+
+  /* ── Promienie ──
+     Kanon ma sześć stopni; aplikacja miała czterdzieści wartości i kolizję
+     --r-sm (8 px w bloku :root powłoki, 6 px w bloku niżej — wygrywał drugi).
+     Stopnie schodzą na skalę: przyciski i kontrolki dostają 8 px. */
+  --r-s:  var(--dn-r-sm, 8px);
+  --r-sm: var(--dn-r-sm, 8px);
+  --r-md: var(--dn-r-md, 10px);
+  --r-lg: var(--dn-r-lg, 14px);
+
+  /* ── Cienie strukturalne powłoki ── */
+  --sh-card-hover: var(--dn-cien-3, 0 8px 24px rgba(18,22,31,0.10));
+  --sh-sidebar:    2px 0 16px rgba(18,22,31,0.02);
+  --bshadow:       var(--dn-cien-2, 0 2px 8px rgba(18,22,31,0.06));
+  --bshadow-lift:  var(--dn-cien-3, 0 8px 24px rgba(18,22,31,0.10));
+
+  /* ── Nazwy dotąd bez definicji w warstwie Hub ──
+     Każda z nich stała w kodzie jako var(--nazwa, wartość-zapasowa): sama
+     deklaracja była odrzucana, a na ekranie zostawała barwa wpisana wprost
+     w komponencie, poza systemem. Pomiar przed zmianą: 15 takich nazw. */
+  --accent:        var(--dn-akcent, #C9A24B);
+  --success:       var(--dn-sukces-fg, #1F7A50);
+  --error:         var(--dn-blad-fg, #B23A34);
+  --warn:          var(--dn-ostrz-fg, #8A6212);
+  --warning:       var(--dn-ostrz-fg, #8A6212);
+  --green-ghost:   var(--dn-sukces-bg, #E7F4EE);
+  --red-ghost:     var(--dn-blad-bg, #FBECEB);
+  --text-ghost:    var(--dn-tekst-3, #6E7A93);
+  --line:          var(--dn-obrys, #E2E6EE);
+  --card-bg:       var(--dn-panel, #FFFFFF);
+  --border-strong: var(--dn-obrys-mocny, #CBD2DF);
+  /* Tło bloku kodu i wydruku maszynowego — ciemne w obu motywach, celowo. */
+  --bg-1:          var(--dn-granat-900, #0B1120);
+  --bg-2:          var(--dn-granat-700, #16223C);
+
+  /* ── Nazwy przeniesione z bloku :root powłoki ──
+     Kanon nie ma rodziny fioletu; --purple zostaje wartością własną
+     do czasu, aż dostanie rolę semantyczną. */
+  --steel:  var(--dn-info, #3B6FB0);
+  --blue:   var(--dn-info-txt, #2E5C94);
+  --purple: #6A4A8A;
+}
+
+/* ────────────────────────────────────────────────────────────
+   ŻETONY MODUŁU W WARSTWIE HUB
+   Cztery pliki ładowane przez powłokę Huba (hub-czat.js,
+   hub-czat-ustawienia.js, czat-udostepnienia.js, eadmin-link.js)
+   sięgają po promienie i tło z przestrzeni --dp-*, którą definiuje
+   wyłącznie dokument E-Admina. W Hubie deklaracje były odrzucane:
+   border-radius: var(--dp-r-kontrolka) dawało 0, a ten sam element
+   w E-Adminie miał promień właściwy.
+   Selektor (0,2,0) obejmuje każdy dokument BEZ atrybutu modułu,
+   czyli Hub i terminal; dokument Pilota czyta zetony.css.
+   ──────────────────────────────────────────────────────────── */
+html:not([data-modul="pilot"]){
+  --dp-tlo:         var(--dn-tlo, #F7F8FA);
+  --dp-r-mikro:     var(--dn-r-xs, 4px);
+  --dp-r-kontrolka: var(--dn-r-sm, 8px);
+  --dp-r-karta:     var(--dn-r-md, 10px);
+  --dp-r-lg:        var(--dn-r-lg, 14px);
+  --dp-r-okno:      var(--dn-r-xl, 20px);
+  --dp-r-kolo:      var(--dn-r-pill, 999px);
+
+  /* Skala warstw modułu — pliki wspólne dla obu powłok (eadmin-link.js)
+     sięgają po nazwy --dp-warstwa-*, których poza dokumentem Pilota nie
+     definiuje nic. Obie skale mają te same osiem poziomów i te same
+     wartości, więc mapowanie jest jeden do jednego. */
+  --dp-warstwa-tlo:            var(--dn-warstwa-tlo, 0);
+  --dp-warstwa-tresc:          var(--dn-warstwa-tresc, 10);
+  --dp-warstwa-przyklejone:    var(--dn-warstwa-przyklejone, 100);
+  --dp-warstwa-nawigacja:      var(--dn-warstwa-panel, 200);
+  --dp-warstwa-nakladka:       var(--dn-warstwa-nakladka, 300);
+  --dp-warstwa-modal:          var(--dn-warstwa-okno, 400);
+  --dp-warstwa-dymek:          var(--dn-warstwa-dymek, 500);
+  --dp-warstwa-powiadomienie:  var(--dn-warstwa-powiadomienie, 600);
+}
+
+/* ────────────────────────────────────────────────────────────
+   MOTYW CIEMNY — aplikacja przełącza go atrybutem
+   html[data-theme="dark"] (przełącznik w stopce sidebara).
+   Selektor o tej samej specyficzności co blok ciemny aplikacji;
+   ładowany później, więc wygrywa kaskadą. Tokeny --dn-* same
+   przyjmują wartości ciemne (definicje w tokens.css).
+   Wartości zapasowe = dotychczasowa ciemna paleta aplikacji.
+   ──────────────────────────────────────────────────────────── */
+html[data-theme="dark"]{
+  --bg:         var(--dn-tlo, #1B1B19);
+  --surface:    var(--dn-powierzchnia-2, #232320);
+  --card:       var(--dn-panel, #232320);
+  --sidebar-bg: var(--dn-powierzchnia-2, #1F1F1C);
+  --hover:      var(--dn-hover, rgba(255,255,255,0.05));
+
+  --border:        var(--dn-obrys, #34332E);
+  --border-subtle: var(--dn-obrys-subtelny, #2C2C28);
+
+  --text:     var(--dn-tekst, #EDEBE4);
+  --text-2:   var(--dn-tekst-2, #CBC9C0);
+  /* P1-30 (motyw ciemny) — ten sam rozjazd co w jasnym. Wartości liczone
+     na --dn-granat-700 #16223C (panel): --text-3 = 5,96:1, --text-4 = 4,83:1. */
+  --text-3:   var(--dn-tekst-3-aa-dk, #8FA0BC);
+  --text-4:   var(--dn-tekst-4-dk,    #7E8FAD);
+  --text-inv: var(--dn-tekst-inv, #1B1B19);
+
+  /* Na ciemnym „gold-dark” pełni rolę JAŚNIEJSZEGO złota (tekst/hover) */
+  --gold:       var(--dn-akcent, #C4AE84);
+  --gold-dark:  var(--dn-akcent-txt, #D9C9A4);
+  --gold-ghost: var(--dn-akcent-tlo, rgba(196,174,132,0.15));
+  --gold-light: var(--dn-zloto-300, #E0D0A8);
+
+  --forest:       var(--dn-marka, #13241A);
+  --forest-2:     var(--dn-marka-hover, #2A6048);
+  --forest-light: var(--dn-granat-300, #6FBF95);
+
+  --plat-700: var(--dn-szary-400, #9C9A90);
+  --plat-500: var(--dn-szary-500, #74726A);
+  --plat-300: var(--dn-szary-700, #403F39);
+  --plat-100: var(--dn-szary-800, #2C2C28);
+
+  --green: var(--dn-sukces-fg, #6FBF95);
+  --red:   var(--dn-blad-fg, #F3A6A0);
+  --amber: var(--dn-ostrz-fg, #D4B968);
+  /* --steel bez mapowania — pozostaje wartość aplikacji. */
+
+  --sh-1:    var(--dn-cien-1, 0 1px 2px rgba(0,0,0,0.30));
+  --sh-2:    var(--dn-cien-2, 0 3px 10px rgba(0,0,0,0.38));
+  --sh-3:    var(--dn-cien-3, 0 10px 30px rgba(0,0,0,0.48));
+  --sh-gold: var(--dn-cien-zloto, 0 4px 20px rgba(217,185,104,0.18));
+
+  /* Nazwy spoza mapy głównej — te, które nie idą przez token semantyczny
+     i nie przełączają się same. Reszta (--success, --error, --warn,
+     --line, --card-bg, --text-ghost) czerpie z --dn-* i zmienia się z motywem. */
+  --sh-sidebar:    2px 0 16px rgba(0,0,0,0.28);
+  --steel:  var(--dn-info-dk, #5B9BD8);
+  --blue:   var(--dn-info-dk, #5B9BD8);
+  --purple: #A98BC8;
+}
+
+/* ════════════════════════════════════════════════════════════
+   DANACO PILOT 1.0.0 — MAPA ZGODNOŚCI MODUŁU e-ADMINISTRATOR
+   Krok 1 wdrożenia (09-wdrozenie.md §2.1): zmienne aplikacji
+   przestają nieść wartość i wskazują na ŻETONY SEMANTYCZNE
+   systemu (--dp-*, źródło: /assets/pilot/zetony/zetony.css).
+   Dzięki temu cały istniejący kod modułu działa bez zmian,
+   ale barwę czerpie z nowego źródła.
+   ------------------------------------------------------------
+   ZAKRES SELEKTORA — RZECZ KLUCZOWA.
+   Ten plik wpina TAKŻE powłoka Huba (DanacoHub.redesign.html),
+   która NIE ładuje zetony.css i zostaje świadomie na --dn-*.
+   Gdyby mapa siedziała w :root, Hub dostałby var(--dp-…) bez
+   definicji — straciłby złoto, granat i obrysy. Dlatego mapa
+   jest zawężona do `html[data-modul="pilot"]` (0,1,1), czyli
+   wygrywa z :root (0,1,0) wyłącznie w dokumencie modułu.
+   Hub nie ma tego atrybutu → czyta blok :root wyżej, bez zmian.
+   NIE PRZENOSIĆ tych deklaracji do :root.
+   ------------------------------------------------------------
+   Mapowanie idzie po ROLI, nie po podobieństwie barwy:
+   --gold to w module akcent i wyróżnienie, więc trafia w rodzinę
+   akcentu systemu (bursztyn), a nie w cokolwiek żółtego.
+   Paleta zmienia się widocznie i celowo: atrament #0E3A43
+   i bursztyn #F0A03A zamiast złota #C9A24B — decyzja Operatora.
+   ------------------------------------------------------------
+   Kontrasty: wartości w nawiasach to pomiary z kontrasty.json
+   (46 pomiarów, 0 niezaliczonych), nie szacunki.
+   ════════════════════════════════════════════════════════════ */
+html[data-modul="pilot"]{
+  /* ── Tła i powierzchnie ── */
+  --bg:         var(--dp-tlo);
+  --surface:    var(--dp-powierzchnia);
+  --card:       var(--dp-panel);
+  --sidebar-bg: var(--dp-powierzchnia);
+  --hover:      var(--dp-powierzchnia-2);
+
+  /* ── Obrysy ──
+     System ma jeden stopień obrysu tła (--dp-obrys) i mocniejszy
+     (--dp-obrys-mocny) do kontrolek. Dotychczasowe --border
+     (#E8E6E2) i --border-subtle (#EDEDEB) dzieliło 5 jednostek
+     jasności — różnica niewidoczna, więc oba wskazują na jeden
+     żeton zamiast udawać hierarchię, której nie było. */
+  --border:        var(--dp-obrys);
+  --border-subtle: var(--dp-obrys);
+
+  /* ── Tekst ──
+     UWAGA — tu mieszka poprawka P1-30 i nie wolno jej cofnąć.
+     --dp-tekst-3 (#6B8F96) ma na panelu 3,5:1 przy progu 3,0 —
+     to żeton METADANYCH, nie tekstu treści. Moduł używa --text-3
+     (104 użycia) i --text-4 (40 użyć) przy 9–11,5 px jako tekstu
+     czytanego, więc oba wskazują na --dp-tekst-2 (6,71:1 na
+     panelu, 6,30:1 na powierzchni) — powyżej progu AA 4,5:1.
+     Cena: cztery stopnie szarości schodzą do trzech. Stopień
+     --dp-tekst-3 wraca tam, gdzie tekst jest naprawdę pomocniczy
+     — to robota kroku 2, przy okazji typografii. */
+  --text:     var(--dp-tekst);           /* 12,32:1 na panelu */
+  --text-2:   var(--dp-tekst-2);         /*  6,71:1 na panelu */
+  --text-3:   var(--dp-tekst-2);         /*  6,71:1 — patrz wyżej */
+  --text-4:   var(--dp-tekst-2);         /*  6,71:1 — patrz wyżej */
+  --text-inv: var(--dp-tekst-na-dzialaniu); /* 11,88:1 na działaniu */
+
+  /* ── Złoto → rodzina AKCENTU (bursztyn) ──
+     --gold-dark występuje w module jako BARWA TEKSTU (marka
+     w nagłówku, `code`, plakietki katalogu), a reguła wiążąca
+     z 02-tokeny.md §4 zakazuje bursztynu jako tekstu na jasnym
+     tle. Do tego służy --dp-akcent-tekst (#89520A, 6,02:1). */
+  --gold:       var(--dp-akcent);
+  --gold-dark:  var(--dp-akcent-tekst);  /* 6,02:1 na powierzchni */
+  --gold-ghost: var(--dp-akcent-tlo);
+  --gold-light: var(--dp-akcent);
+
+  /* ── „Forest" → rodzina DZIAŁANIA (atrament marki) ──
+     W module to barwa akcji głównej i tła bloku kodu. */
+  --forest:       var(--dp-dzialanie);
+  --forest-2:     var(--dp-dzialanie-najechanie);
+  --forest-light: var(--dp-obrys-marki);
+
+  /* ── Platyna → neutralne systemu ──
+     --plat-700 niesie tekst i ikony, reszta to plamy i obrysy. */
+  --plat-700: var(--dp-tekst-2);
+  --plat-500: var(--dp-obrys-kontrolki);  /* 3,5:1 na panelu */
+  --plat-300: var(--dp-obrys-mocny);
+  --plat-100: var(--dp-powierzchnia-2);
+
+  /* ── Statusy semantyczne ── */
+  --green: var(--dp-sukces);   /* 4,74:1 na powierzchni */
+  --red:   var(--dp-blad);     /* 7,65:1 na powierzchni */
+  --amber: var(--dp-uwaga);    /* 6,34:1 na powierzchni */
+  /* --steel / --blue / --purple BEZ mapowania — system ma pięć
+     rodzin stanu i 02-tokeny.md §5 zakazuje szóstej. Zostają na
+     wartościach aplikacji do czasu, aż krok 3 wskaże im rolę. */
+
+  /* ── Cienie ── */
+  --sh-1:    var(--dp-cien-1);
+  --sh-2:    var(--dp-cien-2);
+  --sh-3:    var(--dp-cien-3);
+  --sh-gold: var(--dp-cien-2);
+
+  /* ── Ruch i promień ──
+     Typografia (--ff, --ff-s, --ff-m) CELOWO nietknięta — kroje
+     to krok 2 i robi je następny agent. */
+  --ease: var(--dp-krzywa-standard);
+  --r-sm: var(--dp-r-sm);
+}

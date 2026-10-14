@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Bramka przed zapisem rewizji. Uruchamia trzy kontrole, które trwają
+# sekundy i wychwytują usterki wprowadzane najczęściej: nazwę bez definicji
+# w systemie tokenów, barwę i warstwę poza skalą, usterkę składniową.
+#
+# Włączenie:  git config core.hooksPath .githooks
+# Pominięcie jednorazowe:  git commit --no-verify
+set -u
+
+KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$KATALOG" || exit 0
+WYNIK=0
+
+echo "── świeżość budowy ──"
+# Wynik budowy (assets/zbudowane/) leży w repozytorium, bo aplikacja nie ma
+# kroku wdrożeniowego. Rewizja z poprawionym modułem i niezbudowaną podstawą
+# oddałaby na ekran starą postać, więc bramka pilnuje zgodności.
+python3 narzedzia/kontrola-budowy.py || WYNIK=1
+
+echo "── ucieczki w atrybutach ──"
+# Zamiana na encje nie zabezpiecza łańcucha JavaScript w atrybucie zdarzenia:
+# przeglądarka rozkodowuje encje, zanim JavaScript zobaczy łańcuch.
+python3 narzedzia/kontrola-ucieczek.py || WYNIK=1
+
+echo "── kontrola tokenów ──"
+if ! python3 narzedzia/kontrola-tokenow.py > /tmp/danaco-tokeny.$$ 2>&1; then WYNIK=1; fi
+# Jedna linia na warstwę plus werdykt — pełny wykaz nazw bez definicji
+# tylko wtedy, gdy jakieś są.
+grep -E "^══|bez definicji|^SYSTEM|^ZOSTAŁY|✗" /tmp/danaco-tokeny.$$ | sed 's/^/  /'
+rm -f /tmp/danaco-tokeny.$$
+
+if [ -d node_modules ]; then
+  echo "── stylelint ──"
+  # --quiet: bramka pokazuje wyłącznie błędy. Ostrzeżenia (48 wymuszeń
+  # ważności, w większości strukturalnych) są znane i opisane; wypisywanie
+  # ich przy każdej rewizji zamieniłoby bramkę w ścianę tekstu.
+  npx --no-install stylelint --quiet "assets/**/*.css" "zrodlo/**/*.css" "*.html" || WYNIK=1
+
+  echo "── typy ──"
+  # checkJs na zrodlo/ i testy/: literówka w nazwie pola i wywołanie
+  # z niewłaściwą liczbą argumentów wychodzą tu, a nie na ekranie.
+  npx --no-install tsc --noEmit || WYNIK=1
+
+  echo "── eslint ──"
+  # --quiet z tego samego powodu co przy stylelint: ostrzeżenia (nieużywane
+  # nazwy, zbędne ucieczki) są znane i nie wstrzymują rewizji.
+  npx --no-install eslint --quiet . || WYNIK=1
+else
+  echo "── stylelint i eslint pominięte: brak node_modules (npm install) ──"
+fi
+
+echo "── testy modułów ──"
+# Sekundy, bez przeglądarki: moduły podstawy mają zapis, który da się
+# sprawdzić bez uruchamiania aplikacji, i to jest jedyne miejsce, gdzie
+# ta baza ma test regresyjny.
+node --test testy/*.test.js > /tmp/danaco-testy.$$ 2>&1 || { WYNIK=1; tail -n 25 /tmp/danaco-testy.$$ | sed 's/^/  /'; }
+grep -E "^# (pass|fail)" /tmp/danaco-testy.$$ | sed 's/^/  /'
+rm -f /tmp/danaco-testy.$$
+
+echo "── składnia skryptów ──"
+for plik in *.js zrodlo/*.js; do
+  [ -e "$plik" ] || continue
+  node --check "$plik" >/dev/null 2>&1 || { echo "  składnia: $plik"; WYNIK=1; }
+done
+# Bloki <script> wpisane wprost w powłoki — 2 156 wierszy w samym Hubie.
+# Literówka tam nie wywraca jednego widoku, tylko całą powłokę.
+python3 narzedzia/kontrola-skladni-powlok.py | grep -E "✗|nie parsuje" && WYNIK=1
+
+[ "$WYNIK" -ne 0 ] && echo "Rewizja wstrzymana. Poprawki albo git commit --no-verify."
+exit "$WYNIK"

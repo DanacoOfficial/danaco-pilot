@@ -1,0 +1,46 @@
+/* ════════════════════════════════════════════════════════════════════
+   KONTROLA TYPÓW — Danaco Hub (paczka FUND-02)
+   ════════════════════════════════════════════════════════════════════
+   Bez pliku TypeScript w projekcie: `checkJs` sprawdza zwykły JavaScript,
+   a `noEmit` nie wytwarza niczego. Kontrola typów jest tu narzędziem
+   czytania kodu, nie zmianą języka.
+
+   Zakres to `zrodlo/` i `testy/` — czyli dokładnie te pliki, które są już
+   modułami. Klasyczne skrypty w korzeniu dzielą jedną przestrzeń globalną
+   i nie deklarują niczego wprost; puszczenie na nie kontroli typów dałoby
+   tysiące zgłoszeń o nazwach, których TypeScript nie ma jak znaleźć.
+   Zakres rośnie razem z migracją — tak samo jak `no-undef` w ESLint.
+
+   `strict: false` jest świadome. Cel na tym etapie to wychwycić literówkę
+   w nazwie pola, wywołanie z niewłaściwą liczbą argumentów i użycie
+   wartości, która może być `null` — a nie przepisać bazę na typy jawne.
+   Zaostrzenie przyjdzie wtedy, gdy moduły zaczną mieć adnotacje JSDoc.
+   ════════════════════════════════════════════════════════════════════ */
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+
+    "strict": false,
+    "noImplicitAny": false,
+    "skipLibCheck": true,
+
+    /* Kontrola, o którą tu chodzi: wywołanie funkcji, kształt obiektu,
+       nazwa pola. Nieużywane nazwy pilnuje ESLint i nie ma powodu, żeby
+       zgłaszały się dwa razy. */
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "types": ["node"]
+  },
+  "include": ["zrodlo/**/*.js", "zrodlo/**/*.d.ts", "testy/**/*.js",
+              "vite.pomocnicze.js"]
+}
