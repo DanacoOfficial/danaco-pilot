@@ -1,0 +1,26 @@
+# S-12 A (P11 grupa B, okno 14.10.2026): trafienia gitleaks ocenione jako fałszywe — nazwy kluczy localStorage KEY_* (hub-czat*.js, hub-konsola.js), komentarze dokumentacji (eadmin-duo.js, eadmin-tablice.js), zminifikowany vendor/xterm. Odciski trybu git (commit:plik:reguła:wiersz).
+26a7d395595ea8e7cd95f0927dc7eed1cfb305a3:hub-czat.js:generic-api-key:33
+26a7d395595ea8e7cd95f0927dc7eed1cfb305a3:hub-czat.js:generic-api-key:34
+26a7d395595ea8e7cd95f0927dc7eed1cfb305a3:hub-czat.js:generic-api-key:35
+26a7d395595ea8e7cd95f0927dc7eed1cfb305a3:hub-czat.js:generic-api-key:36
+27a36f5781d6c0f5d3e8b0834b96896332492b20:hub-czat.js:generic-api-key:89
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/eadmin-duo.js:generic-api-key:5
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/eadmin-tablice.js:generic-api-key:5
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat.js:generic-api-key:186
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat.js:generic-api-key:187
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat.js:generic-api-key:188
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat.js:generic-api-key:189
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat.js:generic-api-key:190
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat.js:generic-api-key:191
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat-ustawienia.js:generic-api-key:29
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat-ustawienia.js:generic-api-key:30
+5eee86ce06a27cc4d49288674df8811f327c359e:zrodlo-oryginal/js/hub-czat-ustawienia.js:generic-api-key:31
+de04b7511636d6b528823a94bc3cee15d36a5f1f:eadmin-duo.js:generic-api-key:5
+de04b7511636d6b528823a94bc3cee15d36a5f1f:eadmin-tablice.js:generic-api-key:5
+de04b7511636d6b528823a94bc3cee15d36a5f1f:hub-czat.js:generic-api-key:190
+de04b7511636d6b528823a94bc3cee15d36a5f1f:hub-czat.js:generic-api-key:191
+de04b7511636d6b528823a94bc3cee15d36a5f1f:hub-czat-ustawienia.js:generic-api-key:29
+de04b7511636d6b528823a94bc3cee15d36a5f1f:hub-czat-ustawienia.js:generic-api-key:30
+de04b7511636d6b528823a94bc3cee15d36a5f1f:hub-czat-ustawienia.js:generic-api-key:31
+de04b7511636d6b528823a94bc3cee15d36a5f1f:hub-konsola.js:generic-api-key:12
+de04b7511636d6b528823a94bc3cee15d36a5f1f:vendor/xterm/xterm.js:generic-api-key:1
