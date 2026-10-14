@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danaco Pilot</title>
+
+<!-- System projektowy. Kolejność jest wiążąca: żetony ustalają wartości,
+     podstawa normalizuje elementy, układ daje siatkę, komponenty dają części.
+     Moduł NIE definiuje własnych komponentów — zob. dokumentacja/mapowanie-komponentow.md -->
+<link rel="stylesheet" href="/assets/pilot/zetony/zetony.css?v=2">
+<link rel="stylesheet" href="/assets/pilot/css/podstawa.css?v=2">
+<link rel="stylesheet" href="/assets/pilot/css/uklad.css?v=2">
+<link rel="stylesheet" href="/assets/pilot/css/komponenty.css?v=2">
+<!-- Jedyny arkusz modułu: wyłącznie rozmieszczenie obszarów powłoki. -->
+<link rel="stylesheet" href="css/modul.css?v=1">
+</head>
+
+<body class="pilot-app">
+
+<!-- ── pasek górny ──────────────────────────────────────────────────────── -->
+<header class="dp-pasek pilot-pasek">
+  <a class="pilot-logo" href="/eadmin" aria-label="Danaco Pilot — strona główna">
+    <svg class="dp-ikona dp-ikona--lg" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+      <path fill="var(--dp-akcent)" d="M48 54.5 36.2 36.04a14 14 0 1 1 23.6 0Z"/>
+      <path fill="currentColor" d="M48 54.5 37.91 73.95a14 14 0 1 1-11.8-20.44Z"/>
+      <path fill="currentColor" d="M48 54.5l21.89-.99a14 14 0 1 1-11.8 20.44Z"/>
+    </svg>
+    <span class="pilot-marka">
+      <span class="pilot-marka__nazwa">Pilot</span>
+      <span class="pilot-marka__kreska" aria-hidden="true"></span>
+      <span class="pilot-marka__dom">Danaco</span>
+    </span>
+  </a>
+
+  <span class="dp-odpychacz"></span>
+
+  <span class="dp-plakietka" id="pilot-koszt" title="Koszt biegów w dniu dzisiejszym" hidden></span>
+  <span class="dp-plakietka" id="pilot-kolejka" hidden>kolejka: 0</span>
+
+  <!-- Pięć paneli przeglądowych pod jedną pozycją: pasek ma pokazywać, co
+       można ZROBIĆ, a nie wyliczać wszystkie miejsca do obejrzenia. -->
+  <span class="pilot-nawigacja-menu pilot-przeglad">
+    <button class="dp-przycisk dp-przycisk--cichy dp-przycisk--sm" id="pilot-przeglad"
+            aria-haspopup="menu" aria-expanded="false">Przegląd</button>
+  </span>
+
+  <span class="pilot-nawigacja-menu">
+    <button class="dp-przycisk dp-przycisk--cichy dp-przycisk--ikona dp-przycisk--sm"
+            id="pilot-wiecej" aria-label="Narzędzia" aria-expanded="false" aria-haspopup="menu">
+      <svg class="dp-ikona dp-ikona--sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+    </button>
+  </span>
+
+  <!-- Tablice to DZIAŁANIE (otwórz/zamknij kolumnę), nie panel przeglądowy,
+       więc zostają w pasku. Przy wąskim oknie zwijają się do samej ikony. -->
+  <button class="dp-przycisk dp-przycisk--cichy dp-przycisk--sm pilot-tablice-przycisk"
+          id="pilot-tablice-przelacz" aria-label="Tablice">
+    <svg class="dp-ikona dp-ikona--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v8h-6z"/></svg>
+    <span class="pilot-tablice-przycisk__etykieta">Tablice</span>
+  </button>
+
+  <span class="pilot-nawigacja-menu" id="pilot-duo-gniazdo">
+    <button class="dp-przycisk dp-przycisk--cichy dp-przycisk--sm pilot-duo" id="pilot-duo"
+            aria-haspopup="menu" aria-expanded="false" aria-label="Drugi czat">
+      <svg class="dp-ikona dp-ikona--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h11l-3-3M20 16H9l3 3"/></svg>
+      <span class="pilot-duo__etykieta">Drugi czat</span>
+    </button>
+  </span>
+
+  <button class="dp-przycisk dp-przycisk--akcent dp-przycisk--sm pilot-nowa-karta"
+          id="pilot-nowa-karta" aria-label="Nowa karta">
+    <svg class="dp-ikona dp-ikona--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span class="pilot-nowa-karta__etykieta">Nowa karta</span>
+  </button>
+</header>
+
+<!-- ── zakładki kart rozmów ─────────────────────────────────────────────── -->
+<div class="dp-zakladki pilot-karty" id="pilot-karty" role="tablist" aria-label="Otwarte rozmowy"></div>
+
+<!-- ── obszar roboczy ───────────────────────────────────────────────────── -->
+<main class="pilot-obszar">
+
+  <section class="pilot-kolumna" id="pilot-kolumna-a" aria-label="Rozmowa">
+    <div class="pilot-strumien" id="pilot-strumien-a"></div>
+    <div class="pilot-kompozytor" id="pilot-kompozytor-a"></div>
+  </section>
+
+  <aside class="pilot-kolumna" id="pilot-kolumna-b" hidden aria-label="Drugi czat">
+    <header class="dp-pasek pilot-panel-naglowek">
+      <strong id="pilot-tytul-b">Drugi czat</strong>
+      <span class="dp-odpychacz"></span>
+      <button class="dp-przycisk dp-przycisk--cichy dp-przycisk--ikona dp-przycisk--sm"
+              id="pilot-zamknij-b" aria-label="Zamknij drugi czat"><svg class="dp-ikona dp-ikona--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="pilot-strumien" id="pilot-strumien-b"></div>
+    <div class="pilot-kompozytor" id="pilot-kompozytor-b"></div>
+  </aside>
+
+  <aside class="pilot-kolumna pilot-tablice" id="pilot-kolumna-t" hidden aria-label="Tablice">
+    <header class="dp-pasek pilot-panel-naglowek">
+      <strong>Tablice</strong>
+      <span class="dp-odpychacz"></span>
+      <button class="dp-przycisk dp-przycisk--cichy dp-przycisk--ikona dp-przycisk--sm"
+              id="pilot-zamknij-t" aria-label="Zamknij tablice"><svg class="dp-ikona dp-ikona--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="pilot-strumien" id="pilot-tablice-tresc"></div>
+  </aside>
+
+</main>
+
+<script type="module" src="js/start.js?v=1"></script>
+</body>
+</html>

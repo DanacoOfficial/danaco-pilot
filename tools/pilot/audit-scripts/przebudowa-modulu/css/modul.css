@@ -1,0 +1,635 @@
+/* Arkusz modułu Danaco Pilot.
+   ZAKRES: wyłącznie rozmieszczenie obszarów powłoki. Wygląd części pochodzi
+   z komponentów systemu — ten plik nie definiuje ani jednego przycisku, pola
+   czy chipa i nie powtarza żadnej reguły z komponenty.css.
+   Wartości wyłącznie z żetonów; żadnej liczby wpisanej wprost poza siatką. */
+
+/* ── fundament ───────────────────────────────────────────────────────────────── */
+
+/* Arkusz modułu Danaco Pilot.
+   ZAKRES: wyłącznie rozmieszczenie obszarów powłoki. Wygląd części pochodzi
+   z komponentów systemu — ten plik nie definiuje ani jednego przycisku, pola
+   czy chipa i nie powtarza żadnej reguły z komponenty.css.
+   Wartości wyłącznie z żetonów; żadnej liczby wpisanej wprost poza siatką. */
+.pilot-app {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  height: 100dvh;
+  margin: 0;
+  background: var(--dp-powierzchnia);
+}
+
+.pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])),
+.pilot-obszar:has(> [id="pilot-kolumna-t"]:not([hidden])) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* Tablice i drugi czat naraz: trzy kolumny — ale dopiero tam, gdzie każda ma
+   szerokość pozwalającą użyć kompozytora. Przy 768 px dawało to po 208 px na
+   kolumnę: chipy ucięte, narzędzia niewidoczne, pole nie do pisania. */
+@media (min-width: 1280px) {
+  .pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])):has(> [id="pilot-kolumna-t"]:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 22rem);
+  }
+}
+
+/* Poniżej 1280 px trzecia kolumna idzie POD spodem zamiast zwężać pozostałe. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  .pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])):has(> [id="pilot-kolumna-t"]:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 18rem);
+  }
+  .pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])) > [id="pilot-kolumna-t"] {
+    grid-column: 1 / -1;
+    border-block-start: 1px solid var(--dp-obrys);
+  }
+}
+
+/* `display` z reguły układu bije atrybut `hidden`, więc ukryty panel był
+   widoczny. Przywracamy pierwszeństwo atrybutowi. */
+[hidden] { display: none !important; }
+
+/* Przy dwóch kolumnach środkowanie musi ustąpić: dwa kompozytory stojące obok
+   siebie mają mieć wspólną linię dolną, inaczej rozjeżdżają się o wysokość
+   nagłówka panelu. */
+.pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])) .pilot-kolumna:has(.pilot-kompozytor):has(.dp-pusty-stan) {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+}
+
+.pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])) .pilot-kolumna:has(.pilot-kompozytor):has(.dp-pusty-stan) .pilot-strumien {
+  overflow-y: auto;
+  align-self: stretch;
+  /* Puste powitanie przywiera do kompozytora w OBU kolumnach. Bez tego lewa
+     kolumna trzyma je u góry, a prawa u dołu — to samo miejsce rozmieszczone
+     na dwa sposoby obok siebie. */
+  justify-content: flex-end;
+}
+
+/* ── pasek górny ─────────────────────────────────────────────────────────────── */
+
+.pilot-pasek { gap: var(--dp-od-4); }
+
+.pilot-logo {
+  display: inline-flex; align-items: center; gap: var(--dp-od-3);
+  color: var(--dp-tekst); text-decoration: none;
+}
+
+.pilot-marka { display: inline-flex; align-items: center; gap: var(--dp-od-3); }
+
+.pilot-marka__nazwa { font-size: var(--dp-fs-xl); font-weight: var(--dp-waga-mocna); }
+
+.pilot-marka__kreska {
+  inline-size: 2px; block-size: 1.2em; flex: none;
+  background: var(--dp-akcent); border-radius: var(--dp-r-xs);
+}
+
+.pilot-marka__dom {
+  font-size: var(--dp-fs-2xs); font-weight: var(--dp-waga-mocna);
+  letter-spacing: .18em; text-transform: uppercase;
+}
+
+.pilot-nawigacja-menu { position: relative; }
+
+/* Etykiety kontrolek paska nie mogą się łamać — pasek ma stałą wysokość,
+   więc złamany wyraz wychodzi poza niego. */
+.pilot-pasek .dp-przycisk { white-space: nowrap; }
+
+/* `dp-zbitka` zawija się w standardzie, a wewnątrz paska o stałej wysokości
+   drugi rząd wychodzi poza pasek i zachodzi na zakładki. */
+.pilot-pasek .dp-zbitka { flex-wrap: nowrap; }
+
+/* Kontrolki paska nie mogą być ściskane poniżej własnego rozmiaru — zgniecione
+   do 22 px przestają być celem, w który da się trafić. */
+.pilot-pasek > *, .pilot-pasek .dp-przycisk { flex: none; }
+
+/* ── zakładki kart ───────────────────────────────────────────────────────────── */
+
+/* `dp-pasek` jest komponentem JEDNORZĘDOWYM o stałej wysokości — nie wolno mu
+   narzucać zawijania, bo rząd wychodzi poza pasek i zachodzi na zakładki.
+   Przy wąskim oknie drugorzędna nawigacja chowa się w menu (dp-dymek). */
+.pilot-karty { overflow-x: auto; scrollbar-width: none; }
+
+/* ── obszar i kolumny ────────────────────────────────────────────────────────── */
+
+.pilot-obszar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;               /* bez tego dzieci nie mogą się kurczyć */
+}
+
+.pilot-kolumna {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pilot-kolumna + .pilot-kolumna { border-inline-start: 1px solid var(--dp-obrys); }
+
+/* Kolumna z paskiem tytułu ma TRZY dzieci, nie dwa. Reguła wyżej rozdziela
+   wolną przestrzeń między dwa pierwsze wiersze, więc przy trzecim dziecku
+   całą nadwyżkę zabierał NAGŁÓWEK: pasek tytułu rozciągał się na 361 px,
+   a rozmowa dostawała 245 px i wyglądała na zepchniętą na dół. Widoczne
+   tylko w drugim czacie, bo tylko on ma własny pasek. */
+.pilot-kolumna:has(> .pilot-panel-naglowek) {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+/* Przy pustej rozmowie powitanie i pole stoją razem na środku kolumny —
+   nie ma czego przewijać, więc nie ma powodu rozsuwać ich na krawędzie. */
+.pilot-kolumna:has(.pilot-kompozytor):has(.dp-pusty-stan) { grid-template-rows: auto auto; align-content: center; }
+
+.pilot-kolumna:has(.pilot-kompozytor):has(.dp-pusty-stan) .pilot-strumien {
+  overflow: visible; align-self: end; padding-bottom: var(--dp-od-2);
+}
+
+/* Kolumna tablic nie ma kompozytora — jej treść zaczyna się u góry. */
+.pilot-kolumna.pilot-tablice { grid-template-rows: auto minmax(0, 1fr); }
+
+.pilot-tablice .pilot-strumien { justify-content: flex-start; align-self: stretch; }
+
+.pilot-strumien {
+  overflow-y: auto;
+  padding: var(--dp-od-6);
+  display: flex; flex-direction: column; gap: var(--dp-od-5);
+}
+
+.pilot-strumien, .pilot-kompozytor { min-width: 0; }
+
+/* ── szerokość rozmowy ───────────────────────────────────────────────────────
+   Wiersz tekstu ciągnący się przez 1400 px jest nieczytelny: oko gubi początek
+   następnego wiersza. Rozmowa dostaje miarę ~75 znaków i jest wyśrodkowana
+   w kolumnie, zamiast rozciągać się na całą jej szerokość. */
+/* Rozmowa to jedna kolumna tej samej szerokości co kompozytor; wewnątrz niej
+   wypowiedź Operatora przywiera do prawej, reszta do lewej. */
+.pilot-rozmowa {
+  inline-size: 100%;
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  display: flex; flex-direction: column; gap: var(--dp-od-5);
+}
+
+/* Rozmiar pisma rozmowy pochodzi z ustawień Operatora (`rozmiar_czcionki`
+   w /api/eadmin/ustawienia); żeton jest wartością zapasową, gdy zaplecze
+   nie odpowiada. Dotyczy TREŚCI — sterowanie zostaje na skali systemu. */
+.pilot-strumien .dp-wypowiedz,
+.pilot-kompozytor__wnetrze .dp-pole {
+  font-size: var(--pilot-fs-rozmowa, var(--dp-fs-sm));
+}
+
+/* ── wypowiedzi ──────────────────────────────────────────────────────────────── */
+
+/* ── BRAK W SYSTEMIE: wypowiedź w rozmowie ───────────────────────────────────
+   System nie ma komponentu wiadomości (`dp-dymek` to podpowiedź, nie dymek
+   rozmowy), a bez rozróżnienia nie widać, kto co powiedział. Zbudowane
+   wyłącznie z żetonów, nazwane wg konwencji systemu — **kandydat do
+   przeniesienia do komponenty.css**, patrz dokumentacja/braki-systemu.md.
+   Do czasu przeniesienia mieszka tutaj i jest jedynym komponentem modułu. */
+.dp-wypowiedz {
+  /* Treść rozmowy bywa nie do złamania w naturalnych miejscach: adresy,
+     ścieżki, długie identyfikatory. Bez tego uciekają poza krawędź i są
+     NIECZYTELNE — strona się nie przewija, więc nie da się ich nawet dojrzeć.
+     Bloki techniczne miały to od początku; zwykły tekst nie. */
+  overflow-wrap: anywhere;
+  max-inline-size: 46rem;
+  padding: var(--dp-od-3) var(--dp-od-4);
+  border-radius: var(--dp-r-lg);
+  line-height: var(--dp-lh-luzna, 1.6);
+}
+
+.dp-wypowiedz--operator {
+  margin-inline-start: auto;
+  background: var(--dp-powierzchnia-2);
+  border: 1px solid var(--dp-obrys);
+}
+
+.dp-wypowiedz--pilot {
+  margin-inline-end: auto;
+  padding-inline-start: 0;
+}
+
+.dp-wypowiedz__autor {
+  display: block;
+  margin-block-end: var(--dp-od-1);
+  font-size: var(--dp-fs-2xs);
+  font-weight: var(--dp-waga-mocna);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--dp-tekst-3);
+}
+
+/* Wypowiedź techniczna: wywołanie narzędzia albo jego wynik. Odróżniona
+   powierzchnią i krojem o stałej szerokości, żeby nie udawała prozy. */
+.dp-wypowiedz--techniczna {
+  background: var(--dp-powierzchnia-2);
+  border: 1px solid var(--dp-obrys);
+  margin-inline-end: auto;
+}
+
+.dp-wypowiedz--techniczna[data-rodzaj="wynik"] { border-inline-start: 3px solid var(--dp-obrys-marki, var(--dp-akcent)); }
+
+/* `podstawa.css` daje elementowi `pre` własne tło, obrys i promień. Wewnątrz
+   bloku technicznego, który już ma powierzchnię, dawało to pudełko w pudełku —
+   tę samą wadę co karta w karcie w kompozytorze. Blok JEST powierzchnią. */
+.dp-wypowiedz__kod {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  overflow-x: auto;
+  font-family: var(--dp-ff-mono);
+  font-size: var(--dp-fs-2xs);
+  line-height: var(--dp-lh-bazowa);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dp-wypowiedz--techniczna summary {
+  cursor: pointer;
+  font-family: var(--dp-ff-mono);
+  font-size: var(--dp-fs-2xs);
+  color: var(--dp-tekst-2);
+}
+
+/* Tok rozumowania jest domyślnie zwinięty i przygaszony — to materiał
+   pomocniczy, nie odpowiedź. */
+.dp-wypowiedz--myslenie { color: var(--dp-tekst-3); margin-inline-end: auto; }
+
+.dp-wypowiedz--myslenie summary { cursor: pointer; font-size: var(--dp-fs-2xs); }
+
+/* Pineska przy wypowiedzi: widoczna dopiero przy najechaniu albo ognisku
+   klawiatury. Na stałe przy każdej wypowiedzi byłaby szumem, a ukryta przed
+   klawiaturą — niedostępna. */
+.dp-wypowiedz { position: relative; }
+
+.pilot-pineska {
+  position: absolute; inset-block-start: var(--dp-od-1); inset-inline-end: var(--dp-od-1);
+  opacity: 0;
+  transition: opacity var(--dp-czas-szybki, .15s) var(--dp-krzywa-standard, ease);
+}
+
+.dp-wypowiedz:hover .pilot-pineska,
+.pilot-pineska:focus-visible,
+.pilot-pineska.jest-odlozona { opacity: 1; }
+
+.pilot-pineska.jest-odlozona { color: var(--dp-akcent); }
+
+/* ── kompozytor ──────────────────────────────────────────────────────────────── */
+
+/* Przy pustej rozmowie nie ma czego przewijać, więc powitanie i pole idą
+   na środek zamiast rozjeżdżać się na przeciwne krawędzie ekranu. */
+
+.pilot-kompozytor { padding: 0 var(--dp-od-6) var(--dp-od-6); }
+
+/* Pole rośnie z treścią; rytm pionowy z żetonów. */
+.pilot-kompozytor .dp-pole {
+  min-height: calc(var(--dp-wys-kontrolki) * 2);
+  max-height: 40vh;
+  resize: none;
+  padding-block: var(--dp-od-3);
+}
+
+/* Stopka kompozytora zostaje jednym rzędem: „Do kolejki” i „Wyślij” nie mogą
+   spadać pod siebie. Kurczy się grupa narzędzi, bo ona jest przewijalna. */
+.pilot-kompozytor .dp-zbitka:last-child { flex-wrap: nowrap; }
+
+/* Grupa narzędzi ma się PRZEWIJAĆ, a nie zawijać: `dp-zbitka` zawija się
+   w standardzie, więc przy 390 px mikrofon spadał do osobnego rzędu i stopka
+   rosła do dwóch wierszy. Zakaz musi objąć także tę zagnieżdżoną grupę. */
+.pilot-kompozytor .dp-zbitka:last-child > .dp-zbitka {
+  min-width: 0; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap;
+}
+
+/* Grupa narzędzi się przewija, ale jej przyciski nie mogą się zgniatać —
+   ściśnięty do 22 px cel przestaje być celem, w który da się trafić. */
+.pilot-kompozytor .dp-zbitka:last-child > .dp-zbitka > *,
+.pilot-kompozytor .dp-zbitka:last-child .dp-przycisk { flex: none; }
+
+.pilot-kompozytor .dp-zbitka:last-child .dp-przycisk { white-space: nowrap; }
+
+/* Licznik dołączonych leży na rogu przycisku. `dp-przycisk--ikona` ma stałą
+   szerokość równą wysokości, więc plakietka wstawiona w rząd rozpycha go
+   i zniekształca ikonę. */
+.pilot-licznik-gniazdo { position: relative; display: inline-flex; }
+
+.pilot-licznik-gniazdo > .dp-plakietka {
+  position: absolute; inset-block-start: -6px; inset-inline-end: -6px;
+  min-inline-size: 18px; padding: 0 5px; pointer-events: none;
+}
+
+.pilot-kompozytor__wnetrze { max-inline-size: 46rem; margin-inline: auto; }
+
+/* Kompozytor nie jest kartą. Karta w kolumnie, a w niej pole z własną, jeszcze
+   ciemniejszą ramką, dawała trzy zagnieżdżone obwódki („okno w oknie").
+   Granicą jest samo pole; chipy i narzędzia trzymają się odstępem. */
+.pilot-kompozytor__wnetrze {
+  display: flex; flex-direction: column; gap: var(--dp-od-2);
+}
+
+.pilot-kompozytor__wnetrze .dp-pole {
+  border-radius: var(--dp-r-lg);
+  padding: var(--dp-od-3) var(--dp-od-4);
+}
+
+/* Chipy nad polem są cichsze od niego — to ustawienia, nie treść. */
+.pilot-kompozytor__wnetrze .dp-znacznik {
+  border-color: transparent;
+  background: transparent;
+}
+
+.pilot-kompozytor__wnetrze .dp-znacznik:hover,
+.pilot-kompozytor__wnetrze .dp-znacznik:focus-visible {
+  border-color: var(--dp-obrys);
+  background: var(--dp-powierzchnia-2);
+}
+
+/* Strzałka chipa jest mniejsza od ikon narzędzi — to znacznik rozwijania,
+   nie samodzielne działanie. */
+.dp-znacznik { gap: var(--dp-od-1); padding-inline: var(--dp-od-2); }
+
+.dp-znacznik .dp-ikona { inline-size: 14px; block-size: 14px; opacity: .55; }
+
+.pilot-chip__tekst { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Nagrywanie musi być widoczne bez najeżdżania — mikrofon włączony niepostrzeżenie
+   to wada prywatności, nie drobiazg wizualny. Sam kolor nie wystarczy: dochodzi
+   pulsowanie, żeby stan był czytelny także bez rozróżniania barw. */
+.pilot-kompozytor__wnetrze .dp-przycisk.jest-nagrywanie {
+  color: var(--dp-blad);
+  background: var(--dp-blad-tlo, var(--dp-powierzchnia-2));
+  animation: pilot-nagrywanie 1.4s ease-in-out infinite;
+}
+
+/* Grupa narzędzi przewija się tak samo jak rząd chipów, więc dostaje ten sam
+   znak: wygaszoną krawędź po tej stronie, po której coś jeszcze zostało.
+   Bez tego ostatnia ikona jest ucięta w pół i wygląda jak usterka rysowania. */
+.pilot-narzedzia.jest-przewijalny-w-prawo {
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--dp-od-6)), transparent);
+}
+
+.pilot-narzedzia.jest-przewijalny-w-lewo {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--dp-od-6));
+}
+
+.pilot-narzedzia.jest-przewijalny-w-lewo.jest-przewijalny-w-prawo {
+  mask-image: linear-gradient(90deg, transparent, #000 var(--dp-od-6),
+              #000 calc(100% - var(--dp-od-6)), transparent);
+}
+
+/* ── menu i panele ───────────────────────────────────────────────────────────── */
+
+/* Menu rozwijane: powierzchnia z `dp-karta`, rozmieszczenie tutaj. */
+.pilot-menu {
+  position: absolute; inset-inline-end: 0; inset-block-start: 100%;
+  z-index: var(--dp-warstwa-dymek, 400);
+  min-inline-size: 14rem; max-block-size: 60vh; overflow-y: auto;
+  padding: var(--dp-od-2);
+  box-shadow: var(--dp-cien-3);
+}
+
+.pilot-menu .dp-przycisk { justify-content: flex-start; inline-size: 100%; }
+
+/* Nagłówek panelu jest jednorzędowy jak pasek: zamknięcie nie może się
+   zgniatać (przy 390 px schodziło do 9 px i przestawało być celem). */
+.pilot-panel-naglowek > * { flex: none; }
+
+.pilot-panel-naglowek strong { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Terminal potrzebuje miejsca — okno modalne systemu jest wąskie z założenia
+   (560 px), bo służy dialogom, a nie pracy. */
+.pilot-terminal { inline-size: min(1100px, 94vw); block-size: min(720px, 86dvh);
+  display: flex; flex-direction: column; }
+
+/* Treść okna terminala musi się rozciągać, żeby ramka miała co wypełnić:
+   po wydzieleniu `okno.js` ramka przestała być bezpośrednim dzieckiem okna. */
+.pilot-terminal > .dp-stos { flex: 1; min-block-size: 0; }
+
+.pilot-terminal__ramka {
+  flex: 1; inline-size: 100%; border: 1px solid var(--dp-obrys);
+  border-radius: var(--dp-r-lg); background: var(--dp-neutralny-1000, #0B2C33);
+}
+
+/* Nagłówek grupy w panelu ma się odróżniać od etykiety pola — inaczej nie
+   widać, że pola tworzą zestaw. Odstęp nad nim oddziela grupy od siebie. */
+.pilot-grupa { margin-block-start: var(--dp-od-4); }
+
+/* Stopka z działaniem trzyma się dolnej krawędzi okna także przy przewijaniu:
+   przycisk zapisu ma być pod ręką, a nie na końcu długiej listy. */
+/* Lepka stopka nachodzi na treść, więc ostatnie pole musi mieć pod sobą
+   miejsce — inaczej chowa się za przyciskiem i wygląda na obcięte. */
+.dp-modal:has(.pilot-stopka-lepka) > .dp-stos { padding-block-end: var(--dp-od-2); }
+
+.pilot-stopka-lepka {
+  position: sticky; inset-block-end: 0;
+  padding-block: var(--dp-od-3);
+  background: var(--dp-panel);
+  box-shadow: 0 -8px 12px -12px rgb(0 0 0 / .35);
+}
+
+/* ── animacje ────────────────────────────────────────────────────────────────── */
+
+@keyframes pilot-nagrywanie {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .55; }
+}
+
+/* ── zachowanie przy wąskim oknie ────────────────────────────────────────────── */
+
+/* Rząd chipów przewija się poziomo dopiero, gdy zabraknie miejsca. Wygaszamy
+   tę krawędź, po której coś jeszcze zostało — inaczej chip jest ucięty w pół
+   słowa twardą linią. Klasy zakłada kompozytor po pomiarze. */
+@media (max-width: 900px) {
+  .pilot-chipy { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+  .pilot-chipy::-webkit-scrollbar { block-size: 0; }
+  .pilot-chipy > * { flex: none; }
+  .pilot-chipy.jest-przewijalny-w-prawo {
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--dp-od-8)), transparent);
+  }
+  .pilot-chipy.jest-przewijalny-w-lewo {
+    mask-image: linear-gradient(90deg, transparent, #000 var(--dp-od-8));
+  }
+  .pilot-chipy.jest-przewijalny-w-lewo.jest-przewijalny-w-prawo {
+    mask-image: linear-gradient(90deg, transparent, #000 var(--dp-od-8),
+                #000 calc(100% - var(--dp-od-8)), transparent);
+  }
+}
+
+@media (max-width: 900px) {
+  .pilot-obszar:has(> [id="pilot-kolumna-b"]:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pilot-kolumna + .pilot-kolumna {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--dp-obrys);
+  }
+}
+
+/* „Przegląd" i „Drugi czat" są widoczne zawsze; zwijana jest tylko
+   nawigacja zapasowa dla wąskich okien. */
+@media (min-width: 1101px) {
+  .pilot-nawigacja-menu:not(#pilot-duo-gniazdo):not(.pilot-przeglad) { display: none; }
+}
+
+@media (max-width: 1100px) { .pilot-nawigacja-pelna { display: none; } }
+
+/* Przy wąskim oknie „Nowa karta” jest samą ikoną; nazwa zostaje dla czytnika. */
+@media (max-width: 900px) {
+  .pilot-nowa-karta__etykieta {
+    position: absolute; inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .pilot-nowa-karta { padding-inline: 0; inline-size: var(--dp-wys-kontrolki); }
+  .pilot-duo__etykieta {
+    position: absolute; inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .pilot-duo { padding-inline: 0; inline-size: var(--dp-wys-kontrolki); }
+
+  /* Tablice też zwijają się do ikony — nazwa zostaje dla czytnika ekranu. */
+  .pilot-tablice-przycisk__etykieta {
+    position: absolute; inline-size: 1px; block-size: 1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .pilot-tablice-przycisk { padding-inline: 0; inline-size: var(--dp-wys-kontrolki); }
+
+  /* „Przegląd" i menu „⋯" pokazują TĘ SAMĄ listę paneli. Przy wąskim oknie
+     zostaje jedno — dwa wejścia do tego samego są zbędne i nie mieszczą się. */
+  .pilot-przeglad { display: none; }
+
+  /* Znak firmowy skraca się do sygnetu i nazwy — człon „Danaco" i kreska
+     wracają, gdy jest na nie miejsce. Pasek jest jednorzędowy, więc to on
+     wyznacza najmniejszą szerokość całej strony. */
+  .pilot-marka__kreska, .pilot-marka__dom { display: none; }
+
+  /* Koszt i stan kolejki to informacja pomocnicza — ustępują miejsca
+     działaniom, gdy pasek go nie ma. Pasek jest jednorzędowy, więc każdy
+     element, który zostaje, wyznacza najmniejszą szerokość strony. */
+  #pilot-koszt, #pilot-kolejka { display: none; }
+  .pilot-pasek { gap: var(--dp-od-3); padding-inline: var(--dp-od-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilot-kompozytor__wnetrze .dp-przycisk.jest-nagrywanie { animation: none; }
+}
+
+/* ── formatowana treść wypowiedzi ────────────────────────────────────────────
+   Model odpowiada w Markdownie (`js/tresc.js`). Tu tylko RYTM PIONOWY tego,
+   co z niego powstaje — kolory, krój i rozmiary pochodzą z systemu. */
+
+.dp-wypowiedz__tresc > * + * { margin-block-start: var(--dp-od-3); }
+.dp-wypowiedz__tresc p { margin: 0; }
+.dp-wypowiedz__tresc p + p { margin-block-start: var(--dp-od-3); }
+
+/* Nagłówki w odpowiedzi są mniejsze niż nagłówki interfejsu: to śródtytuły
+   w akapicie, nie tytuły sekcji okna. */
+.dp-wypowiedz__tresc h1,
+.dp-wypowiedz__tresc h2,
+.dp-wypowiedz__tresc h3 {
+  margin: var(--dp-od-4) 0 var(--dp-od-2);
+  font-size: var(--dp-fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.dp-wypowiedz__tresc ul {
+  margin: 0;
+  padding-inline-start: var(--dp-od-5);
+  display: flex; flex-direction: column; gap: var(--dp-od-1);
+}
+
+/* Kod w linii nie może rozpychać wiersza ani łamać rytmu. */
+.dp-wypowiedz__tresc code {
+  font-family: var(--dp-ff-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+/* Blok kodu dostaje własną powierzchnię — to jedyne miejsce w wypowiedzi,
+   które nią jest, bo treść do skopiowania musi mieć widoczne granice. */
+.dp-wypowiedz__blok-kodu {
+  position: relative;
+  background: var(--dp-powierzchnia-2);
+  border: 1px solid var(--dp-obrys);
+  border-radius: var(--dp-r-md);
+  padding: var(--dp-od-3);
+}
+
+.dp-wypowiedz__blok-kodu code { font-size: inherit; }
+
+/* Przycisk „kopiuj" pojawia się przy najechaniu albo ognisku klawiatury —
+   na stałe byłby szumem przy każdym bloku, a niedostępny z klawiatury
+   byłby wykluczeniem. */
+.dp-wypowiedz__kopiuj {
+  position: absolute;
+  inset-block-start: var(--dp-od-2);
+  inset-inline-end: var(--dp-od-2);
+  opacity: 0;
+  transition: opacity var(--dp-czas-szybki) var(--dp-krzywa-standard);
+}
+
+.dp-wypowiedz__blok-kodu:hover .dp-wypowiedz__kopiuj,
+.dp-wypowiedz__kopiuj:focus-visible { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dp-wypowiedz__kopiuj { transition-duration: 0.001s; }
+}
+
+
+/* ── gęstość list w panelach ─────────────────────────────────────────────────
+   `dp-karta` to komponent BLOKU TREŚCI: ma odstęp `--dp-od-6`, słuszny dla
+   karty z zawartością, ale nie dla wiersza dziennika o dwóch linijkach.
+   Wpis zajmował 148 px i w oknie mieściło się siedem pozycji — dokładnie to,
+   co Operator nazwał „kolubrynami".
+
+   System nie ma komponentu wiersza listy (`dp-lista-opisowa` to lista
+   definicji, nie klikalne pozycje) — patrz dokumentacja/braki-systemu.md.
+   Do czasu jego powstania gęstość ustawiamy tutaj, w warstwie układu, bez
+   tworzenia własnego komponentu. */
+.pilot-panel-lista .dp-karta {
+  padding: var(--dp-od-3) var(--dp-od-4);
+}
+
+.pilot-panel-lista .dp-karta__tytul {
+  font-size: var(--dp-fs-sm);
+  margin: 0;
+}
+
+/* Opis wiersza to jedna linia; dłuższy jest przycinany, a całość zostaje
+   w podpowiedzi. Zawijanie do trzech linii rozbijało rytm listy. */
+.pilot-panel-lista .dp-karta small {
+  display: block;
+  margin-block-start: var(--dp-od-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* Pole na kod: stała szerokość znaku i wyłączone podpowiedzi pisowni.
+   Skrypt w piśmie proporcjonalnym jest nieczytelny — wcięcia i spacje nie
+   zgadzają się z tym, co Operator zobaczy w powłoce. */
+.pilot-pole-kod {
+  font-family: var(--dp-ff-mono);
+  font-size: var(--dp-fs-2xs);
+  line-height: 1.55;
+  tab-size: 2;
+}
+
+
+/* ── pusty stan w kolumnie bocznej ───────────────────────────────────────────
+   Powitanie w kolumnie rozmowy jest głównym pustym stanem okna i ma prawo być
+   duże. Pusty stan kolumny bocznej jest drugorzędny: przy 30 px nagłówek
+   pustych Tablic był DWA RAZY większy od tytułu samej sekcji (15 px)
+   i przyciągał wzrok mocniej niż treść, dla której kolumnę otwarto. */
+.pilot-kolumna.pilot-tablice .dp-pusty-stan h2 {
+  font-size: var(--dp-fs-md);
+  margin: 0;
+}
+
+.pilot-kolumna.pilot-tablice .dp-pusty-stan {
+  padding-block: var(--dp-od-8);
+}
