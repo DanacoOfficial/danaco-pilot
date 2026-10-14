@@ -76,7 +76,7 @@ projektu Android.
 Transport: WebSocket, ramki tekstowe JSON. Po połączeniu klient wysyła
 `{"typ":"uwierzytelnij","token":"…"}`, następnie `{"typ":"polecenie","tekst":…}`.
 Odbiera strumień: `start` → `delta`… → `wynik` (albo `blad`). Pełny opis:
-`/opt/danaco/eadmin-core/README.md`. Implementacja klienta: `src/ts/polaczenie.ts`.
+`/danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-core/README.md`. Implementacja klienta: `src/ts/polaczenie.ts`.
 
 ---
 

@@ -8,7 +8,7 @@ export const USTAWIENIA_DOMYSLNE: Ustawienia = {
   // Rdzeń od 2026-07-30 wymaga mTLS — nasłuch to wss:// (czysty ws:// odrzucany).
   adres: 'wss://10.66.0.1:8790',
   token: '',
-  katalog: '/opt/danaco',
+  katalog: '/danaco-server/danaco-projects',
   jezykGlosu: 'pl-PL',
   autoWyslij: true,
   powiadomienia: true,
