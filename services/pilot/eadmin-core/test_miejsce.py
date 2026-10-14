@@ -97,7 +97,7 @@ class Adapter(unittest.TestCase):
         u = uruchomienie(stdout=json.dumps(dane()).encode())
         m.wczytaj('pilot/eadmin-core', '/usr/local/sbin/danaco-code-cli', u)
         polecenie, opcje = u.wywolania[0]
-        self.assertEqual(polecenie, ['/usr/local/sbin/danaco-code-cli', 'polecenie', 'pilot/eadmin-core'])
+        self.assertEqual(polecenie, ['/usr/local/sbin/danaco-code-cli', 'command', 'pilot/eadmin-core'])
         self.assertEqual((opcje['stdin'], set(opcje['env'])), (subprocess.DEVNULL, {'PATH', 'LC_ALL'}))
 
 

@@ -1,4 +1,4 @@
-"""Testy adaptera miejsc Code CLI Hub: sprawdzanie wyniku `danaco-code-cli polecenie` (nakładka), scalanie ustawień, błędy pobrania."""
+"""Testy adaptera miejsc Code CLI Hub: sprawdzanie wyniku `danaco-code-cli command` (nakładka), scalanie ustawień, błędy pobrania."""
 import json
 import os
 import subprocess
@@ -92,7 +92,7 @@ class Pobieranie(unittest.TestCase):
         u = uruchomienie(stdout=json.dumps(dane()).encode())
         p = m.wczytaj('pilot/hub-czat', '/usr/local/sbin/danaco-code-cli', u)
         polecenie, opcje = u.wywolania[0]
-        self.assertEqual(polecenie, ['/usr/local/sbin/danaco-code-cli', 'polecenie', 'pilot/hub-czat'])
+        self.assertEqual(polecenie, ['/usr/local/sbin/danaco-code-cli', 'command', 'pilot/hub-czat'])
         self.assertEqual(opcje['stdin'], subprocess.DEVNULL)
         self.assertEqual(set(opcje['env']), {'PATH', 'LC_ALL'})
         self.assertEqual(p.program, PROGRAM)

@@ -1,4 +1,4 @@
-"""Wiersz polecenia Claude z miejsc Code CLI (`danaco-code-cli polecenie pilot/<miejsce>`).
+"""Wiersz polecenia Claude z miejsc Code CLI (`danaco-code-cli command pilot/<miejsce>`).
 
 Miejsca Hub (czat boczny, bieg i trwała sesja Danaco Pilota) są nakładkami: model, wysiłek, narzędzia, tryb uprawnień i źródła
 ustawień wybiera aplikacja według żądania, a miejsce dokłada program z magazynu Code CLI, ustawienia do scalenia (aplikacja ma
@@ -70,7 +70,7 @@ def _nieznane_flagi(argumenty: list) -> list:
 
 
 def z_danych(dane, miejsce: str) -> PolecenieMiejsca:
-    """Sprawdza wynik `danaco-code-cli polecenie` miejsca-nakładki i zwraca go jako `PolecenieMiejsca`."""
+    """Sprawdza wynik `danaco-code-cli command` miejsca-nakładki i zwraca go jako `PolecenieMiejsca`."""
     if not isinstance(dane, dict):
         raise _blad(miejsce, 'wynik nie jest obiektem JSON')
     program, argumenty, zmienne, ustawienia = dane.get('program'), dane.get('argumenty'), dane.get('zmienne'), dane.get('ustawienia')
@@ -106,7 +106,7 @@ def wczytaj(miejsce: str, code_cli: str = '', uruchom=subprocess.run) -> Polecen
     if not WZOR_MIEJSCA.match(miejsce):
         raise _blad(miejsce, 'nazwa miejsca nie ma postaci projekt/miejsce')
     try:
-        wynik = uruchom([code_cli, 'polecenie', miejsce], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        wynik = uruchom([code_cli, 'command', miejsce], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                         stdin=subprocess.DEVNULL, timeout=CZAS_POLECENIA_S, check=False,
                         env={'PATH': '/usr/local/bin:/usr/bin:/bin', 'LC_ALL': 'C.UTF-8'})
     except FileNotFoundError as blad:
