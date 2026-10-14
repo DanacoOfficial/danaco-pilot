@@ -1,12 +1,12 @@
 [
   {
-    "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin-group"
+    "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin-group"
   },
   {
-    "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin-dnacompl"
+    "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin-dnacompl"
   },
   {
     "id": "pilot-danaco-core",
-    "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin-core"
+    "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin-core"
   }
 ]

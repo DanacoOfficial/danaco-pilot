@@ -23,6 +23,6 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude/statusline-guardrail.sh"
+    "command": "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/hub/statusline-guardrail.sh"
   }
 }

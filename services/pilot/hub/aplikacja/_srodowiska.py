@@ -26,7 +26,7 @@ import urllib.request
 # wyjatku i sciezke zasobu — nigdy tresci kluczy API.
 log = logging.getLogger('danaco.pilot.srodowiska')
 
-KATALOG_KONF = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja'
+KATALOG_KONF = '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja'
 PLIK_REJESTR = os.path.join(KATALOG_KONF, 'srodowiska.json')
 PLIK_OVH_CACHE = os.path.join(KATALOG_KONF, 'srodowiska-ovh.json')
 PLIK_OVH_API = os.path.join(KATALOG_KONF, 'ovh-api.json')

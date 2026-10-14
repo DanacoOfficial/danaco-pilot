@@ -6,7 +6,7 @@
   },
   "argumenty_cli": [
     "--plugin-dir",
-    "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wtyczki/danaco-core-lexai-pro"
+    "/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/wtyczki/danaco-core-lexai-pro"
   ],
   "allow": [
     "WebSearch",

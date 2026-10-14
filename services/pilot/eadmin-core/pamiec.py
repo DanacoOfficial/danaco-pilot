@@ -2,7 +2,7 @@
 """Wspólna pamięć e-Administratora — ODCZYT oraz ZAPIS notatek.
 
 To ta sama warstwa, z której korzysta e-Admin w Hubie: katalog
-/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin (notatki .md, jeden fakt = jeden plik, oraz
+/danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory (notatki .md, jeden fakt = jeden plik, oraz
 dziennik biegów). Rdzeń UTWARDZONY udostępnia listowanie, odczyt ORAZ
 kontrolowany zapis notatek — dzięki temu e-Administrator pamięta niezależnie
 od tego, skąd pracuje (Lynx, Mail, mobil).

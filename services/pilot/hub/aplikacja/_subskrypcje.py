@@ -15,12 +15,12 @@ import time
 
 # --- Sciezki bazowe
 
-KATALOG_EADMIN = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin"
+KATALOG_EADMIN = "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin"
 KATALOG_DOMYSLNY = os.path.expanduser("~/.claude")   # profil kanalu "harvey"
-KATALOG_HUB = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude"
+KATALOG_HUB = "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/hub"
 
 # Znany, wbudowany zestaw katalogow-profili (kolejnosc = priorytet wykrywania).
-# KATALOG_HUB celowo poza lista: /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude to katalog ustawien
+# KATALOG_HUB celowo poza lista: /danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/hub to katalog ustawien
 # (settings.json + statusline-guardrail.sh), nie profil konta — nie ma tam ani
 # .claude.json, ani tokenu. Wykrywany jako profil pokazywal sie w przelaczniku
 # jako pusty wpis bez adresu e-mail.
@@ -28,10 +28,10 @@ ZNANE_KATALOGI = [KATALOG_EADMIN, KATALOG_DOMYSLNY]
 
 # Opcjonalny rejestr dodatkowych profili: lista {"id":..., "katalog":...}.
 # Pozwala DODAC trzecia subskrypcje bez zmiany kodu.
-PLIK_REJESTR = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/subskrypcje.json"
+PLIK_REJESTR = "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/subskrypcje.json"
 
 # Plik stanu: aktywny profil per kanal.
-PLIK_STAN = "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/subskrypcje-aktywne.json"
+PLIK_STAN = "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/subskrypcje-aktywne.json"
 
 # Kanaly i ich DOMYSLNE katalogi.
 KANALY = {

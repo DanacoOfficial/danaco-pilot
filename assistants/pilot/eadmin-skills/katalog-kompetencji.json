@@ -1,6 +1,6 @@
 {
   "wersja_schematu": "1.0",
-  "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille",
+  "katalog": "/danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills",
   "liczba": 7,
   "kompetencje": [
     {

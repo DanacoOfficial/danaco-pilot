@@ -41,9 +41,9 @@ try:  # fcntl istnieje na Linuksie (środowisko docelowe); import miękki dla pr
 except ImportError:  # pragma: no cover
     fcntl = None
 
-# Katalog pamięci Hub dzielony przez oba procesy (istnieje: /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec).
+# Katalog pamięci Hub dzielony przez oba procesy (istnieje: /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec).
 KATALOG_REJESTRU = Path(os.environ.get(
-    "DANACO_HUB_OKNA_DIR", "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec"))
+    "DANACO_HUB_OKNA_DIR", "/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec"))
 PLIK_REJESTRU = KATALOG_REJESTRU / "okna_decyzyjne.json"
 PLIK_BLOKADY = KATALOG_REJESTRU / "okna_decyzyjne.lock"
 

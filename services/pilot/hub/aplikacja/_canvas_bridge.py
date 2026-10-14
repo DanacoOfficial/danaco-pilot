@@ -5,12 +5,12 @@ Idempotentny: kopiuje tylko brakujace. Log do _canvas_bridge.log."""
 import os, re, json, shutil, time
 import os as _os
 # Ścieżki wyłącznie ze zmiennych środowiskowych (układ nowego serwera:
-# repertorium /danaco-server/danaco-projects/danaco-pilot/environments/production/app/repertorium/sprawy, magazyn spraw Hub).
+# repertorium /danaco-server/danaco-projects/danaco-pilot/environments/production/data/repertorium/sprawy, magazyn spraw Hub).
 SPRAWY = _os.environ.get("DANACO_HUB_SPRAWY",
-                         "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/repertorium/sprawy")
-MCP = _os.environ.get("DANACO_REPERTORIUM", "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/repertorium") + "/sprawy"
+                         "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/repertorium/sprawy")
+MCP = _os.environ.get("DANACO_REPERTORIUM", "/danaco-server/danaco-projects/danaco-pilot/environments/production/data/repertorium") + "/sprawy"
 VAULT = _os.environ.get("DANACO_HUB_MAGAZYN",
-                        "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/magazyn-spraw.json")
+                        "/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/magazyn-spraw.json")
 RX = re.compile(r'^(.+?)_v(\d+)\.(pdf|md|docx)$')
 def log(m): print(time.strftime("%Y-%m-%dT%H:%M:%S")+" | "+m, flush=True)
 def slug(syg): return (syg or "").strip().replace(" ", "_").replace("/", "-")

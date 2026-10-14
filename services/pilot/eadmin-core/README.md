@@ -49,7 +49,7 @@ odtwarza go z `--resume <session_id>` (kontynuacja tej samej rozmowy i pamięci)
 - **Silnik pluginowy**: `claude` (produkcja) albo `atrapa` (test protokołu bez
   zużycia subskrypcji). Wybór flagą `--silnik`.
 - **Poświadczenia Claude**: konto e-Administratora — `CLAUDE_CONFIG_DIR=
-  /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin` (jak w `hub_eadmin._srodowisko_eadmin`).
+  /danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin` (jak w `hub_eadmin._srodowisko_eadmin`).
 - **Kolejka**: jeden bieg naraz na sesję; polecenia z dowolnego klienta idą do
   jednej kolejki i są realizowane po kolei.
 - **Rozgłaszanie**: zdarzenia biegu (delta/wynik/błąd) trafiają do WSZYSTKICH
@@ -189,7 +189,7 @@ Kody błędu: `autoryzacja`, `brak_uprawnien`, `kolejka_pelna`, `puste`,
 ---
 
 ## Wspólna pamięć (odczyt + zapis)
-Rdzeń korzysta z tej samej warstwy co e-Admin: `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin`
+Rdzeń korzysta z tej samej warstwy co e-Admin: `/danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory`
 (nadpisywalne `DANACO_EADMIN_PAMIEC`). Teraz **odczyt ORAZ zapis**:
 - **Zapis atomowy**: notatka trafia do pliku tymczasowego w tym samym katalogu,
   następnie `os.replace()` (nigdy połowicznego pliku, nawet przy awarii).
@@ -316,7 +316,7 @@ uwierzytelniają się automatycznie i **same wznawiają połączenie (backoff)**
 >   env w jednostce `danaco-mail.service`: `EADMIN_WS_URL=wss://10.66.0.1:8790`
 >   + `EADMIN_TLS_CA/CERT/KEY` (materiał: `server/tls/`, cert `CN=danaco-mail`);
 > - **Danaco Lynx** (danaco-system) — `app/eadmin-rdzen.js` przez bibliotekę `ws`;
->   materiał w `/danaco-server/danaco-projects/danaco-lynx/environments/production/app/tls/` (cert `CN=danaco-lynx`), znane adresy
+>   materiał w `/danaco-server/danaco-projects/danaco-lynx/repositories/danaco-lynx/tls/` (cert `CN=danaco-lynx`), znane adresy
 >   rdzenia podnoszone automatycznie do `wss://` (zmiana aktywna od następnego
 >   startu aplikacji desktop);
 > - **aplikacja mobilna** (`eadmin-mobile/src/ts/polaczenie.ts`) — NIE przełączona
@@ -341,7 +341,7 @@ tekstem jest odrzucany. **Produkcyjny nasłuch 8790 nadal działa czystym `ws://
 
 Nowy cert kliencki (np. dla aplikacji mobilnej):
 ```bash
-cd /danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-core/konfiguracja/tls
+cd /danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-core/config/tls
 openssl ecparam -name prime256v1 -genkey -noout -out klient-mobilna.klucz
 openssl req -new -key klient-mobilna.klucz \
   -subj "/O=Danaco Group/OU=eadmin-klienci/CN=danaco-mobilna" -out /tmp/k.csr

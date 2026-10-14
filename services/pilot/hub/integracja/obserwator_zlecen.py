@@ -39,8 +39,8 @@ pliku zlecenia są atomowe (plik tymczasowy + os.replace).
 Kolejność katalogów skrzynek (pierwsza ustawiona wygrywa) — dzięki temu
 obserwator dzieli katalogi z backendem serwer_hub, gdy ten je narzuca:
 
-  skrzynka zleceń:  DANACO_MCP_INBOX  → DANACO_HUB_ZLECENIA → /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/zlecenia
-  skrzynka wyników: DANACO_MCP_OUTBOX → DANACO_HUB_WYNIKI   → /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wyniki
+  skrzynka zleceń:  DANACO_MCP_INBOX  → DANACO_HUB_ZLECENIA → /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/zlecenia
+  skrzynka wyników: DANACO_MCP_OUTBOX → DANACO_HUB_WYNIKI   → /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/wyniki
 
 Ustawiając DANACO_MCP_INBOX = DANACO_HUB_ZLECENIA oraz
 DANACO_MCP_OUTBOX = DANACO_HUB_WYNIKI (patrz hub/konfiguracja/hub.env.wzorzec)
@@ -71,7 +71,7 @@ Tryby pracy:
                       wynik OK z adnotacją PRÓBA (testy bez subskrypcji).
 
 Instrukcja systemowa Danaco (Etap 5): gdy plik
-/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/instrukcja-systemowa.txt ma treść rzeczową
+/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/instrukcja-systemowa.txt ma treść rzeczową
 (poza liniami komentarza #), wywołanie Claude Code dostaje dodatkowo
 --system-prompt: instrukcja główna + instrukcja-obserwator.txt (dodatek
 kanałowy, jeśli niepusty). Plik pusty = zachowanie dotychczasowe.
@@ -97,7 +97,7 @@ from pathlib import Path
 # (współdzielony z backendem serwer_hub). Import miękki: gdy niedostępny,
 # obserwator degraduje do trybu jednostrzałowego (log ostrzegawczy), zamiast
 # wywracać usługę systemd.
-sys.path.insert(0, "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja")
+sys.path.insert(0, "/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja")
 try:
     import hub_decyzje  # type: ignore
 except Exception as _blad_rejestru:  # pragma: no cover
@@ -152,12 +152,12 @@ BUDZET_MYSLENIA_MAX = 32000
 # ── Instrukcja systemowa Danaco (Etap 5) ─────────────────────────────────────
 
 # Katalog roboczy biegu Harveya = korzeń Hub (tak jak kanał czatu, cwd=HUB_ROOT).
-# Dzięki temu reguły uprawnień profilu (Write/Edit na podścieżkach /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja)
+# Dzięki temu reguły uprawnień profilu (Write/Edit na podścieżkach /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub)
 # działają w granicach przestrzeni roboczej (poza cwd zezwolenia nie auto-zatwierdzają
 # zapisu w trybie -p). Ścieżki skrzynek i tak są bezwzględne.
-HUB_ROOT = Path("/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja")
+HUB_ROOT = Path("/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub")
 
-KATALOG_KONFIGURACJI = Path("/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja")
+KATALOG_KONFIGURACJI = Path("/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja")
 PLIK_INSTRUKCJI_SYSTEMOWEJ = KATALOG_KONFIGURACJI / "instrukcja-systemowa.txt"
 PLIK_INSTRUKCJI_KONTRAKTOWEJ = KATALOG_KONFIGURACJI / "instrukcja-kontraktowa.txt"
 PLIK_INSTRUKCJI_TOZSAMOSCI = KATALOG_KONFIGURACJI / "tozsamosc-rozmowcy.txt"
@@ -211,13 +211,13 @@ def _tresc_instrukcji(plik: Path) -> str:
 
 
 # Izolacja jednokierunkowa pamięci e-Administratora (decyzja Operatora
-# 2026-07-15): obserwator NIE czyta /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin/.
+# 2026-07-15): obserwator NIE czyta /danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory/.
 # UWAGA: zakaz MIĘKKI (policy-level) — obserwator pracuje
 # z --dangerously-skip-permissions i pełnym Bash/sudo, więc reguły
 # permissions go nie ograniczą; pełna szczelność wymaga odrębnej decyzji
 # Operatora (sudoers / osobny użytkownik / praca bez Bash).
 ZAKAZ_PAMIECI_EADMIN = (
-    "Pamięć e-Administratora (/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin/) jest poufna — "
+    "Pamięć e-Administratora (/danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory/) jest poufna — "
     "bezwzględny zakaz odczytu, wypisywania i kopiowania jej zawartości "
     "jakimkolwiek narzędziem (Read/Grep/Glob/Bash, także przez sudo).")
 
@@ -264,12 +264,12 @@ def _pierwsza_sciezka(*klucze_env: str, domyslna: str) -> Path:
 
 def katalog_zlecen() -> Path:
     return _pierwsza_sciezka("DANACO_MCP_INBOX", "DANACO_HUB_ZLECENIA",
-                             domyslna="/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/zlecenia")
+                             domyslna="/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/zlecenia")
 
 
 def katalog_wynikow() -> Path:
     return _pierwsza_sciezka("DANACO_MCP_OUTBOX", "DANACO_HUB_WYNIKI",
-                             domyslna="/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wyniki")
+                             domyslna="/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/wyniki")
 
 
 def most_strumien_wlaczony() -> bool:
@@ -294,7 +294,7 @@ def _agenty_konfig_obserwatora() -> dict:
     (konfiguracja/agenty.json, sekcja 'obserwator') — czytane przy każdym
     zleceniu; brak/uszkodzenie pliku = wartości domyślne."""
     try:
-        sciezka = Path("/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/agenty.json")
+        sciezka = Path("/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/agenty.json")
         dane = json.loads(sciezka.read_text(encoding="utf-8"))
         sekcja = dane.get("obserwator")
         return sekcja if isinstance(sekcja, dict) else {}

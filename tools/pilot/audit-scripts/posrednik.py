@@ -14,7 +14,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8612
 # korzystają kontrole modułu produkcyjnego.
 def token():
     try:
-        with open('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env', encoding='utf-8') as f:
+        with open('/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env', encoding='utf-8') as f:
             for w in f:
                 if w.startswith('DANACO_SERVICE_TOKEN='):
                     return w.split('=', 1)[1].strip().strip('"')

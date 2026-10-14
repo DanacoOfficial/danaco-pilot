@@ -49,9 +49,9 @@ KATALOG_TLS = KATALOG_KONFIG / 'tls'
 # Domyślny nasłuch: wyłącznie pętla lokalna.
 HOSTY_DOMYSLNE = ['127.0.0.1']
 # Konto e-Administratora (poświadczenia Claude) — jak w hub_eadmin.py.
-CONFIG_DIR_CLAUDE_DOMYSLNY = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin'
+CONFIG_DIR_CLAUDE_DOMYSLNY = '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin'
 # Wspólna pamięć — ta sama warstwa co e-Admin (w PoC tylko do odczytu).
-PAMIEC_DOMYSLNA = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec-eadmin'
+PAMIEC_DOMYSLNA = '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory'
 
 
 # ── prompt systemowy i ustawienia (RO) dla trybu 'claude' ───────────────────
@@ -108,13 +108,13 @@ class Konfiguracja:
         # Plik pomocniczy silnika Claude (prompt) — jednorazowo.
         self.plik_promptu = None
         if self.silnik == 'claude':
-            # Prompt bazowy + KONTEKST KOMPETENCJI z biblioteki /danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille
+            # Prompt bazowy + KONTEKST KOMPETENCJI z biblioteki /danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills
             # (ładowarka jest warstwą wyłącznie odczytu; awaria biblioteki nie może
             # zatrzymać rdzenia — wtedy zostaje sam prompt bazowy).
             prompt = PROMPT_SYSTEMOWY
             try:
                 kat_skilli = os.environ.get('DANACO_EADMIN_SKILLE',
-                                            '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille')
+                                            '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills')
                 if kat_skilli not in sys.path:
                     sys.path.insert(0, kat_skilli)
                 from ladowarka import BibliotekaKompetencji

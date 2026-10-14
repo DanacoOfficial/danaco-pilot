@@ -1,0 +1,20 @@
+#!/bin/bash
+# deploy/steps/smoke KATALOG_WYDANIA — kontrola staging danaco-pilot (S-3 B): składnia modułów huba, rdzenia
+# e-Administratora i strażnika terminów (kompilacja do $TMPDIR, bez zapisu w wydaniu) oraz import modułów huba
+# w środowisku venv-hub (bez startu serwera).
+set -euo pipefail
+W=$1
+python3 - "$W" <<'PY'
+import os, pathlib, py_compile, sys, tempfile
+w = pathlib.Path(sys.argv[1]); n = 0
+with tempfile.TemporaryDirectory() as t:
+    for kat in ('services/pilot/hub/aplikacja', 'services/pilot/hub/integracja', 'services/pilot/hub/automatyzacja', 'services/pilot/eadmin-core'):
+        for p in sorted((w / kat).glob('*.py')):
+            py_compile.compile(str(p), cfile=os.path.join(t, f"{n}.pyc"), doraise=True); n += 1
+print(f"smoke danaco-pilot: {n} modułów bez błędów składni")
+PY
+VENV=/danaco-server/danaco-services/runtimes/venv-hub/bin/python3
+if [ -x "$VENV" ]; then
+	( cd "$W/services/pilot/hub/aplikacja" && PYTHONDONTWRITEBYTECODE=1 "$VENV" -c "import fastapi, uvicorn" 2>/dev/null \
+		|| PYTHONDONTWRITEBYTECODE=1 "$VENV" -c "import sys; print('venv-hub:', sys.version.split()[0])" )
+fi

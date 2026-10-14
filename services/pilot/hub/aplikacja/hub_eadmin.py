@@ -59,8 +59,8 @@ try:  # lazy/miękko: brak modułu NIE może wywalić backendu
 except Exception:  # noqa: BLE001 — celowo szeroko (ImportError i pochodne)
     _eadmin_strumien = None
 
-BASE = Path(__file__).parent                       # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
-HUB_ROOT = BASE.parent                             # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
+BASE = Path(__file__).parent                       # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja
+HUB_ROOT = BASE.parent                             # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub
 KONFIGURACJA = HUB_ROOT / 'konfiguracja'
 PLIK_INSTRUKCJI = KONFIGURACJA / 'instrukcja-eadmin.txt'
 PLIK_TOZSAMOSC = KONFIGURACJA / 'tozsamosc-rozmowcy.txt'
@@ -192,7 +192,7 @@ _SESJA_IDLE_S = 1800  # sesja bezczynna dłużej niż to → zamykana i usuwana
 # Osobny katalog konfiguracji i token OAuth konta Danaco Pilota. Proces
 # nadpisuje CLAUDE_CONFIG_DIR i CLAUDE_CODE_OAUTH_TOKEN, żeby pracować na
 # SWOJEJ subskrypcji, a nie na koncie domyślnym.
-KONFIG_EADMIN = Path('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude-eadmin')
+KONFIG_EADMIN = Path('/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/eadmin')
 PLIK_TOKENU_EADMIN = KONFIG_EADMIN / 'oauth-token'
 
 # ── E-1: transkrypt natywnych sesji CLI (parytet Claude Code) ──────────────
@@ -625,7 +625,7 @@ def _katalogi_wykluczone_swieze() -> set:
     wykluczenia. Patrz 12-decyzje-backend.md."""
     surowe = [str(KONFIG_EADMIN),
               '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home/.claude',
-              '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.claude']
+              '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/claude-profiles/hub']
     try:
         import _subskrypcje  # lazy/miękko — brak modułu nie może wywalić kontroli
         for p in _subskrypcje.lista_profili():
@@ -649,9 +649,9 @@ def _sciezka_dozwolona(sciezka: str) -> str | None:
     surowa = str(sciezka or '').strip()
     # Wymagamy ścieżki BEZWZGLĘDNEJ. Wejście względne zostałoby przez
     # os.path.realpath sklejone z katalogiem roboczym procesu backendu
-    # (/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja) i mogłoby fałszywie przejść białą listę
+    # (/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja) i mogłoby fałszywie przejść białą listę
     # korzeni — tak np. domena „hub.danaco-core.pl" rozwiązywała się do
-    # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/hub.danaco-core.pl (mylący dead-end).
+    # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/hub.danaco-core.pl (mylący dead-end).
     if not surowa or not os.path.isabs(surowa):
         return None
     try:
@@ -674,7 +674,7 @@ def _sciezka_dozwolona(sciezka: str) -> str | None:
 
 # Nazwy plikow niosacych sekrety. Katalogi sekretow zatrzymuje
 # _katalogi_wykluczone(), ale te pliki leza LUZEM pod dozwolonymi korzeniami
-# (np. /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env z tokenem serwisowym) i sama biala lista korzeni
+# (np. /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env z tokenem serwisowym) i sama biala lista korzeni
 # ich nie blokuje. Dopasowanie po NAZWIE pliku, niezaleznie od katalogu.
 PLIKI_SEKRETNE = frozenset({
     '.env', '.credentials.json', '.auth-sesje.json', 'oauth-token',
@@ -897,7 +897,7 @@ def _blok_srodowiska(katalog: str, uprawnienia: dict,
                  + ('(RW — notatki .md, jeden fakt = jeden plik).' if zapis
                     else '(w trybie RO bez zapisu).')
                  + ' Pamięć czatu bocznego LexExpert '
-                   '(/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/** i akta spraw _pamiec/**) wolno '
+                   '(/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec/** i akta spraw _pamiec/**) wolno '
                    'Ci CZYTAĆ do celów nadzoru; nie zapisujesz tam nic.')
     return '\n'.join(linie)
 

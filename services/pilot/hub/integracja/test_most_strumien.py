@@ -98,7 +98,7 @@ class TestMostStrumien(unittest.TestCase):
             self.falszywy_claude.stat().st_mode
             | stat.S_IEXEC | stat.S_IXGRP | stat.S_IXOTH)
 
-        # Ścieżki systemowe modułu są bezwzględne (/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/...) —
+        # Ścieżki systemowe modułu są bezwzględne (/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/...) —
         # w środowisku testowym podmieniamy je na tymczasowe (monkeypatch
         # atrybutów modułu; obserwator odczytuje je jako zmienne globalne w
         # ciele funkcji, więc podmiana PRZED wywołaniem jest wystarczająca).

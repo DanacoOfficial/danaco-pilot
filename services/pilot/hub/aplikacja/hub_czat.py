@@ -37,7 +37,7 @@ model wie, nad czym pracuje operator, i umie sięgnąć do akt narzędziami.
 Rola systemowa (--append-system-prompt): stała tożsamość asystenta
 operatora Danaco — patrz ROLA_SYSTEMOWA niżej. Plik nadrzędny (edytowalny
 przez operatora, wygrywa nad wbudowaną stałą):
-  /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/czat-rola.txt
+  /danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/czat-rola.txt
 
 Instrukcja systemowa Danaco (Etap 5): gdy plik
 konfiguracja/instrukcja-systemowa.txt ma treść rzeczową (poza liniami
@@ -75,8 +75,8 @@ from pathlib import Path
 
 import miejsce_code_cli
 
-BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
-HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
+BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja
+HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub
 VAULT = Path(os.environ.get('DANACO_VAULT', BASE / 'vault.json'))
 PLIK_ROLI = HUB_ROOT / 'konfiguracja' / 'czat-rola.txt'
 PLIK_SESJI = BASE / '_czat_sesje.json'            # sesja CLI → id ostatniej sprawy
@@ -449,25 +449,25 @@ def _blok_trybu_pamieci(tryb: str, folder_sprawy: str | None = None) -> str:
                 "Zapis poza katalogiem spraw — w tym do pamięci systemowej "
                 "i ~/.claude — jest zabroniony i blokowany technicznie.")
     elif tryb == 'system':
-        opis = ("Fakty globalne zapisuj w '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/system/'; "
+        opis = ("Fakty globalne zapisuj w '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec/system/'; "
                 "ustalenia dotyczące konkretnej sprawy — w "
                 f"'Katalog spraw procesowych/<folder>/_pamiec/'. {format_md} "
                 "Inne lokalizacje (w tym ~/.claude i dziennik.jsonl) są "
                 "zablokowane technicznie.")
     elif tryb == 'rozszerzony':
         opis = (f"Tryb roboczy Właściciela (rozszerzony). Fakty globalne "
-                f"zapisuj w '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/system/'; ustalenia "
+                f"zapisuj w '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec/system/'; ustalenia "
                 f"sprawy — w 'Katalog spraw procesowych/<folder>/_pamiec/'; "
                 f"robocze pisma, szkice i notatki warsztatowe — w "
-                f"'/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/robocze/'. {format_md} Zapis do "
+                f"'/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/robocze/'. {format_md} Zapis do "
                 f"konfiguracji, sekretów (.env), kodu aplikacji/integracji "
                 f"oraz pamięci Danaco Pilota jest zablokowany "
                 f"technicznie; nie masz powłoki systemowej (Bash) ani "
                 f"dostępu do sieci (WebFetch/WebSearch).")
     elif tryb == 'serwisowy':
         opis = ("Tryb serwisowy — naprawy aplikacji Hub. Zapis dozwolony "
-                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/' (kod aplikacji) "
-                "i '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/'. Powłoka systemowa "
+                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/' (kod aplikacji) "
+                "i '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/'. Powłoka systemowa "
                 "OGRANICZONA do: restartu/statusu usług danaco-hub* "
                 "(systemctl) oraz poleceń git — inne polecenia są blokowane "
                 "technicznie. Sekrety (.env, oauth-token, .credentials, "
@@ -827,7 +827,7 @@ def obsluz_czat(handler, dane: dict) -> None:
                  flaga_promptu + '-file', nazwa_prompt,
                  '--settings', str(plik_ustawien), *miejsce.argumenty]
     mcp_konfig = os.environ.get('DANACO_MCP_KONFIG',
-                                '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/konfiguracja/mcp-lexai.json')
+                                '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/mcp-lexai.json')
     if os.path.isfile(mcp_konfig):
         wywolanie += ['--mcp-config', mcp_konfig]
         # Tylko serwery z mcp-lexai.json (jak Pilot): profil harvey ma w zakresie
@@ -839,7 +839,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     # obserwator. Kopia bez .mcp.json: LEX tylko przez mcp-lexai.json.
     # Brak katalogu = czat jak przed instalacją.
     wtyczka_czatu = os.environ.get('DANACO_CZAT_WTYCZKA',
-                                   '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wtyczki/danaco-core-lexai-pro')
+                                   '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/wtyczki/danaco-core-lexai-pro')
     if os.path.isfile(os.path.join(wtyczka_czatu, '.claude-plugin', 'plugin.json')):
         wywolanie += ['--plugin-dir', wtyczka_czatu]
     # Dodatkowe wtyczki niezależne od aktywnego konta kanału harvey — domyślnie

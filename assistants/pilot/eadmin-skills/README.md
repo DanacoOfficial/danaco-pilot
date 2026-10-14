@@ -6,7 +6,7 @@ kodowania, orkiestracji, tłumaczeń, budowania środowisk, zarządzania plikami
 raportowania. Ten katalog to biblioteka tych modułów wraz z ładowarką, którą
 rdzeń `danaco-eadmin-core` może wykryć i udostępnić modelowi.
 
-Lokalizacja: `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille` (nadpisywalna zmienną
+Lokalizacja: `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills` (nadpisywalna zmienną
 `DANACO_EADMIN_SKILLE`). Zero zależności zewnętrznych — Python stdlib-only,
 spójnie z rdzeniem i Hubem.
 

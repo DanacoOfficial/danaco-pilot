@@ -13,9 +13,9 @@ systemowy sesji.
 
 Dwa warianty podłączenia pliku:
 - **A (bez kopiowania):** dodać katalog biblioteki do `sys.path` i importować,
-  albo ustawić `PYTHONPATH=/danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille`.
+  albo ustawić `PYTHONPATH=/danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills`.
 - **B (dowiązanie/kopiowanie):** dowiązać `ladowarka.py` do drzewa rdzenia
-  (`ln -s /danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille/ladowarka.py /danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-core/ladowarka.py`).
+  (`ln -s /danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills/ladowarka.py /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/eadmin-core/ladowarka.py`).
   Katalog biblioteki wskaż zmienną `DANACO_EADMIN_SKILLE`.
 
 ## Wariant 1 (zalecany na start): kompetencje jako KONTEKST promptu
@@ -27,7 +27,7 @@ pełną instrukcję dociąga się dopiero na żądanie (lazy-load), co oszczędz
 ```python
 # gdziekolwiek rdzeń przygotowuje prompt systemowy sesji:
 import os, sys
-sys.path.insert(0, '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/eadmin-skille')          # wariant A
+sys.path.insert(0, '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/assistants/pilot/eadmin-skills')          # wariant A
 from ladowarka import BibliotekaKompetencji
 
 biblio = BibliotekaKompetencji()      # DANACO_EADMIN_SKILLE lub katalog obok pliku

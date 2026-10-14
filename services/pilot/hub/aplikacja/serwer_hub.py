@@ -1550,7 +1550,7 @@ import threading as _threading
 
 # Ścieżka pliku stanu sesji — konfigurowalna; domyślnie w katalogu hub/ (poza repo
 # aplikacja/). Prawa pliku 600 (tylko właściciel).
-AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.auth-sesje.json'))
+AUTH_SESJE_PLIK = Path(os.environ.get('DANACO_AUTH_SESJE_PLIK', '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.auth-sesje.json'))
 AUTH_LOCK = _threading.Lock()
 # TTL sesji (min) — auto-lock po bezczynności. Nowy env DANACO_AUTH_TTL_MIN ma
 # pierwszeństwo; zgodność wstecz z DANACO_SESSION_TTL_MIN; domyślnie 480 = 8 h.
@@ -2096,7 +2096,7 @@ def _verify_operator_password(haslo):
 
 # Plik środowiska usługi — cel utrwalenia hasła ustawionego przy pierwszym
 # uruchomieniu (formularz na /login, dopóki hasło nie jest ustawione).
-_ENV_PLIK = os.environ.get('DANACO_HUB_ENV', '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env')
+_ENV_PLIK = os.environ.get('DANACO_HUB_ENV', '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env')
 
 
 def _zapisz_haslo_do_env(skrot, pieprz):
@@ -5869,7 +5869,7 @@ class Handler(BaseHTTPRequestHandler):
         realpath + biała lista korzeni (wzór hub_eadmin._sciezka_dozwolona);
         serwujemy wyłącznie zwykłe pliki, jako załącznik (attachment)."""
         try:
-            _KORZ = ('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec', '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/danaco-pilot',
+            _KORZ = ('/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/eadmin-memory',
                      '/danaco-server/danaco-projects', '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/home')
             # Audyt 07.10.2026: usunięte '/opt/danaco' (nie istnieje) i '/srv' (po przeprowadzce
             # to surowy dysk danych wszystkich kont, w tym sekretami).

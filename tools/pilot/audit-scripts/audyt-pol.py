@@ -12,7 +12,7 @@ w zapleczu wprost, więc rozstrzygnięcie jest jednoznaczne.
 import glob, os, re, sys
 
 KAT = os.path.dirname(os.path.abspath(__file__))
-ZAPLECZE = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja'
+ZAPLECZE = '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja'
 # Pliki zaplecza, które wystawiają zdarzenia strumienia.
 ZRODLA = ('hub_eadmin.py', '_eadmin_strumien.py')
 

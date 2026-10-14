@@ -9,7 +9,7 @@ wzor = re.compile(r'`([A-Za-z0-9_.\-/]+\.(?:py|sh|css|js|md|svg))`')
 # `_eadmin_strumien.py`) — one nie leżą w katalogu przebudowy, a odsyłacz
 # do nich jest poprawny. Bez tego kontrola zgłaszała istniejący plik jako
 # brakujący: fałszywy alarm własnego narzędzia.
-ZAPLECZE = '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja'
+ZAPLECZE = '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja'
 
 istnieje = set()
 for sciezka in glob.glob(f'{KATALOG}/**/*', recursive=True):

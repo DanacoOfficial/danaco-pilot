@@ -56,8 +56,8 @@ import urllib.parse
 from datetime import datetime
 from pathlib import Path
 
-BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja
-HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
+BASE = Path(__file__).parent                      # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja
+HUB_ROOT = BASE.parent                            # /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub
 KONFIG_DIR = Path(os.environ.get('DANACO_KONFIG_DIR',
                                  HUB_ROOT / 'konfiguracja'))
 PAMIEC_DIR = Path(os.environ.get('DANACO_PAMIEC_DIR', HUB_ROOT / 'pamiec'))
@@ -150,7 +150,7 @@ KOSZ_PAMIECI_NAZWA = '_kosz'
 LIMIT_WPISOW_DRZEWA = 4000
 
 # Sloty projektów CLI z historią czatu Harveya (biała lista slugów).
-# Po migracji 07.09.2026 katalog roboczy czatu to /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja
+# Po migracji 07.09.2026 katalog roboczy czatu to /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub
 # (slug CLI '-srv-danaco-danaco-hub-aplikacja'); dawne sloty /opt zostają dla historii.
 SLUGI_PROJEKTOW = ('-srv-danaco-danaco-hub-aplikacja', '-srv-danaco-danaco-hub-aplikacja-integracja',
                    '-opt-danaco-hub', '-opt-danaco-hub-integracja')

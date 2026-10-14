@@ -27,7 +27,7 @@ Pierwsza pozycja jest jedyną, którą da się zamknąć bez zmian w zapleczu.
 
 - `hub_eadmin.py` (254 KB) — **zaplecze nietknięte**; moduł korzysta wyłącznie
   z istniejących tras.
-- `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja` — produkcja nietknięta przez cały czas prac.
+- `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja` — produkcja nietknięta przez cały czas prac.
 - Konfiguracja Huba, ustawienia, konta modeli — próby przechwytują zapisy,
   więc nic nie zostało zmienione.
 

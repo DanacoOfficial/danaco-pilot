@@ -1,5 +1,4 @@
 # ── Zagnieżdżone repozytorium aplikacji (własny git — NIE dołączać) ──
-aplikacja/
 
 # ── Sekrety i poświadczenia — NIGDY w repo ──
 .env

@@ -27,9 +27,9 @@ from pathlib import Path
 
 WERSJA = '1.0.0'
 DOMYSLNE_KORZENIE = os.pathsep.join([
-    '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/Katalog spraw procesowych',
-    '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/repozytorium-akt/repozytorium-akt',
-    '/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/_zalaczniki',
+    '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/Katalog spraw procesowych',
+    '/danaco-server/danaco-projects/danaco-akta/environments/production/data/akta/cases/repozytorium-akt',
+    '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec/_zalaczniki',
 ])
 KORZENIE = [Path(p).resolve() for p in
             os.environ.get('HUB_DOKUMENTY_KORZENIE', DOMYSLNE_KORZENIE).split(os.pathsep) if p]

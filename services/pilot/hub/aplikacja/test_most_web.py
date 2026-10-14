@@ -271,7 +271,7 @@ class TestStrumienSSE(unittest.TestCase):
         (_WYNIKI / f'{job_id}.json').write_text(json.dumps({
             'id': job_id, 'job_id': job_id, 'status': 'OK',
             'wynik': 'Podsumowanie testowe dla operatora.',
-            'pliki': ['/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/x.pdf'],
+            'pliki': ['/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec/x.pdf'],
         }, ensure_ascii=False), encoding='utf-8')
         h = FalszywyHandler(path=f'/api/most/strumien/{job_id}')
         serwer_hub.Handler._serve_most_strumien(h, job_id)
@@ -337,7 +337,7 @@ class TestWynikEndpoint(unittest.TestCase):
         job_id = 'job_test_4'
         (_WYNIKI / f'{job_id}.json').write_text(json.dumps({
             'id': job_id, 'job_id': job_id, 'status': 'OK', 'wynik': 'OK',
-            'pliki': ['/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/pamiec/pismo.pdf'],
+            'pliki': ['/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/pamiec/pismo.pdf'],
         }, ensure_ascii=False), encoding='utf-8')
         h = FalszywyHandler()
         serwer_hub.Handler._serve_most_wynik(h, job_id)

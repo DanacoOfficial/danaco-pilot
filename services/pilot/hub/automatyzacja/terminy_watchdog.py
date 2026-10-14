@@ -6,8 +6,8 @@ T-7 / T-3 / T-1 (oraz T-0) wrzuca do skrzynki zleceń jedno zlecenie preset
 `terminy` na sprawę+termin+próg. Idempotentny (stan w pliku markerów — jeden
 alert na (sprawa, termin, data_uplywu, próg)).
 
-Konfiguracja ze zmiennych środowiskowych (/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env):
-  DANACO_VAULT           (domyślnie /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/vault.json)
+Konfiguracja ze zmiennych środowiskowych (/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env):
+  DANACO_VAULT           (domyślnie /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/vault.json)
   DANACO_HUB_ZLECENIA    (skrzynka zleceń; = DANACO_MCP_INBOX — jeden kanał)
 
 Tryb domyślny: DRY-RUN (pokazuje, co by wrzucił). Realne: --apply.
@@ -17,14 +17,14 @@ Tryb domyślny: DRY-RUN (pokazuje, co by wrzucił). Realne: --apply.
    Dawna propozycja crona (VPS danaco-system, nieaktualna): ─────────
 # /etc/cron.d/danaco-terminy  (albo `crontab -e` użytkownika ubuntu)
 # codziennie 06:30 UTC, po nocnej kopii:
-30 6 * * *  ubuntu  /usr/bin/python3 /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/automatyzacja/terminy_watchdog.py --apply >> /danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/_terminy_watchdog.log 2>&1
+30 6 * * *  ubuntu  /usr/bin/python3 /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/automatyzacja/terminy_watchdog.py --apply >> /danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/_terminy_watchdog.log 2>&1
 ─────────────────────────────────────────────────────────────────────
 """
 import os, re, sys, json, hashlib
 from pathlib import Path
 from datetime import datetime, date, timezone
 
-HUB = Path('/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja')
+HUB = Path('/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub')
 ENV = HUB / '.env'
 PROGI = (7, 3, 1, 0)
 STAN_DIR = HUB / '_terminy_stan'

@@ -13,7 +13,7 @@ mark: wewnętrzny
 
 Moduł Danaco Pilota napisany **od nowa**, w katalogu roboczym
 `/danaco-server/danaco-projects/danaco-pilot/skrypty-audytu`, poza produktem. Produkcja
-(`/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/eadmin.*`) jest **nietknięta** i czeka na decyzję
+(`/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/eadmin.*`) jest **nietknięta** i czeka na decyzję
 Operatora o przepięciu.
 
 |                     | produkcja | przebudowa |

@@ -1,7 +1,7 @@
 # Danaco Hub — aplikacja operatora (Danaco LexAI Pro)
 
 Aplikacja webowa operatora systemu Danaco LexAI Pro. Wdrożenie na
-**danaco-server**: `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja` (usługa `danaco-hub`,
+**danaco-server**: `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja` (usługa `danaco-hub`,
 nasłuch 127.0.0.1:18765; wystawienie przez odwrotne proxy Caddy — po
 decyzji Operatora o subdomenie).
 
@@ -333,16 +333,16 @@ z poprzedniej edycji. W adaptacji:
 
 ## Most z systemem (jeden kanał)
 Operator składa zlecenia w aplikacji Hub → katalog skrzynki zleceń
-(`DANACO_HUB_ZLECENIA`, domyślnie `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/zlecenia`). Obserwator
+(`DANACO_HUB_ZLECENIA`, domyślnie `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/zlecenia`). Obserwator
 `hub/integracja/obserwator_zlecen.py` (usługa `danaco-hub-obserwator`)
 uruchamia bezokienkowo Claude Code (`claude -p`, autoryzacja subskrypcją,
 bez klucza API) na module umiejętności `most-hub`, po czym odkłada wynik do
-skrzynki wyników (`DANACO_HUB_WYNIKI`, domyślnie `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/wyniki`).
+skrzynki wyników (`DANACO_HUB_WYNIKI`, domyślnie `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/wyniki`).
 Odbicie stanu spraw do magazynu Hub: `hub/integracja/odbicie_stanu.py`.
 Stan sprawy — jedyne źródło prawdy — w repertorium serwera MCP
-(`/danaco-server/danaco-projects/danaco-akta/cases/*/pliki-rej/`).
+(`/danaco-server/danaco-projects/danaco-akta/environments/production/data/akta/cases/*/pliki-rej/`).
 
-## Zmienne środowiskowe (plik `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env`, poza repozytorium)
+## Zmienne środowiskowe (plik `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env`, poza repozytorium)
 - `DANACO_REPERTORIUM` — repertorium akt (jedno źródło prawdy),
 - `DANACO_HUB_ZLECENIA` / `DANACO_HUB_WYNIKI` — skrzynki zleceń i wyników,
 - `DANACO_MCP_INBOX` / `DANACO_MCP_OUTBOX` — wskazane na te same skrzynki
@@ -369,7 +369,7 @@ przywracania. Migawki kodu sprzed wprowadzenia repozytorium wyprowadzono do
 `../_backups_archiwum/przed-git-2026-09-09/`; historia kodu żyje odtąd w Gicie.
 
 ## Zasady
-- Sekrety wyłącznie w `/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.env` (token, hasło operatora, konta
+- Sekrety wyłącznie w `/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/.env` (token, hasło operatora, konta
   poczty) — nigdy w kodzie ani w repozytorium.
 - Dane runtime (magazyn spraw, biblioteka, skany, logi) poza repozytorium.
 - Adres endpointów bierze się z pochodzenia dokumentu (`location.origin`).

@@ -9,9 +9,9 @@
     },
     "hub-dokumenty": {
       "type": "stdio",
-      "command": "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/.venv-ocr/bin/python3",
+      "command": "/danaco-server/danaco-services/runtimes/venv-hub/bin/python3",
       "args": [
-        "/danaco-server/danaco-projects/danaco-pilot/environments/production/app/aplikacja/aplikacja/mcp_dokumenty.py"
+        "/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/mcp_dokumenty.py"
       ],
       "env": {}
     }

@@ -1,0 +1,26 @@
+#!/bin/bash
+# deploy/steps/build ŹRÓDŁO WYJŚCIE — wydanie danaco-pilot: hub (Python; środowisko .venv-ocr jako runtime
+# /danaco-server/danaco-services/runtimes/venv-hub — S-7 B do czasu budowy środowiska w wydaniu), rdzeń
+# e-Administratora (python3 systemowy), skille e-Administratora. Aplikacja mobilna (apps/pilot/eadmin-mobile) poza
+# wydaniem serwera (APK z maszyny android). Katalogi i pliki stanu to puste punkty montowania BindPaths jednostek
+# (dane: environments/production/data/{hub,claude-profiles,eadmin-memory,eadmin-core}).
+set -euo pipefail
+ZRODLO=$1 WYJSCIE=$2
+mkdir -p "$WYJSCIE/services/pilot" "$WYJSCIE/assistants/pilot"
+cp -a "$ZRODLO/services/pilot/hub" "$WYJSCIE/services/pilot/hub"
+cp -a "$ZRODLO/services/pilot/eadmin-core" "$WYJSCIE/services/pilot/eadmin-core"
+cp -a "$ZRODLO/assistants/pilot/eadmin-skills" "$WYJSCIE/assistants/pilot/eadmin-skills"
+H=$WYJSCIE/services/pilot/hub
+for k in .claude-eadmin .claude-eadmin-core .claude-eadmin-dnacompl .claude-eadmin-group .czat-rozmowy \
+	"Katalog spraw procesowych" danaco-pilot pamiec-eadmin _eadmin_zadania pamiec robocze strumienie wtyczki wyniki zlecenia \
+	eadmin-biblioteka aplikacja/_backups aplikacja/_konwersja_cache aplikacja/_lex aplikacja/_skaner_repo aplikacja/_tablice \
+	aplikacja/_zrzuty-kontrolne aplikacja/szablony_docx; do
+	mkdir -p "$H/$k"
+done
+for f in .auth-sesje.json magazyn-spraw.json .env aplikacja/_audit.log aplikacja/_czat_sesje.json aplikacja/_logrotate.state \
+	aplikacja/settings.json aplikacja/vault.json; do
+	: >"$H/$f"
+done
+mkdir -p "$WYJSCIE/services/pilot/eadmin-core/dziennik"
+cp -a "$ZRODLO/deploy" "$WYJSCIE/deploy"
+printf '%s\n' "${DANACO_RELEASE:?}" >"$WYJSCIE/VERSION"
