@@ -504,7 +504,8 @@ def _blok_trybu_pamieci(tryb: str, folder_sprawy: str | None = None) -> str:
                 f"dostępu do sieci (WebFetch/WebSearch).")
     elif tryb == 'serwisowy':
         opis = ("Tryb serwisowy — naprawy aplikacji Hub. Zapis dozwolony "
-                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/' (kod aplikacji) "
+                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/repository/services/pilot/hub/aplikacja/' (kod aplikacji w repozytorium; "
+                "wydanie environments/…/current jest tylko do odczytu, zmiana działa po wydaniu) "
                 "i '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/'. Powłoka systemowa "
                 "OGRANICZONA do: restartu/statusu usług danaco-hub* "
                 "(systemctl) oraz poleceń git — inne polecenia są blokowane "
