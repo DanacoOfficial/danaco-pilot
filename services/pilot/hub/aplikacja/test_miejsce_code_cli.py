@@ -120,3 +120,33 @@ class Pobieranie(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestLauncherWspolny(unittest.TestCase):
+    """Launcher wspólnego kodu Code CLI: `--check <profil>` zamiast `command`, start `launcher --profile <profil> --`."""
+
+    def test_proba_na_sucho_launchera(self):
+        with tempfile.TemporaryDirectory() as katalog:
+            launcher = os.path.join(katalog, 'danaco-code-cli-launcher')
+            with open(launcher, 'w') as plik:
+                plik.write('#!/bin/sh\n')
+            os.chmod(launcher, 0o755)
+            wywolania = []
+
+            def uruchom(polecenie, **_):
+                wywolania.append(polecenie)
+                dane = {'result': 'ok', 'profile': 'pilot/hub-czat', 'account': 'danaco-harvey-agent', 'arguments': []}
+                return subprocess.CompletedProcess(polecenie, 0, json.dumps(dane).encode(), b'')
+
+            wynik = m.wczytaj('pilot/hub-czat', launcher, uruchom)
+        self.assertEqual(wywolania[0], [launcher, '--check', 'pilot/hub-czat'])
+        self.assertTrue(wynik.launcher)
+        self.assertEqual(wynik.przedrostek, ('--profile', 'pilot/hub-czat', '--'))
+        self.assertEqual(wynik.zmienne_biegu(), {})
+        self.assertEqual(wynik.ustawienia(), {})
+        self.assertEqual(wynik.program_cli, launcher)
+
+    def test_inny_profil_w_probie_to_blad(self):
+        dane = {'result': 'ok', 'profile': 'pilot/hub-eadmin', 'account': 'danaco-harvey-agent'}
+        with self.assertRaises(m.BladMiejsca):
+            m.z_proby_launchera(dane, 'pilot/hub-czat', '/bin/true')

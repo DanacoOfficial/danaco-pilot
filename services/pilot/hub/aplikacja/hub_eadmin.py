@@ -219,6 +219,10 @@ def _srodowisko_eadmin(miejsce: miejsce_code_cli.PolecenieMiejsca | None = None)
     if miejsce is not None:
         srod.update(miejsce.zmienne_biegu())
     srod.setdefault('HOME', str(Path.home()))
+    if miejsce is not None and miejsce.launcher:
+        # Launcher wspólny składa środowisko sam i bierze poświadczenie z bramy API; token ani katalog konfiguracji
+        # kanału nie przechodzą (konto kanału przypina brama).
+        return srod
 
     katalog = str(KONFIG_EADMIN)
     token = None

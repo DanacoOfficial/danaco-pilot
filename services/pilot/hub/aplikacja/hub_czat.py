@@ -906,12 +906,14 @@ def obsluz_czat(handler, dane: dict) -> None:
     # leży w aplikacja/, więc import bezpośredni. Fail-safe: przy braku/awarii
     # modułu NIE zmieniamy nic, więc claude używa domyślnego ~/.claude jak
     # dziś. Token NIGDY nie jest logowany.
+    # Launcher wspólny: poświadczenie z bramy API (konto kanału przypina brama), bez tokenu i katalogu w środowisku.
     try:
-        import _subskrypcje
-        rozw = _subskrypcje.resolwuj('harvey')
-        srodowisko['CLAUDE_CONFIG_DIR'] = rozw['katalog']
-        if rozw['token']:
-            srodowisko['CLAUDE_CODE_OAUTH_TOKEN'] = rozw['token']
+        if not miejsce.launcher:
+            import _subskrypcje
+            rozw = _subskrypcje.resolwuj('harvey')
+            srodowisko['CLAUDE_CONFIG_DIR'] = rozw['katalog']
+            if rozw['token']:
+                srodowisko['CLAUDE_CODE_OAUTH_TOKEN'] = rozw['token']
     except Exception:
         pass
 

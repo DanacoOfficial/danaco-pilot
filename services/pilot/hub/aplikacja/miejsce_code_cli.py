@@ -14,6 +14,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CODE_CLI = os.environ.get('DANACO_CODE_CLI', '/usr/local/sbin/danaco-code-cli')
+# Launcher wspólnego kodu Code CLI: konfigurację podaje próba na sucho `--check <profil>`, proces startuje
+# `launcher --profile <profil> -- …`; środowisko, ustawienia i poświadczenie bramy składa launcher, nie aplikacja.
+NAZWA_LAUNCHERA = 'danaco-code-cli-launcher'
 CZAS_POLECENIA_S = 20.0
 MAKS_POWODU = 300
 PREFIKS_BLEDU = 'danaco-code-cli: '
@@ -39,10 +42,14 @@ class PolecenieMiejsca:
     # ma program session-start, a silnik CLI jako pierwszy argument. Wywołanie składa się z programu, przedrostka
     # i dopiero reszty (`-p`, treść, flagi aplikacji, `argumenty`). `argumenty` zawierają same flagi nakładki.
     przedrostek: tuple = ()
+    # Miejsce uruchamiane przez launcher wspólny: bez zmiennych i pliku ustawień miejsca, bez tokenu w środowisku.
+    launcher: bool = False
 
     @property
     def program_cli(self) -> str:
         """Program CLI do wywołań bez sesji (`--version`, `--help`): silnik z przedrostka albo sam program."""
+        if self.launcher:
+            return self.program
         return self.przedrostek[-1] if self.przedrostek else self.program
 
     def zmienne_biegu(self) -> dict:
@@ -51,6 +58,8 @@ class PolecenieMiejsca:
 
     def ustawienia(self) -> dict:
         """Ustawienia miejsca do scalenia pod ustawieniami aplikacji (`scal_ustawienia(miejsce.ustawienia(), ustawienia_aplikacji)`)."""
+        if self.launcher:
+            return {}
         try:
             dane = json.loads(Path(self.plik_ustawien).read_text(encoding='utf-8'))
         except (OSError, ValueError) as blad:
@@ -122,13 +131,26 @@ def _powod(tekst: str) -> str:
     return (wiersze[-1] if wiersze else 'brak opisu błędu').removeprefix(PREFIKS_BLEDU)[:MAKS_POWODU]
 
 
+def z_proby_launchera(dane, miejsce: str, launcher: str) -> PolecenieMiejsca:
+    """Wynik `launcher --check <profil>` jako `PolecenieMiejsca`: proces startuje `launcher --profile <profil> -- …`."""
+    if not isinstance(dane, dict) or dane.get('result') != 'ok':
+        raise _blad(miejsce, 'próba na sucho launchera nie zwróciła wyniku ok')
+    if dane.get('profile') != miejsce:
+        raise _blad(miejsce, f'próba na sucho dotyczy innego profilu ({dane.get("profile")!r})')
+    if not isinstance(dane.get('account'), str) or not dane['account']:
+        raise _blad(miejsce, 'próba na sucho nie podaje konta profilu')
+    if not os.access(launcher, os.X_OK):
+        raise BladMiejsca(f'launcher Danaco Code CLI ({launcher}) nie istnieje albo nie jest wykonywalny')
+    return PolecenieMiejsca(miejsce, launcher, (), (), '', przedrostek=('--profile', miejsce, '--'), launcher=True)
+
+
 def wczytaj(miejsce: str, code_cli: str = '', uruchom=subprocess.run) -> PolecenieMiejsca:
     """Pobiera wiersz polecenia miejsca; każdy problem kończy się `BladMiejsca`."""
     code_cli = code_cli or CODE_CLI
     if not WZOR_MIEJSCA.match(miejsce):
         raise _blad(miejsce, 'nazwa miejsca nie ma postaci projekt/miejsce')
     try:
-        wynik = uruchom([code_cli, 'command', miejsce], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        wynik = uruchom([code_cli, '--check' if os.path.basename(code_cli) == NAZWA_LAUNCHERA else 'command', miejsce], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                         stdin=subprocess.DEVNULL, timeout=CZAS_POLECENIA_S, check=False,
                         env={'PATH': '/usr/local/bin:/usr/bin:/bin', 'LC_ALL': 'C.UTF-8'})
     except FileNotFoundError as blad:
@@ -144,4 +166,6 @@ def wczytaj(miejsce: str, code_cli: str = '', uruchom=subprocess.run) -> Polecen
         dane = json.loads(wynik.stdout)
     except ValueError as blad:
         raise _blad(miejsce, 'wynik nie jest poprawnym JSON') from blad
+    if os.path.basename(code_cli) == NAZWA_LAUNCHERA:
+        return z_proby_launchera(dane, miejsce, code_cli)
     return z_danych(dane, miejsce)
