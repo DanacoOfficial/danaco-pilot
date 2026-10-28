@@ -82,6 +82,7 @@ class SesjaStrumieniowa:
         katalog: str,
         *,
         program: str = 'claude',
+        przedrostek: tuple = (),
         system_prompt_file: Optional[str] = None,
         settings_file: Optional[str] = None,
         resume: Optional[str] = None,
@@ -97,6 +98,7 @@ class SesjaStrumieniowa:
     ) -> None:
         self.katalog = katalog
         self.program = program
+        self.przedrostek = tuple(przedrostek or ())
         self.system_prompt_file = system_prompt_file
         self.settings_file = settings_file
         self.resume = resume
@@ -122,7 +124,7 @@ class SesjaStrumieniowa:
 
  # budowa wywołania
     def _zbuduj_wywolanie(self) -> list[str]:
-        w = [self.program, '-p',
+        w = [self.program, *self.przedrostek, '-p',
              '--input-format', 'stream-json',
              '--output-format', 'stream-json',
              '--verbose']

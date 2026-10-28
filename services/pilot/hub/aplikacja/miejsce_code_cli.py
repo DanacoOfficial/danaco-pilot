@@ -17,9 +17,10 @@ CODE_CLI = os.environ.get('DANACO_CODE_CLI', '/usr/local/sbin/danaco-code-cli')
 CZAS_POLECENIA_S = 20.0
 MAKS_POWODU = 300
 PREFIKS_BLEDU = 'danaco-code-cli: '
-# Jedyna flaga, którą nakładka może dołożyć do wywołania aplikacji; resztę (model, narzędzia, tryb, źródła ustawień) wybiera
-# aplikacja, a instrukcję składa Hub (tresc.zrodlo: aplikacja): druga flaga instrukcji w poleceniu zastąpiłaby instrukcję Hub.
-FLAGI_NAKLADKI = ('--mcp-config',)
+# Flagi, które nakładka może dołożyć do wywołania aplikacji (serwery MCP i wtyczka miejsca); resztę (model, narzędzia, tryb,
+# źródła ustawień) wybiera aplikacja, a instrukcję składa Hub (tresc.zrodlo: aplikacja): druga flaga instrukcji w poleceniu
+# zastąpiłaby instrukcję Hub.
+FLAGI_NAKLADKI = ('--mcp-config', '--plugin-dir')
 WZOR_MIEJSCA = re.compile(r'^[a-z0-9][a-z0-9-]{0,62}/[a-z0-9][a-z0-9-]{0,62}$')
 
 
@@ -34,6 +35,15 @@ class PolecenieMiejsca:
     argumenty: tuple
     zmienne: tuple
     plik_ustawien: str
+    # Argumenty miejsca przed flagami nakładki: miejsce z `katalog_startowy: sesje` (danaco-config 3025c07f0, 17.10.2026)
+    # ma program session-start, a silnik CLI jako pierwszy argument. Wywołanie składa się z programu, przedrostka
+    # i dopiero reszty (`-p`, treść, flagi aplikacji, `argumenty`). `argumenty` zawierają same flagi nakładki.
+    przedrostek: tuple = ()
+
+    @property
+    def program_cli(self) -> str:
+        """Program CLI do wywołań bez sesji (`--version`, `--help`): silnik z przedrostka albo sam program."""
+        return self.przedrostek[-1] if self.przedrostek else self.program
 
     def zmienne_biegu(self) -> dict:
         """Zmienne miejsca bez pól do uzupełnienia przez uruchomienie (`<…>`)."""
@@ -84,6 +94,12 @@ def z_danych(dane, miejsce: str) -> PolecenieMiejsca:
         raise _blad(miejsce, 'zmienne nie są słownikiem tekstów')
     if not isinstance(ustawienia, str) or not os.path.isabs(ustawienia):
         raise _blad(miejsce, 'brak bezwzględnej ścieżki pliku ustawień')
+    przedrostek = []
+    for argument in argumenty:
+        if argument.startswith('-'):
+            break
+        przedrostek.append(argument)
+    argumenty = argumenty[len(przedrostek):]
     obce = _nieznane_flagi(argumenty)
     if obce:
         raise _blad(miejsce, f'argumenty {", ".join(obce)} wybiera aplikacja, nakładka ich nie dokłada')
@@ -92,7 +108,13 @@ def z_danych(dane, miejsce: str) -> PolecenieMiejsca:
         raise _blad(miejsce, f'zmienne bez wartości, których aplikacja nie ustawia: {", ".join(nieustawione)}')
     if not os.access(program, os.X_OK):
         raise BladMiejsca(f'program Claude Code miejsca {miejsce} ({program}) nie istnieje albo nie jest wykonywalny')
-    return PolecenieMiejsca(miejsce, program, tuple(argumenty), tuple(sorted(zmienne.items())), ustawienia)
+    for silnik in przedrostek:
+        # Przed flagami stoją wyłącznie programy (silnik CLI dla programu session-start).
+        if not os.path.isabs(silnik):
+            raise _blad(miejsce, f'argument {silnik[:80]} przed flagami nie jest bezwzględną ścieżką programu')
+        if not os.access(silnik, os.X_OK):
+            raise BladMiejsca(f'silnik CLI miejsca {miejsce} ({silnik}) nie istnieje albo nie jest wykonywalny')
+    return PolecenieMiejsca(miejsce, program, tuple(argumenty), tuple(sorted(zmienne.items())), ustawienia, tuple(przedrostek))
 
 
 def _powod(tekst: str) -> str:

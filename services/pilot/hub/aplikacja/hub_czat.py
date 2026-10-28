@@ -504,8 +504,7 @@ def _blok_trybu_pamieci(tryb: str, folder_sprawy: str | None = None) -> str:
                 f"dostępu do sieci (WebFetch/WebSearch).")
     elif tryb == 'serwisowy':
         opis = ("Tryb serwisowy — naprawy aplikacji Hub. Zapis dozwolony "
-                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/repository/services/pilot/hub/aplikacja/' (kod aplikacji w repozytorium; "
-                "wydanie environments/…/current jest tylko do odczytu, zmiana działa po wydaniu) "
+                "WYŁĄCZNIE w '/danaco-server/danaco-projects/danaco-pilot/environments/production/current/services/pilot/hub/aplikacja/' (kod aplikacji) "
                 "i '/danaco-server/danaco-projects/danaco-pilot/environments/production/data/hub/konfiguracja/'. Powłoka systemowa "
                 "OGRANICZONA do: restartu/statusu usług danaco-hub* "
                 "(systemctl) oraz poleceń git — inne polecenia są blokowane "
@@ -667,7 +666,7 @@ def _blok_kontekstu(sprawa: dict) -> str:
 def obsluz_status(handler) -> None:
     """GET /api/czat/status — szybki test łączności (bez zużycia tokenów)."""
     try:
-        program = _miejsce_czatu().program
+        program = _miejsce_czatu().program_cli
     except miejsce_code_cli.BladMiejsca as blad:
         handler._json({'ok': False, 'blad': str(blad)})
         return
@@ -861,7 +860,7 @@ def obsluz_czat(handler, dane: dict) -> None:
             except OSError:      # w tym FileNotFoundError — już sprzątnięty
                 pass
 
-    wywolanie = [program, '-p', wiadomosc,
+    wywolanie = [program, *miejsce.przedrostek, '-p', wiadomosc,
                  '--output-format', 'stream-json' if PODGLAD_NA_ZYWO else 'json',
                  flaga_promptu + '-file', nazwa_prompt,
                  '--settings', str(plik_ustawien), *miejsce.argumenty]

@@ -2142,7 +2142,7 @@ def _obsluz_czat_strumien(handler, dane: dict, id_rozmowy: str) -> None:
             _mcp_s = _mcp_konfig_biegu(konektory_wylaczone)
             try:
                 obj = _eadmin_strumien.SesjaStrumieniowa(
-                    katalog, program=program,
+                    katalog, program=program, przedrostek=miejsce.przedrostek,
                     system_prompt_file=nazwa_prompt,
                     settings_file=str(plik_ustawien),
                     resume=(sesja or None), model=(model or None),
@@ -2408,7 +2408,7 @@ def obsluz_czat(handler, dane: dict) -> None:
                                                suffix='.txt')
     with os.fdopen(fd_prompt, 'w', encoding='utf-8') as plik_prompt:
         plik_prompt.write(prompt)
-    wywolanie = [program, '-p', wiadomosc,
+    wywolanie = [program, *miejsce.przedrostek, '-p', wiadomosc,
                  '--output-format', 'stream-json', '--verbose',
                  '--system-prompt-file', nazwa_prompt,
                  '--settings', str(plik_ustawien)]
@@ -2740,7 +2740,7 @@ def obsluz_status(handler) -> None:
         miejsce = _miejsce_eadmin()
     except miejsce_code_cli.BladMiejsca as blad:
         blad_miejsca = str(blad)
-    program = miejsce.program if miejsce else None
+    program = miejsce.program_cli if miejsce else None
     claude_info = {'ok': False, 'program': program}
     if program:
         try:
