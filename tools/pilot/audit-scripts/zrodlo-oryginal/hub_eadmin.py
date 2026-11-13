@@ -31,7 +31,7 @@ import urllib.parse
 from datetime import datetime, timedelta
 from pathlib import Path
 
-# ── P1-5 krok 2: kanał diagnostyczny ────────────────────────────────────────
+# ── ustalenie audytu „Moduł nie ma kanału diagnostycznego” krok 2: kanał diagnostyczny ────────────────────────────────────────
 # Zasada: logujemy, nie przerywamy — klauzula `except` zachowuje dotychczasowe
 # miękkie zachowanie, dochodzi wyłącznie zapis przyczyny. Awaryjny handler na
 # stderr zakładamy tylko wtedy, gdy nikt inny go nie skonfigurował.
@@ -93,7 +93,7 @@ TRYBY_UPRAWNIEN = ('default', 'acceptEdits', 'plan', 'auto', 'dontAsk',
                    'bypassPermissions')
 LIMIT_DOMYSLNY_S = 600
 LIMIT_MIN_S, LIMIT_MAX_S = 30, 3600
-# P1-6: tresc wiadomosci idzie do argv procesu claude, a jadro limituje
+# ustalenie audytu „Treść wiadomości Operatora trafia do `argv`”: tresc wiadomosci idzie do argv procesu claude, a jadro limituje
 # pojedynczy argument execve do 128 KiB (MAX_ARG_STRLEN). Powyzej tego
 # progu bieg padal komunikatem 'Uruchomienie: [Errno 7] Argument list
 # too long'. Prog ponizej limitu jadra, z zapasem na reszte argv.
@@ -2227,7 +2227,7 @@ def obsluz_czat(handler, dane: dict) -> None:
     if not wiadomosc:
         handler._json({'ok': False, 'blad': 'Pusta wiadomość.'}, 400)
         return
-    # P1-6: twarde ograniczenie dlugosci — wiadomosc trafia do argv procesu
+    # ustalenie audytu „Treść wiadomości Operatora trafia do `argv`”: twarde ograniczenie dlugosci — wiadomosc trafia do argv procesu
     # claude, a powyzej limitu jadra bieg padal bez zrozumialego komunikatu.
     _dl_wiadomosci = len(wiadomosc.encode('utf-8'))
     if _dl_wiadomosci > LIMIT_WIADOMOSCI_B:

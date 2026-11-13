@@ -1,14 +1,14 @@
 /* eadmin-konfiguracja.js — edytor konfiguracji Danaco Pilota (menu „+" →
  * „Konfiguracja i instrukcje"). Pliki z whitelisty serwera: instrukcja biegu,
  * tożsamość rozmówcy, harness. Zapis atomowy z kopią; zmiany obowiązują od
- * NASTĘPNEJ wiadomości. Szczegóły: §6.
+ * NASTĘPNEJ wiadomości. Szczegóły: 17-decyzje-moduly-pozostale.md §6 „Edytor konfiguracji (eadmin-konfiguracja.js)”.
  */
 (function () {
   'use strict';
 
   /* P1-13: wspolna kontrola odpowiedzi HTTP. 401 albo przekierowanie na /login
      daje komunikat o wygaslej sesji zamiast bledu parsera. Rozwiazywane przy
-     kazdym wywolaniu, bo modul bywa ladowany przed eadmin.js. Szczegoly: §6. */
+     kazdym wywolaniu, bo modul bywa ladowany przed eadmin.js. Szczegoly: 17-decyzje-moduly-pozostale.md §6 „Edytor konfiguracji (eadmin-konfiguracja.js)”. */
   function odpJSON(r) {
     var f = window.EA && window.EA.odpowiedzJSON;
     return f ? f(r) : r.json();

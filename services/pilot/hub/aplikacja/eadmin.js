@@ -1,7 +1,7 @@
 /* DANACO PILOT DANACO GROUP — logika osobnego okna (eadmin.html).
    Wielorozmowy w localStorage (klucz danaco_eadmin_v1, wzór LexExpert),
    bieg = POST /api/eadmin/czat + SSE /api/eadmin/strumien/<id_biegu>.
-   Decyzje: robocze/audyt-pilot/14-decyzje-eadmin-js.md §1. */
+   Decyzje: robocze/audyt-pilot/14-decyzje-eadmin-js.md §1 „Nagłówek modułu”. */
 (function () {
   'use strict';
 
@@ -46,7 +46,7 @@
      Grunt pod rebranding (Danaco Pilot): każdy tekst widoczny dla Operatora
      budowany w tym pliku bierze nazwę stąd. Dwie stałe, bo polska odmiana
      wymaga mianownika i dopełniacza. eadmin.html nadal ma nazwę wpisaną
-     wprost — §2. */
+     wprost — 14-decyzje-eadmin-js.md §2 „Nazwa marki w jednym miejscu”. */
   var MARKA = 'Danaco Pilot';
   var MARKA_D = 'Danaco Pilota'; // dopełniacz: „Zamknij <MARKA_D>”
 
@@ -64,11 +64,11 @@
   /* P1-13: wspólna kontrola odpowiedzi HTTP
      Bez niej `r.json()` pokazywał Operatorowi „SyntaxError” zamiast wygasłej
      sesji (401 z JSON, 302 na /login, 502 z Caddy). Kolejność sprawdzeń
-     i wyjęte spod niej 403 są wiążące — §3. */
+     i wyjęte spod niej 403 są wiążące — 14-decyzje-eadmin-js.md §3 „Wspólna kontrola odpowiedzi HTTP”. */
   var EA_KOM_SESJA = 'Sesja Huba wygasła — zaloguj się ponownie w karcie Huba i ponów polecenie.';
   /* Każdy błąd stąd nosi znacznik `.ea = true`: moduły, których `.catch`
      celowo połyka błąd parsowania, muszą przepuścić komunikat o wygasłej
-     sesji dalej (patrz eadmin-tablice.js jWyslij) — §4. */
+     sesji dalej (patrz eadmin-tablice.js jWyslij) — 14-decyzje-eadmin-js.md §4 „Znacznik `.ea` na błędach sesji”. */
   function bladEA(komunikat) {
     var e = new Error(komunikat);
     e.ea = true;
@@ -114,10 +114,10 @@
   function aktKolejka() { return rozmowa ? kolejkaRozmowy(rozmowa.id) : []; }
   var zalaczniki = [];           // F1: pliki wgrane do bieżącej wiadomości
   var trybStrumien = false;      // KROK 3: tryb strumieniowy backendu (mid-turn injection),
-                                 // ustalany z /api/eadmin/status; OFF => kolejka — §5.
+                                 // ustalany z /api/eadmin/status; OFF => kolejka — 14-decyzje-eadmin-js.md §5 „Auto-kolejka zadań i bramka trybu strumieniowego”.
   var trzymajDole = true;       // B2: sticky-bottom — czy transkrypt „trzyma się" dołu
   // AUTO-KOLEJKA ZADAŃ: po biegu podaje następne zadanie z tablicy „Kolejka”,
-  // domyślnie WYŁĄCZONA — §5.
+  // domyślnie WYŁĄCZONA — 14-decyzje-eadmin-js.md §5 „Auto-kolejka zadań i bramka trybu strumieniowego”.
   var KLUCZ_AUTOKOLEJKA = 'ea-autokolejka';
   var autoKolejka = (function () {
     try { return localStorage.getItem(KLUCZ_AUTOKOLEJKA) === '1'; } catch (e) { return false; }
@@ -195,7 +195,7 @@
     } catch (e) {
       // P1-11: QuotaExceededError nie jest połykany — skracamy stopniowo i stajemy
       // na PIERWSZYM progu, który się mieści. Każdy próg testujemy na KOPII, a gdy
-      // nie mieści się żaden, pamięć strony zostaje NIETKNIĘTA — §6.
+      // nie mieści się żaden, pamięć strony zostaje NIETKNIĘTA — 14-decyzje-eadmin-js.md §6 „Zapis magazynu przy przepełnieniu”.
       var progi = [300, 200, 120, 80];
       var zapisano = false;
       var prog = 0;
@@ -235,7 +235,7 @@
 
   // P1-17: moduł bywa otwarty dwa razy naraz (nakładka w Hubie + okno /eadmin)
   // na tym samym kluczu magazynu. Scalanie jest asymetryczne: DOKŁADAMY karty
-  // nieznane temu oknu i NIGDY nie kasujemy karty już posiadanej — §7.
+  // nieznane temu oknu i NIGDY nie kasujemy karty już posiadanej — 14-decyzje-eadmin-js.md §7 „Scalanie magazynu między oknami”.
   window.addEventListener('storage', function (ev) {
     if (!ev || ev.key !== KLUCZ_MAGAZYNU || !ev.newValue) return;
     var obcy = null;
@@ -301,7 +301,7 @@
   // uprawnieniami i wątkiem (izolacja).
   // P1-23 krok (2): nawigacja ←/→/Home/End wisi na PASKU, bo pasek jest
   // przerysowywany i listener na karcie ginąłby wraz z nią; przełączenie karty
-  // wymaga Entera — §8.
+  // wymaga Entera — 14-decyzje-eadmin-js.md §8 „Pasek kart i nawigacja klawiaturą”.
   function eaKartyElementy() {
     var pasek = el('ea-karty');
     return pasek ? Array.prototype.slice.call(pasek.querySelectorAll('.ea-karta')) : [];
@@ -470,7 +470,7 @@
   /* środowisko: stan rozmowy → zdarzenie (chipy kompozytora; dawny panel
         boczny i pasek RW/BASH/SSH usunięte z HTML) */
   /* `idKarty` mówi, KTÓREJ karty dotyczy zmiana — przy podwójnym czacie oba
-     paski chipów słyszą to samo zdarzenie. Brak argumentu = karta aktywna — §9. */
+     paski chipów słyszą to samo zdarzenie. Brak argumentu = karta aktywna — 14-decyzje-eadmin-js.md §9 „Zdarzenie zmiany środowiska i adresowanie karty”. */
   function odswiezSrodowiskoUI(plakietki, idKarty) {
     try {
       document.dispatchEvent(new CustomEvent('ea:stan-zmieniony',
@@ -630,7 +630,7 @@
         trybStrumien = !!d.strumien;   // KROK 3: bramka mid-turn (OFF => kolejka jak dotąd)
         /* P2-34: kropki hostów nie istnieją dziś w eadmin.html, więc pętla
            niżej jest bezczynna. Fetcha NIE usuwamy — ta sama odpowiedź ustawia
-           bramkę mid-turn i listę dozwolonych katalogów — §10. */
+           bramkę mid-turn i listę dozwolonych katalogów — 14-decyzje-eadmin-js.md §10 „Wskaźniki dostępności hostów”. */
         var mapa = { 'danaco-system': 'kropka-system', 'danaco-data': 'kropka-data', 'komputer-operatora': 'kropka-pc' };
         (d.hosty || []).forEach(function (h) {
           var kropka = el(mapa[h.id]);
@@ -818,7 +818,7 @@
     // P1-19: model nadal pamięta wszystko PO punkcie rozgałęzienia — ucięcie
     // transkryptu jest wyłącznie wizualne, a stary komunikat o tym milczał.
     // Dwa warianty treści opisują dwa wykluczające się stany (`fork_pending`),
-    // więc treść rozgałęziamy tak jak kod — §11.
+    // więc treść rozgałęziamy tak jak kod — 14-decyzje-eadmin-js.md §11 „Rozgałęzienie karty i treść komunikatu”.
     var tytulZrodla = zrodlo.tytul || 'bez nazwy';
     r.wpisy.push({ rola: 'info', tekst: r.fork_pending
       ? 'Rozgałęziono z karty „' + tytulZrodla + '” od wskazanego miejsca.\n'
@@ -867,7 +867,7 @@
   /* P2-42: `idWywolania` to tool_use_id ze strumienia SSE. Front je wyrzucał,
      a eadmin-transkrypt-tryb.js dobierał zdarzenie heurystyką indeksową i przy
      równoległych narzędziach pokazywał treść INNEGO narzędzia. Domknięcie
-     pozycji wymaga jeszcze zmiany w hub_eadmin.py — §12. */
+     pozycji wymaga jeszcze zmiany w hub_eadmin.py — 14-decyzje-eadmin-js.md §12 „Identyfikator wywołania narzędzia”. */
   function domDzialanie(rodzic, nazwa, wejscie, idWywolania) {
     var d = document.createElement('details');
     d.className = 'ea-dzialanie';
@@ -908,7 +908,7 @@
   // P1-14: komunikat należy do KARTY, której dotyczy zdarzenie, a nie do tej
   // na ekranie — domknięcia asynchroniczne wracają często po przełączeniu
   // karty. Do DOM piszemy wyłącznie wtedy, gdy karta docelowa jest widoczna;
-  // bez drugiego argumentu zachowanie jest jak dotąd — §13.
+  // bez drugiego argumentu zachowanie jest jak dotąd — 14-decyzje-eadmin-js.md §13 „Wpisy informacyjne kierowane do karty”.
   function dodajWpisInfo(tekst, cel) {
     var r = cel || rozmowa;
     if (!r) return;
@@ -920,7 +920,7 @@
 
   // P1-18: panel „Środowisko” został USUNIĘTY, a komunikat nadal do niego
   // odsyłał — i blokował PIERWSZĄ wysyłkę nowego Operatora. Migamy chipem
-  // katalogu, żeby wskazanie było wizualne, nie tylko tekstowe — §14.
+  // katalogu, żeby wskazanie było wizualne, nie tylko tekstowe — 14-decyzje-eadmin-js.md §14 „Prośba o katalog roboczy”.
   function poprosOKatalog(cel) {
     dodajWpisInfo('— najpierw wybierz katalog roboczy: chip „Wybierz katalog…” nad polem wiadomości —', cel);
     if (window.EAKompozytor && typeof window.EAKompozytor.wskazChipKatalogu === 'function') {
@@ -943,7 +943,7 @@
   // P1-18 + P1-24: stan pusty karty pokazuje, CO karta odziedziczyła —
   // nowaRozmowa() kopiuje komplet uprawnień poprzedniej karty, a pusty
   // transkrypt sugeruje czysty start. Operator musi zobaczyć realny stan
-  // ZANIM wyśle pierwsze polecenie — §15.
+  // ZANIM wyśle pierwsze polecenie — 14-decyzje-eadmin-js.md §15 „Stan pusty karty”.
   function budujPusty() {
     var pusty = document.createElement('div');
     pusty.className = 'ea-pusty';
@@ -977,7 +977,7 @@
       zm.addEventListener('click', function (e) {
         // Chip otwiera menu synchronicznie, a kompozytor zamyka menu nasłuchem
         // 'click' NA DOKUMENCIE — bez stopPropagation i setTimeout menu gasłoby
-        // w tym samym kliknięciu, które je otworzyło — §16.
+        // w tym samym kliknięciu, które je otworzyło — 14-decyzje-eadmin-js.md §16 „Otwarcie menu uprawnień ze stanu pustego”.
         e.stopPropagation();
         setTimeout(function () {
           if (window.EAKompozytor && typeof window.EAKompozytor.otworzUprawnienia === 'function') {
@@ -1362,7 +1362,7 @@
 
   // KROK 3: wysłanie W TRAKCIE tury — backend wstrzykuje wiadomość do żywej
   // sesji i odpowiedź płynie ISTNIEJĄCYM strumieniem, więc nic nie otwieramy.
-  // Przypadki brzegowe (koniec tury w wyścigu, 409 zmiana kontekstu) — §17.
+  // Przypadki brzegowe (koniec tury w wyścigu, 409 zmiana kontekstu) — 14-decyzje-eadmin-js.md §17 „Wysyłka w trakcie tury (KROK 3)”.
   function wyslijWstrzykniecie(tekst) {
     var r = rozmowa;
     var wpisOp2 = { rola: 'operator', tekst: tekst };
@@ -1455,7 +1455,7 @@
 
   // P1-10: strażnik ciszy biegu. EventSource przy zerwaniu sieci ponawia
   // połączenie w stanie CONNECTING i NIGDY nie osiąga CLOSED, więc gałąź
-  // `readyState === 2` zostawiała kartę zablokowaną na stałe — §18.
+  // `readyState === 2` zostawiała kartę zablokowaną na stałe — 14-decyzje-eadmin-js.md §18 „Strażnik ciszy biegu”.
   var LIMIT_CISZY_ZAPASOWY_MS = 300000;
   function limitCiszyMs(bieg) {
     var s = Number((bieg && bieg.limit_s) || domyslneEA().limit_czasu_s || 0);
@@ -1564,7 +1564,7 @@
     // P1-15: haczyk wołamy ZAWSZE, także bez żywego węzła DOM — nasłuch
     // zdarzenia 'myslenie' rejestruje się WEWNĄTRZ haczyka.
     // P1-16: haczyk dostaje ŻYWY uchwyt biegu, dwiema drogami, bo pośrednie
-    // ogniwa przekazują dalej tylko cztery argumenty — §19.
+    // ogniwa przekazują dalej tylko cztery argumenty — 14-decyzje-eadmin-js.md §19 „Haczyk trybów widoku strumienia”.
     if (window.EADMIN_HOOK && typeof window.EADMIN_HOOK.naNowyStrumien === 'function') {
       try {
         zrodlo.__eaBieg = bieg;
@@ -1806,7 +1806,7 @@
   // handler w dokumencie RODZICA nigdy nie dostaje zdarzenia. Faza
   // PRZECHWYTYWANIA sprawia, że pierwsze Escape zamyka otwarte okno, a dopiero
   // kolejne nakładkę.
-  // REGRESJA F-1: okna rozpoznajemy PO STANIE DOM, nie po liście nazw — §20.
+  // REGRESJA F-1: okna rozpoznajemy PO STANIE DOM, nie po liście nazw — 14-decyzje-eadmin-js.md §20 „Escape jako wyjście z nakładki”.
   var EA_COS_OTWARTE = '.ea-modal.otwarty, .ea-popover.otwarty, .ea-chip-menu';
   function eaWidoczny(w) {
     if (!w || w.nodeType !== 1) return false;
@@ -1862,7 +1862,7 @@
 
   // P1-22: widoczny przycisk wyjścia — funkcja o jednej, ukrytej drodze wyjścia
   // jest pułapką. Przycisk pojawia się WYŁĄCZNIE w nakładce i jest dokładany do
-  // nagłówka modułu, nie kładziony nad treścią; czarny pasek tytułu nie wraca — §21.
+  // nagłówka modułu, nie kładziony nad treścią; czarny pasek tytułu nie wraca — 14-decyzje-eadmin-js.md §21 „Widoczny przycisk wyjścia”.
   (function () {
     if (window.parent === window) return;
     var prawa = document.querySelector('.ea-header-prawa');
@@ -1903,7 +1903,7 @@
 
   // P3-17: przycisk „Nowe wiadomości” miał sztywne bottom:150px przy zmiennej
   // wysokości kompozytora i wchodził na jego kartę. Mierzymy realną wysokość
-  // dolnej strefy i podajemy ją zmienną --ea-dol-h; bez JS zostaje 150px — §22.
+  // dolnej strefy i podajemy ją zmienną --ea-dol-h; bez JS zostaje 150px — 14-decyzje-eadmin-js.md §22 „Wysokość dolnej strefy”.
   (function () {
     var glowna = document.querySelector('.ea-glowna');
     var komp = document.querySelector('.ea-kompozytor');
@@ -1943,7 +1943,7 @@
 
   // P1-21: zatrzymanie biegu wyjęte z handlera przycisku „Stop”, bo bieg da się
   // zatrzymać także z paska kart — dla karty, która NIE jest na ekranie.
-  // Wcześniej jedynym sposobem było przełączenie się na tę kartę — §23.
+  // Wcześniej jedynym sposobem było przełączenie się na tę kartę — 14-decyzje-eadmin-js.md §23 „Zatrzymanie biegu spoza karty aktywnej”.
   function zatrzymajBieg(b) {
     if (!b) return;
     fetch(API.stop, {
@@ -2131,7 +2131,7 @@
     },
     // P1-20: przycisk „Do kolejki” PARKUJE wiadomość. Dawniej przy wolnej karcie
     // wysyłał ją natychmiast, wbrew własnej etykiecie i tooltipowi. Kolejkę
-    // opróżnia koniec biegu, wznowienie pauzy albo kliknięcie wskaźnika — §24.
+    // opróżnia koniec biegu, wznowienie pauzy albo kliknięcie wskaźnika — 14-decyzje-eadmin-js.md §24 „Przycisk „Do kolejki””.
     dodajDoKolejki: function (tekst) {
       tekst = String(tekst || '').trim();
       if (!tekst || !rozmowa) return;
@@ -2264,7 +2264,7 @@
     /* PODWÓJNY CZAT: fasada JEDNEJ karty
        Metody powyżej operują na karcie AKTYWNEJ, a drugi kompozytor musi czytać
        ustawienia karty, która aktywna nie jest. `karta(id)` zwraca operacje
-       jednej karty; `null` = karta aktywna, wiązanie LENIWE — §25. */
+       jednej karty; `null` = karta aktywna, wiązanie LENIWE — 14-decyzje-eadmin-js.md §25 „Fasada jednej karty — `EADMIN_HOOK.karta(id)`”. */
     karta: function (id) {
       function R() {
         if (!id) return rozmowa;
@@ -2381,7 +2381,7 @@
   // P1-12: odtworzenie biegów po odświeżeniu strony. BIEGI żyją tylko w pamięci
   // strony, ale wpis modelu ma utrwalone `id_biegu`, a proces po F5 pracuje
   // dalej — bez tego odpowiedź i zapisane pliki przepadały. Degradacja jest
-  // bezpieczna: nieznane id → 404 → zakonczBieg zwalnia kartę — §26.
+  // bezpieczna: nieznane id → 404 → zakonczBieg zwalnia kartę — 14-decyzje-eadmin-js.md §26 „Odtworzenie biegów po odświeżeniu”.
   (function odtworzBiegi() {
     var odtworzono = 0;
     magazyn.rozmowy.forEach(function (r) {
@@ -2400,9 +2400,9 @@
 
   /* P1-23 krok (4): warstwa dostępności modali
      Osiem modali, pułapkę fokusu miało zero z nich. Obserwator klasy
-     `.otwarty` obejmuje okna z pięciu innych plików bez ich zmiany — §27. */
+     `.otwarty` obejmuje okna z pięciu innych plików bez ich zmiany — 14-decyzje-eadmin-js.md §27 „Warstwa dostępności modali”. */
   // P1-23 krok (1): `.x` jest teraz <button>; reguła niżej zdejmuje jego
-  // domyślny wygląd. Idzie z JS, bo eadmin.html jest poza zakresem — §28.
+  // domyślny wygląd. Idzie z JS, bo eadmin.html jest poza zakresem — 14-decyzje-eadmin-js.md §28 „Styl przycisku zamknięcia karty”.
   (function stylZamknieciaKarty() {
     var st = document.createElement('style');
     st.textContent = '.ea-karty .ea-karta .x{border:0;background:none;padding:0;margin:0;'
