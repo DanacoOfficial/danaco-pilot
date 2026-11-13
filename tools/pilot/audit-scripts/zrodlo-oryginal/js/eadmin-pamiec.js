@@ -1,13 +1,13 @@
 /* eadmin-pamiec.js — panel PAMIĘĆ: przegląd, edycja i kasowanie notatek
    Danaco Pilota. Kasowanie WYŁĄCZNIE do kosza (egzekwuje backend). Izolacja
    pamięci wobec Harveya pozostaje nietknięta — panel operuje serwerowo w Hub.
-   Endpointy /api/eadmin/pamiec*. Szczegóły: §7. */
+   Endpointy /api/eadmin/pamiec*. Szczegóły: 17-decyzje-moduly-pozostale.md §7 „Panel pamięci (eadmin-pamiec.js)”. */
 (function () {
   'use strict';
 
   /* P1-13: wspolna kontrola odpowiedzi HTTP. 401 albo przekierowanie na /login
      daje komunikat o wygaslej sesji zamiast bledu parsera. Rozwiazywane przy
-     kazdym wywolaniu, bo modul bywa ladowany przed eadmin.js. Szczegoly: §7. */
+     kazdym wywolaniu, bo modul bywa ladowany przed eadmin.js. Szczegoly: 17-decyzje-moduly-pozostale.md §7 „Panel pamięci (eadmin-pamiec.js)”. */
   function odpJSON(r) {
     var f = window.EA && window.EA.odpowiedzJSON;
     return f ? f(r) : r.json();

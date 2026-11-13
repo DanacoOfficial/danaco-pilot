@@ -2,13 +2,13 @@
    katalog ze swojego komputera. Jedna implementacja, dwa punkty podłączenia:
    panel czatu (hub-czat.js) i okno Danaco Pilot (eadmin.js). Chrome/Edge: trwały
    uchwyt katalogu, RO albo RW, synchronizacja dwustronna; Firefox/Safari:
-   zrzut jednorazowy, wyłącznie RO. Szczegóły: §3. */
+   zrzut jednorazowy, wyłącznie RO. Szczegóły: 17-decyzje-moduly-pozostale.md §3 „Udostępnianie katalogu (czat-udostepnienia.js)”. */
 (function () {
   'use strict';
 
   /* P1-13: wspolna kontrola odpowiedzi HTTP. 401 albo przekierowanie na /login
      daje komunikat o wygaslej sesji zamiast bledu parsera. Rozwiazywane przy
-     kazdym wywolaniu, bo modul bywa ladowany przed eadmin.js. Szczegoly: §3. */
+     kazdym wywolaniu, bo modul bywa ladowany przed eadmin.js. Szczegoly: 17-decyzje-moduly-pozostale.md §3 „Udostępnianie katalogu (czat-udostepnienia.js)”. */
   const odpJSON = (r) => {
     const f = window.EA && window.EA.odpowiedzJSON;
     return f ? f(r) : r.json();
