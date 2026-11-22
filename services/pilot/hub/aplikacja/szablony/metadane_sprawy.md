@@ -4,6 +4,9 @@ kategoria: metadane
 opis: "Krótki prompt — na podstawie akt sprawy ustala metadane do banera głównego sprawy (strona, strona przeciwna, sąd i wydział, reżim prawny, WPS, data wniesienia, etap, najbliższy termin, sygnatura, jednozdaniowy opis nagłówka). Zwraca WYŁĄCZNIE obiekt JSON o stałych kluczach — do sparsowania przez aplikację."
 instrukcja_claude: "Na podstawie załączonych akt sprawy ustal metadane i zwróć WYŁĄCZNIE jeden obiekt JSON w bloku json o stałych kluczach (poniżej), bez żadnego tekstu przed ani po. Nie zmyślaj — wartości nieustalone z akt ustaw na null. Daty w formacie YYYY-MM-DD. Kwoty z walutą (np. 5 000,00 zł). Reżim jako Gałąź · przedmiot. Pole naglowek_opis to jedno zwięzłe zdanie."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # METADANE SPRAWY (baner główny)
 

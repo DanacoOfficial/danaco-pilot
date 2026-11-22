@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """RdzenEAdmin — serce usługi: jedna TRWAŁA sesja + kolejka + rozgłaszanie.
 
 Realizuje wizję M1 („jeden e-Admin wszędzie"): utrzymuje JEDNĄ sesję silnika

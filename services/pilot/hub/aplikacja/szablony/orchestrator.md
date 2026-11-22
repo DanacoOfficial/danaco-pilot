@@ -18,6 +18,9 @@ checkpoint_operatora: brief
 opis: "[LEGACY — wyłączony z UI] Pełna analiza sprawy: uruchamia pipeline silnika (inwentaryzacja → dekonstrukcja → LEX → subsumpcja → contra → terminy → brief), zbiera wyniki wszystkich agentów i generuje komplet artefaktów. Zatrzymuje się na briefie pisma do akceptacji operatora."
 instrukcja_claude: "Przeprowadź pełną analizę sprawy silnikiem Danaco. Wykonaj kolejno i NIE pomijaj kroków."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DANACO ORCHESTRATOR — pełna analiza sprawy
 
 ## ZASADY

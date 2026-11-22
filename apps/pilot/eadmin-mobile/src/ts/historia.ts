@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Trwały lokalny cache historii rozmowy (podgląd offline).
 // Rdzeń jest źródłem prawdy (trzyma sesję), ale po ponownym otwarciu aplikacji
 // — jeszcze przed połączeniem — chcemy widzieć ostatnią rozmowę. Po połączeniu

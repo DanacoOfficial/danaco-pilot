@@ -4,6 +4,9 @@ kategoria: analiza
 opis: "Kompleksowa analiza prawna (linie procesowe etapu drugiego) — odczyt akt, dekonstrukcja, synteza międzydokumentowa, ślad LEX, subsumpcja z kotwicą 5-elementową, argumentacja nieoczywista, macierz kontrargumentów, rekomendacja. Generuje artefakt PDF Analiza prawna (7 sekcji). Kolejne uruchomienia: v2, v3..."
 instrukcja_claude: "Pracujesz na silniku danaco-lexai-pro. Akta odczytujesz samodzielnie narzędziami MCP. NAJPIERW: akta_inwentarz (spis akt teczki {{FOLDER_SPRAWY}}) → dla każdego pliku PDF: dokument_tekst_pdf(sciezka='[ścieżka z listy]'), skany: dokument_rozpoznaj_pdf(sciezka='...') — odczytaj sam całą treść, nie pracuj z nazw. Następnie pełna analiza: dekonstrukcja (≥18), synteza międzydokumentowa (≥8 powiązań), LEX przez lex_szukaj/lex_artykul/lex_orzecznictwo/lex_komentarz z progami per rygor, subsumpcja w kotwicy 5-elementowej z PVP A/B/C, argumentacja kreatywna (≥12) z realną inwencją prawniczą, macierz kontrargumentów, rekomendacja. Każde stanowisko ma LEX_TRACE. Złóż artefakt narzędziem zloz_analize_prawna (DOCX + PDF) i przedstaw oba. Nie zmyślaj; braki [BRAK], pliki nieodczytane [NIE ODCZYTANO]."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # ANALIZA PRAWNA
 

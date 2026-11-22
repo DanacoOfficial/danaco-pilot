@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Wykonawczy test wstrzyknięcia w odpowiedź modelu (ustalenie D-09).
 
 Audyt zbadał obie ścieżki renderowania czytaniem kodu i uznał je za poprawne,

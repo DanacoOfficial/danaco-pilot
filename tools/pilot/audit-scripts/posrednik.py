@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pośrednik podglądu: serwuje przebudowany moduł i przekazuje wywołania API
 do działającego Huba. Pozwala sprawdzić moduł na ŻYWYM zapleczu, nie ruszając
 produkcji — Hub nie wie o istnieniu tego katalogu.

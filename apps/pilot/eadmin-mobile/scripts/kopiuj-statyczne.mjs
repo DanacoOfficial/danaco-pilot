@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Kopiuje statyczne zasoby (HTML/CSS/SVG/PNG...) z src/ do www/,
 // pomijając pliki *.ts (te kompiluje `tsc`). Bez zależności zewnętrznych.
 //

@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Schowek — fragmenty rozmowy odłożone na później. Zaplecze nie ma dla tego
    trasy, więc rzecz żyje w przeglądarce Operatora; przy braku magazynu moduł
    działa tak samo, tylko bez pamiętania. */

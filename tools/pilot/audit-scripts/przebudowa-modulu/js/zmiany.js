@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Podgląd plików zmienionych w biegu: treść przed i po. Zaplecze trzyma
    zdjęcie stanu sprzed biegu i waliduje ścieżkę TWARDO — plik musi występować
    w zapisie zmian tego biegu, więc moduł nie może zapytać o dowolną ścieżkę

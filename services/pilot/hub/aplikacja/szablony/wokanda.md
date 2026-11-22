@@ -18,6 +18,9 @@ checkpoint_operatora: brak
 opis: "[LEGACY — wyłączony z UI] Przygotowanie memorandum wokandy na rozprawę: scenariusz kluczowych faktów i informacji, wystąpienia i argumentacja, scenariusz przesłuchań świadków, wnioski dodatkowe."
 instrukcja_claude: "Przygotuj operatora do rozprawy. Materiał ma być praktyczny i gotowy do użycia na sali."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DANACO WOKANDA — memorandum na rozprawę
 
 ## KROKI

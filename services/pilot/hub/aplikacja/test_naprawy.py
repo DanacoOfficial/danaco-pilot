@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy napraw bezpieczeństwa D2 i D3 rdzenia czatu Harveya (hub_czat).
 
 D2 — sprzątanie plików tymczasowych biegu: po zakończeniu wymiany z aktywnym

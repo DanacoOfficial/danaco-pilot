@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 # Owijka cron dla healthcheck-mcp.sh: przy awarii zostawia flagę + wpis w logu;
 # przy powrocie do sprawności kasuje flagę. Log trzyma tylko zdarzenia (nie każdy OK).
 #

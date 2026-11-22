@@ -19,6 +19,9 @@ checkpoint_operatora: brief
 opis: "[LEGACY — wyłączony z UI] Przygotowanie nowego pisma procesowego: pełny pipeline → brief (stop operatora) → redakcja pisma (wzorzec A–I) → audyt Gate 0–6 (7/7). Pismo zapisywane do 'pisma procesowe/'."
 instrukcja_claude: "Przygotuj pismo procesowe. Bezwzględnie przejdź przez brief (akceptacja) i audyt 7/7 przed wydaniem pisma."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DANACO PISMO — przygotowanie pisma procesowego
 
 ## ZASADY

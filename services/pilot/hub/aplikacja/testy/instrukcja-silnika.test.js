@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Testy instrukcji dla silnika — tekstu, który dostaje model.
 
    Pełną zgodność z dawnym `engineCall` sprawdza wzorzec wszystkich presetów

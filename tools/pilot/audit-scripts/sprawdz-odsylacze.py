@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Sprawdza, czy dokumentacja nie odsyła do plików, których nie ma —
 po sprzątaniu rusztowania to realne ryzyko."""
 import glob, io, os, re

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Kontrola odwzorowań: czy każda funkcja `api.*` daje z ŻYWEGO zaplecza wynik,
 który cokolwiek mówi. Wykrywa trzy rodzaje wad, które już wystąpiły:
 puste listy przy niepustej odpowiedzi, powtarzający się tekst zastępczy

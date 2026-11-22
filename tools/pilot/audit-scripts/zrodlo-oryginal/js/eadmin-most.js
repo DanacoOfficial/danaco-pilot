@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-most.js — E-2 fundament: wspolne API sesji, transkryptu, zadan
    i plikow (window.EAMOST) dla pelnego okna /eadmin i karty w panelu
    bocznym Harveya, plus BroadcastChannel do synchronizacji miedzy nimi.

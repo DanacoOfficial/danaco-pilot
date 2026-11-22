@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* hub-konsola.js — pasek kart nad bocznym panelem czatu (#dcz-panel).
    Karty sa izolowane: osobny watek, sesja, konto i endpoint. Karta Harveya
    idzie mostkiem window.__DANACO_HARVEY__, karta Pilota przez /api/eadmin.

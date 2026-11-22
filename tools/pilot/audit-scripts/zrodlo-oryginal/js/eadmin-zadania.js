@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-zadania.js — E-3: panel "Zadania w tle" (Background tasks) w
    #ea-rail-tresc-zadania. Biegi aktywne + historyczne, badge z licznikiem
    aktywnych na przycisku toggle. Odswieza sie co 4s gdy zakladka jest

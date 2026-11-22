@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Pomiar zachowania układu przy trzech szerokościach (K-04, BUILD-05).
 
 Dla każdej szerokości podaje szerokość przewijania wobec szerokości widoku,

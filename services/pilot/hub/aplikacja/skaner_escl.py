@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """DANACO Hub — Skanowanie przez eSCL/AirScan (REST API HP MFP).
 
 Alternatywa dla WIA — daje wyniki IDENTYCZNE z HP Smart, bo używa tego samego

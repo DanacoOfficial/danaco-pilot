@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Zawężenie krojów pisma do znaków, które ta aplikacja rzeczywiście składa.
 
 Pomiar startu (narzedzia/kontrola-ladunku.py) po odwzorowaniu produkcji:

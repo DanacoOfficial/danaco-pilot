@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-terminal-link.js — terminal PTY jako nakladka w oknie Huba (zakladka
    railu oraz menu kompozytora). P2-44: dawne window.open('/terminal') wynosilo
    Wlasciciela poza okno Huba. Przycisk „Otworz w nowym oknie" zostawia stara

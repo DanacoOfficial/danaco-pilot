@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-panele.js — panele nagłówka Danaco Pilota: menu ustawień, dziennik
    czynności i licznik zużycia liczony lokalnie z dziennika. Współpraca
    z eadmin.js przez DANACO_EADMIN_DOMYSLNE i EADMIN_HOOK. Szczegóły: 17-decyzje-moduly-pozostale.md §8 „Panele nagłówka (eadmin-panele.js)”. */

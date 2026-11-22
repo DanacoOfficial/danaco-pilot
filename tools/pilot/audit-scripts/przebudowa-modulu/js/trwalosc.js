@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Zapamiętywanie kart między odświeżeniami. Wyłącznie to, co Operator sam
    ustawił: karty, ich ustawienia i to, która jest aktywna. Treść rozmów
    pochodzi z zaplecza i nie jest tu duplikowana — dwie kopie tej samej

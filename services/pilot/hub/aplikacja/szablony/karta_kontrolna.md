@@ -4,6 +4,9 @@ kategoria: karta
 opis: "Pełny odczyt i katalogowanie akt — metadane per dokument, rozróżnienie dokument/załącznik, oś chronologiczna. Generuje artefakt DOCX/PDF Karta kontrolna (6 sekcji, 1:1 z generatorem zloz_odpis_karty_sprawy). Kolejne uruchomienia: v2, v3..."
 instrukcja_claude: "Pracujesz na silniku danaco-lexai-pro. Przeczytaj wszystkie załączone dokumenty, nadaj metadane każdemu z nich, poprawnie odróżnij dokument od jego załączników, zbuduj oś chronologiczną oraz statusy, a następnie złóż artefakt DOCX Karta kontrolna teczki o DOKŁADNIE 6 sekcjach narzędziem zloz_odpis_karty_sprawy. Zachowaj nazwy i kolejność sekcji bez zmian; etykiety warunków konsolidacji pozostaw wiernie jak generator. DODATKOWO skonwertuj DOCX na PDF (LibreOffice headless lub docx2pdf) i przedstaw OBA pliki do pobrania — PDF jest formatem preferowanym przez aplikację Danaco HUB."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # KARTA KONTROLNA TECZKI
 

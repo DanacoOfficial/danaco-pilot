@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Dokument Markdown do czytania w przeglądarce — jeden plik, bez zależności.
 
 Barwy i skale te same co w aplikacji (kanon --dn-*), z obsługą motywu

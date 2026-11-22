@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-mowa.js — mikrofon (mowa→tekst) w kompozytorze Danaco Pilot, Web Speech
    API (pl-PL); mechanizm przeniesiony z hub-czat.js. Brak Web Speech API
    oznacza ukryty przycisk, bez błędu. Szczegóły: §11. */
