@@ -28,7 +28,7 @@
     "@capacitor/preferences": "^6.0.4"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2",
+    "@capacitor/cli": "^8.6.3",
     "typescript": "^5.5.4"
   }
 }
