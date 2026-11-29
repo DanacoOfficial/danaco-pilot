@@ -5,6 +5,8 @@
 </picture>
 </p>
 
+> **About.** Danaco Pilot: core of the e-Administrator (eadmin-core) with its skills — mirror of the danaco-server production setup. Part of [Danaco Official](https://github.com/DanacoOfficial), owned by Danaco Holding Group sp. z o.o. The documentation below is written in Polish.
+
 # danaco-pilot/repository — monorepo projektu danaco-pilot
 
 ## Cel
