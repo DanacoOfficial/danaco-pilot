@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Bramka przed zapisem rewizji. Uruchamia trzy kontrole, które trwają
-# sekundy i wychwytują usterki wprowadzane najczęściej: nazwę bez definicji
-# w systemie tokenów, barwę i warstwę poza skalą, usterkę składniową.
+# Bramka przed zapisem rewizji. Przy każdej rewizji działa kontrola ucieczek
+# w atrybutach (bezpieczeństwo). Budowa, typy, lintery i testy nie są wymuszane:
+# idą przy scaleniu gałęzi wydania do main; ręcznie: DANACO_HOOK_FULL=1 git commit …
 #
 # Włączenie:  git config core.hooksPath .githooks
 # Pominięcie jednorazowe:  git commit --no-verify
@@ -11,16 +11,20 @@ KATALOG="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$KATALOG" || exit 0
 WYNIK=0
 
+echo "── ucieczki w atrybutach ──"
+# Zamiana na encje nie zabezpiecza łańcucha JavaScript w atrybucie zdarzenia:
+# przeglądarka rozkodowuje encje, zanim JavaScript zobaczy łańcuch.
+python3 narzedzia/kontrola-ucieczek.py || WYNIK=1
+if [ "${DANACO_HOOK_FULL:-0}" != 1 ]; then
+  [ "$WYNIK" -ne 0 ] && echo "Rewizja wstrzymana. Poprawki albo git commit --no-verify."
+  exit "$WYNIK"
+fi
+
 echo "── świeżość budowy ──"
 # Wynik budowy (assets/zbudowane/) leży w repozytorium, bo aplikacja nie ma
 # kroku wdrożeniowego. Rewizja z poprawionym modułem i niezbudowaną podstawą
 # oddałaby na ekran starą postać, więc bramka pilnuje zgodności.
 python3 narzedzia/kontrola-budowy.py || WYNIK=1
-
-echo "── ucieczki w atrybutach ──"
-# Zamiana na encje nie zabezpiecza łańcucha JavaScript w atrybucie zdarzenia:
-# przeglądarka rozkodowuje encje, zanim JavaScript zobaczy łańcuch.
-python3 narzedzia/kontrola-ucieczek.py || WYNIK=1
 
 echo "── kontrola tokenów ──"
 if ! python3 narzedzia/kontrola-tokenow.py > /tmp/danaco-tokeny.$$ 2>&1; then WYNIK=1; fi
