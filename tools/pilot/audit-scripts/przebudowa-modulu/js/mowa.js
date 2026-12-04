@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Wprowadzanie głosowe (pl-PL). Rozpoznawanie mowy jest funkcją przeglądarki,
    nie zaplecza — tam, gdzie go nie ma, przycisk się NIE POJAWIA. Kontrolka
    widoczna, ale niedziałająca, jest gorsza niż jej brak. */

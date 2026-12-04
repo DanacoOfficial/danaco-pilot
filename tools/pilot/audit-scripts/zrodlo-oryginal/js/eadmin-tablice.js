@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Danaco Pilot Danaco Group — eadmin-tablice.js (Faza 2, frontend).
    Dwie tablice obok czatu: „Wymiana" (pytania i pliki Danaco Pilota) oraz
    „Kolejka" (zadania ze statusem). Moduł samodzielny: własny CSS, montaż

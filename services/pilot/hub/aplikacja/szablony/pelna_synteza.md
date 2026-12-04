@@ -4,6 +4,9 @@ kategoria: pelna_analiza
 opis: "Jedno wywołanie pełnej ścieżki analitycznej silnika danaco-lexai-pro — cały proces krok po kroku (odczyt akt → Mapa/Karta → Analiza → Dossier → bramka → kontrola) i komplet artefaktów operatora w PDF. Jeśli sytuacja procesowa wymaga reakcji pisemnej — dołącza brief pisma (sam brief, BEZ pisma)."
 instrukcja_claude: "Pracujesz na silniku danaco-lexai-pro (pełna ścieżka analityczna etapu drugiego). Akta odczytujesz samodzielnie narzędziami MCP. NAJPIERW: akta_inwentarz (spis akt teczki {{FOLDER_SPRAWY}}) → dla każdego pliku PDF: dokument_tekst_pdf(sciezka=\"[ścieżka z listy]\"), dla skanów: dokument_rozpoznaj_pdf(sciezka=\"...\") — odczytaj sam całą treść, nie pracuj z nazw. Następnie pełna ścieżka: dekonstrukcja, synteza międzydokumentowa, subsumpcja klasyczna i nieoczywista, kontrargumentacja, LEX przez lex_szukaj/lex_artykul/lex_orzecznictwo/lex_komentarz. Złóż komplet artefaktów operatora (PDF) narzędziami zloz_*. NIE generuj samego pisma. Nie zmyślaj; braki [BRAK], pliki nieodczytane [NIE ODCZYTANO]."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # PEŁNA ANALIZA SPRAWY — PEŁNA ŚCIEŻKA SILNIKA DANACO LEXAI PRO
 

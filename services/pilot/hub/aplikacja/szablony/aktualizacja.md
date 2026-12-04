@@ -18,6 +18,9 @@ checkpoint_operatora: brief
 opis: "[LEGACY — wyłączony z UI] Aktualizacja sprawy o nowe dokumenty/okoliczności/fakty: re-analiza w trybie DELTA, aktualizacja stanowiska i strategii procesowej oraz artefaktów; brief pisma, jeśli oczekiwany."
 instrukcja_claude: "Zaktualizuj analizę o nowe akta. Pokaż CO się zmieniło względem poprzedniej wersji (delta), zanim nadpiszesz artefakty."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DANACO AKTUALIZACJA — re-analiza z nowymi dokumentami
 
 ## KROKI

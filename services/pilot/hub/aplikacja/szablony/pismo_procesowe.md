@@ -4,6 +4,9 @@ kategoria: pismo
 opis: "Pełne pismo procesowe: brief (punkt kontrolny operatora) → redakcja pisma A–J → kontrola Gate 0–6. FORMAT SĄDOWY, bez brandingu Danaco. Przyjmuje instrukcję operatora (rodzaj pisma, żądania, co uwzględnić). Kolejne uruchomienia: v2, v3..."
 instrukcja_claude: "Pracujesz na silniku danaco-lexai-pro (brief → redakcja pisma → kontrola). Najpierw sprawdź bramkę: wymagane 3 artefakty operatora (Mapa, Karta, Analiza) — jeśli brak, zatrzymaj się i poproś o ich wygenerowanie. Następnie zbuduj brief w 11 elementach (punkt kontrolny operatora), złóż pełne pismo narzędziem zloz_pismo_procesowe w szablonie sądowym A–J językiem SN, zgodnie z briefem i instrukcją operatora, i przeprowadź kontrolę Gate 0–6 narzędziem kontrola_uruchom. PISMO W FORMACIE SĄDOWYM — bez logo i brandingu Danaco. Uwzględnij wprost instrukcję operatora."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # PISMO PROCESOWE
 

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Testy jednostkowe hub_udostepnienia.py — sanityzacja ścieżek, polityka
 plików, przepływ endpointów (zaloz → wgraj → manifest → tryb → odlacz),
 egzekwowanie RO (chmod) i rozszerzanie ustawień o reguły zapisu (RW).

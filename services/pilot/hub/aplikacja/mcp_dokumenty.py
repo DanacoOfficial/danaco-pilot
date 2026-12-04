@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Serwer MCP (stdio) „hub-dokumenty” — tekst dokumentów biurowych z akt dla czatu Huba.
 
 AUDYT 15.09.2026: w realnej rozmowie Operatora model trafił w aktach na DOCX i narzędzie

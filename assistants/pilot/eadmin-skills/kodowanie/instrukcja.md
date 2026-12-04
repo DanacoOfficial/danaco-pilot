@@ -1,3 +1,6 @@
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # Kompetencja: Kodowanie i praca z repozytorium
 
 Cel: wprowadzać zmiany w kodzie bezpiecznie, w konwencji Danaco, tak by nigdy

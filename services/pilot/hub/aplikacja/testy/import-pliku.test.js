@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Testy importu do edytora pism: Markdown, HTML i tekst na HTML edytora.
 
    Treść przychodzi z zewnątrz — plik z dysku, pismo zapisane w sprawie,

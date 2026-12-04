@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Tablice rozmowy: „Wymiana" (o co Pilot pyta) i „Kolejka" (plan zadań).
    Rysowane z gotowych komponentów; pusta tablica pokazuje `dp-pusty-stan`,
    a nie kartę z napisem, że jest pusta. */

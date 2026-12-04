@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-sesje.js — E-2: panel historii sesji serwerowych (#ea-sesje-panel).
    Lista z prawdziwymi tytulami (ai-title), niezalezna od przegladarki/
    urzadzenia. Klikniecie wznawia sesje w nowej karcie (EADMIN_HOOK.wznowSesje)

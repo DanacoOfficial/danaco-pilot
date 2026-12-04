@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-czynnosci.js — żywy podgląd czynności modelu w zakładce „Czynności":
    każda operacja narzędziowa z kategoryzacją ścieżek i filtrami. Źródło danych:
    zdarzenie SSE 'narzedzie'. Korelacja wyników po id_wywolania, nie po ostatnim

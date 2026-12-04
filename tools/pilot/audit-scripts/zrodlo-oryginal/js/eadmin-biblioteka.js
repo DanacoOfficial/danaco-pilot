@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-biblioteka.js — biblioteka skryptów (.sh/.py): zapis, lista, kosz,
    uruchomienie na danaco-system. Uruchamiany jest wyłącznie ZAPISANY skrypt
    biblioteki; bramkę „Powłoki (Bash)" egzekwuje także backend (403).

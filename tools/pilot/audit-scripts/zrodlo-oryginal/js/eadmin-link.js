@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* Danaco Pilot Danaco Group — pozycja menu w Danaco Hub. Jedyna
    ingerencja w Hub: skrypt dodaje w sekcji „Narzędzia" pozycję otwierającą
    /eadmin jako nakładkę wewnątrz okna Huba (16-decyzje-moduly-js.md §12). */

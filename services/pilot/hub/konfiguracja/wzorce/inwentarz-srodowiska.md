@@ -6,6 +6,9 @@ version: 1.0
 date: 2026-07-15
 mark: dokument wewnętrzny · warstwa konfiguracji · grounding
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # INWENTARZ ŚRODOWISKA — DANACO LEXAI PRO
 

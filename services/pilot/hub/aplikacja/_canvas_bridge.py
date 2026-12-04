@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Most: artefakty silnika z danaco-canvas -> format wyswietlany przez HUB (_claude/<typ>/v{N}_<ts>.<ext>).
 Zrodla canvas: (a) <folder_akt>/danaco-canvas/  (b) /srv/danaco/mcp/<slug>/danaco-canvas/ (mapowanie slug->sygnatura).
 Idempotentny: kopiuje tylko brakujace. Log do _canvas_bridge.log."""

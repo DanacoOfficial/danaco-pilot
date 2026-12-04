@@ -4,6 +4,9 @@ kategoria: dossier
 opis: "Memorandum do druku przed rozprawą — pełny stan sprawy „bank wiedzy w pigułce": streszczenie, kluczowe fakty, mapa dowodów, pełna amunicja procesowa, linia przeciwnika i riposty, podstawy prawne do powołania, pytania i wnioski, ryzyka, checklista. Generuje artefakt DOCX Dossier sprawy (10 sekcji). Kolejne uruchomienia: v2, v3..."
 instrukcja_claude: "Pracujesz na silniku danaco-lexai-pro. To artefakt POCHODNY — zsyntetyzuj Mapę sprawy, Kartę kontrolną i Analizę prawną (wczytaj je z załączników lub z {{KONTEKST_POPRZEDNIEJ_WERSJI}}; jeśli brak, wykonaj skrócony intake akt) w jedno memorandum na rozprawę. Zbierz pełną amunicję istotną dla strategii: argumenty główne, killer paths, armatę główną i zapasową, ripostę na linię przeciwnika oraz gotowe do powołania przepisy i orzecznictwo. Złóż artefakt DOCX Dossier sprawy o DOKŁADNIE 10 sekcjach narzędziem zloz_memorandum_sprawy. Dokument ma być zwięzły, operacyjny i gotowy do druku. DODATKOWO skonwertuj DOCX na PDF (LibreOffice headless lub docx2pdf) i przedstaw OBA pliki do pobrania — PDF jest formatem preferowanym przez aplikację Danaco HUB."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # DOSSIER SPRAWY — MEMORANDUM NA ROZPRAWĘ
 

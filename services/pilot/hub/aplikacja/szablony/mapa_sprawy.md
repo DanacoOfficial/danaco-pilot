@@ -4,6 +4,9 @@ kategoria: mapa
 opis: "Bootstrap akt sprawy i pełna inwentaryzacja — generuje artefakt DOCX/PDF Mapa sprawy (14 sekcji, 1:1 z generatorem zloz_odpis_mapy_sprawy). Kolejne uruchomienia tworzą wersje v2, v3..."
 instrukcja_claude: "Pracujesz na silniku danaco-lexai-pro. Akta odczytujesz samodzielnie narzędziami MCP. NAJPIERW: akta_inwentarz (spis akt teczki {{FOLDER_SPRAWY}}) → dla każdego pliku PDF: dokument_tekst_pdf(sciezka='[ścieżka z listy]'), skany: dokument_rozpoznaj_pdf(sciezka='...') — odczytaj sam całą treść, nie pracuj z nazw. Zbuduj rejestry dokumentów i argumentów, ustal oś sporu, killer_path, ryzyka i strategię, złóż artefakt DOCX Mapa sprawy o DOKŁADNIE 14 sekcjach narzędziem zloz_odpis_mapy_sprawy + PDF i przedstaw oba. Nie zmyślaj — czego brak w aktach [BRAK], pliki nieodczytane [NIE ODCZYTANO]. Zachowaj nazwy i kolejność sekcji bez zmian."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 
 # MAPA SPRAWY
 

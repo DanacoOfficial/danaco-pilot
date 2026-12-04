@@ -18,6 +18,9 @@ checkpoint_operatora: brak
 opis: "[LEGACY — wyłączony z UI] Pełna analiza/aktualizacja sprawy i wygenerowanie kompletu dokumentacji: Mapa sprawy, Karta kontrolna, Analiza prawna (agregat wszystkich agentów), Memorandum. Bez generowania pisma."
 instrukcja_claude: "Wykonaj analizę i wygeneruj komplet dokumentacji. 'Analiza prawna' MUSI agregować wyniki wszystkich agentów."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DANACO ARTEFAKT — dokumentacja analizy
 
 ## KROKI

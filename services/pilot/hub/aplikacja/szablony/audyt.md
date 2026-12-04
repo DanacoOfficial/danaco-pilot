@@ -14,6 +14,9 @@ checkpoint_operatora: brak
 opis: "Audyt jakości pisma: Gate 0–6 (7/7). Dwustronny — werdykt narzędzia kontrola_uruchom (autorytatywny) + kontrola Claude. Wykonywany przed złożeniem pisma."
 instrukcja_claude: "Zweryfikuj pismo bramami Gate 0–6. Najpierw uruchom kontrola_uruchom (autorytet narzędzia), potem własna kontrola Claude. Nie zatwierdzaj pisma z FAIL na bramce KRYTYCZNEJ."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # DANACO AUDYT — Gate 0–6 (dwustronny)
 
 ## KROKI

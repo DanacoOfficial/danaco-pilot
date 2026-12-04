@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-schowek.js — schowek przypiętych odpowiedzi modelu (localStorage).
    „Do schowka" z paska akcji dodaje wpis; podgląd, kopiuj, odepnij.
    API: window.EASCHOWEK.dodaj(tekst, meta) i .otworz(). Szczegóły: §12. */

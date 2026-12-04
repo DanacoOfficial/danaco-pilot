@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 // Prosty statyczny serwer HTTP dla podglądu www/ w przeglądarce (tylko DEV).
 // Natywne wtyczki Capacitor są wtedy nieaktywne — działają fallbacki webowe
 // (Web Speech API, Notification API). Bez zależności zewnętrznych.

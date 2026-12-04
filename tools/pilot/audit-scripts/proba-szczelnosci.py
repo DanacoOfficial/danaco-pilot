@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+# Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+# https://github.com/DanacoOfficial | support@danaco-group.pl
 """Próba szczelności: wielokrotne otwieranie i zamykanie kart, paneli i menu.
 Sprawdza, czy po powrocie do stanu wyjściowego nie zostaje nic w DOM ani
 w pamięci — moduł ma działać przez cały dzień, nie przez dziesięć minut."""

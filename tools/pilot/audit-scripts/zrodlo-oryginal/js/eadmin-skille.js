@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-skille.js — wgrywanie skilli (ZIP z SKILL.md) do katalogu
    przejściowego. Skille tu wgrane NIE są aktywne w żadnym agencie — aktywacja
    to osobna, świadoma decyzja. Backend waliduje strukturę i chroni przed

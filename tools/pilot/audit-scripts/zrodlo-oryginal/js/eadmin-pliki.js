@@ -1,3 +1,6 @@
+// Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved.
+// Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl
+// https://github.com/DanacoOfficial | support@danaco-group.pl
 /* eadmin-pliki.js — E-4: panel "Pliki" (#ea-rail-tresc-pliki). Agregowana
    lista plikow zmienionych w biezacej sesji, z podgladem tresci przed/po
    (modal) i pobraniem aktualnej wersji (reuzycie istniejacego

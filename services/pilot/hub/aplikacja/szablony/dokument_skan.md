@@ -9,6 +9,9 @@ wyjscie:
 opis: "Akcja na pojedynczym dokumencie akt: OCR (jeśli brak), ekstrakcja faktów z pinpointami, streszczenie, klasyfikacja roli dowodowej. Wynik wzbogaca rekord dokumentu i wkład do indeksu faktów (compas)."
 instrukcja_claude: "Przeanalizuj WYŁĄCZNIE wskazany dokument. Zwróć ustrukturyzowany wynik do zapisania przy dokumencie. Nie analizuj całej sprawy."
 ---
+<!-- Copyright (c) 2026 Danaco Official | Danaco Holding Group Sp. z o.o. All rights reserved. -->
+<!-- Use is subject to license terms: see the LICENSE file or https://www.danaco-group.pl -->
+<!-- https://github.com/DanacoOfficial | support@danaco-group.pl -->
 # SKAN DOKUMENTU — akcja per‑plik
 
 ## KONTEKST
