@@ -1,47 +1,62 @@
+<p align="right"><b>English</b> · <a href="README.pl.md">Polski</a></p>
+
+<img src="gallery/showcase/hero.webp" alt="Danaco Pilot: a conversation on the left, the Exchange and Queue boards on the right" width="100%">
+
 <p align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-  <img src="assets/banner.png" alt="Danaco Pilot" width="100%">
-</picture>
+  <a href="docs/features.md"><b>Features</b></a> ·
+  <a href="docs/security.md"><b>Security</b></a> ·
+  <a href="https://github.com/DanacoOfficial/danaco-pilot/discussions"><b>Discussions</b></a>
 </p>
 
-# Danaco Pilot
+Danaco Pilot is an AI office administrator. Give it a task in plain words: it works on your files, shows every action and hands back a finished document.
 
-The e-Administrator: an AI office administrator with an office hub, document scanning and a mobile app.
+## From request to file
 
-[Polski](README.pl.md)
+<img src="gallery/motion/task.webp" alt="A request, an invoice summary, then a draft message to accounting" width="100%">
 
-## Who it is for
+## Missing a detail? It asks
 
-Small offices and companies that want routine administration handled by an assistant.
+<img src="gallery/showcase/ask.webp" alt="The Exchange board with a question about an invoice that has no order number" width="100%">
 
-## Key features
+## You set the order
 
-- Administration core with skills and assistants
-- Office hub with chat and a task console
-- Document scanning from network scanners (eSCL)
-- Mobile app with biometric sign-in, voice input and notifications
+<img src="gallery/showcase/queue.webp" alt="The Queue board with four tasks" width="100%">
 
-## Status
+## Light or dark
 
-In development.
+<img src="gallery/screens/window-light.webp" alt="The Danaco Pilot window in the light theme" width="100%">
 
-## Documentation
+## On your phone
 
-- [Product description](docs/product.md)
-- [Architecture overview](docs/architecture.md)
+<img src="gallery/showcase/phone.webp" alt="The mobile app: welcome screen and a conversation with dictation" width="100%">
 
-## Availability
+## What it covers
 
-Hosted service operated by Danaco Holding Group. Source code and data are not published.
-Website: https://www.danaco-group.pl
+| | |
+|---|---|
+| **Conversations in tabs** | Several matters at once, each with its own history. |
+| **Exchange and Queue** | Questions for you and the task plan, next to the conversation. |
+| **Files** | Download the documents Pilot creates straight from its reply. |
+| **Skills** | Letters, translations, reports and file organisation. |
+| **Scanning** | Network scanners that support eSCL (AirScan). |
+
+[All features](docs/features.md)
+
+## Good to know
+
+- Danaco Pilot is in development. There is no public release yet.
+- The mobile app is in preparation and is not in the app stores.
+- The interface is in Polish.
+- Screens show sample data.
 
 ## Contact
 
-Questions, demonstrations, licences and purchase of the project: support@danaco-group.pl.
-Public questions and ideas: [Discussions](https://github.com/DanacoOfficial/danaco-pilot/discussions).
-Security: see [SECURITY.md](SECURITY.md).
+| | |
+|---|---|
+| **Demos, licences, deployments** | [support@danaco-group.pl](mailto:support@danaco-group.pl) |
+| **Questions and ideas** | [Discussions](https://github.com/DanacoOfficial/danaco-pilot/discussions) |
+| **Security reports** | [Security policy](SECURITY.md) |
 
 ## License
 
-Copyright (c) 2026 Danaco Holding Group Sp. z o.o. All rights reserved. See [LICENSE](LICENSE).
+Copyright © 2026 Danaco Holding Group Sp. z o.o. All rights reserved. The source code is private. See [LICENSE](LICENSE).
